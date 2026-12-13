@@ -5966,6 +5966,8 @@ const Map<String, String> kUk = {
   "Same episode":
       "Та сама серія",
   // Movies / TV Shows: their own search (2026-12-12).
+  'Show results in a grid': 'Показати результати сіткою',
+  'Show results in rows': 'Показати результати рядами',
   "Search Movies":
       "Пошук фільмів",
   "Search TV Shows":

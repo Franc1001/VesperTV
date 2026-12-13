@@ -894,6 +894,9 @@ class AppConstants {
   static const String keyHomeContinueApart = 'vesper_home_continue_apart';
   // Search's Sort chip per category (view id -> SearchSort id); per viewer.
   static const String keySearchSorts = 'vesper_search_sorts';
+  // Movies' / TV Shows' own search: its results as a grid (+ '_movies' /
+  // '_shows'); per viewer.
+  static const String keyTabSearchGrid = 'vesper_tab_search_grid';
   // When each movie / episode last started on this device (Continue
   // Watching orders Trakt's paused movies among them); per viewer.
   static const String keyPlayedAt = 'vesper_played_at';

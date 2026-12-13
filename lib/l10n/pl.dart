@@ -5980,6 +5980,8 @@ const Map<String, String> kPl = {
   "Same episode":
       "Ten sam odcinek",
   // Movies / TV Shows: their own search (2026-12-12).
+  'Show results in a grid': 'Pokaż wyniki w siatce',
+  'Show results in rows': 'Pokaż wyniki w rzędach',
   "Search Movies":
       "Szukaj filmów",
   "Search TV Shows":

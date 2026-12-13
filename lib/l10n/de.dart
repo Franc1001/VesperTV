@@ -6042,6 +6042,8 @@ const Map<String, String> kDe = {
   "Same episode":
       "Gleiche Folge",
   // Movies / TV Shows: their own search (2026-12-12).
+  'Show results in a grid': 'Ergebnisse als Raster anzeigen',
+  'Show results in rows': 'Ergebnisse in Reihen anzeigen',
   "Search Movies":
       "Filme durchsuchen",
   "Search TV Shows":

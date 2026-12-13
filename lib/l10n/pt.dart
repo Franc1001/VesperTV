@@ -6148,6 +6148,8 @@ const Map<String, String> kPt = {
   "Same episode":
       "Mesmo episódio",
   // Movies / TV Shows: their own search (2026-12-12).
+  'Show results in a grid': 'Mostrar os resultados em grelha',
+  'Show results in rows': 'Mostrar os resultados em linhas',
   "Search Movies":
       "Procurar filmes",
   "Search TV Shows":
