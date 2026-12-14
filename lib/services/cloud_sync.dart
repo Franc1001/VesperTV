@@ -1158,13 +1158,7 @@ class SyncClient {
     } catch (e) {
       // Most are the device's own network (a DNS failure, a dropped
       // connection, a phone between Wi-Fi and mobile data): say which.
-      final why = switch (e) {
-        SocketException(:final osError?) => 'network: ${osError.message}',
-        SocketException(:final message) => 'network: $message',
-        http.ClientException(:final message) => 'connection: $message',
-        TimeoutException() => 'no answer in ${_timeout.inSeconds} s',
-        _ => '${e.runtimeType}',
-      };
+      final why = describeNetworkFailure(e, _timeout);
       debugPrint('Sync: ${Uri.tryParse(root)?.host ?? '?'} not reached ($why)');
       throw const TransferException(TransferError.unreachable);
     }
