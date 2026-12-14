@@ -707,10 +707,19 @@ class AppPreferences extends ChangeNotifier {
   /// [AppConstants.keyTvKeyboard] ([TvTextFieldGate]).
   bool get tvKeyboard => _storage.getTvKeyboard();
 
+  /// A keyboard chosen (Settings, or Use on the offer): the offer of
+  /// VesperTV's keyboard never comes again ([tvKeyboardAsked]).
   void setTvKeyboard(bool value) {
     _storage.setTvKeyboard(value);
+    _storage.setTvKeyboardAsked();
     notifyListeners();
   }
+
+  /// The offer of VesperTV's keyboard was answered, or a keyboard was
+  /// picked by hand: [AppConstants.keyTvKeyboardAsked].
+  bool get tvKeyboardAsked => _storage.getTvKeyboardAsked();
+
+  void markTvKeyboardAsked() => _storage.setTvKeyboardAsked();
 
   /// Ask before exiting: see [AppConstants.keyAskBeforeExit] ([AppExit.back]).
   bool get askBeforeExit => _storage.getAskBeforeExit();
