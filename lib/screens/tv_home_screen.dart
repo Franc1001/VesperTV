@@ -4719,9 +4719,14 @@ class _TvHomeScreenState extends State<TvHomeScreen>
         // own "my sports" group came back on Favourites, the fallback's
         // first choice (owner, 2026-11-13). Nothing playing any more: no
         // reason to leave the group either.
+        // In no list at all (a refresh behind the player gave it another id,
+        // Channel.withUniqueIds): no group is its own, so this one stays.
+        final manager = context.read<PlaylistManager>();
         final stays = _selectedGroup != null &&
             (playing == null ||
-                _currentLiveChannels(context.read<PlaylistManager>())
+                _currentLiveChannels(manager).any((c) => c.id == playing.id) ||
+                !manager
+                    .visibleChannels(category: 'tv')
                     .any((c) => c.id == playing.id) ||
                 (_selectedGroup == _catchupGroupSentinel &&
                     _showCatchupGroup &&
