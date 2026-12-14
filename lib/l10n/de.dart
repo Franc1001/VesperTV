@@ -1910,10 +1910,11 @@ const Map<String, String> kDe = {
   "Failed": "Fehlgeschlagen",
   "Live channel": "Live-Sender",
   "Start early: {min} min": "Früher starten: {min} Min.",
-  "Before the game's scheduled start": "Vor dem geplanten Start des Spiels",
+  "Before a show's or game's scheduled start":
+      "Vor dem geplanten Beginn einer Sendung oder eines Spiels",
   "Keep recording: {min} min": "Weiter aufnehmen: {min} Min.",
-  "After the scheduled end, for overtime and delays":
-      "Nach dem geplanten Ende, für Verlängerung und Verzögerungen",
+  "After a show's or game's scheduled end, for overtime and late programmes. Ends sooner when another recording needs the connection.":
+      "Nach dem geplanten Ende einer Sendung oder eines Spiels, für Verlängerungen und Verspätungen. Endet früher, wenn eine andere Aufnahme die Verbindung braucht.",
   "Space for recordings: {gb} GB": "Platz für Aufnahmen: {gb} GB",
   "{used} used. Recording stops when this is full or the storage has less than 1 GB left.":
       "{used} belegt. Die Aufnahme stoppt, wenn dies voll ist oder der Speicher weniger als 1 GB frei hat.",

@@ -1996,10 +1996,11 @@ const Map<String, String> kFr = {
   "Failed": "Échec",
   "Live channel": "Chaîne en direct",
   "Start early: {min} min": "Commencer en avance : {min} min",
-  "Before the game's scheduled start": "Avant l'heure prévue du match",
+  "Before a show's or game's scheduled start":
+      "Avant l'heure prévue d'une émission ou d'un match",
   "Keep recording: {min} min": "Continuer : {min} min",
-  "After the scheduled end, for overtime and delays":
-      "Après la fin prévue, pour les prolongations et retards",
+  "After a show's or game's scheduled end, for overtime and late programmes. Ends sooner when another recording needs the connection.":
+      "Après la fin prévue d'une émission ou d'un match, pour les prolongations et les retards. S'arrête plus tôt quand un autre enregistrement a besoin de la connexion.",
   "Space for recordings: {gb} GB": "Espace pour les enregistrements : {gb} Go",
   "{used} used. Recording stops when this is full or the storage has less than 1 GB left.":
       "{used} utilisés. L'enregistrement s'arrête quand cet espace est plein ou qu'il reste moins de 1 Go.",

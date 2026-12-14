@@ -157,6 +157,12 @@ class RecorderBridge(private val activity: Activity) {
                     RecorderService.stop(ctx, call.argument<String>("id")!!)
                     result.success(null)
                 }
+                "ends" -> {
+                    call.argument<Map<String, Number>>("ends")?.forEach { (id, at) ->
+                        RecorderService.active[id]?.moveEnd(at.toLong())
+                    }
+                    result.success(null)
+                }
                 "active" -> result.success(
                     RecorderService.active.values.map { mapOf("id" to it.id, "bytes" to it.bytes) } +
                         RecorderService.downloads.values.map {

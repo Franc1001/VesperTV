@@ -1991,10 +1991,11 @@ const Map<String, String> kPt = {
   "Failed": "Falhou",
   "Live channel": "Canal em direto",
   "Start early: {min} min": "Começar mais cedo: {min} min",
-  "Before the game's scheduled start": "Antes do início previsto do jogo",
+  "Before a show's or game's scheduled start":
+      "Antes do início previsto de um programa ou jogo",
   "Keep recording: {min} min": "Continuar a gravar: {min} min",
-  "After the scheduled end, for overtime and delays":
-      "Depois do fim previsto, para prolongamento e atrasos",
+  "After a show's or game's scheduled end, for overtime and late programmes. Ends sooner when another recording needs the connection.":
+      "Depois do fim previsto de um programa ou jogo, para prolongamentos e atrasos. Termina mais cedo quando outra gravação precisa da ligação.",
   "Space for recordings: {gb} GB": "Espaço para gravações: {gb} GB",
   "{used} used. Recording stops when this is full or the storage has less than 1 GB left.":
       "{used} usados. A gravação pára quando isto estiver cheio ou o armazenamento tiver menos de 1 GB livre.",

@@ -2267,8 +2267,9 @@ class _TvHomeScreenState extends State<TvHomeScreen>
         programme: programme,
         maxConnections: _maxConnectionsFor(channel));
     if (message == null || !mounted) return;
+    final running = service.recordingOf(channel);
     if (programme.isNowPlaying(DateTime.now()) &&
-        service.recordingOf(channel) == null &&
+        (running == null || service.inExtraMinutes(running)) &&
         await _recordChannel(channel, null, announce: false)) {
       message =
           '${tr('Recording {title}', {'title': programme.title})} · $message';

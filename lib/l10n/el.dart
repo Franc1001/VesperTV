@@ -1943,11 +1943,11 @@ const Map<String, String> kEl = {
   "Failed": "Απέτυχε",
   "Live channel": "Ζωντανό κανάλι",
   "Start early: {min} min": "Έναρξη νωρίτερα: {min} λεπτά",
-  "Before the game's scheduled start":
-      "Πριν την προγραμματισμένη έναρξη του αγώνα",
+  "Before a show's or game's scheduled start":
+      "Πριν από την προγραμματισμένη έναρξη μιας εκπομπής ή ενός αγώνα",
   "Keep recording: {min} min": "Συνέχιση εγγραφής: {min} λεπτά",
-  "After the scheduled end, for overtime and delays":
-      "Μετά το προγραμματισμένο τέλος, για παράταση και καθυστερήσεις",
+  "After a show's or game's scheduled end, for overtime and late programmes. Ends sooner when another recording needs the connection.":
+      "Μετά την προγραμματισμένη λήξη μιας εκπομπής ή ενός αγώνα, για παρατάσεις και καθυστερήσεις. Τελειώνει νωρίτερα όταν μια άλλη εγγραφή χρειάζεται τη σύνδεση.",
   "Space for recordings: {gb} GB": "Χώρος για εγγραφές: {gb} GB",
   "{used} used. Recording stops when this is full or the storage has less than 1 GB left.":
       "{used} σε χρήση. Η εγγραφή σταματά όταν γεμίσει ή μείνει λιγότερο από 1 GB.",

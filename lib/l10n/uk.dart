@@ -1898,10 +1898,11 @@ const Map<String, String> kUk = {
   "Failed": "Помилка",
   "Live channel": "Канал в ефірі",
   "Start early: {min} min": "Почати раніше: {min} хв",
-  "Before the game's scheduled start": "До запланованого початку гри",
+  "Before a show's or game's scheduled start":
+      "До запланованого початку передачі або гри",
   "Keep recording: {min} min": "Продовжувати запис: {min} хв",
-  "After the scheduled end, for overtime and delays":
-      "Після запланованого кінця, на випадок овертайму та затримок",
+  "After a show's or game's scheduled end, for overtime and late programmes. Ends sooner when another recording needs the connection.":
+      "Після запланованого кінця передачі або гри, на овертайми та затримки. Закінчується раніше, якщо з'єднання потрібне іншому запису.",
   "Space for recordings: {gb} GB": "Місце для записів: {gb} ГБ",
   "{used} used. Recording stops when this is full or the storage has less than 1 GB left.":
       "Використано {used}. Запис зупиняється, коли місце заповнено або в сховищі залишилося менше 1 ГБ.",

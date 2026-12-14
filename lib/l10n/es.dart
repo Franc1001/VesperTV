@@ -1988,10 +1988,11 @@ const Map<String, String> kEs = {
   "Failed": "Fallida",
   "Live channel": "Canal en directo",
   "Start early: {min} min": "Empezar antes: {min} min",
-  "Before the game's scheduled start": "Antes del inicio previsto del partido",
+  "Before a show's or game's scheduled start":
+      "Antes del inicio previsto de un programa o partido",
   "Keep recording: {min} min": "Seguir grabando: {min} min",
-  "After the scheduled end, for overtime and delays":
-      "Tras el final previsto, por prórrogas y retrasos",
+  "After a show's or game's scheduled end, for overtime and late programmes. Ends sooner when another recording needs the connection.":
+      "Después del final previsto de un programa o partido, para prórrogas y retrasos. Termina antes si otra grabación necesita la conexión.",
   "Space for recordings: {gb} GB": "Espacio para grabaciones: {gb} GB",
   "{used} used. Recording stops when this is full or the storage has less than 1 GB left.":
       "{used} usados. La grabación se detiene cuando se llena o quedan menos de 1 GB libres.",
