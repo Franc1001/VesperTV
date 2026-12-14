@@ -745,6 +745,11 @@ class AppConstants {
   /// 2026-12-10). This device only: never transferred, synced or backed up.
   static const String keyTvKeyboard = 'vesper_tv_keyboard';
 
+  /// The offer of VesperTV's keyboard ([TvTextFieldGate]) was answered
+  /// (Use, Keep, Back or no answer), or a keyboard was picked by hand in
+  /// Settings: never offered again on this device. Device-only.
+  static const String keyTvKeyboardAsked = 'vesper_tv_keyboard_asked';
+
   /// The first-setup walkthrough's progress (step, Back history, answers):
   /// a restart resumes there. Device-only, cleared when it ends.
   static const String keyWalkthrough = 'vesper_walkthrough';

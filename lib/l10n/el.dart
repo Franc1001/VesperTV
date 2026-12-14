@@ -6157,6 +6157,14 @@ const Map<String, String> kEl = {
       "Αυτή η συσκευή δεν έχει σελίδα για να επιτρέψει την εμφάνιση πάνω από άλλες εφαρμογές, οπότε το PiP δεν μπορεί να λειτουργήσει.",
   "VesperTV PiP":
       "VesperTV PiP",
+  "Voice typing didn't work. Try again, or type.":
+      "Η φωνητική πληκτρολόγηση δεν λειτούργησε. Δοκιμάστε ξανά ή πληκτρολογήστε.",
+  "VesperTV's keyboard types with the remote: letters, numbers and symbols, and its microphone key types what you say. You can change it in Settings > Advanced > Device fixes.":
+      "Το πληκτρολόγιο του VesperTV γράφει με το τηλεχειριστήριο: γράμματα, αριθμούς και σύμβολα, και το πλήκτρο μικροφώνου του γράφει ό,τι λέτε. Μπορείτε να το αλλάξετε στις Ρυθμίσεις > Για προχωρημένους > Διορθώσεις συσκευής.",
+  "Letters, numbers, symbols, and a microphone key where the box can type by voice":
+      "Γράμματα, αριθμοί, σύμβολα και πλήκτρο μικροφώνου, αν η συσκευή υποστηρίζει φωνητική πληκτρολόγηση",
+  "Letters, numbers and symbols. Fire TV gives apps no voice typing: for the remote's microphone, keep the TV keyboard":
+      "Γράμματα, αριθμοί και σύμβολα. Το Fire TV δεν δίνει φωνητική πληκτρολόγηση στις εφαρμογές: για το μικρόφωνο του τηλεχειριστηρίου, κρατήστε το πληκτρολόγιο της τηλεόρασης",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

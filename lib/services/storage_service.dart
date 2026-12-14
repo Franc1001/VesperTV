@@ -919,6 +919,13 @@ class StorageService {
   Future<void> setTvKeyboard(bool value) =>
       _prefs.setBool(AppConstants.keyTvKeyboard, value);
 
+  /// See [AppConstants.keyTvKeyboardAsked].
+  bool getTvKeyboardAsked() =>
+      _prefs.getBool(AppConstants.keyTvKeyboardAsked) ?? false;
+
+  Future<void> setTvKeyboardAsked() =>
+      _prefs.setBool(AppConstants.keyTvKeyboardAsked, true);
+
   /// The first-setup walkthrough's progress, JSON ([AppConstants
   /// .keyWalkthrough]); null removes it.
   String? getWalkthroughProgress() =>
@@ -3322,6 +3329,7 @@ class StorageService {
     AppConstants.keySavedLiveGen,
     // Which keyboard takes this box's remote: this device's own.
     AppConstants.keyTvKeyboard,
+    AppConstants.keyTvKeyboardAsked,
     // Where this device is in the first-setup walkthrough.
     AppConstants.keyWalkthrough,
   ];

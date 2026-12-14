@@ -6204,6 +6204,14 @@ const Map<String, String> kFr = {
       "Ce boîtier n'a pas de page pour autoriser l'affichage par-dessus d'autres applis, donc le PiP ne peut pas y fonctionner.",
   "VesperTV PiP":
       "VesperTV PiP",
+  "Voice typing didn't work. Try again, or type.":
+      "La saisie vocale n'a pas fonctionné. Réessayez, ou tapez.",
+  "VesperTV's keyboard types with the remote: letters, numbers and symbols, and its microphone key types what you say. You can change it in Settings > Advanced > Device fixes.":
+      "Le clavier de VesperTV s'utilise avec la télécommande : lettres, chiffres et symboles, et sa touche micro tape ce que vous dites. Vous pouvez le changer dans Paramètres > Avancé > Correctifs d'appareil.",
+  "Letters, numbers, symbols, and a microphone key where the box can type by voice":
+      "Lettres, chiffres, symboles, et une touche micro si l'appareil permet la saisie vocale",
+  "Letters, numbers and symbols. Fire TV gives apps no voice typing: for the remote's microphone, keep the TV keyboard":
+      "Lettres, chiffres et symboles. Fire TV n'offre pas la saisie vocale aux applications : pour le micro de la télécommande, gardez le clavier de la télé",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

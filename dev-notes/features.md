@@ -1933,7 +1933,20 @@ issue, flutter#154924). Not reproducible on the Android TV emulator. Owner-appro
   the first one was 960 wide and the owner's Homatics 1260 said "takes up the whole screen"), keys 31 high, letters 16; its own line shows the field's text + cursor (dots for a password), so what it covers
   doesn't matter. Letters page: digits, qwerty, Backspace, Shift (once / caps lock / off), `. @`, bottom row ?123 / .com /
   http:// / https:// / space / ← / → / Done (labelled Next / Search / Go / Send / Done from the field's action). Symbols page:
-  `@ . - _ / : ? = & %`, `# ! + * $ , ; ( )`, `~ ' " [ ] { } < > |`. Latin only, no voice.
+  `@ . - _ / : ? = & %`, `# ! + * $ , ; ( )`, `~ ' " [ ] { } < > |`. Latin only.
+- **Voice typing (2026-12-14, a Fire Stick user via Evilmaggot: the remote's voice button searched Amazon):** where
+  `VoiceInput.available` (Android's speech recognizer: Google TV / Android TV with Google's app) the bottom row gets a
+  microphone key before space (`_Kind.voice`, `_letterRowsVoice` / `_symbolRowsVoice`; not for a password). OK on it =
+  `VoiceInput.listen` (the same bridge as Vesper AI, `VoiceBridge.kt`; RECORD_AUDIO asked the first time), the key turns
+  red, "Listening..." in the hint line, partial words greyed in the typed line at the cursor; the final words are typed at
+  the cursor (a space first after a word); OK on it again = stop (the words come), Back closes the keyboard and cancels.
+  Errors in the hint line with Vesper AI's own strings. **Fire TV: not possible** (Amazon's docs: Fire TV doesn't support
+  Android's speech recognizer; the remote's microphone is Alexa's, apps never get it): no key; the setting's subtitle says
+  to keep the TV keyboard for the remote's microphone (Amazon's keyboard types what's said). Apple TV: no recognizer on
+  tvOS. The offer names the microphone key where the box can listen. Send log `TextGate: VesperTV keyboard listening`,
+  `TextGate: voice typing: <code>`. Tests: vesper_keyboard_test "voice typing" (8, mocked `vespertv/voice` channels). Not
+  run against a real recognizer / remote microphone (does the remote's microphone open for an app's recognizer on Google
+  TV? Vesper AI's listening says yes).
 - **Skippy on the Homatics (1260):** the panel is drawn by Flutter in the page's frames (Gboard is its own window), so a
   page rebuilding on every letter froze it: presses queued and the highlight jumped. Settings search rebuilt every
   category's rows + all results per change, cursor-only included (1.36 s for the first letter on the box). Now
@@ -1946,7 +1959,13 @@ issue, flutter#154924). Not reproducible on the Android TV emulator. Owner-appro
 - **The offer** (`TvTextFieldGate._noteStuckKey`): setting off, typing with the TV keyboard, an arrow or OK reaching the
   field while the keyboard is up (an inset says so; else `keyboardShown`, null = nothing) twice within 10 s in one typing
   session = "The TV's keyboard isn't taking the remote." [Use VesperTV's keyboard] [Keep the TV keyboard]. Use = the setting
-  on + ours opens on that field; Keep or Back = not offered again this run. Never on Fire OS / Apple TV. Send log:
+  on + ours opens on that field. Never on Fire OS / Apple TV. **Since 2026-12-14 (Evilmaggot, onn 4K Pro: it opened during a
+  stuck Left with Gboard still up, remote dead, box unplugged; bugs-and-fixes):** only separate presses count (no repeats,
+  nothing within `burstGap` 300 ms of the same key's release, nothing in `openingGrace` 1.5 s after OK); the offer waits
+  `offerQuiet` 800 ms without a key and is dropped when one repeats; it ends typing, waits a frame, hides the keyboard again
+  until it's gone (no inset, `keyboardShown` not true; else no offer); swallows every key still down; Back closes it, it
+  closes itself after `offerTimeout` 30 s; any answer but Use and any keyboard picked in Settings is kept on the device
+  (`vesper_tv_keyboard_asked`, `AppPreferences.tvKeyboardAsked`, device-only). Send log:
   `TextGate: TV keyboard not taking the remote (N keys reached the app while it was up)`, `TextGate: offered VesperTV's
   keyboard: used|kept`, `TextGate: VesperTV keyboard opened` / `closed: Back`.
 - Tests: test/vesper_keyboard_test.dart (keys, formatters, password, holds, Back key / held Back / popRoute / root page,

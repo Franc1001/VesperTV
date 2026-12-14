@@ -3018,8 +3018,18 @@ class SettingsCatalog {
                     SettingsOption('tv', tr('TV keyboard'),
                         subtitle: tr('Default')),
                     SettingsOption('vesper', tr("VesperTV's keyboard"),
-                        subtitle: tr(
-                            'Letters, numbers and symbols; no voice typing')),
+                        // Fire TV gives apps no speech recognizer (its
+                        // remote's microphone is Alexa's): no microphone key.
+                        subtitle: isAppleTv
+                            ? tr(
+                                'Letters, numbers and symbols; no voice typing')
+                            : DeviceDefaults.fingerprint.manufacturer
+                                        .toLowerCase() ==
+                                    'amazon'
+                                ? tr(
+                                    "Letters, numbers and symbols. Fire TV gives apps no voice typing: for the remote's microphone, keep the TV keyboard")
+                                : tr(
+                                    'Letters, numbers, symbols, and a microphone key where the box can type by voice')),
                   ],
                   selected: prefs.tvKeyboard ? 'vesper' : 'tv',
                   onPick: (v) {
