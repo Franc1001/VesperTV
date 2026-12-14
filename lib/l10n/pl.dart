@@ -1900,10 +1900,11 @@ const Map<String, String> kPl = {
   "Failed": "Nie powiodło się",
   "Live channel": "Kanał na żywo",
   "Start early: {min} min": "Start wcześniej: {min} min",
-  "Before the game's scheduled start": "Przed planowanym początkiem meczu",
+  "Before a show's or game's scheduled start":
+      "Przed planowanym początkiem programu lub meczu",
   "Keep recording: {min} min": "Nagrywaj dalej: {min} min",
-  "After the scheduled end, for overtime and delays":
-      "Po planowanym końcu, na dogrywkę i opóźnienia",
+  "After a show's or game's scheduled end, for overtime and late programmes. Ends sooner when another recording needs the connection.":
+      "Po planowanym końcu programu lub meczu, na dogrywki i opóźnienia. Kończy się wcześniej, gdy inne nagranie potrzebuje połączenia.",
   "Space for recordings: {gb} GB": "Miejsce na nagrania: {gb} GB",
   "{used} used. Recording stops when this is full or the storage has less than 1 GB left.":
       "Użyto {used}. Nagrywanie zatrzymuje się, gdy limit zostanie wypełniony lub w pamięci zostanie mniej niż 1 GB.",

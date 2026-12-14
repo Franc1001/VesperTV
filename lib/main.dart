@@ -1474,7 +1474,18 @@ class _NoxIptvAppState extends State<NoxIptvApp>
         PlaybackService.confirmOpen = _confirmOpen;
         _playbackService.addListener(_reportPlayback);
         PlaybackService.openUrlFor = _recordingTapUrl;
-        RecordingService.instance.prepareProgramme = _prepareProgrammeRecording;
+        RecordingService.instance
+          ..prepareProgramme = _prepareProgrammeRecording
+          // How many recordings' extra minutes fit beside each other.
+          ..connectionsOf = (id) {
+            final p =
+                _playlistManager.profiles.where((p) => p.id == id).firstOrNull;
+            return p == null
+                ? null
+                : p.unlimitedConnections
+                    ? 99
+                    : p.maxConnections ?? 1;
+          };
       }
       _parentalPin = ParentalPin(_storage);
       _archiveService = ArchiveService(_storage)

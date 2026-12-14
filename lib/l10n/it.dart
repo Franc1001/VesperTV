@@ -1995,11 +1995,11 @@ const Map<String, String> kIt = {
   "Failed": "Non riuscita",
   "Live channel": "Canale in diretta",
   "Start early: {min} min": "Inizia prima: {min} min",
-  "Before the game's scheduled start":
-      "Prima dell'inizio previsto della partita",
+  "Before a show's or game's scheduled start":
+      "Prima dell'inizio previsto di un programma o di una partita",
   "Keep recording: {min} min": "Continua a registrare: {min} min",
-  "After the scheduled end, for overtime and delays":
-      "Dopo la fine prevista, per supplementari e ritardi",
+  "After a show's or game's scheduled end, for overtime and late programmes. Ends sooner when another recording needs the connection.":
+      "Dopo la fine prevista di un programma o di una partita, per supplementari e ritardi. Finisce prima se un'altra registrazione ha bisogno della connessione.",
   "Space for recordings: {gb} GB": "Spazio per le registrazioni: {gb} GB",
   "{used} used. Recording stops when this is full or the storage has less than 1 GB left.":
       "{used} usati. La registrazione si ferma quando lo spazio è pieno o resta meno di 1 GB.",

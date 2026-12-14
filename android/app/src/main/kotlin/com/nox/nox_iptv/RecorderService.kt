@@ -121,6 +121,14 @@ class RecorderService : Service() {
             return
         }
         val path = item.getString("path")
+        val account = item.optString("account", "")
+        // One whose time is up on this account lets go of its connection now: a
+        // stalled read would notice its end only later, and this one be refused.
+        if (account.isNotEmpty()) {
+            for (r in active.values) {
+                if (r.account == account && r.endAt in 1..System.currentTimeMillis()) r.stop("done")
+            }
+        }
         val rec = Recording(
             context = applicationContext,
             id = id,
@@ -128,7 +136,7 @@ class RecorderService : Service() {
             path = path,
             statusPath = item.optString("statusPath", "$path.status"),
             fallbackPath = item.optString("fallbackPath", "").ifEmpty { null },
-            account = item.optString("account", ""),
+            account = account,
             endAt = endAt,
             title = item.optString("title", "Recording"),
             minFreeBytes = item.optLong("minFreeBytes", 1L shl 30),
@@ -274,7 +282,7 @@ class Recording(
     private val statusPath: String,
     private val fallbackPath: String?,
     val account: String,
-    val endAt: Long,
+    endAt: Long,
     val title: String,
     private val minFreeBytes: Long,
     private val maxBytes: Long,
@@ -296,7 +304,19 @@ class Recording(
     private var lastStatusAt = 0L
     private var error = ""
 
+    /** When it ends; Dart moves it while it runs ([moveEnd]). */
+    @Volatile var endAt = endAt
+        private set
+
     val thread = Thread({ run() }, "rec-$id")
+
+    /** Its extra minutes changed (the setting, or another recording needs the connection). */
+    fun moveEnd(to: Long) {
+        if (to <= 0) return
+        endAt = to
+        Log.i(RecorderService.TAG, "$id: ends in ${(to - System.currentTimeMillis()) / 1000} s")
+        if (to <= System.currentTimeMillis()) stop("done")
+    }
 
     fun stop(reason: String) {
         if (stopReason == null) stopReason = reason
