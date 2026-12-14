@@ -8,6 +8,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../models/channel.dart';
 import '../models/xtream_series.dart';
 import 'catalog_database.dart';
+import 'extra_root_certs.dart';
 import 'm3u_parser.dart';
 import 'playlist_dns.dart';
 
@@ -54,6 +55,7 @@ class M3uImport {
       mark: DateTime.now().microsecondsSinceEpoch,
       keepAtLeast: keepAtLeast,
       verifyReply: verifyReply,
+      extraRoots: ExtraRootCerts.needed,
     );
     final progress = ReceivePort();
     progress.listen((bytes) => onProgress?.call(bytes as int));
@@ -105,6 +107,7 @@ class M3uImport {
 
   static Future<M3uImported> _import(_Job job, SendPort progress) async {
     PlaylistDns.installRoute(job.route);
+    ExtraRootCerts.installInIsolate(job.extraRoots);
     final token = job.token;
     if (token != null) {
       BackgroundIsolateBinaryMessenger.ensureInitialized(token);
@@ -389,12 +392,16 @@ class _Job {
     this.userAgent,
     this.keepAtLeast,
     this.verifyReply = true,
+    this.extraRoots = false,
   });
 
   final String url;
 
   /// See [M3uParser.fetchAndParse].
   final bool verifyReply;
+
+  /// [ExtraRootCerts.needed]: the default TLS context is per isolate too.
+  final bool extraRoots;
 
   /// Fewer entries than this = a cut download ([M3uBadReplyError]).
   final int? keepAtLeast;

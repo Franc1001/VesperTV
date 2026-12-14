@@ -8,6 +8,7 @@ import '../models/catchup.dart';
 import '../models/channel.dart';
 import '../models/stream_drm.dart';
 import '../l10n/l10n.dart';
+import 'extra_root_certs.dart';
 import 'playlist_dns.dart';
 
 /// Parses M3U / M3U8 playlists into [Channel] objects.
@@ -328,7 +329,8 @@ class M3uParser {
     progress.listen((bytes) => onProgress?.call(bytes as int));
     try {
       return await _runInIsolate(url, playlistId, saveTo, progress.sendPort,
-          favorites, epgOverrides, route, userAgent, verifyReply);
+          favorites, epgOverrides, route, userAgent, verifyReply,
+          ExtraRootCerts.needed);
     } catch (e) {
       throw friendlyError(e);
     } finally {
@@ -374,10 +376,13 @@ class M3uParser {
           Map<String, String> epgOverrides,
           PlaylistNetRoute? route,
           String? userAgent,
-          bool verifyReply) =>
+          bool verifyReply,
+          bool roots) =>
       Isolate.run(() async {
-        // HttpOverrides.global is per isolate: the playlist's routing here.
+        // HttpOverrides.global and the default TLS context are per isolate:
+        // the playlist's routing and the extra roots here.
         PlaylistDns.installRoute(route);
+        ExtraRootCerts.installInIsolate(roots);
         var guides = const <String>[];
         ({String? path})? playerApi;
         final channels = Channel.withUniqueIds(await fetchAndParse(url,
