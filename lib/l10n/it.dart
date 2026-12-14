@@ -6147,6 +6147,8 @@ const Map<String, String> kIt = {
   "Same episode":
       "Stesso episodio",
   // Movies / TV Shows: their own search (2026-12-12).
+  'Show results in a grid': 'Mostra i risultati in griglia',
+  'Show results in rows': 'Mostra i risultati in righe',
   "Search Movies":
       "Cerca film",
   "Search TV Shows":

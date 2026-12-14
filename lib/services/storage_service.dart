@@ -1593,6 +1593,15 @@ class StorageService {
     return _prefs.setString(_vk(AppConstants.keySearchSorts), jsonEncode(map));
   }
 
+  /// Movies' ([movies]) or TV Shows' own search: its results as a grid
+  /// instead of rows.
+  bool getTabSearchGrid({required bool movies}) =>
+      _prefs.getBool(_tabSearchGridKey(movies)) ?? false;
+  Future<void> setTabSearchGrid(bool value, {required bool movies}) =>
+      _prefs.setBool(_tabSearchGridKey(movies), value);
+  String _tabSearchGridKey(bool movies) =>
+      _vk('${AppConstants.keyTabSearchGrid}_${movies ? 'movies' : 'shows'}');
+
   /// Media Hub's What's New slideshow (`HubSpotlight` at the top of Movies /
   /// TV Shows): per viewer, on by default.
   bool getHubWhatsNew() =>

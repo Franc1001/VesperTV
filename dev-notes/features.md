@@ -2187,3 +2187,16 @@ shortcut to the global search".
   labels' text), the remote moves above and the row alignment (Normal / Large / Compact) with the pill and the left column, the field in place (no page), typing shows this tab's titles
   only, Down / Up, Back ends it onto the magnifier, TV Shows' own titles and the no-match line, a group picked ends it, a
   result's page returns to the results, not on the TV tab. Not run on a box.
+
+**Results in a grid** (2026-12-13, `claude/tab-search-grid`; owner: "Holding OK on the result show also show : show results
+in grid layout"). Hold OK / long press on a result > **Show results in a grid** / **Show results in rows**
+(`showTitleHoldMenu(searchGrid:)`, `TitleHoldAction.searchLayout`, only from the section's search). Per viewer, Movies and
+TV Shows apart: `StorageService.getTabSearchGrid(movies:)`, `vesper_tab_search_grid_movies` / `_shows`.
+- `_buildTabResultsGrid`: a lazy list of fixed-height lines, the rows' own cards (`_tabResultCard`: poster look, wide cards),
+  as many columns as fit; a phone shrinks them a little when that fits one more. No banner over it (one line was all that
+  fitted under it at 960 x 540), so a phone's tap opens a title at once there.
+- Keys are all explicit (`_onTabGridKey`): Up from the top line = the field, Left from the first column = the groups (a held
+  Left stops), Right from a line's end = the next line, CH+ / CH- = a screenful.
+- The cards share their focus nodes between both layouts (`_tabResultNode`): with another node for a row's first card, the
+  switch dropped the remote on the search field.
+- test/tab_search_test.dart, group "results in a grid". Not on a device yet.

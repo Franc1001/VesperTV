@@ -6111,6 +6111,8 @@ const Map<String, String> kEl = {
   "Same episode":
       "Ίδιο επεισόδιο",
   // Movies / TV Shows: their own search (2026-12-12).
+  'Show results in a grid': 'Εμφάνιση αποτελεσμάτων σε πλέγμα',
+  'Show results in rows': 'Εμφάνιση αποτελεσμάτων σε σειρές',
   "Search Movies":
       "Αναζήτηση ταινιών",
   "Search TV Shows":

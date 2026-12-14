@@ -4093,8 +4093,17 @@ class _TvHomeScreenState extends State<TvHomeScreen>
   /// Jumps the row under [rowKey] back to its first card (its sideways
   /// list). False when that row isn't built, or is already at its start.
   bool _rowBackToStart(GlobalKey rowKey) {
+    final position = _rowStrip(rowKey);
+    if (position == null) return false;
+    if (position.pixels <= position.minScrollExtent) return false;
+    position.jumpTo(position.minScrollExtent);
+    return true;
+  }
+
+  /// The sideways list of the row under [rowKey]; null = not built.
+  ScrollPosition? _rowStrip(GlobalKey rowKey) {
     final row = rowKey.currentContext;
-    if (row == null || !row.mounted) return false;
+    if (row == null || !row.mounted) return null;
     ScrollableState? strip;
     void find(Element e) {
       if (strip != null) return;
@@ -4109,10 +4118,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
 
     (row as Element).visitChildren(find);
     final position = strip?.position;
-    if (position == null || !position.hasPixels) return false;
-    if (position.pixels <= position.minScrollExtent) return false;
-    position.jumpTo(position.minScrollExtent);
-    return true;
+    return position != null && position.hasPixels ? position : null;
   }
 
   /// A Sports Mode destination returns to its home at the navigation edge.
@@ -4534,6 +4540,10 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     _tabSearchFieldNode.dispose();
     _tabSearchText.dispose();
     _tabSearchWait.cancel();
+    for (final node in _tabResultNodes.values) {
+      node.dispose();
+    }
+    _tabGridScroll.dispose();
     _playlistsRowFocusNode.dispose();
     _groupsScroll.dispose();
     _guideFocus.dispose();
@@ -4740,7 +4750,9 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     final card = _openedCard;
     _openedCard = null;
     void toRow() {
-      if (openedFrom != null) {
+      if (_tabGridShown) {
+        _focusTabResult(_tabGridAt);
+      } else if (openedFrom != null) {
         _scrollToBrowseGroup(openedFrom.playlistId, openedFrom.title);
       } else {
         _col0Scope.requestFocus();
@@ -6550,6 +6562,13 @@ class _TvHomeScreenState extends State<TvHomeScreen>
   /// The first result, its row brought back to its start when the viewer
   /// had walked along it. False = not built (yet).
   bool _focusFirstTabResult() {
+    if (_tabGridShown) {
+      _showTabGridLine(0);
+      final first = _tabResultNode(0);
+      if (!_focusNodeBuilt(first)) return false;
+      first.requestFocus();
+      return true;
+    }
     final title = _tabResultsRowTitle(0);
     final first = _firstPosterFocusNodeForGroup('', title);
     // Also when the card is built: past the edge it would have the remote
@@ -6607,6 +6626,9 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       return;
     }
     debugPrint('TabSearch: $tab "${q.length} letters" ${found.length} found');
+    // A grid scrolled along the last words' titles starts at the top again.
+    if (_tabGridScroll.hasClients) _tabGridScroll.jumpTo(0);
+    _tabGridAt = 0;
     setState(() => _tabResults = found);
     _landOnTabResults();
   }
@@ -6942,6 +6964,336 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     );
   }
 
+  // --- Results in a grid (hold OK > Show results in a grid) ---------------
+  //
+  // Owner, 2026-12-13: "when I use the movie or series floating search.
+  // Holding OK on the result show also show : show results in grid layout".
+
+  /// Remembered per viewer, one choice for Movies, one for TV Shows.
+  bool get _tabGrid =>
+      context.read<StorageService>().getTabSearchGrid(movies: _tab == 'Movies');
+
+  /// The grid is what the section shows now.
+  bool get _tabGridShown =>
+      _tabSearchOpen &&
+      _tabSearchHere &&
+      _tabQuery.isNotEmpty &&
+      (_tabResults?.isNotEmpty ?? false) &&
+      _tabGrid;
+
+  final _tabGridScroll = ScrollController();
+
+  /// The results' cards by place in [_tabResults]; each row's first has its
+  /// row's own. The same node in both layouts: the remote never leaves the
+  /// title when they switch (a lost focus goes to the search field).
+  final Map<int, FocusNode> _tabResultNodes = {};
+  FocusNode _tabResultNode(int i) => i % _tabResultsPerRow == 0
+      ? _firstPosterFocusNodeForGroup(
+          '', _tabResultsRowTitle(i ~/ _tabResultsPerRow))
+      : _tabResultNodes[i] ??= FocusNode(debugLabel: 'tv-tab-result-$i');
+
+  /// The grid's columns (set each build) and the card last used in it.
+  int _tabGridColumns = 1;
+
+  /// Its cards' size against the rows' (a phone: a little smaller when that
+  /// fits one more column; set each build).
+  double _tabGridScale = 1;
+  int _tabGridAt = 0;
+
+  double get _tabGridLineHeight =>
+      _browseCardHeight * _tabGridScale +
+      2 * _posterFocusPad +
+      PosterCard.extraGap.clamp(0, 30);
+
+  /// Scrolls line [line] wholly into view, no further (a jump: an unbuilt
+  /// line is there the next frame).
+  void _showTabGridLine(int line) {
+    if (!_tabGridScroll.hasClients) return;
+    final position = _tabGridScroll.position;
+    if (!position.hasViewportDimension) return;
+    final top = line * _tabGridLineHeight;
+    final bottom = top + _tabGridLineHeight;
+    final to = top < position.pixels || _tabGridLineHeight > position.viewportDimension
+        ? top
+        : bottom > position.pixels + position.viewportDimension
+            ? bottom - position.viewportDimension
+            : position.pixels;
+    if (to != position.pixels) {
+      _tabGridScroll.jumpTo(to);
+    }
+  }
+
+  /// The remote on result [i], in the layout shown now.
+  void _focusTabResult(int i) {
+    final count = _tabResults?.length ?? 0;
+    if (count == 0) return;
+    final at = i.clamp(0, count - 1);
+    if (_tabGridShown) {
+      _showTabGridLine(at ~/ _tabGridColumns);
+      final node = _tabResultNode(at);
+      if (_focusNodeBuilt(node)) {
+        ++_browseFocusRequest;
+        node.requestFocus();
+        return;
+      }
+      _focusBrowseWhenBuilt(node, fallbackToGroups: false, beforeTry: () {
+        _showTabGridLine(at ~/ _tabGridColumns);
+        return true;
+      });
+      return;
+    }
+    final row = at ~/ _tabResultsPerRow, column = at % _tabResultsPerRow;
+    final rowTitle = _tabResultsRowTitle(row);
+    bool show() {
+      if (_browseScrollController.hasClients) {
+        _browseScrollController.jumpTo((row * _categoryRowHeight)
+            .clamp(0, _browseScrollController.position.maxScrollExtent));
+      }
+      final strip = _rowStrip(_keyForGroup('', rowTitle));
+      if (strip == null) return false;
+      strip.jumpTo((column * (_browsePosterWidth + PosterCard.gap))
+          .clamp(strip.minScrollExtent, strip.maxScrollExtent));
+      return true;
+    }
+
+    show();
+    _focusBrowseWhenBuilt(_tabResultNode(at),
+        fallbackToGroups: false, beforeTry: show);
+  }
+
+  /// Hold OK on result [i] > Show results in a grid / in rows: the remote
+  /// stays on that title.
+  void _switchTabResults(int i) {
+    final movies = _tab == 'Movies';
+    final grid = !_tabGrid;
+    debugPrint('TabSearch: results in ${grid ? 'a grid' : 'rows'}');
+    unawaited(context
+        .read<StorageService>()
+        .setTabSearchGrid(grid, movies: movies));
+    setState(() => _tabGridAt = i);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focusTabResult(i);
+    });
+  }
+
+  /// The grid's remote, explicit (CLAUDE.md §10). Up from the top line =
+  /// the search field, Left from the first column = the groups (a held Left
+  /// stops there), Right from a line's end = the next line, as in Expand
+  /// catalog. CH+ / CH- (page keys, rewind / fast forward) = a screenful.
+  KeyEventResult _onTabGridKey(KeyEvent event, int i, int count) {
+    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    final columns = _tabGridColumns;
+    final key = event.logicalKey;
+    void go(int to) => _focusTabResult(to);
+    if (key == LogicalKeyboardKey.arrowUp) {
+      if (i >= columns) {
+        go(i - columns);
+      } else if (event is KeyDownEvent &&
+          _focusNodeBuilt(_tabSearchFieldNode)) {
+        _tabSearchFieldNode.requestFocus();
+      }
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowDown) {
+      // A shorter last line: its last title.
+      if (i ~/ columns < (count - 1) ~/ columns) {
+        go(math.min(i + columns, count - 1));
+      }
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowRight) {
+      if (i + 1 < count) go(i + 1);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowLeft) {
+      if (i % columns != 0) {
+        go(i - 1);
+      } else if (event is KeyDownEvent) {
+        _moveColumnFocus(-1, 2);
+      }
+      return KeyEventResult.handled;
+    }
+    final down = key == LogicalKeyboardKey.channelDown ||
+        key == LogicalKeyboardKey.pageDown ||
+        key == LogicalKeyboardKey.mediaFastForward;
+    final up = key == LogicalKeyboardKey.channelUp ||
+        key == LogicalKeyboardKey.pageUp ||
+        key == LogicalKeyboardKey.mediaRewind;
+    if (!down && !up) return KeyEventResult.ignored;
+    final lines = _tabGridScroll.hasClients
+        ? math.max(
+            1,
+            (_tabGridScroll.position.viewportDimension / _tabGridLineHeight)
+                .floor())
+        : 1;
+    final last = (count - 1) ~/ columns;
+    final line = (i ~/ columns + (down ? lines : -lines)).clamp(0, last);
+    go(math.min(line * columns + i % columns, count - 1));
+    return KeyEventResult.handled;
+  }
+
+  /// As many posters a line as fit, no banner over them: one line of
+  /// titles was all that fitted under it on a 960 x 540 box.
+  Widget _buildTabResultsGrid(PlaylistManager playlist, List<Object> found) {
+    final count = found.length;
+    return LayoutBuilder(builder: (context, box) {
+      const side = 6.0;
+      final width = box.maxWidth - 2 * side;
+      final fit = width / (_browsePosterWidth + PosterCard.gap);
+      // A 390 px wide phone missed its third column by a few pixels.
+      final columns = (fit + (_compact ? 0.2 : 0)).floor().clamp(1, 1000);
+      _tabGridScale = math.min(
+          1, (width / columns - PosterCard.gap) / _browsePosterWidth);
+      // Turned phone, other poster size: the title last used stays in view.
+      if (columns != _tabGridColumns) {
+        _tabGridColumns = columns;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _tabGridShown) _showTabGridLine(_tabGridAt ~/ columns);
+        });
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            height: _categoryRowHeaderHeight,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: SectionLabel(_tabResultsCount(count),
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16)),
+              ),
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              key: const ValueKey('tv-tab-search-grid'),
+              controller: _tabGridScroll,
+              padding: const EdgeInsets.symmetric(horizontal: side),
+              itemExtent: _tabGridLineHeight,
+              itemCount: (count + columns - 1) ~/ columns,
+              itemBuilder: (context, line) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: _posterFocusPad),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var i = line * columns;
+                        i < math.min((line + 1) * columns, count);
+                        i++)
+                      SizedBox(
+                        width: width / columns,
+                        child: Center(
+                          heightFactor: 1,
+                          child: Focus(
+                            canRequestFocus: false,
+                            skipTraversal: true,
+                            onKeyEvent: (_, event) =>
+                                _onTabGridKey(event, i, count),
+                            child: _tabResultCard(playlist, found[i], i,
+                                node: _tabResultNode(i), onFocused: () {
+                              _tabGridAt = i;
+                              if (!_compact) _showTabGridLine(i ~/ columns);
+                            }, grid: true),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    });
+  }
+
+  String _tabResultsCount(int n) => _tab == 'Movies'
+      ? tr('{n} movies', {'n': '$n'})
+      : tr('{n} shows', {'n': '$n'});
+
+  /// Result [i]'s card, in a row or in the [grid] (no banner there: a tap
+  /// on a touch screen opens the title at once, as in Expand catalog).
+  Widget _tabResultCard(PlaylistManager playlist, Object item, int i,
+      {required FocusNode node,
+      required VoidCallback onFocused,
+      required bool grid}) {
+    final movies = _tab == 'Movies';
+    final scale = grid ? _tabGridScale : 1.0;
+    final rowTitle = _tabResultsRowTitle(i ~/ _tabResultsPerRow);
+    if (item is XtreamSeries) {
+      final s = item;
+      return PosterCard(
+        title: s.name,
+        imageUrl: s.coverUrl,
+        rating: s.rating,
+        cardWidth: _browsePosterWidth * scale,
+        cardPosterHeight: _browsePosterHeight * scale,
+        wideStyle: _wideBrowseCards,
+        backdropUrl: s.anyBackdropUrl,
+        artKey: s.id,
+        loadBackdrop: _seriesBackdropLoader(s),
+        tapToPreview: !grid && _touchPreview,
+        focusNode: node,
+        isFavorite: playlist.isSeriesFavorited(s.id),
+        onToggleFavorite: () => _holdSeries(s, searchResult: i),
+        onTap: () => _openSeries(s, groupPlaylistId: '', groupTitle: rowTitle),
+        onFocusGained: () {
+          if (!grid) {
+            _updateBrowseFocus(
+              playlist: playlist,
+              id: s.id,
+              title: s.name,
+              imageUrl: s.coverUrl,
+              backdropUrl: s.anyBackdropUrl,
+              backdropOf: () => s.anyBackdropUrl,
+              fetchDescription: () => playlist.getHeroSeriesDescription(s),
+            );
+          }
+          onFocused();
+        },
+      );
+    }
+    final c = item as Channel;
+    final storage = context.read<StorageService>();
+    return PosterCard(
+      title: c.name,
+      imageUrl: c.logoUrl,
+      rating: c.rating,
+      watched: storage.isFullyWatched(c.id),
+      progressFraction: storage.getWatchedFraction(c.id),
+      cardWidth: _browsePosterWidth * scale,
+      cardPosterHeight: _browsePosterHeight * scale,
+      wideStyle: _wideBrowseCards,
+      backdropUrl: c.anyBackdropUrl,
+      artKey: c.id,
+      loadBackdrop: movies ? _movieBackdropLoader(c) : null,
+      tapToPreview: !grid && _touchPreview,
+      focusNode: node,
+      isFavorite: c.isFavorite,
+      onToggleFavorite: () => _holdMovie(c, searchResult: i),
+      onTap: () => _openMovie(c, groupPlaylistId: '', groupTitle: rowTitle),
+      onFocusGained: () {
+        if (!grid) {
+          _updateBrowseFocus(
+            playlist: playlist,
+            id: c.id,
+            title: c.name,
+            imageUrl: c.logoUrl,
+            backdropUrl: c.anyBackdropUrl,
+            backdropOf: movies ? () => c.anyBackdropUrl : null,
+            fetchDescription: movies
+                ? () => playlist.getHeroVodDescription(c)
+                : () => Future.value(null),
+          );
+        }
+        onFocused();
+      },
+    );
+  }
+
   /// The results in place of the slideshow / rows: the same cards, hold
   /// menus and title pages as the tab's rows, [_tabResultsPerRow] a row,
   /// the count over the first.
@@ -6959,7 +7311,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
               ? tr('No movies match this search.')
               : tr('No shows match this search.'));
     }
-    final storage = context.read<StorageService>();
+    if (_tabGrid) return _buildTabResultsGrid(playlist, found);
     final rows = <Widget>[];
     for (var i = 0; i * _tabResultsPerRow < found.length; i++) {
       final chunk = found
@@ -6978,84 +7330,13 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       rows.add(KeyedSubtree(
         key: rowKey,
         child: _CategoryRow<Object>(
-          title: i > 0
-              ? ''
-              : movies
-                  ? tr('{n} movies', {'n': '${found.length}'})
-                  : tr('{n} shows', {'n': '${found.length}'}),
+          title: i > 0 ? '' : _tabResultsCount(found.length),
           items: chunk,
-          itemBuilder: (item, index) {
-            final node = index == 0
-                ? _firstPosterFocusNodeForGroup('', rowTitle)
-                : null;
-            if (item is XtreamSeries) {
-              final s = item;
-              return PosterCard(
-                title: s.name,
-                imageUrl: s.coverUrl,
-                rating: s.rating,
-                cardWidth: _browsePosterWidth,
-                cardPosterHeight: _browsePosterHeight,
-                wideStyle: _wideBrowseCards,
-                backdropUrl: s.anyBackdropUrl,
-                artKey: s.id,
-                loadBackdrop: _seriesBackdropLoader(s),
-                tapToPreview: _touchPreview,
-                focusNode: node,
-                isFavorite: playlist.isSeriesFavorited(s.id),
-                onToggleFavorite: () => _holdSeries(s),
-                onTap: () =>
-                    _openSeries(s, groupPlaylistId: '', groupTitle: rowTitle),
-                onFocusGained: () {
-                  _updateBrowseFocus(
-                    playlist: playlist,
-                    id: s.id,
-                    title: s.name,
-                    imageUrl: s.coverUrl,
-                    backdropUrl: s.anyBackdropUrl,
-                    backdropOf: () => s.anyBackdropUrl,
-                    fetchDescription: () =>
-                        playlist.getHeroSeriesDescription(s),
-                  );
-                  focused();
-                },
-              );
-            }
-            final c = item as Channel;
-            return PosterCard(
-              title: c.name,
-              imageUrl: c.logoUrl,
-              rating: c.rating,
-              watched: storage.isFullyWatched(c.id),
-              progressFraction: storage.getWatchedFraction(c.id),
-              cardWidth: _browsePosterWidth,
-              cardPosterHeight: _browsePosterHeight,
-              wideStyle: _wideBrowseCards,
-              backdropUrl: c.anyBackdropUrl,
-              artKey: c.id,
-              loadBackdrop: movies ? _movieBackdropLoader(c) : null,
-              tapToPreview: _touchPreview,
-              focusNode: node,
-              isFavorite: c.isFavorite,
-              onToggleFavorite: () => _holdMovie(c),
-              onTap: () =>
-                  _openMovie(c, groupPlaylistId: '', groupTitle: rowTitle),
-              onFocusGained: () {
-                _updateBrowseFocus(
-                  playlist: playlist,
-                  id: c.id,
-                  title: c.name,
-                  imageUrl: c.logoUrl,
-                  backdropUrl: c.anyBackdropUrl,
-                  backdropOf: movies ? () => c.anyBackdropUrl : null,
-                  fetchDescription: movies
-                      ? () => playlist.getHeroVodDescription(c)
-                      : () => Future.value(null),
-                );
-                focused();
-              },
-            );
-          },
+          itemBuilder: (item, index) => _tabResultCard(
+              playlist, item, rowIndex * _tabResultsPerRow + index,
+              node: _tabResultNode(rowIndex * _tabResultsPerRow + index),
+              onFocused: focused,
+              grid: false),
         ),
       ));
     }
@@ -10999,12 +11280,14 @@ class _TvHomeScreenState extends State<TvHomeScreen>
   }
 
   /// Hold OK on a movie poster: favourite, or mark watched / unwatched.
+  /// [searchResult]: its place in the section's search ([_tabResults]).
   Future<void> _holdMovie(Channel movie,
-      {bool details = false, bool inHistory = false}) async {
+      {bool details = false, bool inHistory = false, int? searchResult}) async {
     final watched = context.read<StorageService>().isFullyWatched(movie.id);
     final action = await showTitleHoldMenu(context,
         details: details,
         removeFromHistory: inHistory,
+        searchGrid: searchResult == null ? null : _tabGrid,
         title: movie.name,
         isFavorite: movie.isFavorite,
         watched: watched,
@@ -11012,6 +11295,10 @@ class _TvHomeScreenState extends State<TvHomeScreen>
         playOnTv:
             PlayOnTvItems.channel(context.read<PlaylistManager>(), movie));
     if (!mounted || action == null) return;
+    if (action == TitleHoldAction.searchLayout) {
+      _switchTabResults(searchResult!);
+      return;
+    }
     if (action == TitleHoldAction.removeFromHistory) {
       await _removeFromWatchHistory(movie);
       return;
@@ -11038,7 +11325,10 @@ class _TvHomeScreenState extends State<TvHomeScreen>
   /// unwatched. [resume] (a Continue Watching card): the episode it plays,
   /// offered in the external player too.
   Future<void> _holdSeries(XtreamSeries series,
-      {Channel? resume, bool details = false, bool inHistory = false}) async {
+      {Channel? resume,
+      bool details = false,
+      bool inHistory = false,
+      int? searchResult}) async {
     if (resume != null) {
       // Built from the history entry: its favourite state is the playlist's.
       series.isFavorite =
@@ -11048,6 +11338,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     final action = await showTitleHoldMenu(context,
         details: details,
         removeFromHistory: inHistory && resume != null,
+        searchGrid: searchResult == null ? null : _tabGrid,
         title: series.name,
         isFavorite: series.isFavorite,
         external: resume != null && ExternalPlayer.instance.canOpen(resume),
@@ -11056,6 +11347,10 @@ class _TvHomeScreenState extends State<TvHomeScreen>
             (resume == null ? null : PlayOnTvItems.channel(playlist, resume)) ??
                 PlayOnTvItems.show(playlist, series));
     if (!mounted || action == null) return;
+    if (action == TitleHoldAction.searchLayout) {
+      _switchTabResults(searchResult!);
+      return;
+    }
     if (action == TitleHoldAction.removeFromHistory && resume != null) {
       // Every episode of the show leaves the history.
       await _removeFromWatchHistory(resume);

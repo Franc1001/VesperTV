@@ -6135,6 +6135,8 @@ const Map<String, String> kEs = {
   "Same episode":
       "Mismo episodio",
   // Movies / TV Shows: their own search (2026-12-12).
+  'Show results in a grid': 'Mostrar los resultados en cuadrícula',
+  'Show results in rows': 'Mostrar los resultados en filas',
   "Search Movies":
       "Buscar películas",
   "Search TV Shows":

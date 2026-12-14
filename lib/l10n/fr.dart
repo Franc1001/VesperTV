@@ -6158,6 +6158,8 @@ const Map<String, String> kFr = {
   "Same episode":
       "Même épisode",
   // Movies / TV Shows: their own search (2026-12-12).
+  'Show results in a grid': 'Afficher les résultats en grille',
+  'Show results in rows': 'Afficher les résultats en rangées',
   "Search Movies":
       "Rechercher des films",
   "Search TV Shows":
