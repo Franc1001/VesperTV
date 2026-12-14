@@ -46,7 +46,7 @@ Channel _ch(String id, String group, {bool star = false, String list = 'p'}) =>
 class _Playlist extends PlaylistManager {
   _Playlist(StorageService storage) : super(storage, CatalogDatabase());
 
-  late final starred = [
+  late List<Channel> starred = [
     for (var i = 0; i < 100; i++) _ch('s$i', 'Origin ${i % 7}', star: true),
     _ch('s5', 'Origin 5', star: true, list: 'q'),
   ];
@@ -196,7 +196,7 @@ void main() {
 
   /// Full screen on [from], where the channel becomes [to], then Back.
   Future<void> fullScreen(WidgetTester tester, Channel from,
-      {Channel? to}) async {
+      {Channel? to, void Function()? during}) async {
     playback.currentChannel = from;
     playback.notifyListeners();
     await tester.pumpAndSettle();
@@ -208,6 +208,10 @@ void main() {
     if (to != null) {
       playback.currentChannel = to;
       playback.notifyListeners();
+      await tester.pumpAndSettle();
+    }
+    if (during != null) {
+      during();
       await tester.pumpAndSettle();
     }
     nav.pop();
@@ -333,6 +337,35 @@ void main() {
       expect(playback.zapList?.length, 121);
       await fullScreen(tester, playlist.starred[3], to: playlist.inGroup[3]);
       expect((group(tester), row()), ('Favourites', 'g3'));
+    });
+  }
+
+  for (final view in ['live', 'timeline']) {
+    testWidgets('$view: the list refreshed behind full screen: same row',
+        (tester) async {
+      await pumpHome(tester, view);
+      final playing = playlist.starred[30];
+      await fullScreen(tester, playing, during: () {
+        // New objects, same ids, as an hourly live-list refresh makes.
+        playlist.starred = [for (final c in playlist.starred) c.copyWith()];
+        playlist.notifyListeners();
+      });
+      expect((group(tester), row()), ('Favourites', 's30'));
+    });
+
+    testWidgets(
+        '$view: a refresh gave the playing channel another id: the '
+        'group stays', (tester) async {
+      await pumpHome(tester, view);
+      await fullScreen(tester, playlist.starred[30], during: () {
+        // Another channel now carries its EPG id ([Channel.withUniqueIds]).
+        playlist.starred = [
+          for (final c in playlist.starred)
+            c.rawId == 's30' ? c.copyWith(id: 'p::s30#9', rawId: 's30#9') : c
+        ];
+        playlist.notifyListeners();
+      });
+      expect(group(tester), 'Favourites');
     });
   }
 
