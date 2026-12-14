@@ -265,10 +265,14 @@ class DetailMetaChip extends StatelessWidget {
 /// HD via [HdNetworkImage]: decode capped at the box's physical width
 /// (max 1920 on Android).
 class DetailBackdrop extends StatelessWidget {
-  const DetailBackdrop({super.key, required this.url, required this.fadeLeft});
+  const DetailBackdrop(
+      {super.key, required this.url, required this.fadeLeft, this.onFailed});
 
   final String? url;
   final bool fadeLeft;
+
+  /// Called (during build) when [url] doesn't load.
+  final ValueChanged<String>? onFailed;
 
   @override
   Widget build(BuildContext context) {
@@ -306,6 +310,8 @@ class DetailBackdrop extends StatelessWidget {
                       HdNetworkImage.screenDecodeWidth(context, c.maxWidth),
                   alignment: Alignment.topCenter,
                   fadeInDuration: const Duration(milliseconds: 300),
+                  onFailed:
+                      onFailed == null ? null : () => onFailed!.call(url),
                 )),
             if (fadeLeft)
               const DecoratedBox(

@@ -17,6 +17,7 @@ import '../widgets/glass_filter_chip.dart';
 import '../widgets/glass_menu.dart';
 import '../widgets/hold_to_activate.dart';
 import '../widgets/poster_card.dart';
+import '../widgets/wide_card_art.dart';
 import '../widgets/title_hold_menu.dart';
 import '../widgets/tv_dialog_option.dart';
 import 'archive_detail_screen.dart';
@@ -613,10 +614,17 @@ class _ArchiveCatalogScreenState extends State<ArchiveCatalogScreen> {
           const Positioned.fill(child: ColoredBox(color: Colors.black)),
           // Same backdrop as GroupCatalogScreen: full height, faded left.
           Positioned.fill(
-            child: ValueListenableBuilder<ArchiveMeta?>(
-              valueListenable: _spot,
-              builder: (context, spot, _) => DetailBackdrop(
-                  url: spot?.backgroundUrl ?? spot?.posterUrl, fadeLeft: true),
+            child: ListenableBuilder(
+              listenable: Listenable.merge([_spot, HubBackdrops.changes]),
+              builder: (context, _) {
+                final spot = _spot.value;
+                return DetailBackdrop(
+                    url: spot == null
+                        ? null
+                        : HubBackdrops.pick(spot) ?? spot.posterUrl,
+                    fadeLeft: true,
+                    onFailed: HubBackdrops.failed);
+              },
             ),
           ),
           Scaffold(

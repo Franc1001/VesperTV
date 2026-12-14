@@ -4,6 +4,8 @@ import 'dart:math' as math;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart'
+    show HttpExceptionWithStatus;
 
 import '../utils/image_urls.dart';
 import '../services/image_diagnostics.dart';
@@ -124,7 +126,11 @@ class HdSwapImage extends StatefulWidget {
     required this.decodeWidth,
     this.alignment = Alignment.center,
     this.fadeInDuration = const Duration(milliseconds: 300),
+    this.onFailed,
   });
+
+  /// Called (during build) when the picture doesn't load.
+  final VoidCallback? onFailed;
 
   final String url;
   final ImageKind kind;
@@ -194,7 +200,10 @@ class _HdSwapImageState extends State<HdSwapImage> {
           alignment: widget.alignment,
           fadeInDuration: widget.fadeInDuration,
           onLoaded: _scheduleDrop,
-          onFailed: _scheduleDrop,
+          onFailed: () {
+            widget.onFailed?.call();
+            _scheduleDrop();
+          },
         ),
       ],
     );
@@ -212,6 +221,9 @@ class HdImageHold {
   /// True once the picture is in memory, false when neither link loaded (or
   /// the hold was released first).
   late final Future<bool> loaded;
+
+  /// The last failed download's HTTP status, when the server answered.
+  int? status;
 
   final List<(ImageStream, ImageStreamListener)> _streams = [];
   final List<Completer<bool>> _pending = [];
@@ -248,6 +260,7 @@ class HdImageHold {
       },
       onError: (error, _) {
         ImageDiagnostics.failure(url, error);
+        if (error is HttpExceptionWithStatus) status = error.statusCode;
         if (!done.isCompleted) done.complete(false);
       },
     );
