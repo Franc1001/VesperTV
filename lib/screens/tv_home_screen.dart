@@ -24,7 +24,10 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart'
-    show RenderAbstractViewport, ScrollCacheExtent;
+    show
+        RenderAbstractViewport,
+        RenderSliverMultiBoxAdaptor,
+        ScrollCacheExtent;
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
@@ -258,6 +261,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
   void showPlayingGroup() {
     if (!mounted || _tab != 'TV') return;
     // No pick: [_effectiveLiveGroup] resolves the playing channel's group.
+    _logGuideGroup('the playing channel\'s group');
     setState(() => _selectedGroup = null);
   }
 
@@ -2700,9 +2704,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       (r) => List.generate(_TimelineVirtualKeyboard.keyRows[r].length,
           (_) => FocusNode(debugLabel: 'timeline-keyboard-key')));
 
-  /// A starting estimate only — rows can grow to two lines for a long
-  /// channel name — refined by `Scrollable.ensureVisible` once the target
-  /// row is close enough to the viewport to have actually been built.
+  /// The live list's row height while none is built yet ([_liveRowOffset]).
   static double get _liveRowHeightEstimate =>
       _compactUi ? 52 : (_largeUi ? 96 : 72);
 
@@ -4677,29 +4679,24 @@ class _TvHomeScreenState extends State<TvHomeScreen>
         // liveChannel: a catch-up programme counts as its live channel.
         // media_kit: the guide preview's channel.
         final playing = _playingLive(context.read<PlaybackService>());
-        final stayOnFavorites = _selectedGroup == _favoritesGroupSentinel &&
-            playing != null &&
-            context
-                .read<PlaylistManager>()
-                .favoriteLiveChannels
-                .any((c) => c.id == playing.id);
-        // The same for the Catch-up row.
-        final stayOnCatchup = _selectedGroup == _catchupGroupSentinel &&
-            _showCatchupGroup &&
-            (playing?.hasCatchup ?? false);
-        // Any other group (an own group, History...) the channel was
-        // picked from and is still in: stay there too. A favourite opened
-        // from the viewer's own "my sports" group came back on Favourites,
-        // the fallback's first choice (owner, 2026-11-13).
-        final stayInGroup = !stayOnFavorites &&
-            !stayOnCatchup &&
-            playing != null &&
-            _selectedGroup != null &&
-            _selectedGroup != _favoritesGroupSentinel &&
-            _selectedGroup != _catchupGroupSentinel &&
-            _currentLiveChannels(context.read<PlaylistManager>())
-                .any((c) => c.id == playing.id);
-        if (!stayOnFavorites && !stayOnCatchup && !stayInGroup) {
+        //
+        // Asked of the list on screen, not of the starred channels: a
+        // favourited group's channels are in Favourites too (Thefibertek,
+        // ~100 channels there: "9 times out of 10" the channel's own group,
+        // 2026-12-14). The same for the Catch-up row and any other group
+        // (an own group, History...): a favourite opened from the viewer's
+        // own "my sports" group came back on Favourites, the fallback's
+        // first choice (owner, 2026-11-13). Nothing playing any more: no
+        // reason to leave the group either.
+        final stays = _selectedGroup != null &&
+            (playing == null ||
+                _currentLiveChannels(context.read<PlaylistManager>())
+                    .any((c) => c.id == playing.id) ||
+                (_selectedGroup == _catchupGroupSentinel &&
+                    _showCatchupGroup &&
+                    playing.hasCatchup));
+        _logGuideGroup('back from full screen: ${stays ? 'stays' : 'leaves'}');
+        if (!stays) {
           setState(() => _selectedGroup = null);
         }
       }
@@ -4783,6 +4780,39 @@ class _TvHomeScreenState extends State<TvHomeScreen>
           groupTitle: _effectiveLiveGroup(playlist), category: 'tv');
     }
     return playlist.orderedFavoriteLiveChannels(mixPlaylists: _mixFavorites);
+  }
+
+  /// Send log: which group the guide keeps or leaves, and why (no names).
+  /// Owner and Thefibertek, 2026-12-14: Back from full screen left
+  /// Favourites for a channel opened there.
+  void _logGuideGroup(String what) {
+    final playlist = context.read<PlaylistManager>();
+    final playing = _playingLive(context.read<PlaybackService>());
+    final selected = switch (_selectedGroup) {
+      null => 'none',
+      _favoritesGroupSentinel => 'favourites',
+      _catchupGroupSentinel => 'catch-up',
+      _recentGroupSentinel => 'recent',
+      _historyColorKey => 'history',
+      _ => 'group',
+    };
+    bool has(List<Channel> list) => list.any((c) => c.id == playing?.id);
+    debugPrint('GuideGroup: $what (selected=$selected, '
+        '${playing == null ? 'nothing playing' : 'starred='
+            '${playlist.isChannelFavorited(playing.id)}, '
+            'on screen=${has(_currentLiveChannels(playlist))}, '
+            'id in lists=${has(playlist.visibleChannels(category: 'tv'))}'})');
+  }
+
+  /// The list a channel is picked from: CH+ / CH- in the player follow it,
+  /// and its group is kept as picked. After a launch, a tab change or Back
+  /// from a channel of another group nothing is picked ([_selectedGroup]
+  /// null) and the group on screen is worked out from what plays: the next
+  /// channel, opened from that very list, then moved the guide to its own
+  /// group.
+  List<Channel> _pickedFrom(PlaylistManager playlist) {
+    _selectedGroup ??= _effectiveLiveGroup(playlist);
+    return _currentLiveChannels(playlist);
   }
 
   bool get _mixFavorites => context.read<AppPreferences>().mixFavoritePlaylists;
@@ -4957,6 +4987,19 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       _col0Scope.requestFocus();
       return;
     }
+    // The guide's search still on, and the channel changed in full screen to
+    // one it leaves out: the search ends, or the remote went to the tabs.
+    final manager = context.read<PlaylistManager>();
+    if (_timelineFilterQuery.isNotEmpty &&
+        !_filteredLiveChannelsForGuide(manager)
+            .any((c) => c.id == channel.id) &&
+        _currentLiveChannels(manager).any((c) => c.id == channel.id)) {
+      _timelineFilterController.clear();
+      setState(() {
+        _timelineFilterActive = false;
+        _timelineFilterQuery = '';
+      });
+    }
     final session = playback.catchup;
     final controller = playback.controller;
     final guide = _timelineGuideKey.currentState;
@@ -5026,32 +5069,86 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       return;
     }
 
-    if (_liveListController.hasClients) {
-      final target = (index * _liveRowHeightEstimate)
-          .clamp(0, _liveListController.position.maxScrollExtent)
-          .toDouble();
-      // jumpTo, not animateTo — this coarse estimate can be a huge
-      // distance from wherever the list happens to be sitting (e.g. still
-      // scrolled near the top from an earlier tab switch, while the
-      // playing channel is far down a list of hundreds/thousands of live
-      // channels). animateTo forces Flutter to build+lay out every row it
-      // passes through fast enough to finish within its fixed duration —
-      // confirmed on real hardware as the actual cause of an ANR-length
-      // freeze on a large channel list. jumpTo sets the offset instantly,
-      // no intermediate rows built; the short animateTo/ensureVisible
-      // refinement below is a small enough distance to stay cheap.
-      _liveListController.jumpTo(target);
+    _focusPlayingRow(++_liveRestore, 8);
+  }
+
+  /// The newest [_restoreLiveFocus]; older ones stop.
+  int _liveRestore = 0;
+
+  /// The playing channel's row, once it is built: after the frame (a group
+  /// just changed builds its list then), jumping closer each time. One jump
+  /// to a guessed place missed the row in a long list (two-line names,
+  /// playlist names between the rows), and focus asked of a row not built
+  /// did nothing or landed much later: Back left the remote on another
+  /// channel (Thefibertek, ~100 favourites, 2026-12-14).
+  ///
+  /// Jumps, never animations: an animated scroll builds every row it passes
+  /// and froze a real box on a long list.
+  void _focusPlayingRow(int run, int tries) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || run != _liveRestore || _tab != 'TV') return;
+      final playing = _playingLive(context.read<PlaybackService>());
+      final index = _currentLiveChannels(context.read<PlaylistManager>())
+          .indexWhere((c) => c.id == playing?.id);
+      // A parent too: the row that had the node before (another channel
+      // played then) lives on without it, and the node keeps its context.
+      if (index >= 0 &&
+          _currentChannelFocusNode.parent != null &&
+          _focusNodeBuilt(_currentChannelFocusNode)) {
+        final row = _currentChannelFocusNode.context!;
+        for (final policy in const [
+          ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+          ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+        ]) {
+          Scrollable.ensureVisible(row, alignmentPolicy: policy);
+        }
+        _currentChannelFocusNode.requestFocus();
+        return;
+      }
+      if (index < 0 || tries <= 0) {
+        debugPrint('GuideFocus: list row ${index < 0 ? 'gone' : 'not built'}, '
+            'tabs column');
+        _col0Scope.requestFocus();
+        return;
+      }
+      if (_liveListController.hasClients) {
+        final position = _liveListController.position;
+        _liveListController.jumpTo(
+            (_liveRowOffset(index) - position.viewportDimension / 3)
+                .clamp(0.0, position.maxScrollExtent));
+      }
+      _focusPlayingRow(run, tries - 1);
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  /// About where row [index] starts: counted from the nearest row that is
+  /// built, at the height the built ones have.
+  double _liveRowOffset(int index) {
+    RenderSliverMultiBoxAdaptor? list;
+    void find(RenderObject o) {
+      if (list != null) return;
+      if (o is RenderSliverMultiBoxAdaptor) {
+        list = o;
+      } else {
+        o.visitChildren(find);
+      }
     }
-    if (!mounted) return;
-    // The coarse jump above is only an estimate (rows can grow to two
-    // lines) — refine with the real row's own position once it's close
-    // enough to the viewport to have actually been built.
-    final targetContext = _currentChannelFocusNode.context;
-    if (targetContext != null && targetContext.mounted) {
-      await Scrollable.ensureVisible(targetContext,
-          duration: const Duration(milliseconds: 150));
+
+    final box = _liveListController.position.context.notificationContext
+        ?.findRenderObject();
+    if (box != null) find(box);
+    final first = list?.firstChild, last = list?.lastChild;
+    if (list == null || first == null || last == null) {
+      return index * _liveRowHeightEstimate;
     }
-    if (mounted) _currentChannelFocusNode.requestFocus();
+    final from = list!.childScrollOffset(first) ?? 0;
+    final to = (list!.childScrollOffset(last) ?? 0) + last.size.height;
+    final firstRow = list!.indexOf(first), lastRow = list!.indexOf(last);
+    final height = (to - from) / (lastRow - firstRow + 1);
+    return index >= lastRow
+        ? to + (index - lastRow - 1) * height
+        : from + (index - firstRow) * height;
   }
 
   // ChannelNumberTarget (Settings > Your provider's channel numbers): a
@@ -5105,7 +5202,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       DesktopMiniPlayer.instance.clear();
       // Up / Down in the player follow this exact list (as on Android).
       context.read<PlaybackService>().zapList =
-          _currentLiveChannels(context.read<PlaylistManager>());
+          _pickedFrom(context.read<PlaylistManager>());
       Navigator.of(context).push(MaterialPageRoute(
           builder: (_) => DesktopPlayerScreen(channel: channel)));
       return;
@@ -5167,7 +5264,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       // opened it full screen at once).
       final mini = DesktopMiniPlayer.instance;
       context.read<PlaybackService>().zapList =
-          _currentLiveChannels(context.read<PlaylistManager>());
+          _pickedFrom(context.read<PlaylistManager>());
       final last = _catchupPreview;
       if (last != null &&
           last.id == channel.id &&
@@ -5193,7 +5290,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       return;
     }
     final playback = context.read<PlaybackService>();
-    playback.zapList = _currentLiveChannels(context.read<PlaylistManager>());
+    playback.zapList = _pickedFrom(context.read<PlaylistManager>());
     final last = _catchupPreview;
     if (last != null &&
         last.id == channel.id &&
@@ -5228,7 +5325,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     if (usesMediaKitTarget) {
       // Up / Down in the player follow this exact list (as on Android).
       context.read<PlaybackService>().zapList =
-          _currentLiveChannels(context.read<PlaylistManager>());
+          _pickedFrom(context.read<PlaylistManager>());
       final mini = DesktopMiniPlayer.instance;
       // Its catch-up in the preview: OK on the channel = live again there.
       if (mini.channel.value?.id == channel.id && !mini.inCatchup) {
@@ -5252,7 +5349,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     }
     final playback = context.read<PlaybackService>();
     // CH+/CH- in the player follow this exact list (e.g. Favourites order).
-    playback.zapList = _currentLiveChannels(context.read<PlaylistManager>());
+    playback.zapList = _pickedFrom(context.read<PlaylistManager>());
     final pending = _previewChannelId == channel.id ? _previewFuture : null;
     if (pending != null || playback.currentChannel?.id == channel.id) {
       // Wait for the preview's play() to finish first — same
@@ -5508,7 +5605,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       return;
     }
     _catchupPreview = null;
-    playback.zapList = _currentLiveChannels(playlist);
+    playback.zapList = _pickedFrom(playlist);
     if (!inHistory) {
       _recordAfterWatching(
           channel, () => playback.currentChannel?.id == channel.id);
@@ -15035,7 +15132,7 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
   void _onFocusedBlockGone(int row) {
     widget.holdFocus?.requestFocus();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || row >= widget.channels.length) return;
+      if (!mounted || _restoreAgain() || row >= widget.channels.length) return;
       final primary = FocusManager.instance.primaryFocus;
       if (primary != null && primary != widget.holdFocus) return;
       _focusRowAt(row, _timeForSlot(_cursorSlot), 4);
@@ -15275,7 +15372,7 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
     }
     if (!hadRowFocus) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) focusEntry();
+      if (mounted && !_restoreAgain()) focusEntry();
     });
   }
 
@@ -15422,6 +15519,7 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
     HardwareKeyboard.instance.removeHandler(_noteDownRelease);
     appRouteObserver.unsubscribe(this);
     _nowTimer?.cancel();
+    _restoringTimer?.cancel();
     _detailsTimer?.cancel();
     _gridFocusScope.removeListener(_onGridFocus);
     if (_detailsRow != null) {
@@ -15686,6 +15784,7 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
   /// a :00 / :30 mark, like a 10-minute news). The slot steps below remain
   /// for the window's edges (catch-up into the past, the next window).
   bool moveHorizontal(int dir) {
+    _endRestore();
     final rowIndex = _focusedRowIndex;
     if (rowIndex == null) return false;
     final blocks = _rowBlocks[rowIndex];
@@ -15907,6 +16006,7 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
   }
 
   void moveVertical(int delta) {
+    _endRestore();
     final rowIndex = _focusedRowIndex;
     if (rowIndex == null) return;
     var targetRow = rowIndex + delta;
@@ -16001,8 +16101,36 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
   /// A programme block (a row) has focus.
   bool get hasRowFocus => _gridFocusScope.hasFocus;
 
+  /// The channel [restoreFocusToChannel] is bringing the remote to, for a
+  /// moment: a list that changed just before (Back from full screen on a
+  /// channel of another group, the search cleared) or a row whose programme
+  /// was replaced meanwhile also ask for focus, a frame later, and won: the
+  /// remote went to the top row on screen or back to the old one
+  /// (2026-12-14). Over once the viewer moves.
+  ({String id, DateTime? at})? _restoring;
+  Timer? _restoringTimer;
+
+  bool _restoreAgain() {
+    final r = _restoring;
+    return r != null && _focusChannel(r.id, at: r.at);
+  }
+
+  void _endRestore() {
+    _restoringTimer?.cancel();
+    _restoringTimer = null;
+    _restoring = null;
+  }
+
   /// False when [channelId] isn't in this guide's list (yet).
   bool restoreFocusToChannel(String channelId, {DateTime? at}) {
+    _endRestore();
+    if (!_focusChannel(channelId, at: at)) return false;
+    _restoring = (id: channelId, at: at);
+    _restoringTimer = Timer(const Duration(milliseconds: 400), _endRestore);
+    return true;
+  }
+
+  bool _focusChannel(String channelId, {DateTime? at}) {
     final rowIndex = widget.channels.indexWhere((c) => c.id == channelId);
     if (rowIndex < 0) return false;
     final live = at == null ||
