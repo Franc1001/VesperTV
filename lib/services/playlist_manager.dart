@@ -3033,10 +3033,16 @@ class PlaylistManager extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The starred live channels, without favourited groups' other channels
+  /// ([favoriteLiveChannelsWithGroups]). Hidden by the group the TV lists
+  /// them in ([liveGroupOf]), as Favourites does: with the provider's, one
+  /// moved out of a hidden group showed there but wasn't one of these, and
+  /// Back from full screen left Favourites (2026-12-14).
   List<Channel> get favoriteLiveChannels =>
       List.of(_visibleCache['favorites'] ??= _enabledSessionsSortedFor('tv')
-          .expand((s) => s.allLiveChannels.where((c) => c.isFavorite))
-          .where((c) => !_isHiddenForActiveViewer(c.playlistId, c.group))
+          .expand((s) => s.allLiveChannels.where((c) =>
+              c.isFavorite &&
+              !_isHiddenForActiveViewer(c.playlistId, s.liveGroupOf(c))))
           .toList());
 
   /// Resolve saved ids, never the database's legacy Main-only favourite bit.
