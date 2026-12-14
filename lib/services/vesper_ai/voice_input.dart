@@ -48,6 +48,13 @@ class VoiceInput {
   @visibleForTesting
   static bool? debugNative;
 
+  /// Tests: asks the platform again whether it can listen.
+  @visibleForTesting
+  void debugReset() {
+    _available = null;
+    _stream = null;
+  }
+
   /// A platform that reads replies aloud: the voice bridge, or Apple TV's
   /// speech-only one.
   static bool get _speaks => _native || isAppleTv;

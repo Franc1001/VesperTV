@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../services/app_preferences.dart';
 import '../services/device_defaults.dart';
 import '../services/held_key_swallow.dart';
+import '../services/vesper_ai/voice_input.dart';
 import '../l10n/l10n.dart';
 import '../utils/desktop_platform.dart';
 import '../utils/reveal_on_screen.dart';
@@ -683,13 +684,22 @@ class _TvTextFieldGateState extends State<TvTextFieldGate>
       HeldKeySwallow.restOfPress(key);
     }
     final prefs = context.read<AppPreferences>();
+    // Says so when its microphone key can type by voice here.
+    final voice = await VoiceInput.instance.available;
+    if (!mounted || !_canRecover || !widget.focusNode.hasFocus) {
+      TvTextFieldGate._offerDone = false;
+      return;
+    }
     final use = await showGlassMenu<bool>(
       context: context,
       builder: (dialogContext) => _OfferTimeout(
           child: GlassMenuDialog(
         title: Text(tr("The TV's keyboard isn't taking the remote.")),
-        content: Text(tr(
-            "VesperTV's keyboard types with the remote: letters, numbers and symbols. You can change it in Settings > Advanced > Device fixes.")),
+        content: Text(voice
+            ? tr(
+                "VesperTV's keyboard types with the remote: letters, numbers and symbols, and its microphone key types what you say. You can change it in Settings > Advanced > Device fixes.")
+            : tr(
+                "VesperTV's keyboard types with the remote: letters, numbers and symbols. You can change it in Settings > Advanced > Device fixes.")),
         actions: [
           TextButton(
             autofocus: true,

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nox_iptv/services/app_preferences.dart';
+import 'package:nox_iptv/services/device_defaults.dart';
 import 'package:nox_iptv/services/storage_service.dart';
+import 'package:nox_iptv/services/vesper_ai/voice_input.dart';
 import 'package:nox_iptv/widgets/tv_text_field_gate.dart';
 import 'package:nox_iptv/widgets/vesper_keyboard.dart';
 import 'package:provider/provider.dart';
@@ -840,5 +842,181 @@ void main() {
     expect(VesperKeyboard.isOpen, isFalse);
     expect(pagePops, 0, reason: 'Back closed only the keyboard');
     expect(field.hasPrimaryFocus, isTrue);
+  });
+
+  // A Fire Stick user (2026-12-14): VesperTV's keyboard had no microphone,
+  // so the remote's voice button searched Amazon instead.
+  group('voice typing', () {
+    const voice = MethodChannel('vespertv/voice');
+    const voiceEvents = EventChannel('vespertv/voice/events');
+    late List<String> calls;
+    late bool canListen;
+    MockStreamHandlerEventSink? heard;
+
+    setUp(() {
+      calls = [];
+      canListen = true;
+      heard = null;
+      VoiceInput.debugNative = true;
+      VoiceInput.instance.debugReset();
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(voice, (call) async {
+        calls.add(call.method);
+        return switch (call.method) {
+          'available' => canListen,
+          'hasPermission' => true,
+          _ => null,
+        };
+      });
+    });
+
+    tearDown(() {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(voice, null);
+      messenger.setMockStreamHandler(voiceEvents, null);
+      VoiceInput.debugNative = null;
+      VoiceInput.instance.debugReset();
+    });
+
+    /// Inside the test: a stream set up in setUp runs outside the test's
+    /// fake clock, so its events would never come.
+    void mockEvents() {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockStreamHandler(
+          voiceEvents,
+          MockStreamHandler.inline(onListen: (_, sink) {
+            heard = sink;
+          }, onCancel: (_) {
+            heard = null;
+          }));
+    }
+
+    Future<void> say(WidgetTester tester, String type,
+        {String text = '', String? code}) async {
+      heard!.success({'type': type, 'text': text, 'code': code});
+      await tester.pump(const Duration(milliseconds: 10));
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+
+    Future<void> mic(WidgetTester tester) async {
+      expect(VesperKeyboard.current!.debugFocus('voice'), isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a microphone key types what is said at the cursor',
+        (tester) async {
+      mockEvents();
+      await open(tester, own: true);
+      await mic(tester);
+      expect(calls, contains('start'));
+      expect(find.text('Listening...'), findsOneWidget);
+      await say(tester, 'partial', text: 'hello');
+      expect(controller.text, isEmpty, reason: 'a partial is only shown');
+      await say(tester, 'final', text: 'hello world');
+      await say(tester, 'end');
+      expect(controller.text, 'hello world');
+      expect(changes.last, 'hello world', reason: "the field's onChanged");
+      expect(find.text('Listening...'), findsNothing);
+      expect(field.hasPrimaryFocus, isTrue);
+      expect(VesperKeyboard.isOpen, isTrue);
+    });
+
+    testWidgets('after a word a space comes first', (tester) async {
+      mockEvents();
+      await open(tester, own: true);
+      await type(tester, 'ok');
+      await mic(tester);
+      await say(tester, 'final', text: ' tv ');
+      await say(tester, 'end');
+      expect(controller.text, 'ok tv');
+    });
+
+    testWidgets('pressed again: done talking', (tester) async {
+      mockEvents();
+      await open(tester, own: true);
+      await mic(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pump();
+      expect(calls, contains('stop'));
+    });
+
+    testWidgets('Back while listening: the keyboard closes, listening ends',
+        (tester) async {
+      mockEvents();
+      await open(tester, own: true);
+      await mic(tester);
+      await backKey(tester);
+      expect(VesperKeyboard.isOpen, isFalse);
+      expect(calls, contains('cancel'));
+      expect(pagePops, 0);
+      expect(field.hasPrimaryFocus, isTrue);
+    });
+
+    testWidgets('nothing heard: says so, types nothing', (tester) async {
+      mockEvents();
+      await open(tester, own: true);
+      await mic(tester);
+      await say(tester, 'error', code: 'nomatch');
+      await say(tester, 'end');
+      expect(find.text('I did not hear anything.'), findsOneWidget);
+      expect(controller.text, isEmpty);
+    });
+
+    testWidgets('no speech recognizer (Fire TV): no microphone key',
+        (tester) async {
+      canListen = false;
+      mockEvents();
+      await open(tester, own: true);
+      expect(VesperKeyboard.current!.debugFocus('voice'), isFalse);
+      expect(VesperKeyboard.current!.debugFocus('space'), isTrue);
+    });
+
+    testWidgets('Fire TV: no microphone key, whatever a recognizer says',
+        (tester) async {
+      DeviceDefaults.fingerprint =
+          const DeviceFingerprint(manufacturer: 'Amazon', model: 'AFTKM');
+      addTearDown(() => DeviceDefaults.fingerprint = const DeviceFingerprint());
+      mockEvents();
+      await open(tester, own: true);
+      expect(VesperKeyboard.current!.debugFocus('voice'), isFalse);
+      expect(calls, isNot(contains('available')));
+    });
+
+    testWidgets('a password: no microphone key', (tester) async {
+      mockEvents();
+      await open(tester, own: true, obscure: true);
+      expect(VesperKeyboard.current!.debugFocus('voice'), isFalse);
+    });
+
+    testWidgets('the offer names the microphone key where the box listens',
+        (tester) async {
+      TvTextFieldGate.debugFireOs = false;
+      TvTextFieldGate.debugKeyboardShown = () async {
+        final log = tester.testTextInput.log.map((c) => c.method).toList();
+        final shown = log.lastIndexOf('TextInput.show');
+        final closed = log.lastIndexOf('TextInput.clearClient');
+        return shown >= 0 && closed < shown;
+      };
+      mockEvents();
+      await open(tester, own: false);
+      for (var i = 0; i < 15; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.pumpAndSettle();
+      expect(find.textContaining('its microphone key types what you say'),
+          findsOneWidget);
+    });
   });
 }
