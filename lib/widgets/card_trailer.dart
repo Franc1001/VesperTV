@@ -24,8 +24,12 @@ import 'detail_trailer.dart';
 /// collection / Expand catalog with Posters on Wide (the focused 16:9 card);
 /// [CardTrailerSlot] runs it for a page.
 class CardTrailer extends StatefulWidget {
-  const CardTrailer({super.key, required this.uri, this.onDone});
+  const CardTrailer(
+      {super.key, required this.uri, this.onDone, this.onPlaying});
   final Uri uri;
+
+  /// The first picture is up.
+  final VoidCallback? onPlaying;
 
   /// Played to the end or failed: don't start it again on this card.
   final VoidCallback? onDone;
@@ -176,6 +180,7 @@ class _CardTrailerState extends State<CardTrailer> {
                 if (mounted && !_playing) {
                   debugPrint('Trailer: card playing');
                   setState(() => _playing = true);
+                  widget.onPlaying?.call();
                 }
               },
               onFinished: _end,
@@ -204,15 +209,19 @@ class CardTrailerSlot {
   int _generation = 0;
   bool _disposed = false;
 
+  VoidCallback? _onPlaying;
+
   /// Card [id] in [place] took the focus; [stillHere] turns false once the
-  /// remote left it.
+  /// remote left it. [onPlaying]: the card's video shows its first picture.
   void arm({
     required String place,
     required String id,
     required bool Function() stillHere,
     required Future<Uri?> Function() find,
+    VoidCallback? onPlaying,
   }) {
     cancel();
+    _onPlaying = onPlaying;
     final known = current.value;
     if (known != null && known.place == place && known.id == id) return;
     current.value = null;
@@ -267,6 +276,7 @@ class CardTrailerSlot {
         return CardTrailer(
             key: ValueKey(trailer.uri),
             uri: trailer.uri,
+            onPlaying: () => _onPlaying?.call(),
             onDone: () {
               final now = current.value;
               if (_disposed || now == null) return;
