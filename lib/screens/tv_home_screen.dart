@@ -4441,9 +4441,28 @@ class _TvHomeScreenState extends State<TvHomeScreen>
   /// auto-resume may have the player over it) — see [didPopNext].
   UpdateInfo? _pendingUpdate;
 
+  /// The launch check has answered (or given up).
+  bool _updateCheckDone = false;
+
+  /// Running while Back from a page or a player is still putting the remote
+  /// back: the popup waits for it.
+  Timer? _returnSettle;
+
+  void _settleReturn() {
+    _returnSettle?.cancel();
+    _returnSettle = Timer(const Duration(milliseconds: 800), () {
+      _returnSettle = null;
+      if (!mounted) return;
+      // The launch's guide restore still waits for the live lists.
+      if (_holdGuideLayout) return _settleReturn();
+      _maybeShowUpdatePrompt();
+    });
+  }
+
   /// Launch update check (LaunchUpdate, shared with Music only's root).
   Future<void> _checkForUpdateOnLaunch() async {
     final update = await LaunchUpdate.find(context.read<StorageService>());
+    _updateCheckDone = true;
     if (update == null || !mounted) return;
     _pendingUpdate = update;
     _maybeShowUpdatePrompt();
@@ -4452,6 +4471,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
   Future<void> _maybeShowUpdatePrompt() async {
     final update = _pendingUpdate;
     if (update == null || !mounted) return;
+    if (_returnSettle != null) return;
     if (ModalRoute.of(context)?.isCurrent != true) return;
     _pendingUpdate = null;
     await LaunchUpdate.offer(context, context.read<StorageService>(), update);
@@ -4497,6 +4517,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     RecordingService.instance.networkFolderSet
         .removeListener(_serverDvrChanged);
     _returnBackGuard?.cancel();
+    _returnSettle?.cancel();
     _remountHandOver = null;
     appRouteObserver.unsubscribe(this);
     _releasePreviewHint?.call();
@@ -4592,6 +4613,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       Future<void>.delayed(const Duration(seconds: 6), () {
         if (!mounted || !_holdGuideLayout) return;
         _holdGuideLayout = false;
+        if (ModalRoute.of(context)?.isCurrent != true) return;
         if (!_gridFocusHasPrimary()) {
           debugPrint('GuideFocus: guide never took focus, tabs column');
           _landingNode().requestFocus();
@@ -4605,11 +4627,9 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     }
     _previewCovered = false;
     _syncPreviewHint(_previewHintWanted);
-    if (_pendingUpdate != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _maybeShowUpdatePrompt();
-      });
-    }
+    // A popup opened now lost the remote to the retries below (cillfog,
+    // LOG-HT8W49): it comes once the return has settled.
+    if (_pendingUpdate != null || !_updateCheckDone) _settleReturn();
     if (_returnToTv) {
       _returnToTv = false;
       // Some TV remotes deliver both a Back key and a platform pop, or a
@@ -4949,7 +4969,8 @@ class _TvHomeScreenState extends State<TvHomeScreen>
           : null);
 
   void _focusPlayingInGuide([int tries = 3]) {
-    if (!mounted) return;
+    // Never takes the remote from a popup or a page over the home.
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
     final playback = context.read<PlaybackService>();
     final channel = _playingLive(playback);
     if (channel == null) {
@@ -5051,7 +5072,23 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       await Scrollable.ensureVisible(targetContext,
           duration: const Duration(milliseconds: 150));
     }
-    if (mounted) _currentChannelFocusNode.requestFocus();
+    _focusPlayingRow();
+  }
+
+  /// The playing channel's row in the live list. Asked only once the row is
+  /// built: a request on an unbuilt node is kept by Flutter and lands later,
+  /// over whatever has the remote by then.
+  void _focusPlayingRow([int tries = 3]) {
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    if (_focusNodeBuilt(_currentChannelFocusNode)) {
+      _currentChannelFocusNode.requestFocus();
+    } else if (tries > 0) {
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _focusPlayingRow(tries - 1));
+      WidgetsBinding.instance.scheduleFrame();
+    } else {
+      _currentChannelFocusNode.requestFocus();
+    }
   }
 
   // ChannelNumberTarget (Settings > Your provider's channel numbers): a
@@ -15045,7 +15082,7 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
   /// Focuses [row]'s block at [time] once that row is built (a few frames
   /// at most).
   void _focusRowAt(int row, DateTime time, int triesLeft) {
-    if (!mounted) return;
+    if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
     final blocks = _rowBlocks[row];
     final best = blocks == null ? null : _bestBlockFor(blocks, time);
     if (best != null) {
@@ -16038,7 +16075,7 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
     // is very unlikely to already be built. A few frames more when it
     // still isn't (the guide's first build after a launch).
     void focusRow(int tries) {
-      if (!mounted) return;
+      if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
       final blocks = _rowBlocks[rowIndex];
       final best =
           blocks == null ? null : _bestBlockFor(blocks, DateTime.now());
