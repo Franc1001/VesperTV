@@ -21,6 +21,7 @@ import androidx.media3.exoplayer.upstream.Allocation;
 import androidx.media3.exoplayer.upstream.PlayerIdAwareAllocator;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.LongSupplier;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -49,6 +50,126 @@ public final class OnDemandLoadControlTest {
         new ExoTrackSelection[0]);
     allocator = (PlayerIdAwareAllocator) control.getAllocator(id);
     allocator.setPlayerId(id);
+  }
+
+  /** The load control's clock, ms. */
+  private final long[] now = {100_000};
+  private LongSupplier realClock;
+
+  @Before public void fakeClock() {
+    realClock = OnDemandLoadControl.clockMs;
+    OnDemandLoadControl.clockMs = () -> now[0];
+  }
+
+  @After public void realClock() {
+    OnDemandLoadControl.clockMs = realClock;
+  }
+
+  private Parameters at(long positionUs, long bufferUs, boolean rebuffering) {
+    return new Parameters(id, timeline, new MediaPeriodId(timeline.getUidOfPeriod(0)),
+        positionUs, bufferUs, 1, true, rebuffering, C.TIME_UNSET, C.TIME_UNSET);
+  }
+
+  /** Started at 0 s, played to [positionUs], then the buffer ran out: true once it may play. */
+  private boolean stopAt(long positionUs, long bufferUs) {
+    return control.shouldStartPlayback(at(positionUs, bufferUs, true));
+  }
+
+  private void startedAtZero() {
+    control.setOnDemand(true);
+    assertTrue(control.shouldStartPlayback(at(0, 5_000_000, false)));
+  }
+
+  @Test public void aSmallFilmOnAFastLineStartsAtTwoSeconds() {
+    control.setOnDemand(true);
+    // 1.5 s of film a second: 2 s buffered is enough at the start.
+    assertFalse(control.shouldStartPlayback(at(0, 300_000, false)));
+    now[0] += 1_000;
+    assertFalse(control.shouldStartPlayback(at(0, 1_800_000, false)));
+    now[0] += 500;
+    assertTrue(control.shouldStartPlayback(at(0, 2_550_000, false)));
+  }
+
+  @Test public void aFilmBarelyFasterThanItsDownloadStartsAtFiveSeconds() {
+    control.setOnDemand(true);
+    assertFalse(control.shouldStartPlayback(at(0, 300_000, false)));
+    for (int i = 1; i <= 3; i++) {
+      now[0] += 1_000;
+      assertFalse("at " + i + " s", control.shouldStartPlayback(at(0, 300_000 + i * 1_200_000L, false)));
+    }
+    now[0] += 500;
+    assertFalse(control.shouldStartPlayback(at(0, 4_500_000, false)));
+    now[0] += 500;
+    assertTrue(control.shouldStartPlayback(at(0, 5_100_000, false)));
+  }
+
+  @Test public void aSeekWhileWaitingMeasuresAgain() {
+    control.setOnDemand(true);
+    assertFalse(control.shouldStartPlayback(at(0, 300_000, false)));
+    now[0] += 1_000;
+    assertFalse(control.shouldStartPlayback(at(0, 1_800_000, false)));
+    // The viewer seeks before it started: the fast samples at 0:00 don't count there.
+    now[0] += 500;
+    assertFalse(control.shouldStartPlayback(at(600_000_000, 2_550_000, false)));
+  }
+
+  @Test public void aDownloadAsFastAsTheFilmStartsAgainAfterTwoSeconds() {
+    startedAtZero();
+    // Until the speed is known (1.5 s of a stop): the old 10 s rule.
+    assertFalse(stopAt(60_000_000, 500_000));
+    now[0] += 1_000;
+    assertFalse(stopAt(60_000_000, 1_500_000));
+    now[0] += 500;
+    // 1.5 s of film in 1.5 s: 1x = 2 s buffered is enough.
+    assertTrue(stopAt(60_000_000, 2_000_000));
+  }
+
+  @Test public void ninetyPercentOfTheFilmsSpeedNeedsFourSeconds() {
+    startedAtZero();
+    // 0.9 s of film a second = 0.9x: 40 s of play needs 4 s.
+    assertFalse(stopAt(60_000_000, 1_000_000));
+    for (int i = 1; i <= 3; i++) {
+      now[0] += 1_000;
+      assertFalse("at " + i + " s", stopAt(60_000_000, 1_000_000 + i * 900_000L));
+    }
+    now[0] += 400;
+    assertTrue(stopAt(60_000_000, 4_060_000));
+  }
+
+  @Test public void aSlowDownloadWaitsTheFullTenSeconds() {
+    startedAtZero();
+    assertFalse(stopAt(60_000_000, 0));
+    for (int i = 1; i <= 19; i++) {
+      now[0] += 1_000;
+      assertFalse("at " + i + " s", stopAt(60_000_000, i * 500_000L));
+    }
+    now[0] += 1_000;
+    assertTrue(stopAt(60_000_000, 10_000_000));
+  }
+
+  @Test public void aStopRightAfterTheStartWaitsAtMostTheStartReserve() {
+    // Owner's Homatics, 2026-12-13: 1.8 s ahead, the decoder still warming up, then 10 s.
+    startedAtZero();
+    assertFalse(stopAt(146_000, 1_800_000));
+    assertTrue(stopAt(146_000, 5_000_000));
+    // And after a seek: the same, counted from where it started.
+    assertTrue(control.shouldStartPlayback(at(600_000_000, 5_000_000, false)));
+    assertTrue(stopAt(603_000_000, 5_000_000));
+    assertFalse(stopAt(615_000_000, 5_000_000));
+  }
+
+  @Test public void aNewStopMeasuresAgain() {
+    startedAtZero();
+    assertFalse(stopAt(60_000_000, 500_000));
+    now[0] += 1_500;
+    assertTrue(stopAt(60_000_000, 2_000_000));
+    // Played 30 s, stopped again on a slow download: measured on its own, 0.4x = 10 s.
+    now[0] += 30_000;
+    assertFalse(stopAt(90_000_000, 0));
+    now[0] += 1_500;
+    assertFalse(stopAt(90_000_000, 600_000));
+    now[0] += 1_500;
+    assertFalse(stopAt(90_000_000, 2_100_000));
   }
 
   @After public void tearDown() {

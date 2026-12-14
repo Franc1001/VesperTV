@@ -42,6 +42,26 @@ final class HttpVideoAsset extends VideoAsset {
   @Nullable private final StreamDns dns;
   // VesperTV patch: the playlist's WireGuard tunnel (StreamTunnel), taken out of the headers.
   @Nullable private final StreamTunnel tunnel;
+  // VesperTV patch: a movie / episode, said by Dart before the player was built.
+  static final String ON_DEMAND_HEADER = "X-VesperTV-OnDemand";
+  private final boolean onDemand;
+  // Where it starts (a resume), from the same header: one load there, not one at 0:00 first.
+  private final long startMs;
+
+  /** The header's value: the start position in ms ("0" = the beginning); else 0. */
+  static long startOf(@Nullable String hint) {
+    if (hint == null) return 0;
+    try {
+      return Math.max(0, Long.parseLong(hint.trim()));
+    } catch (NumberFormatException e) {
+      return 0;
+    }
+  }
+
+  @Override
+  public boolean isOnDemand() {
+    return onDemand;
+  }
 
   @Nullable
   @Override
@@ -63,6 +83,9 @@ final class HttpVideoAsset extends VideoAsset {
     this.dns = StreamDns.take(httpHeaders);
     this.tunnel = StreamTunnel.take(httpHeaders);
     httpHeaders.remove("X-Rq-Lineage-7Kq2Vd");
+    String onDemandHint = httpHeaders.remove(ON_DEMAND_HEADER);
+    this.onDemand = onDemandHint != null;
+    this.startMs = startOf(onDemandHint);
     if (drm != null) android.util.Log.i("VesperDrm", "stream DRM: " + drm);
     this.httpHeaders = httpHeaders;
     this.userAgent = takeUserAgent(httpHeaders, userAgent);
@@ -110,6 +133,12 @@ final class HttpVideoAsset extends VideoAsset {
       builder.setMimeType(mimeType);
     }
     if (drm != null) builder.setDrmConfiguration(drm.configuration());
+    if (startMs > 0) {
+      android.os.Bundle extras = new android.os.Bundle();
+      extras.putLong(START_MS_EXTRA, startMs);
+      builder.setRequestMetadata(
+          new MediaItem.RequestMetadata.Builder().setExtras(extras).build());
+    }
     return builder.build();
   }
 
