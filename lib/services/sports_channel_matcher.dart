@@ -933,6 +933,25 @@ class SportsChannelMatcher {
         out.addAll(_footballNicknames[p] ?? const []);
       }
     }
+    if (league != null && _isBrazilian(league)) {
+      for (final s in [t.shortName, t.name]) {
+        final n = sportsNormalize(s);
+        // CRB, CSA: three letters, but nobody else's.
+        if (n == ' crb ' || n == ' csa ') out.add(n);
+        // "Sport", "ABC", "ASA", "SSA": a common word, a network or a piece
+        // of one ("AU: ABC SPORT"), so only where the title sets two sides.
+        if (!_brazilCommonNames.contains(n)) continue;
+        out.remove(n);
+        for (final sep in const ['x', 'vs', 'v']) {
+          out
+            ..add('$n$sep ')
+            ..add(' $sep$n');
+        }
+        if (n == ' sport ') {
+          out.addAll(const [' sport recife ', ' sport club do recife ']);
+        }
+      }
+    }
     // Rugby union clubs ESPN names one way and guides another ("Pau" =
     // "Section Paloise", "Stade Toulousain" = "Toulouse"): whole words, both
     // teams still required.
@@ -1026,7 +1045,26 @@ class SportsChannelMatcher {
     ' west ham united ': [' west ham '],
     ' afc bournemouth ': [' bournemouth '],
     ' paris saint germain ': [' psg '],
+    // Brazil: ESPN writes the state as a suffix, guides spell it out. A bare
+    // "atletico" is three different clubs, so it stays out.
+    ' atletico mg ': [' atletico mineiro '],
+    ' athletico pr ': [
+      ' athletico paranaense ',
+      ' atletico paranaense ',
+      ' athletico ',
+    ],
   };
+
+  static bool _isBrazilian(SportsLeague league) =>
+      league.id.startsWith('bra.');
+
+  static const _brazilCommonNames = {' sport ', ' abc ', ' asa ', ' ssa '};
+
+  /// A title naming a Brazilian competition that is not one of its men's
+  /// games in general: it sets two sides (this game's would have matched by
+  /// name), or is the women's or a youth edition ("Copa do Brasil Sub-20").
+  static final _brazilNotTheSeries =
+      RegExp(r' (?:x|vs|v|feminin[oa]|sub ?\d\d|aspirantes) ');
 
   /// The name groups a channel name or guide title must all contain (one
   /// phrase from each). Team sports: the two teams. Fights: the two
@@ -1780,7 +1818,9 @@ class SportsChannelMatcher {
         if (!byName &&
             !byCode &&
             !byDescription &&
-            !series.any(title.contains)) {
+            (!series.any(title.contains) ||
+                (_isBrazilian(g.league) &&
+                    _brazilNotTheSeries.hasMatch(title)))) {
           continue;
         }
         // A series title alone ("Premier League") doesn't make a long block
