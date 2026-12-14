@@ -14948,6 +14948,29 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
       FocusScopeNode(debugLabel: 'timeline-grid');
   Timer? _nowTimer;
 
+  // [GuideTagCheck]: one line 2 s after the playing channel changed, or
+  // after Back from a page it changed under.
+  PlaybackService? _tagPlayback;
+  String? _tagChannel;
+  Timer? _tagTimer;
+
+  void _onPlaybackForTags() {
+    final id = _tagPlayback?.liveChannel?.id;
+    if (id == _tagChannel) return;
+    _tagChannel = id;
+    _checkTagsSoon();
+  }
+
+  void _checkTagsSoon() {
+    _tagTimer?.cancel();
+    _tagTimer = Timer(GuideTagCheck.after, () {
+      _tagTimer = null;
+      // Covered: checked on the way back ([didPopNext]).
+      if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
+      debugPrint(GuideTagCheck.read(context, _tagPlayback?.liveChannel?.id));
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -14980,6 +15003,12 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
     // EpgService.getPrograms. Repaints only this guide when they arrive.
     widget.epg.guideRowsLoaded.addListener(_onGuideRowsLoaded);
     _startNowTimer();
+    // Android only: elsewhere the mini player plays, not this service.
+    if (!usesMediaKitTarget) {
+      _tagPlayback = context.read<PlaybackService>()
+        ..addListener(_onPlaybackForTags);
+      _tagChannel = _tagPlayback!.liveChannel?.id;
+    }
     // Opens scrolled to "now", not the window's start — matching what the
     // user actually wants to see first. jumpTo, not animateTo: an
     // animated scroll on a real device was confirmed elsewhere in this
@@ -15415,6 +15444,7 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
     _checkWindowStale();
     _followLive();
     _startNowTimer();
+    if (_tagPlayback != null) _checkTagsSoon();
   }
 
   @override
@@ -15422,6 +15452,8 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
     HardwareKeyboard.instance.removeHandler(_noteDownRelease);
     appRouteObserver.unsubscribe(this);
     _nowTimer?.cancel();
+    _tagTimer?.cancel();
+    _tagPlayback?.removeListener(_onPlaybackForTags);
     _detailsTimer?.cancel();
     _gridFocusScope.removeListener(_onGridFocus);
     if (_detailsRow != null) {
@@ -17376,11 +17408,68 @@ class _IfPlaying extends StatelessWidget {
   Widget build(BuildContext context) {
     final byPlayback = context.select<PlaybackService, bool>(
         (p) => p.liveChannel?.id == channelId);
-    if (byPlayback || !usesMediaKitTarget) return builder(context, byPlayback);
+    if (byPlayback || !usesMediaKitTarget) {
+      return _ShownAsPlaying(
+          channelId: channelId,
+          playing: byPlayback,
+          child: builder(context, byPlayback));
+    }
     return ValueListenableBuilder<Channel?>(
       valueListenable: DesktopMiniPlayer.instance.channel,
       builder: (context, mini, _) => builder(context, mini?.id == channelId),
     );
+  }
+}
+
+/// What a guide row was last built as, for [GuideTagCheck]. Draws nothing.
+class _ShownAsPlaying extends StatelessWidget {
+  const _ShownAsPlaying(
+      {required this.channelId,
+      required this.playing,
+      this.block = false,
+      required this.child});
+
+  final String channelId;
+  final bool playing;
+
+  /// A programme block's NOW PLAYING, else the channel column's fill.
+  final bool block;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+/// Send log, after a channel change: which channels the guide shows as
+/// playing. On the owner's Homatics the old channel kept its NOW PLAYING and
+/// its column fill beside the new one (photo, 2026-12-13) until the remote
+/// landed on it. Widget tests, pixel comparisons and the emulator all move
+/// them at once, so this line tells the two possible causes apart: the old
+/// channel named here = its row was not rebuilt; only the new one named while
+/// the TV still shows both = the screen kept an old picture of the row.
+@visibleForTesting
+class GuideTagCheck {
+  /// Long enough for the zap's rebuilds on a weak box.
+  static const after = Duration(seconds: 2);
+
+  /// The line for the guide under [guide], [playing] = the channel id that
+  /// should be shown.
+  static String read(BuildContext guide, String? playing) {
+    final blocks = <String>{}, columns = <String>{};
+    void visit(Element e) {
+      final w = e.widget;
+      if (w is _ShownAsPlaying) {
+        if (w.playing) (w.block ? blocks : columns).add(w.channelId);
+        // Nothing to find further down.
+        return;
+      }
+      e.visitChildren(visit);
+    }
+
+    guide.visitChildElements(visit);
+    final stale = {...blocks, ...columns}.where((id) => id != playing);
+    return 'GuideTag: ${stale.isEmpty ? 'ok' : 'STALE'} playing=$playing '
+        'tags=${blocks.toList()} columns=${columns.toList()}';
   }
 }
 
@@ -18302,7 +18391,11 @@ class _BlockNowPlaying extends StatelessWidget {
       return mark.live && p.currentChannel?.id == mark.channelId;
     });
     if (byPlayback || !usesMediaKitTarget || !mark.live) {
-      return _withTag(context, byPlayback);
+      return _ShownAsPlaying(
+          channelId: mark.channelId,
+          playing: byPlayback,
+          block: true,
+          child: _withTag(context, byPlayback));
     }
     // Apple TV / iPhone / computers: the mini player's channel (live).
     return ValueListenableBuilder<Channel?>(
