@@ -90,15 +90,28 @@ public final class OnDemandLoadControlTest {
     assertTrue(control.shouldStartPlayback(at(0, 2_550_000, false)));
   }
 
-  @Test public void aFilmBarelyFasterThanItsDownloadStartsAtFiveSeconds() {
+  @Test public void aDownloadThatKeepsUpStartsAtTwoSecondsAfterOneSecondOfSamples() {
+    // Emulator 2026-12-14: a 70 Mbit/s film served at 1.3x waited for 5 s (4.95 s to the picture,
+    // 1298: 1.50 s, no stop either way).
     control.setOnDemand(true);
     assertFalse(control.shouldStartPlayback(at(0, 300_000, false)));
-    for (int i = 1; i <= 3; i++) {
-      now[0] += 1_000;
-      assertFalse("at " + i + " s", control.shouldStartPlayback(at(0, 300_000 + i * 1_200_000L, false)));
-    }
     now[0] += 500;
-    assertFalse(control.shouldStartPlayback(at(0, 4_500_000, false)));
+    // Not measured yet (0.5 s of samples): 5 s.
+    assertFalse(control.shouldStartPlayback(at(0, 950_000, false)));
+    now[0] += 500;
+    assertFalse(control.shouldStartPlayback(at(0, 1_600_000, false)));
+    now[0] += 400;
+    // 1.3 s of film a second: 2 s is enough.
+    assertTrue(control.shouldStartPlayback(at(0, 2_120_000, false)));
+  }
+
+  @Test public void aDownloadSlowerThanTheFilmStartsAtFiveSeconds() {
+    control.setOnDemand(true);
+    assertFalse(control.shouldStartPlayback(at(0, 300_000, false)));
+    for (int i = 1; i <= 4; i++) {
+      now[0] += 1_000;
+      assertFalse("at " + i + " s", control.shouldStartPlayback(at(0, 300_000 + i * 1_050_000L, false)));
+    }
     now[0] += 500;
     assertTrue(control.shouldStartPlayback(at(0, 5_100_000, false)));
   }
@@ -115,9 +128,11 @@ public final class OnDemandLoadControlTest {
 
   @Test public void aDownloadAsFastAsTheFilmStartsAgainAfterTwoSeconds() {
     startedAtZero();
-    // Until the speed is known (1.5 s of a stop): the old 10 s rule.
+    // Until the speed is known (1 s of a stop): the old 10 s rule.
     assertFalse(stopAt(60_000_000, 500_000));
-    now[0] += 1_000;
+    now[0] += 500;
+    assertFalse(stopAt(60_000_000, 1_000_000));
+    now[0] += 500;
     assertFalse(stopAt(60_000_000, 1_500_000));
     now[0] += 500;
     // 1.5 s of film in 1.5 s: 1x = 2 s buffered is enough.
@@ -156,6 +171,18 @@ public final class OnDemandLoadControlTest {
     assertTrue(control.shouldStartPlayback(at(600_000_000, 5_000_000, false)));
     assertTrue(stopAt(603_000_000, 5_000_000));
     assertFalse(stopAt(615_000_000, 5_000_000));
+  }
+
+  @Test public void aStopRightAfterTheStartOnAFastLineWaitsTwoSeconds() {
+    startedAtZero();
+    // Owner's Homatics: the stop came with 1.8 s buffered, the decoder warming up. With the
+    // download keeping up (1.2x here), it plays again at 2 s, not 5.
+    assertFalse(stopAt(146_000, 1_000_000));
+    now[0] += 600;
+    // Not measured yet: the start reserve.
+    assertFalse(stopAt(146_000, 1_720_000));
+    now[0] += 400;
+    assertTrue(stopAt(146_000, 2_200_000));
   }
 
   @Test public void aNewStopMeasuresAgain() {
