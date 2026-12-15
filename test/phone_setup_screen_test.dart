@@ -112,6 +112,25 @@ void main() {
         reason: 'a page that joins now is refused');
   });
 
+  testWidgets(
+      'Next on the language already picked: its check mark on the TV '
+      '(owner, box 1315)', (tester) async {
+    await pumpOpener(tester);
+    final setup = PlayOnTv.instance.setupHost as PhoneSetup;
+    Finder mark(String step) => find.descendant(
+        of: find.byKey(ValueKey('phone-setup-step-$step')),
+        matching: find.byIcon(Icons.check_circle));
+    expect(mark(PhoneSetup.language), findsNothing);
+    await setup
+        .ask(const RemoteSetupAsk(1, PhoneSetup.language, {'next': true}));
+    await setup.ask(const RemoteSetupAsk(2, PhoneSetup.mode, {}, go: true));
+    await tester.pumpAndSettle();
+    expect(mark(PhoneSetup.language), findsOneWidget);
+    expect(mark(PhoneSetup.mode), findsNothing);
+    await tester.tap(find.text('Use the remote instead'));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('a password typed on the phone never shows on the TV',
       (tester) async {
     await pumpOpener(tester);

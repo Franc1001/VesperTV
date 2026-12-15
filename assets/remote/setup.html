@@ -146,6 +146,14 @@ function stepsOf(state) {
   return state && Array.isArray(state.steps) ? state.steps.filter(s => s && typeof s.i === 'string') : [];
 }
 
+/** Next from [cur]: the step to go to, and the step to tell the TV the
+ *  phone moved past ([passed]: the Next button; done there whether or not
+ *  anything in it changed. Skip and a step's own buttons tell it themselves). */
+function nextFrom(list, cur, passed) {
+  const i = list.indexOf(cur);
+  return {to: list[Math.min(list.length - 1, i + 1)], passed: passed && i >= 0 ? cur : null};
+}
+
 /** The page's language changed on the TV: reload to get its words. */
 function needsReload(state) {
   return !!state && typeof state.lang === 'string' && state.lang !== PAGE_LANG;
@@ -197,9 +205,12 @@ function start() {
     render();
     window.scrollTo(0, 0);
   }
-  function next() {
-    const list = steps(), i = list.indexOf(cur);
-    go(list[Math.min(list.length - 1, i + 1)]);
+  /** The next step. [passed]: the Next button, which counts this step as
+   *  done on the TV even when nothing in it was changed. */
+  function next(passed) {
+    const n = nextFrom(steps(), cur, passed);
+    if (n.passed && asker) asker.ask(n.passed, {next: true});
+    go(n.to);
   }
   function back() {
     const list = steps(), i = list.indexOf(cur);
@@ -372,7 +383,7 @@ function start() {
     if (d.start) return apply({section: d.start});
     switch (el.id) {
       case 'p-kids': kids = el.checked; return render();
-      case 'next': return next();
+      case 'next': return next(true);
       case 'back': return back();
       case 'skip':
         if (asker) await asker.ask(cur, {skip: true});

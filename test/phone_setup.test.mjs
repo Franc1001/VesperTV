@@ -163,3 +163,26 @@ test('the TV\'s language changed: the page reloads for its words', () => {
   assert.equal(words.run(`t('Language')`), 'Langue');
   assert.equal(words.run(`stepLabel('sports')`), 'Sports Trak');
 });
+
+test('Next tells the TV the step is passed, then goes on (owner, box 1315)', () => {
+  const {run, context} = page();
+  const list = "['language', 'mode', 'playlist', 'look', 'finish']";
+  // Next on a step whose value is already the one picked: still passed.
+  assert.equal(run(`JSON.stringify(nextFrom(${list}, 'language', true))`), '{"to":"mode","passed":"language"}');
+  assert.equal(run(`JSON.stringify(nextFrom(${list}, 'look', true))`), '{"to":"finish","passed":"look"}');
+  // After a step's own button (it applied already) or Skip: nothing more to tell.
+  assert.equal(run(`nextFrom(${list}, 'mode', false).passed`), null);
+  assert.equal(run(`nextFrom(${list}, 'gone', true).passed`), null);
+  assert.match(setup, /case 'next': return next\(true\);/, 'the Next button is the one that passes a step');
+  // What the TV gets for it: the step and next: true, sealed like any ask.
+  const key = crypto.randomBytes(32);
+  const tv = new FakeTv(key);
+  linkOn(run, context, tv, key);
+  tv.join();
+  tv.frames();
+  run(`asker.ask('language', {next: true})`);
+  const [sq] = tv.frames();
+  assert.equal(sq.s, 'language');
+  assert.equal(sq.v.next, true);
+  assert.equal(sq.go, undefined);
+});

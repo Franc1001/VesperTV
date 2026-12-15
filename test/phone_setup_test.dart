@@ -61,6 +61,11 @@ class _Playlists extends GuidePlaylist {
 
   @override
   List<PlaylistProfile> get profiles => List.of(added);
+
+  final warmed = <String>[];
+  @override
+  Future<void> warmAllCategories(String playlistId) async =>
+      warmed.add(playlistId);
 }
 
 void main() {
@@ -315,6 +320,129 @@ void main() {
       expect((await page.answer())?['ok'], isTrue);
       await Future<void>.delayed(Duration.zero);
       expect(finished, isTrue);
+    });
+  });
+
+  group('Next on the phone (owner, box 1315)', () {
+    late StorageService storage;
+    late AppPreferences prefs;
+    late _Playlists playlists;
+    late PhoneSetup setup;
+    var q = 0;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      storage = StorageService();
+      await storage.init();
+      prefs = AppPreferences(storage);
+      await prefs.init();
+      playlists = _Playlists(storage);
+      setup = PhoneSetup(
+        prefs: prefs,
+        storage: storage,
+        playlists: playlists,
+        epg: _Epg(storage),
+        viewers: ViewerProfileService(
+            storage, playlists, PlaybackService(storage, playlists)),
+        pin: ParentalPin(storage),
+        answers: WalkthroughAnswers(),
+        tvName: () => 'TV',
+        // Next on the groups never opens the groups page.
+        editorServer: () => throw StateError('the groups page was opened'),
+      );
+    });
+    tearDown(() => setup.dispose());
+
+    Future<RemoteSetupAnswer> next(String step) =>
+        setup.ask(RemoteSetupAsk(++q, step, const {'next': true}));
+
+    test(
+        'a box already set up: every step gets its check mark, nothing '
+        'changed', () async {
+      await prefs.setLanguage('en');
+      playlists.added.add(PlaylistProfile(
+          id: 'p1',
+          name: 'Home',
+          mode: 'xtream',
+          sortOrder: 0,
+          createdAt: DateTime(2026)));
+      final before = (
+        prefs.language,
+        prefs.minimalist,
+        prefs.mainTabs,
+        prefs.startSection,
+        storage.getSportsLeagues()
+      );
+      final steps = setup.steps;
+      expect(steps, containsAll([PhoneSetup.groups, PhoneSetup.sports]));
+      for (final step in steps) {
+        if (step == PhoneSetup.finish) continue;
+        expect(setup.statusOf(step), isNull, reason: step);
+        final answer = await next(step);
+        expect(answer.ok, isTrue, reason: step);
+        expect(setup.statusOf(step), 'done', reason: step);
+        // The page's pills read the same state.
+        final listed = (setup.state()['steps'] as List)
+            .cast<Map<String, Object?>>()
+            .firstWhere((s) => s['i'] == step);
+        expect(listed['st'], 'done', reason: step);
+      }
+      expect((
+        prefs.language,
+        prefs.minimalist,
+        prefs.mainTabs,
+        prefs.startSection,
+        storage.getSportsLeagues()
+      ), before);
+      expect(playlists.warmed, isEmpty,
+          reason: 'no playlist added here: no catalog to download');
+      // Next never finishes the setup: Finish is its own button.
+      await next(PhoneSetup.finish);
+      expect(setup.statusOf(PhoneSetup.finish), isNull);
+    });
+
+    test('a fresh install: the same, but no playlist = only Skip leaves it',
+        () async {
+      for (final step in [
+        PhoneSetup.language,
+        PhoneSetup.mode,
+        PhoneSetup.look,
+        PhoneSetup.profile,
+        PhoneSetup.start,
+        PhoneSetup.sports,
+      ]) {
+        await next(step);
+        expect(setup.statusOf(step), 'done', reason: step);
+      }
+      await next(PhoneSetup.playlist);
+      expect(setup.statusOf(PhoneSetup.playlist), isNull);
+      await setup.ask(RemoteSetupAsk(++q, PhoneSetup.playlist, const {
+        'skip': true,
+      }));
+      expect(setup.statusOf(PhoneSetup.playlist), 'skip');
+      // A skipped step passed with Next later: done.
+      await setup.ask(RemoteSetupAsk(++q, PhoneSetup.mode, const {
+        'skip': true,
+      }));
+      await next(PhoneSetup.mode);
+      expect(setup.statusOf(PhoneSetup.mode), 'done');
+    });
+
+    test('Next on the groups = Done with groups: the Xtream catalog downloads',
+        () async {
+      await setup.ask(RemoteSetupAsk(++q, PhoneSetup.playlist, const {
+        'kind': 'xtream',
+        'name': 'Home',
+        'server': 'http://provider.example',
+        'user': 'me',
+        'pass': 'right',
+      }));
+      final id = playlists.added.single.id;
+      expect(setup.steps, contains(PhoneSetup.groups));
+      await next(PhoneSetup.groups);
+      expect(setup.statusOf(PhoneSetup.groups), 'done');
+      expect(playlists.warmed, [id]);
+      expect(setup.answers['groupsChosen'], isTrue);
     });
   });
 
