@@ -83,6 +83,13 @@ screen, `PhoneSetupScreen.open`), `steps/start_steps.dart` (the button), `walkth
 
 - Out of v1 (the plan): the relay (away from the Wi-Fi), photos and wallpaper, Media Hub server logins, V-Musik
   sign-in, Trakt, Sync, free guides: those stay on the TV's own walkthrough pages.
-- No device run: a real phone's browser on the page (iPhone Safari's new tab for the groups page, the keyboard), a box,
-  an Apple TV (Swift untouched; the tvOS CI only compiles), a computer (its firewall question when Play on TV is turned
-  on from the screen).
+- Run on the Android TV emulator (build 1314 from this branch) with desktop Chrome as the phone (adb forward), 2026-12-15:
+  the button, QR, French picked on the phone (TV and page both French), a refused Xtream login told on the phone with
+  the TV on its step and nothing kept, an M3U added, the groups page opened from the session's link (the editor on that
+  playlist's Groups), Aqua at once, a kids profile with its PIN (never on the TV), Open on, leagues, Finish (the phone
+  says All set, the TV on the walkthrough's last page), the link refused after Finish, a new key per run. Found and fixed
+  there: opening the groups page from a blank tab lost the session (a hidden page lets the TV go), so the link is asked
+  for when the step shows and opened as a plain link; "Exception:" left off a refused login; the walkthrough's own
+  "Skip for now".
+- Not run: a real phone's browser (iPhone Safari, Android Chrome's keyboard), a real box, an Apple TV (Swift untouched;
+  the tvOS CI only compiles), a computer (its firewall question when Play on TV is turned on from the screen).

@@ -74,7 +74,8 @@ input:focus { outline: none; border-color: rgba(240,199,94,.7); }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
 button.btn { font: inherit; font-weight: 700; border-radius: 999px; padding: 12px 18px; border: 1px solid var(--rim);
   background: rgba(255,255,255,.08); color: var(--text); cursor: pointer; }
-button.btn.main { background: var(--gold); color: #111; border-color: var(--gold); }
+button.btn.main, a.btn.main { background: var(--gold); color: #111; border-color: var(--gold); }
+a.btn { display: inline-block; text-decoration: none; font-weight: 700; border-radius: 999px; padding: 12px 18px; border: 1px solid var(--rim); }
 button.btn:disabled { opacity: .5; }
 .tabs { display: flex; gap: 6px; }
 .tabs .choice { flex: 1; text-align: center; }
@@ -156,6 +157,11 @@ function start() {
   let state = null, cur = null, busy = false, error = '', note = '', finished = false;
   const form = {kind: 'xtream'};
   let kids = false, lastCard = '';
+  // The groups page's address (the TV's playlist editor), asked for when
+  // the step shows: a link the phone opens itself. Opening a tab first and
+  // asking after doesn't work: the new tab hides this page, which lets go
+  // of the TV.
+  let groupsUrl = '', groupsAsking = false, groupsTried = false;
 
   const link = cred && new Link({
     cred,
@@ -186,6 +192,7 @@ function start() {
   function go(id) {
     if (!id) return;
     cur = id; error = ''; note = '';
+    if (id === 'groups') groupsTried = false;
     if (asker) asker.ask(id, {}, true);
     render();
     window.scrollTo(0, 0);
@@ -244,7 +251,9 @@ function start() {
       }
       case 'groups':
         return '<h1>' + esc2(t('Groups')) + '</h1><p>' + esc2(t('Hide the groups you never watch: a shorter guide, faster on small boxes. Nothing is deleted.')) + '</p>' +
-          '<div class="row"><button class="btn main" id="groups-open">' + esc2(t('Open the groups page')) + '</button>' +
+          '<div class="row">' + (groupsUrl
+            ? '<a class="btn main" id="groups-open" target="_blank" rel="noopener" href="' + esc2(groupsUrl) + '">' + esc2(t('Open the groups page')) + '</a>'
+            : '<button class="btn main" id="groups-open" disabled>' + esc2(t('Open the groups page')) + '</button>') +
           '<button class="btn" id="groups-done">' + esc2(t('Done with groups')) + '</button></div>' +
           '<p class="note">' + esc2(t('It opens in a new tab. Come back to this one when you are done.')) + '</p>';
       case 'look': {
@@ -316,7 +325,7 @@ function start() {
     // would close the phone's keyboard), unless what it shows changed.
     const active = document.activeElement;
     const typing = !!active && active.tagName === 'INPUT' && active.type !== 'checkbox' && $('card').contains(active);
-    const cardKey = [cur, busy, error, note, kids, form.kind, finished].join('|');
+    const cardKey = [cur, busy, error, note, kids, form.kind, finished, groupsUrl].join('|');
     if (!typing || cardKey !== lastCard) {
       $('card').innerHTML = cardHtml() + (error ? '<p class="err" id="error">' + esc2(error) + '</p>' : '') + (note ? '<p class="note">' + esc2(note) + '</p>' : '');
       lastCard = cardKey;
@@ -325,9 +334,20 @@ function start() {
     const canSkip = !['language', 'finish'].includes(cur);
     $('nav').innerHTML = finished ? '' :
       (i > 0 ? '<button class="btn" id="back">' + esc2(t('Back')) + '</button>' : '') + '<span class="grow"></span>' +
-      (canSkip ? '<button class="btn" id="skip">' + esc2(t('Skip')) + '</button>' : '') +
+      (canSkip ? '<button class="btn" id="skip">' + esc2(t('Skip for now')) + '</button>' : '') +
       (['language', 'mode', 'groups', 'look', 'start'].includes(cur) || (cur === 'playlist' && (state.playlists || 0) > 0)
         ? '<button class="btn main" id="next">' + esc2(t('Next')) + '</button>' : '');
+    if (cur === 'groups' && !groupsUrl && !groupsAsking && !groupsTried && connected) askGroupsLink();
+  }
+
+  async function askGroupsLink() {
+    groupsAsking = true; groupsTried = true;
+    const r = await asker.ask('groups', {});
+    groupsAsking = false;
+    if (r.x && typeof r.x.url === 'string') groupsUrl = r.x.url;
+    else if (r.e) error = r.e;
+    else if (r.lost) groupsTried = false;
+    render();
   }
 
   // Typed text is kept as typed (a render redraws the fields).
@@ -358,18 +378,10 @@ function start() {
         if (asker) await asker.ask(cur, {skip: true});
         return next();
       case 'add':
+        groupsUrl = '';
         return apply(form.kind === 'm3u'
           ? {kind: 'm3u', name: form.name || '', url: form.url || '', epg: form.epg || ''}
           : {kind: 'xtream', name: form.name || '', server: form.server || '', user: form.user || '', pass: form.pass || '', epg: form.epg || ''});
-      case 'groups-open': {
-        // Opened from the tap itself: a phone's browser lets that one open
-        // a new tab.
-        const tab = window.open('about:blank', '_blank');
-        const r = await apply({}, false);
-        const url = r && r.x && typeof r.x.url === 'string' ? r.x.url : '';
-        if (url && tab) { tab.location.href = url; } else if (url) { location.href = url; } else if (tab) { tab.close(); }
-        return;
-      }
       case 'groups-done': return apply({done: true});
       case 'p-save': {
         const v = {name: form.pname != null ? form.pname : (state.profile || {}).name || ''};

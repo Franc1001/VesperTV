@@ -105,7 +105,7 @@ class WebRemotePage {
     'Reconnecting...',
     'Scan the QR code on the TV: its setup walkthrough > Set up through my phone.',
     'Server',
-    'Skip',
+    'Skip for now',
     'The TV and this page change at once.',
     'The TV did not answer. Try again.',
     "The TV's PIN",
