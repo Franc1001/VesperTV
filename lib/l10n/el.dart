@@ -6403,6 +6403,79 @@ const Map<String, String> kEl = {
       "πριν από {n} λεπ.",
   "{outlet} hidden. Settings > News brings it back.":
       "Το {outlet} κρύφτηκε. Ρυθμίσεις > Ειδήσεις το επαναφέρει.",
+  // The App Store subscription (lib/services/app_purchase.dart).
+  "VesperTV subscription":
+      "Συνδρομή VesperTV",
+  "Watch your own playlists, guide, Media Hub and Sports Trak on your iPhone, iPad and Apple TV.":
+      "Δείτε τις δικές σας λίστες, τον οδηγό, το Media Hub και το Sports Trak σε iPhone, iPad και Apple TV.",
+  "Loading prices…":
+      "Φόρτωση τιμών…",
+  "The App Store didn't answer. Check the network and try again.":
+      "Το App Store δεν απάντησε. Ελέγξτε το δίκτυο και δοκιμάστε ξανά.",
+  "Start the free trial":
+      "Έναρξη δωρεάν δοκιμής",
+  "{trial}, then {renewal}.":
+      "{trial}, μετά {renewal}.",
+  "Subscribe for {renewal}":
+      "Συνδρομή για {renewal}",
+  "Lifetime for {price}":
+      "Εφ' όρου ζωής για {price}",
+  "Lifetime: pay once, no renewals.":
+      "Εφ' όρου ζωής: μία πληρωμή, χωρίς ανανεώσεις.",
+  "Restore Purchases":
+      "Επαναφορά αγορών",
+  "Manage subscription":
+      "Διαχείριση συνδρομής",
+  "Terms of Use":
+      "Όροι χρήσης",
+  "Privacy Policy":
+      "Πολιτική απορρήτου",
+  "Thank you! Enjoy VesperTV.":
+      "Ευχαριστούμε! Απολαύστε το VesperTV.",
+  "Waiting for approval. VesperTV opens up once it is approved.":
+      "Αναμονή έγκρισης. Το VesperTV ανοίγει μόλις εγκριθεί.",
+  "Something went wrong. Try again.":
+      "Κάτι πήγε στραβά. Δοκιμάστε ξανά.",
+  "Nothing to restore on this Apple Account.":
+      "Δεν υπάρχει τίποτα για επαναφορά σε αυτόν τον λογαριασμό Apple.",
+  "On Apple TV: Settings > Users and Accounts > your account > Subscriptions.":
+      "Στο Apple TV: Ρυθμίσεις > Χρήστες και λογαριασμοί > ο λογαριασμός σας > Συνδρομές.",
+  "Scan to read it on your phone":
+      "Σαρώστε για να το διαβάσετε στο τηλέφωνο",
+  "Payment is charged to your Apple Account. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the period. Manage or cancel it in your Apple Account settings.":
+      "Η πληρωμή χρεώνεται στον λογαριασμό Apple σας. Η συνδρομή ανανεώνεται αυτόματα εκτός αν ακυρωθεί τουλάχιστον 24 ώρες πριν από το τέλος της περιόδου. Διαχειριστείτε ή ακυρώστε τη στις ρυθμίσεις του λογαριασμού Apple σας.",
+  "{n}-day free trial":
+      "Δωρεάν δοκιμή {n} ημερών",
+  "{n}-week free trial":
+      "Δωρεάν δοκιμή {n} εβδομάδων",
+  "{n}-month free trial":
+      "Δωρεάν δοκιμή {n} μηνών",
+  "{n}-year free trial":
+      "Δωρεάν δοκιμή {n} ετών",
+  "{price} a year":
+      "{price} τον χρόνο",
+  "{price} a month":
+      "{price} τον μήνα",
+  "{price} a week":
+      "{price} την εβδομάδα",
+  "Not subscribed":
+      "Χωρίς συνδρομή",
+  "Lifetime: thank you!":
+      "Εφ' όρου ζωής: ευχαριστούμε!",
+  "Subscribed":
+      "Με συνδρομή",
+  "Free trial until {date}":
+      "Δωρεάν δοκιμή έως {date}",
+  "Subscribed until {date}":
+      "Συνδρομή έως {date}",
+  "Videos play with the VesperTV subscription. Start the free trial with Subscription below, or later from Settings > Help.":
+      "Τα βίντεο παίζουν με τη συνδρομή VesperTV. Ξεκινήστε τη δωρεάν δοκιμή με το Συνδρομή παρακάτω, ή αργότερα από Ρυθμίσεις > Βοήθεια.",
+  "Subscription":
+      "Συνδρομή",
+  "Purchases are turned off on this device (Screen Time).":
+      "Οι αγορές είναι απενεργοποιημένες σε αυτή τη συσκευή (Χρόνος επί οθόνης).",
+  "Open Settings > your name > Subscriptions.":
+      "Ανοίξτε Ρυθμίσεις > το όνομά σας > Συνδρομές.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

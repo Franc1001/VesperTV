@@ -3337,6 +3337,9 @@ class StorageService {
     AppConstants.keyNewsBank,
     AppConstants.keyNewsBankAt,
     AppConstants.keyNewsBreakingSeen,
+    // The App Store subscription StoreKit last confirmed: this device's
+    // Apple Account (AppPurchase).
+    'vesper_purchase_state',
     // What's New's matches: each device and profile makes its own.
     AppConstants.keyWhatsNewTmdbLastRefreshed,
     AppConstants.keyWhatsNewVodIds,
