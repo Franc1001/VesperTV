@@ -41,6 +41,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
   List<StoreProduct>? _products;
   bool _failed = false;
   bool _busy = false;
+
+  /// Screen Time allows purchases (Apple: buy buttons off when it doesn't).
+  bool _canPay = true;
   String? _note;
 
   /// The buttons in the order the remote walks them.
@@ -82,6 +85,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
       setState(() {
         _products = products;
         _failed = products.isEmpty;
+        _canPay = canPay;
         if (!canPay) {
           _note = tr('Purchases are turned off on this device (Screen Time).');
         }
@@ -100,7 +104,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
   }
 
   Future<void> _buy(StoreProduct product) async {
-    if (_busy) return;
+    if (_busy || !_canPay) return;
     setState(() {
       _busy = true;
       _note = null;
@@ -134,6 +138,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
         RestoreResult.restored => tr('Thank you! Enjoy VesperTV.'),
         RestoreResult.nothing =>
           tr('Nothing to restore on this Apple Account.'),
+        RestoreResult.cancelled => null,
         RestoreResult.failed =>
           tr('The App Store didn\'t answer. Check the network and try again.'),
       };

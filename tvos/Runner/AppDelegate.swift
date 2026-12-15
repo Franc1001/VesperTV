@@ -1080,10 +1080,12 @@ final class VesperPurchase {
         case "restore":
           do {
             try await AppStore.sync()
-            answer = true
+            answer = "done"
+          } catch StoreKitError.userCancelled {
+            answer = "cancelled"
           } catch {
             NSLog("VesperPurchase: restore failed: \(error)")
-            answer = false
+            answer = "failed"
           }
         case "manage":
           answer = await manage()
@@ -1135,7 +1137,8 @@ final class VesperPurchase {
         "trial": t.offerType == .introductory,
       ]
       var end = t.expirationDate
-      if let group = t.subscriptionGroupID,
+      // The billing grace period only matters once the period has passed.
+      if let e = end, e < Date(), let group = t.subscriptionGroupID,
         let statuses = try? await Product.SubscriptionInfo.status(for: group)
       {
         for status in statuses where status.state == .inGracePeriod {

@@ -25,7 +25,7 @@ class _FakeStore extends PurchaseBackend {
   ];
   final bought = <String>[];
   List<String>? asked;
-  bool restoreReached = true;
+  String restoreAnswer = 'done';
   int restores = 0;
 
   @override
@@ -53,9 +53,9 @@ class _FakeStore extends PurchaseBackend {
   }
 
   @override
-  Future<bool> restore() async {
+  Future<String> restore() async {
     restores++;
-    return restoreReached;
+    return restoreAnswer;
   }
 
   @override
@@ -271,9 +271,11 @@ void main() {
   test('restore: the App Store not answering is not "nothing to restore"',
       () async {
     await AppPurchase.instance.start();
-    store.restoreReached = false;
+    store.restoreAnswer = 'failed';
     expect(await AppPurchase.instance.restore(), RestoreResult.failed);
-    store.restoreReached = true;
+    store.restoreAnswer = 'cancelled';
+    expect(await AppPurchase.instance.restore(), RestoreResult.cancelled);
+    store.restoreAnswer = 'done';
     expect(await AppPurchase.instance.restore(), RestoreResult.nothing);
   });
 
@@ -329,7 +331,7 @@ void main() {
               },
             ],
           'buy' => 'pending',
-          'restore' => false,
+          'restore' => 'cancelled',
           'canPay' => false,
           'manage' => false,
           _ => null,
@@ -354,7 +356,7 @@ void main() {
       expect(products.last.subscription, isFalse);
       expect(await backend.buy(AppPurchase.yearlyId), PurchaseOutcome.pending);
       expect(calls.last.arguments, AppPurchase.yearlyId);
-      expect(await backend.restore(), isFalse);
+      expect(await backend.restore(), 'cancelled');
       expect(await backend.canPay(), isFalse);
       expect(await backend.manage(), isFalse);
     });

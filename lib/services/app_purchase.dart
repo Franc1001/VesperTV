@@ -182,15 +182,20 @@ class AppPurchase extends ChangeNotifier {
   /// viewer to sign in), then the entitlement is read. [RestoreResult.failed]
   /// = the App Store didn't answer (offline, sign-in cancelled).
   Future<RestoreResult> restore() async {
-    var reached = false;
+    var answer = 'failed';
     try {
-      reached = await _backend.restore();
+      answer = await _backend.restore();
     } catch (e) {
       debugPrint('Purchase: restore failed ($e)');
     }
     await refresh();
     if (unlocked) return RestoreResult.restored;
-    return reached ? RestoreResult.nothing : RestoreResult.failed;
+    return switch (answer) {
+      'done' => RestoreResult.nothing,
+      // The viewer closed Apple's sign-in: nothing to say.
+      'cancelled' => RestoreResult.cancelled,
+      _ => RestoreResult.failed,
+    };
   }
 
   /// False when purchases are turned off on this device (Screen Time).
@@ -392,7 +397,7 @@ class StoreProduct {
 
 enum PurchaseOutcome { done, pending, cancelled, failed }
 
-enum RestoreResult { restored, nothing, failed }
+enum RestoreResult { restored, nothing, cancelled, failed }
 
 /// StoreKit, or a fake in tests.
 abstract class PurchaseBackend {
@@ -405,8 +410,9 @@ abstract class PurchaseBackend {
   Future<List<StoreProduct>> products(List<String> ids);
   Future<PurchaseOutcome> buy(String productId);
 
-  /// False = the App Store didn't answer.
-  Future<bool> restore();
+  /// 'done', 'cancelled' (Apple's sign-in closed) or 'failed' (the App
+  /// Store didn't answer).
+  Future<String> restore();
   Future<bool> manage();
   Future<bool> canPay();
 }
@@ -450,8 +456,8 @@ class MethodChannelPurchaseBackend extends PurchaseBackend {
   }
 
   @override
-  Future<bool> restore() async =>
-      await _channel.invokeMethod<bool>('restore') ?? false;
+  Future<String> restore() async =>
+      await _channel.invokeMethod<String>('restore') ?? 'failed';
 
   @override
   Future<bool> canPay() async =>
