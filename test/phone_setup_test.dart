@@ -167,7 +167,7 @@ void main() {
         prefs: prefs,
         storage: storage,
         playlists: playlists,
-        epg: GuideEpg(storage),
+        epg: _Epg(storage),
         viewers: ViewerProfileService(
             storage, playlists, PlaybackService(storage, playlists)),
         pin: ParentalPin(storage),
@@ -329,7 +329,7 @@ void main() {
       prefs: prefs,
       storage: storage,
       playlists: playlists,
-      epg: GuideEpg(storage),
+      epg: _Epg(storage),
       viewers: ViewerProfileService(
           storage, playlists, PlaybackService(storage, playlists)),
       pin: ParentalPin(storage),
@@ -344,6 +344,18 @@ void main() {
     await prefs.setMinimalist(false);
     setup.dispose();
   });
+}
+
+/// The guide a new playlist asks for: noted, not downloaded.
+class _Epg extends GuideEpg {
+  _Epg(super.storage);
+
+  final asked = <String>[];
+
+  @override
+  Future<void> refresh(String url,
+          {required Set<String> knownChannelIds}) async =>
+      asked.add(url);
 }
 
 class _NoTrust implements PlayOnTvTrust {
