@@ -6225,6 +6225,30 @@ const Map<String, String> kEl = {
       "Εισαγωγή διεύθυνσης τηλεόρασης",
   "Full screen on the TV":
       "Πλήρης οθόνη στην τηλεόραση",
+  "Add this page to your Home screen to keep the remote one tap away.":
+      "Προσθέστε αυτή τη σελίδα στην αρχική οθόνη για να έχετε το τηλεχειριστήριο με ένα άγγιγμα.",
+  "Can't reach the TV. Is VesperTV open on it? If its address changed, scan its QR code again.":
+      "Δεν είναι δυνατή η σύνδεση με την τηλεόραση. Είναι ανοιχτό το VesperTV; Αν άλλαξε η διεύθυνσή της, σαρώστε ξανά τον κωδικό QR.",
+  "Scan the QR code on your TV: Settings > Backup & devices > Vesper Remote.":
+      "Σαρώστε τον κωδικό QR στην τηλεόρασή σας: Ρυθμίσεις > Αντίγραφα και συσκευές > Vesper Remote.",
+  "This TV no longer knows this phone. Scan the QR code on the TV again.":
+      "Αυτή η τηλεόραση δεν αναγνωρίζει πια αυτό το τηλέφωνο. Σαρώστε ξανά τον κωδικό QR στην τηλεόραση.",
+  "This is another TV. Scan the QR code on the TV you want to use.":
+      "Αυτή είναι άλλη τηλεόραση. Σαρώστε τον κωδικό QR στην τηλεόραση που θέλετε να χρησιμοποιήσετε.",
+  "Vesper Remote uses the Play on TV switch, which is off on this TV.":
+      "Το Vesper Remote χρησιμοποιεί τον διακόπτη Αναπαραγωγή στην τηλεόραση, που είναι κλειστός σε αυτή την τηλεόραση.",
+  "Turn on Play on TV":
+      "Ενεργοποίηση: Αναπαραγωγή στην τηλεόραση",
+  "Connect this TV to Wi-Fi to use Vesper Remote.":
+      "Συνδέστε αυτή την τηλεόραση στο Wi-Fi για να χρησιμοποιήσετε το Vesper Remote.",
+  "Scan with your phone's camera: it becomes this TV's remote, no app needed.":
+      "Σαρώστε με την κάμερα του τηλεφώνου σας: γίνεται το τηλεχειριστήριο αυτής της τηλεόρασης, χωρίς εφαρμογή.",
+  "Your phone and this TV on the same Wi-Fi. Add the page to the phone's Home screen to keep it.":
+      "Το τηλέφωνο και αυτή η τηλεόραση στο ίδιο Wi-Fi. Προσθέστε τη σελίδα στην αρχική οθόνη του τηλεφώνου για να την κρατήσετε.",
+  "Each code is new: every phone keeps its own. Play on TV > Forget allowed phones removes them.":
+      "Κάθε κωδικός είναι νέος: κάθε τηλέφωνο κρατά τον δικό του. Αναπαραγωγή στην τηλεόραση > Ξεχάστε τα επιτρεπόμενα κινητά τους αφαιρεί.",
+  "Your phone as the remote: scan a code, no app needed":
+      "Το τηλέφωνό σας ως τηλεχειριστήριο: σαρώστε έναν κωδικό, χωρίς εφαρμογή",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

@@ -6250,6 +6250,30 @@ const Map<String, String> kEs = {
       "Introducir la dirección de la TV",
   "Full screen on the TV":
       "Pantalla completa en la TV",
+  "Add this page to your Home screen to keep the remote one tap away.":
+      "Añade esta página a tu pantalla de inicio para tener el mando a un toque.",
+  "Can't reach the TV. Is VesperTV open on it? If its address changed, scan its QR code again.":
+      "No se puede conectar con la TV. ¿Está VesperTV abierto en ella? Si su dirección cambió, vuelve a escanear su código QR.",
+  "Scan the QR code on your TV: Settings > Backup & devices > Vesper Remote.":
+      "Escanea el código QR de tu TV: Ajustes > Copia y dispositivos > Vesper Remote.",
+  "This TV no longer knows this phone. Scan the QR code on the TV again.":
+      "Esta TV ya no reconoce este teléfono. Vuelve a escanear el código QR de la TV.",
+  "This is another TV. Scan the QR code on the TV you want to use.":
+      "Es otra TV. Escanea el código QR de la TV que quieres usar.",
+  "Vesper Remote uses the Play on TV switch, which is off on this TV.":
+      "Vesper Remote usa el interruptor Reproducir en la TV, que está desactivado en esta TV.",
+  "Turn on Play on TV":
+      "Activar Reproducir en la TV",
+  "Connect this TV to Wi-Fi to use Vesper Remote.":
+      "Conecta esta TV al Wi-Fi para usar Vesper Remote.",
+  "Scan with your phone's camera: it becomes this TV's remote, no app needed.":
+      "Escanea con la cámara del teléfono: se convierte en el mando de esta TV, sin aplicación.",
+  "Your phone and this TV on the same Wi-Fi. Add the page to the phone's Home screen to keep it.":
+      "Tu teléfono y esta TV en el mismo Wi-Fi. Añade la página a la pantalla de inicio del teléfono para conservarla.",
+  "Each code is new: every phone keeps its own. Play on TV > Forget allowed phones removes them.":
+      "Cada código es nuevo: cada teléfono conserva el suyo. Reproducir en la TV > Olvidar teléfonos permitidos los elimina.",
+  "Your phone as the remote: scan a code, no app needed":
+      "Tu teléfono como mando: escanea un código, sin aplicación",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

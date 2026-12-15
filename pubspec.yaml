@@ -151,6 +151,10 @@ flutter:
     # sends it to the TV over Wi-Fi (PlaylistUploadServer).
     - assets/pair/upload.html
     - assets/editor/editor.html
+    # Vesper Remote on the web: the TV serves this page to the phones on its
+    # Wi-Fi (WebRemotePage; the QR code in Settings > Vesper Remote).
+    - assets/remote/remote.html
+    - assets/remote/icon.png
     - assets/vesper_ai/phone.html
 
 # Generates android/ic_launcher (legacy + adaptive) and the ios/web/macos/

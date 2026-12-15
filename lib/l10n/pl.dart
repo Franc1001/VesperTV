@@ -6095,6 +6095,30 @@ const Map<String, String> kPl = {
       "Wpisz adres telewizora",
   "Full screen on the TV":
       "Pełny ekran na telewizorze",
+  "Add this page to your Home screen to keep the remote one tap away.":
+      "Dodaj tę stronę do ekranu głównego, aby mieć pilota pod ręką.",
+  "Can't reach the TV. Is VesperTV open on it? If its address changed, scan its QR code again.":
+      "Nie można połączyć się z telewizorem. Czy VesperTV jest na nim otwarty? Jeśli jego adres się zmienił, zeskanuj ponownie jego kod QR.",
+  "Scan the QR code on your TV: Settings > Backup & devices > Vesper Remote.":
+      "Zeskanuj kod QR na telewizorze: Ustawienia > Kopia zapasowa i urządzenia > Vesper Remote.",
+  "This TV no longer knows this phone. Scan the QR code on the TV again.":
+      "Ten telewizor nie rozpoznaje już tego telefonu. Zeskanuj ponownie kod QR na telewizorze.",
+  "This is another TV. Scan the QR code on the TV you want to use.":
+      "To inny telewizor. Zeskanuj kod QR na telewizorze, którego chcesz używać.",
+  "Vesper Remote uses the Play on TV switch, which is off on this TV.":
+      "Vesper Remote używa przełącznika Odtwórz na telewizorze, który jest wyłączony na tym telewizorze.",
+  "Turn on Play on TV":
+      "Włącz Odtwórz na telewizorze",
+  "Connect this TV to Wi-Fi to use Vesper Remote.":
+      "Połącz ten telewizor z Wi-Fi, aby używać Vesper Remote.",
+  "Scan with your phone's camera: it becomes this TV's remote, no app needed.":
+      "Zeskanuj aparatem telefonu: stanie się pilotem tego telewizora, bez aplikacji.",
+  "Your phone and this TV on the same Wi-Fi. Add the page to the phone's Home screen to keep it.":
+      "Telefon i ten telewizor w tej samej sieci Wi-Fi. Dodaj stronę do ekranu głównego telefonu, aby ją zachować.",
+  "Each code is new: every phone keeps its own. Play on TV > Forget allowed phones removes them.":
+      "Każdy kod jest nowy: każdy telefon zachowuje własny. Odtwórz na telewizorze > Zapomnij dozwolone telefony je usuwa.",
+  "Your phone as the remote: scan a code, no app needed":
+      "Telefon jako pilot: zeskanuj kod, bez aplikacji",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

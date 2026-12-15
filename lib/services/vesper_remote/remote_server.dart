@@ -39,6 +39,10 @@ abstract interface class RemoteTvHost {
 typedef RemoteAllow = Future<RemoteJoinResult?> Function(
     String publicKey, String phoneName, void Function() asking);
 
+/// The web remote's key [keyId] (one shown in the TV's QR code, or one a
+/// page joined with before); null = not known (forgotten, another TV).
+typedef RemoteWebKey = Future<List<int>?> Function(String keyId);
+
 /// The TV half of Vesper Remote: one session per WebSocket on the Play on
 /// TV server ([kRemotePath]). See remote_protocol.dart for the design.
 class VesperRemoteServer {
@@ -48,6 +52,8 @@ class VesperRemoteServer {
     required this.syncAccess,
     required this.allow,
     required this.host,
+    this.webKey,
+    this.webJoined,
     this.ready = _always,
     this.log = _print,
     this.joinTimeout = const Duration(seconds: 90),
@@ -58,6 +64,13 @@ class VesperRemoteServer {
   final Future<PlayOnTvSyncAccess?> Function() syncAccess;
   final RemoteAllow allow;
   final RemoteTvHost Function() host;
+
+  /// The web remote ([WebRemoteKey]): null = no web joins here.
+  final RemoteWebKey? webKey;
+
+  /// A web remote joined with [keyId]: the TV keeps that key (a QR key is
+  /// only waiting until a page uses it).
+  final Future<void> Function(String keyId, String name)? webJoined;
   final bool Function() ready;
   final void Function(String line) log;
 
@@ -165,6 +178,9 @@ class _RemoteSession {
 
   bool joined = false;
   bool _closed = false;
+
+  /// Joined as the web remote: its frames are ChaCha20-Poly1305.
+  bool _web = false;
   RemoteCipher? _cipher;
   String _phone = '';
   Timer? _quiet;
@@ -293,6 +309,19 @@ class _RemoteSession {
           key, join.sealed, RemoteAad.join('pair', me.id, hello.challenge));
       if (who == null) return _refuse(RemoteJoinResult.refused, 'bad seal');
       base = key;
+    } else if (join.mode == 'web') {
+      // The web remote: the QR's key, no question (scanning the TV's screen
+      // = being in the room).
+      final kid = join.keyId;
+      final key = kid == null ? null : await server.webKey?.call(kid);
+      if (key == null) {
+        return _refuse(RemoteJoinResult.refused, 'unknown web key');
+      }
+      who = await openRemoteWebJson(
+          key, join.sealed, RemoteAad.join('web', me.id, hello.challenge));
+      if (who == null) return _refuse(RemoteJoinResult.refused, 'bad seal');
+      base = key;
+      _web = true;
     } else {
       return _refuse(RemoteJoinResult.refused, 'unknown mode');
     }
@@ -308,13 +337,21 @@ class _RemoteSession {
       if (verdict != null) return _refuse(verdict, verdict.name);
     }
     if (_closed) return;
+    if (_web) {
+      try {
+        await server.webJoined?.call(join.keyId!, _phone);
+      } catch (_) {}
+    }
     final session =
         await deriveRemoteSessionKey(base, hello.challenge, join.nonce);
     _cipher = RemoteCipher(session,
-        sending: RemoteDirection.toPhone, receiving: RemoteDirection.toTv);
+        sending: RemoteDirection.toPhone,
+        receiving: RemoteDirection.toTv,
+        web: _web);
     joined = true;
     _say(RemoteJoinResult.ok);
-    server.log('VesperRemote: a ${who['k'] ?? 'phone'} joined '
+    server.log(
+        'VesperRemote: a ${_web ? 'web remote' : who['k'] ?? 'phone'} joined '
         '(${join.mode}, ${server.sessions} open)');
     server._sessionsChanged(phone: _phone.isEmpty ? 'Phone' : _phone);
     await _pushState();

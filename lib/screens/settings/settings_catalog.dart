@@ -96,6 +96,7 @@ import 'transfer_screen.dart';
 import 'vesper_ai_settings_screen.dart';
 import '../walkthrough/walkthrough_screen.dart';
 import '../vesper_remote/vesper_remote_screen.dart';
+import '../vesper_remote/web_remote_qr_screen.dart';
 
 /// One row of a Settings category. [title] stays short, [subtitle] is one
 /// line at most, and [help] (the full explanation) shows under the list
@@ -2738,6 +2739,19 @@ class SettingsCatalog {
                   title: 'Vesper Remote',
                   subtitle: tr('Drive VesperTV on your TV from this phone'),
                   page: (_) => const VesperRemoteScreen()),
+            ]),
+          // A TV box: a QR code for the remote's page on a phone, no app
+          // needed (Vesper Remote on the web).
+          if (WebRemoteQrScreen.available)
+            SettingsSection(title: 'Vesper Remote', [
+              SettingsLink(
+                  id: 'vesper_remote_web',
+                  floating: true,
+                  icon: Icons.settings_remote_outlined,
+                  title: 'Vesper Remote',
+                  subtitle: tr(
+                      'Your phone as the remote: scan a code, no app needed'),
+                  page: (_) => const WebRemoteQrScreen()),
             ]),
           if (_prefs.isTelevision) _remote(),
         ],

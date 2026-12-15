@@ -111,23 +111,27 @@ class RemoteJoin {
     required this.nonce,
     required this.sealed,
     this.publicKey,
+    this.keyId,
   });
 
-  /// 'sync' (same sync: the sync's Play on TV key) or 'pair' (an X25519
-  /// pair key: [publicKey] says which phone).
+  /// 'sync' (same sync: the sync's Play on TV key), 'pair' (an X25519
+  /// pair key: [publicKey] says which phone) or 'web' (the web remote: the
+  /// key from the TV's QR code, [keyId] says which; [WebRemoteKey]).
   final String mode;
   final String nonce;
 
   /// [RemoteJoin.whoJson] sealed with the pair / sync key for
-  /// [RemoteAad.join].
+  /// [RemoteAad.join] (a web join: [sealRemoteWebJson]).
   final String sealed;
   final String? publicKey;
+  final String? keyId;
 
   Map<String, Object?> toJson() => {
         'm': mode,
         'n': nonce,
         'b': sealed,
         if (publicKey != null) 'pk': publicKey,
+        if (keyId != null) 'kid': keyId,
       };
 
   static RemoteJoin? fromJson(Object? json) {
@@ -144,6 +148,9 @@ class RemoteJoin {
       nonce: nonce,
       sealed: json['b'] as String,
       publicKey: json['pk'] is String ? json['pk'] as String : null,
+      keyId: json['kid'] is String && (json['kid'] as String).length <= 64
+          ? json['kid'] as String
+          : null,
     );
   }
 
@@ -198,6 +205,111 @@ Future<List<int>> deriveRemoteSessionKey(
   return key.extractBytes();
 }
 
+// ------------------------------------------------------------- web remote
+
+/// The web remote's key (owner, 2026-12-15: "Vesper Remote on the web, no
+/// app needed"): the TV's QR code opens `http://<tv>:<port>/remote#<this>`,
+/// a page the TV serves itself. The fragment never reaches a server; the
+/// page keeps it (localStorage, and the Home screen bookmark keeps the
+/// URL). Scanning the TV's screen = being in the room: no "Allow?" on the
+/// TV; Settings > Play on TV > Forget allowed phones forgets it.
+class WebRemoteKey {
+  const WebRemoteKey(
+      {required this.tvId, required this.keyId, required this.key});
+
+  /// The TV's Play on TV id (the page checks it is that TV).
+  final String tvId;
+
+  /// Which key (8 random bytes, base64url) and the key itself (32 bytes).
+  final String keyId;
+  final List<int> key;
+
+  static WebRemoteKey create(String tvId) {
+    final rng = Random.secure();
+    return WebRemoteKey(
+        tvId: tvId,
+        keyId: randomPlayOnTvId(8),
+        key: List<int>.generate(32, (_) => rng.nextInt(256)));
+  }
+
+  /// `<tvId>.<keyId>.<key>`: what follows the page's '#'.
+  String get fragment =>
+      '$tvId.$keyId.${base64Url.encode(key).replaceAll('=', '')}';
+
+  /// How the TV's allowed list keeps it (device-only, never synced).
+  String get stored =>
+      '$_storedPrefix$keyId.${base64Url.encode(key).replaceAll('=', '')}';
+
+  static const _storedPrefix = 'web:';
+
+  /// An allowed-list key of a web remote: its id and key; null otherwise.
+  static ({String keyId, List<int> key})? fromStored(String text) {
+    if (!text.startsWith(_storedPrefix)) return null;
+    final parts = text.substring(_storedPrefix.length).split('.');
+    if (parts.length != 2 || parts[0].isEmpty) return null;
+    try {
+      final key = base64Url.decode(base64Url.normalize(parts[1]));
+      return key.length == 32 ? (keyId: parts[0], key: key) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static WebRemoteKey? parse(String fragment) {
+    final parts = fragment.split('.');
+    if (parts.length != 3 || parts.any((p) => p.isEmpty)) return null;
+    try {
+      final key = base64Url.decode(base64Url.normalize(parts[2]));
+      if (key.length != 32) return null;
+      return WebRemoteKey(tvId: parts[0], keyId: parts[1], key: key);
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+const int _webSealVersion = 2;
+
+/// The web join's box: `[2][nonce 12][ciphertext][tag 16]`, ChaCha20-
+/// Poly1305 with the QR's key, [aad] = [RemoteAad.join] ('web'); base64url.
+Future<String> sealRemoteWebJson(
+    List<int> key, Map<String, Object?> json, String aad) async {
+  final box = await Chacha20.poly1305Aead().encrypt(
+      utf8.encode(jsonEncode(json)),
+      secretKey: SecretKeyData(key),
+      aad: utf8.encode(aad));
+  return base64Url.encode([
+    _webSealVersion,
+    ...box.nonce,
+    ...box.cipherText,
+    ...box.mac.bytes
+  ]).replaceAll('=', '');
+}
+
+/// [sealRemoteWebJson]'s message; null when it doesn't open.
+Future<Map<String, Object?>?> openRemoteWebJson(
+    List<int> key, String text, String aad) async {
+  final List<int> blob;
+  try {
+    blob = base64Url.decode(base64Url.normalize(text));
+  } catch (_) {
+    return null;
+  }
+  if (blob.length < 1 + 12 + 16 || blob[0] != _webSealVersion) return null;
+  try {
+    final clear = await Chacha20.poly1305Aead().decrypt(
+        SecretBox(blob.sublist(13, blob.length - 16),
+            nonce: blob.sublist(1, 13),
+            mac: Mac(blob.sublist(blob.length - 16))),
+        secretKey: SecretKeyData(key),
+        aad: utf8.encode(aad));
+    final m = jsonDecode(utf8.decode(clear));
+    return m is Map ? m.cast<String, Object?>() : null;
+  } catch (_) {
+    return null;
+  }
+}
+
 // ----------------------------------------------------------------- frames
 
 /// Which way a frame goes: part of its nonce, so the two directions never
@@ -216,12 +328,17 @@ enum RemoteDirection {
 /// ([RemoteReplayWindow]) and the other direction's frames.
 class RemoteCipher {
   RemoteCipher(List<int> sessionKey,
-      {required this.sending, required this.receiving})
-      : _key = SecretKeyData(List<int>.of(sessionKey));
+      {required this.sending, required this.receiving, bool web = false})
+      : _key = SecretKeyData(List<int>.of(sessionKey)),
+        _aes = web ? Chacha20.poly1305Aead() : AesGcm.with256bits();
 
   final SecretKeyData _key;
   final RemoteDirection sending, receiving;
-  final _aes = AesGcm.with256bits();
+
+  /// AES-256-GCM for the app; ChaCha20-Poly1305 (RFC 8439) for the web
+  /// remote, whose page seals in plain JavaScript (an http page on the
+  /// Wi-Fi has no WebCrypto): same nonces, tags and frames.
+  final Cipher _aes;
   final _window = RemoteReplayWindow();
   int _next = 1;
 

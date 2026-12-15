@@ -22,6 +22,14 @@ typedef PlayOnTvHandler = Future<PlayOnTvAnswer>
 /// Don't allow, null = no answer (nothing is remembered).
 typedef PlayOnTvAsk = Future<bool?> Function(String phoneName);
 
+/// A file of the web remote's page ([kWebRemotePagePath]...): its bytes and
+/// type, null = none by that name.
+typedef WebRemoteFile = Future<({List<int> bytes, ContentType type})?> Function(
+    String path);
+
+/// The web remote's page on the TV's own server (WebRemotePage).
+const String kWebRemotePagePath = '/remote';
+
 /// The phones allowed on this TV (device-only storage).
 abstract interface class PlayOnTvTrust {
   List<PlayOnTvAllowed> load();
@@ -86,6 +94,10 @@ class PlayOnTvReceiver {
   /// Vesper Remote's sessions on this server ([kRemotePath]); null = no
   /// remote here (set by the app before [start]).
   VesperRemoteServer? remote;
+
+  /// The web remote's page and its files ([kWebRemotePagePath]); null = not
+  /// served (set by the app with [remote]).
+  WebRemoteFile? webFile;
 
   /// Whether VesperTV can play now: past the splash, a profile chosen.
   final bool Function() ready;
@@ -265,6 +277,12 @@ class PlayOnTvReceiver {
         // A socket from here on: the server answers it (or the upgrade).
         return await remote.accept(req);
       }
+      final path = req.uri.path;
+      if (req.method == 'GET' &&
+          (path == kWebRemotePagePath ||
+              path.startsWith('$kWebRemotePagePath/'))) {
+        return await _webRemoteFile(req, path);
+      }
       if (req.method == 'GET' && req.uri.path == '/vtv-play/hello') {
         return await _reply(res, 200, await _hello());
       }
@@ -281,6 +299,90 @@ class PlayOnTvReceiver {
         await _reply(res, 500, null);
       } catch (_) {}
     }
+  }
+
+  /// The web remote's page, manifest and icon: only with the remote on
+  /// this TV (Play on TV's switch: nothing listens while it's off).
+  Future<void> _webRemoteFile(HttpRequest req, String path) async {
+    final res = req.response;
+    final file = remote == null ? null : await webFile?.call(path);
+    if (file == null) return _reply(res, 404, null);
+    res
+      ..statusCode = 200
+      ..headers.contentType = file.type
+      ..headers.set('X-Content-Type-Options', 'nosniff')
+      ..headers.set('X-Frame-Options', 'DENY')
+      ..headers.set('Referrer-Policy', 'no-referrer');
+    if (file.type.subType == 'html') {
+      // Inline script and style only; the socket back to this TV; covers
+      // and logos from wherever the TV's playlists have them.
+      res.headers.set(
+          'Content-Security-Policy',
+          "default-src 'none'; script-src 'unsafe-inline'; "
+              "style-src 'unsafe-inline'; img-src 'self' http: https: data:; "
+              "connect-src 'self' ws:; manifest-src 'self'; "
+              "base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+    }
+    res.add(file.bytes);
+    await res.close();
+  }
+
+  // ------------------------------------------------------------ web remote
+
+  /// QR keys shown on the TV, not used by a page yet ([newWebRemote]).
+  final _webPending = <String, ({List<int> key, DateTime at})>{};
+
+  /// How long a QR key waits for its page.
+  static const webPendingFor = Duration(minutes: 15);
+
+  /// A new key for the web remote's QR code ([WebRemoteKey]). It waits in
+  /// memory for [webPendingFor] (a handful at most); the first page that
+  /// joins with it makes it an allowed phone.
+  WebRemoteKey newWebRemote(String tvId) {
+    _dropOldWebKeys();
+    while (_webPending.length >= 4) {
+      _webPending.remove(_webPending.keys.first);
+    }
+    final key = WebRemoteKey.create(tvId);
+    _webPending[key.keyId] = (key: key.key, at: DateTime.now());
+    return key;
+  }
+
+  void _dropOldWebKeys() {
+    final now = DateTime.now();
+    _webPending.removeWhere((_, p) => now.difference(p.at) > webPendingFor);
+  }
+
+  /// Forget allowed phones: the QR keys not used yet go too.
+  void forgetWebPending() => _webPending.clear();
+
+  /// [VesperRemoteServer.webKey]: a key a page joined with before (the
+  /// allowed list), else a QR key still waiting.
+  Future<List<int>?> webRemoteKey(String keyId) async {
+    for (final a in trust.load()) {
+      final web = WebRemoteKey.fromStored(a.key);
+      if (web != null && web.keyId == keyId) return web.key;
+    }
+    _dropOldWebKeys();
+    return _webPending[keyId]?.key;
+  }
+
+  /// [VesperRemoteServer.webJoined]: a waiting QR key joins the allowed list.
+  Future<void> webRemoteJoined(String keyId, String name) async {
+    final pending = _webPending.remove(keyId);
+    if (pending == null) return;
+    final stored =
+        WebRemoteKey(tvId: '', keyId: keyId, key: pending.key).stored;
+    final list = trust.load()..removeWhere((a) => a.key == stored);
+    list.add(PlayOnTvAllowed(
+        key: stored,
+        name: name.isEmpty ? 'Web remote' : name,
+        since: DateTime.now()));
+    while (list.length > 20) {
+      list.removeAt(0);
+    }
+    await trust.save(list);
+    log('PlayOnTv: a web remote joined (${list.length} allowed)');
   }
 
   Future<void> _reply(

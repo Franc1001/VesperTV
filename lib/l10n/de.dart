@@ -6157,6 +6157,30 @@ const Map<String, String> kDe = {
       "Adresse des Fernsehers eingeben",
   "Full screen on the TV":
       "Vollbild auf dem Fernseher",
+  "Add this page to your Home screen to keep the remote one tap away.":
+      "Füge diese Seite zum Home-Bildschirm hinzu, damit die Fernbedienung nur einen Tipp entfernt ist.",
+  "Can't reach the TV. Is VesperTV open on it? If its address changed, scan its QR code again.":
+      "Der Fernseher ist nicht erreichbar. Ist VesperTV dort geöffnet? Wenn sich seine Adresse geändert hat, scanne seinen QR-Code erneut.",
+  "Scan the QR code on your TV: Settings > Backup & devices > Vesper Remote.":
+      "Scanne den QR-Code auf deinem Fernseher: Einstellungen > Sicherung & Geräte > Vesper Remote.",
+  "This TV no longer knows this phone. Scan the QR code on the TV again.":
+      "Dieser Fernseher kennt dieses Telefon nicht mehr. Scanne den QR-Code auf dem Fernseher erneut.",
+  "This is another TV. Scan the QR code on the TV you want to use.":
+      "Das ist ein anderer Fernseher. Scanne den QR-Code auf dem Fernseher, den du nutzen möchtest.",
+  "Vesper Remote uses the Play on TV switch, which is off on this TV.":
+      "Vesper Remote nutzt den Schalter Auf dem TV abspielen, der auf diesem Fernseher aus ist.",
+  "Turn on Play on TV":
+      "Auf dem TV abspielen einschalten",
+  "Connect this TV to Wi-Fi to use Vesper Remote.":
+      "Verbinde diesen Fernseher mit dem WLAN, um Vesper Remote zu nutzen.",
+  "Scan with your phone's camera: it becomes this TV's remote, no app needed.":
+      "Mit der Kamera des Telefons scannen: Es wird zur Fernbedienung dieses Fernsehers, ganz ohne App.",
+  "Your phone and this TV on the same Wi-Fi. Add the page to the phone's Home screen to keep it.":
+      "Telefon und dieser Fernseher im selben WLAN. Füge die Seite zum Home-Bildschirm des Telefons hinzu, um sie zu behalten.",
+  "Each code is new: every phone keeps its own. Play on TV > Forget allowed phones removes them.":
+      "Jeder Code ist neu: Jedes Telefon behält seinen eigenen. Auf dem TV abspielen > Zugelassene Handys vergessen entfernt sie.",
+  "Your phone as the remote: scan a code, no app needed":
+      "Dein Telefon als Fernbedienung: Code scannen, ohne App",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
