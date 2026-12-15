@@ -352,6 +352,58 @@ void main() {
     expect(a.values['fav'], l(['ch1', 'ch2', 'ch9']));
   });
 
+  test('a held list emptied here keeps what other devices added', () async {
+    if (relay == null) return markTestSkipped('python not found');
+    final a = _Device({
+      'fav': l(['ch1'])
+    });
+    final b = _Device({});
+    final secret = newSyncSecret();
+    await a.engine.start(secret);
+    await a.engine.sync();
+    await b.engine.start(secret);
+    await b.engine.sync();
+    bool none(String k) => false;
+    a.values['fav'] = l(['ch1', 'ch2', 'ch3']);
+    await a.engine.sync();
+    await b.engine.sync(applyNow: none); // held on B: still ['ch1']
+    // B's viewer removes its only star: an empty list is no key.
+    b.values.remove('fav');
+    await b.engine.sync(applyNow: none);
+    await a.engine.sync();
+    // Only ch1 was B's to remove: ch2 and ch3 were never on B.
+    expect(a.values['fav'], l(['ch2', 'ch3']));
+    await b.engine.sync();
+    expect(b.values['fav'], l(['ch2', 'ch3']));
+  });
+
+  test('a held list the other device emptied keeps only the edit here',
+      () async {
+    if (relay == null) return markTestSkipped('python not found');
+    final a = _Device({
+      'fav': l(['ch1', 'ch2'])
+    });
+    final b = _Device({});
+    final secret = newSyncSecret();
+    await a.engine.start(secret);
+    await a.engine.sync();
+    await b.engine.start(secret);
+    await b.engine.sync();
+    bool none(String k) => false;
+    // A empties it (no key); B holds that and adds ch9 meanwhile.
+    a.values.remove('fav');
+    await a.engine.sync();
+    await b.engine.sync(applyNow: none);
+    expect(b.values['fav'], l(['ch1', 'ch2']));
+    b.values['fav'] = l(['ch1', 'ch2', 'ch9']);
+    await b.engine.sync(applyNow: none);
+    await a.engine.sync();
+    // Not the whole older list back (LOG-3C4VEC's shape): ch9 only.
+    expect(a.values['fav'], l(['ch9']));
+    await b.engine.sync();
+    expect(b.values['fav'], l(['ch9']));
+  });
+
   test('file store: saved state reads back, also in a new store', () async {
     final dir = await Directory.systemTemp.createTemp('sync_store_');
     addTearDown(() => dir.delete(recursive: true));

@@ -353,6 +353,46 @@ void main() {
       });
     });
 
+    test('a held list emptied here keeps what others added (no key)', () {
+      // Held {A}; the sync meant to write {A, B}; the user removed A, the
+      // last one, so the key is gone: B stays.
+      expect(rebaseHeldEdit(l(['A']), null, l(['A', 'B'])), l(['B']));
+      expect(
+          idsOf(rebaseHeldEdit(
+              ids([
+                {'id': 'a'}
+              ]),
+              null,
+              ids([
+                {'id': 'a'},
+                {'id': 'b'}
+              ]))),
+          ['b']);
+    });
+
+    test('a held list the sync emptied keeps only what was added here', () {
+      // Held {A, B}; another device emptied it (no key); the user added C
+      // here: C only, not the whole older list back.
+      expect(rebaseHeldEdit(l(['A', 'B']), l(['A', 'B', 'C']), null), l(['C']));
+      expect(
+          idsOf(rebaseHeldEdit(
+              ids([
+                {'id': 'a'}
+              ]),
+              ids([
+                {'id': 'a'},
+                {'id': 'c'}
+              ]),
+              null)),
+          ['c']);
+    });
+
+    test('a held list emptied on both sides stays no key', () {
+      expect(rebaseHeldEdit(l(['A']), null, null), isNull);
+      expect(rebaseHeldEdit(l(['A', 'B']), l(['A']), null), isNull,
+          reason: 'only removals here, the sync removed the rest');
+    });
+
     test('a plain value is still the edit', () {
       expect(rebaseHeldEdit(s('gold'), s('red'), s('blue')), s('red'));
       expect(rebaseHeldEdit(obj({'a': 1}), null, obj({'a': 1, 'b': 2})), null);

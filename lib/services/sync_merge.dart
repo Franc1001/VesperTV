@@ -565,10 +565,19 @@ SyncSnapshot mergeSync({
 /// starred channel on a just-linked TV emptied a viewer's favourites on
 /// all his devices (LOG-CGEYUG, Kal-el23). A new own group there replaced
 /// the other TV's groups the same way (2026-11-20).
+///
+/// A list emptied on either side is no key there ([_both]): the user
+/// emptying a held list removes only what they had (others' additions
+/// stay), and a list the sync emptied keeps only what was added here (the
+/// whole older list came back, as in LOG-3C4VEC).
 Object? rebaseHeldEdit(Object? held, Object? local, Object? merged,
     {String? key}) {
-  final lists = (_stringList(local) != null && _stringList(merged) != null) ||
-      (_idList(local) != null && _idList(merged) != null);
+  bool both(bool Function(Object?) isList) =>
+      (isList(local) || local == null) &&
+      (isList(merged) || merged == null) &&
+      (local != null || merged != null);
+  final lists =
+      both((v) => _stringList(v) != null) || both((v) => _idList(v) != null);
   if (lists) return _both(held, local, merged, true);
   final lo = _jsonObject(local), mo = _jsonObject(merged);
   if (lo == null || mo == null) return local;
