@@ -1090,6 +1090,7 @@ SportsGame? _parseCricketMatch(Map<String, dynamic> e, SportsLeague league) {
       abbreviation: t.abbreviation,
       logoUrl: t.logoUrl,
       color: t.color,
+      altColor: t.altColor,
       record: t.record,
       score: cut > 0 ? score!.substring(0, cut) : score,
       pollRank: t.pollRank,
@@ -1533,6 +1534,7 @@ SportsTeamSchedule? parseEspnTeamSchedule((List<String>, SportsLeague) args) {
     abbreviation: (t['abbreviation'] ?? '').toString(),
     logoUrl: t['logo']?.toString(),
     color: t['color']?.toString(),
+    altColor: t['alternateColor']?.toString(),
     record: t['recordSummary']?.toString(),
   );
   // Schedule events leave out team colours; give the followed team its own
@@ -1546,6 +1548,7 @@ SportsTeamSchedule? parseEspnTeamSchedule((List<String>, SportsLeague) args) {
           abbreviation: s.abbreviation,
           logoUrl: s.logoUrl,
           color: team.color,
+          altColor: team.altColor,
           record: s.record,
           score: s.score,
         );
@@ -2248,6 +2251,7 @@ SportsStandingRow _parseStandingRow(Map<String, dynamic> e) {
       logoUrl:
           logos.isNotEmpty ? (logos.first as Map)['href']?.toString() : null,
       color: t['color']?.toString(),
+      altColor: t['alternateColor']?.toString(),
     ),
     position: 0,
     stats: stats,
@@ -2327,6 +2331,7 @@ SportsTeam _parseTeam(Map<String, dynamic> c) {
     abbreviation: (t['abbreviation'] ?? '').toString(),
     logoUrl: logo,
     color: t['color']?.toString(),
+    altColor: t['alternateColor']?.toString(),
     record: record,
     score: score,
     pollRank: pollRank,
