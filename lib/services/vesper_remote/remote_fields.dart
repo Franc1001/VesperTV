@@ -9,6 +9,12 @@ import 'remote_protocol.dart';
 /// field is a [TvTextFieldGate]'s, read-only until OK) as the phone's text
 /// box sees it, and the phone's text put into it as if typed there.
 class RemoteFields {
+  /// The TV field's label for the phone: a TV-only hint in brackets at the
+  /// end ("Search everything... (press OK to type)": it names the remote's
+  /// OK) is left out; "(optional)" stays.
+  static String phoneLabel(String label) =>
+      label.replaceFirst(RegExp(r'\s*\([^()]*\bOK\b[^()]*\)\s*$'), '').trim();
+
   RemoteFields._();
 
   static ({EditableTextState editable, BuildContext context, String id})?
@@ -46,7 +52,7 @@ class RemoteFields {
     return RemoteField(
       id: f.id,
       kind: kind,
-      label: decoration?.labelText ?? decoration?.hintText ?? '',
+      label: phoneLabel(decoration?.labelText ?? decoration?.hintText ?? ''),
       action: (widget.textInputAction ?? TextInputAction.done).name,
       // Never a password's text: the phone shows dots of its own.
       value: kind == 'password' ? '' : f.editable.textEditingValue.text,

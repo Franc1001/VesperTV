@@ -1,0 +1,92 @@
+# Vesper Remote (phone drives VesperTV on a TV)
+
+Owner-approved plan: `dev-notes/vesper-remote-plan.md` (phases 1 + 2, his answers at the end). Branch
+`claude/vesper-remote` (General, 2026-12-15).
+
+## What it does
+A page in VesperTV on a phone (Android, iPhone) drives VesperTV on an Android TV / Fire TV / Google TV box on the same
+Wi-Fi, while VesperTV is open there:
+- top: what the TV plays now (live: channel + programme + progress; file: title + position; V-Musik: the song),
+  crossfading when it changes;
+- **Sections**: the TV pill's own tabs, in that TV profile's `vesper_tab_order` (pill tabs, then More's), the current
+  one lit; tap = the TV opens it (`GuideKey.openMainTab` -> `TvHomeScreen._openDest`); **Edit order** (or hold a tile)
+  reorders and writes the TV's own order (at least 2 tabs stay in the pill; under "In More" = in More);
+- keys: Back, Home, Guide, Info, Options (the player's options row), Recall; the round pad (arrows + OK; a hold is a
+  hold: down on touch, up on release, the TV repeats after 400 ms then every 50 ms like a remote); Rewind, CH-,
+  Play / Pause, CH+, Fast forward (all down / up), Mute (VesperTV's own sound: controller volume 0 / 1, kept on zaps);
+- **typing (phase 2)**: when a text field on the TV has focus (any `TvTextFieldGate` field: Search, logins...), a
+  text box slides up on the phone with its keyboard (and its mic); each change goes into the TV's field as typed
+  (`EditableTextState.userUpdateTextEditingValue`, cause keyboard: the field's onChanged runs), the action key
+  (Search / Done / Next / Go / Send) runs the TV field's action. Passwords show as dots with an eye, never sent back
+  in the state. The TV's bracketed remote hint ("(press OK to type)") is left out of the phone's label;
+- a line under the pad: press -> TV time with p50 / p90, and the round trip.
+
+Not done: TV power / system volume, Apple TV or a computer as the TV (`PlayOnTv.remoteHere` = Android TV boxes only),
+the Quick Settings tile and iOS 18 Control Center control (later, owner).
+
+## Trust and protocol (lib/services/vesper_remote/)
+- Same switch and allowed phones as Play on TV (`PlayOnTvReceiver`, port 47632): the TV's hello lists `remote` in its
+  features. A phone on the TV's sync joins at once (keys from the sync secret); another phone is asked once on the TV:
+  "Allow {phone} to control VesperTV on this TV?" (OK remembers it, Settings > Play on TV > Forget allowed phones).
+- WebSocket at `/vtv-play/remote` on the same server, upgraded by hand (`detachSocket`), TCP_NODELAY both ends, no
+  compression. Handshake in text frames: hello (id, name, pub, sync tag, one-time challenge) -> join (mode sync |
+  pair, nonce, sealed {n, k, t}, aad `vtv-remote/join/<mode>/<tvId>/<challenge>`) -> `{'j': ok | asking | refused |
+  busy | notready | off}`. Session key = HKDF-SHA256(base, salt `challenge|nonce`, info `vesper-remote-v1/session`).
+- Frames: `[seq u64][AES-256-GCM ciphertext + tag]`, nonce = direction byte + seq, aad `vtv-remote/1`, 64-wide replay
+  window (a frame counts as seen only once it opens). Phone -> TV: key (d / u / p), action, open tab, text, reorder,
+  ping (every 2 s), bye. TV -> phone: ack (with the TV's own handling time), pong, state (at most every 500 ms, only
+  when it changed; the position only on > 3 s drift; plus a 1 s poll while a session is open).
+- The TV ends a session after 10 s with nothing, 20 s of a held key releases it, at most 6 sessions. Keys go to
+  `RemoteAssistBridge` (keyDown / keyUp / keysUp, dispatched on the main thread like Remote assistance's); the TV
+  holds `WIFI_MODE_FULL_LOW_LATENCY` (Android 10+, else HIGH_PERF) while a phone is on, and so does an Android phone.
+- The phone's link closes (a bye) when the app leaves the screen and comes back when it returns
+  (`AppLifecycleListener` in the page): Android keeps the engine after the window closes, so the page would otherwise
+  keep pinging.
+
+## Latency (measured 2026-12-15, emulators)
+Android TV emulator (API 36) + phone emulator (API 34) on this PC, the phone reaching the TV through the host
+(10.0.2.2 -> adb forward -> TV): Android TV emulators have no Wi-Fi interface, so discovery can't find them and the
+address was typed in. 62 presses (Up / Down in the guide):
+- press -> TV key: **p50 6.7 ms, p90 11.0 ms** (target: under 40 ms); round trip p50 9.8, p90 17.6 ms;
+- the TV's own part (frame in -> key dispatched): p50 3.7 ms, p90 6.7 ms (122 key events).
+Not measured on real Wi-Fi with a real box (the adb forward adds its own hop; a home Wi-Fi with power save off should
+land in the same range, Wi-Fi power save on a phone is the usual cause of 100+ ms spikes: hence the low-latency lock).
+Send log lines: phone `VesperRemote: press -> TV X ms (p50 ..., p90 ..., N presses) · round trip ...` every 25 presses
+and when the page closes; TV `VesperRemote: a remote left after N keys, the TV took p50 ... ms, p90 ... ms a key`.
+
+## Shortcuts (owner, 2026-12-15)
+- Android: the app icon's long press "Vesper Remote" (a dynamic shortcut published at each start on a phone: a static
+  shortcuts.xml can't follow the alpha package / scheme) and **Add to Home screen** on the page
+  (`requestPinShortcut`, Android 8+; the launcher asks the viewer itself; a launcher without pinned shortcuts = a
+  message). Icon: `ic_shortcut_remote` (adaptive: a remote over the brand's black + the gold four-point star). Both open
+  `vespertv://remote` (+ extra `vesper_remote`) on MainActivity; `RemoteShortcut.kt`, channel `vespertv/remote_shortcut`.
+- iPhone: the icon's quick action (Info.plist `UIApplicationShortcutItems`, type `app.vespertv.remote`, symbol
+  `av.remote`), `VesperRemoteShortcut` in AppDelegate.swift: a `FlutterSceneLifeCycleDelegate` registered when the
+  implicit engine starts; a cold launch's `connectionOptions.shortcutItem` is kept for Dart's `takeLaunch`, a tap while
+  running sends "open". Not on tvOS. **Swift not compiled here** (only the iOS CI compiles Swift; branch not pushed).
+- **Remote-only start (Android)**: a launch from a shortcut opens the remote page alone: `_bootstrap` stops right after
+  storage (`_remoteOnlyLaunch`: preferences for the theme and language, sync read from disk, Play on TV's identity;
+  `RemoteLaunch.prepare`), no splash, no playlists / catalog / guide / channel, no StartupRoutes. It connects to the
+  last TV (`play_on_tv_dev_remote_tv`, device-only) at once while it looks for TVs. Measured (phone emulator, cold):
+  window drawn 0.9 s after the tap, page 18 ms into the start, pad connected 120 ms after the page opened.
+  Back or the app leaving the screen = a full exit, so the next launch is a normal one.
+  **The owner's rule: a shortcut never changes Settings > Open on** (nothing is saved for it; the start section and
+  its crash guard are never touched): test/vesper_remote_launch_test.dart; checked on the emulator (Open on = Movies:
+  shortcut launch, Back, normal launch = Movies).
+- App already running (V-Musik playing...): the shortcut pushes the remote page over it (never a second one), Back
+  returns there. iPhone: always this way (an iPhone app can't close itself, so a remote-only start would stay that way
+  until the next relaunch): the quick action opens the page after the usual start.
+- Entry points without a shortcut: the phone's header remote button and ☰ > Vesper Remote, Settings > Backup &
+  devices > Vesper Remote (phones only: `VesperRemoteScreen.available` = `PlayOnTv.canSend`).
+
+## Tests
+vesper_remote_protocol_test (frames, replay, latency maths, session key), vesper_remote_session_test (a real loopback
+receiver + server + client: sync join, pair ask, refusal, key order + acks, held key release, pings, reorder, text,
+raw replay, wrong challenge), vesper_remote_tv_test (field read / typing, passwords, numbers, tab order merge, label
+trim), vesper_remote_launch_test (Open on untouched, the next launch's section, the pad's zones and holds, the now-on
+card, the text box). Emulator run: everything above, landscape + portrait, Search typed live into the TV.
+
+## Not checked
+A real box + phone on Wi-Fi (latency there), an iPhone at all (the page, the quick action), Fire OS / Google TV focus
+quirks with the TV's own keyboard up while the phone types, a TV profile with Main tabs = column (the tiles follow the
+same order; opening works through the same path).

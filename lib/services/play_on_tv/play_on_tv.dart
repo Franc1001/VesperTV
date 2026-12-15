@@ -220,10 +220,35 @@ class PlayOnTv extends ChangeNotifier {
         syncAccess: _access,
       );
 
-  /// The TV a phone's remote drove last (its id).
-  String? get lastRemoteTv => _storage?.getRemoteTv();
-  Future<void> setLastRemoteTv(String id) async =>
-      _storage?.setRemoteTv(id);
+  /// The TV a phone's remote drove last, and where it answered: the page
+  /// connects there at once while it looks for TVs (about 1 s to a usable
+  /// pad, not the probe's 1.5 s first).
+  PlayOnTvTv? get lastRemoteTv {
+    try {
+      final m = jsonDecode(_storage?.getRemoteTv() ?? '');
+      if (m is! Map || m['id'] is! String) return null;
+      final host = m['h'] is String ? InternetAddress.tryParse(m['h']) : null;
+      return PlayOnTvTv(
+          name: m['n'] is String ? m['n'] as String : 'TV',
+          id: m['id'] as String,
+          address: host,
+          port: m['p'] is num ? (m['p'] as num).toInt() : null,
+          features: const [kRemoteFeature]);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> setLastRemoteTv(PlayOnTvTv tv) async {
+    final id = tv.id;
+    if (id == null) return;
+    await _storage?.setRemoteTv(jsonEncode({
+      'id': id,
+      'n': tv.name,
+      if (tv.address != null) 'h': tv.address!.address,
+      if (tv.port != null) 'p': tv.port,
+    }));
+  }
 
   /// The phone side, built on first use.
   PlayOnTvSender get sender => _sender ??= PlayOnTvSender(

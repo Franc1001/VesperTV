@@ -137,6 +137,7 @@ import '../widgets/tv_canvas.dart';
 import '../widgets/plane_video.dart';
 import '../widgets/connection_badge.dart';
 import '../utils/alpha_build.dart';
+import 'vesper_remote/vesper_remote_screen.dart';
 
 /// Directional D-pad focus movement between widgets (arrow keys via the
 /// default `FocusTraversalPolicy`) does *not* automatically scroll a newly
@@ -8240,6 +8241,16 @@ class _TvHomeScreenState extends State<TvHomeScreen>
             visualDensity: VisualDensity.compact,
             onPressed: _openSearch,
           ),
+          // Vesper Remote: drive VesperTV on the TV from this phone.
+          if (VesperRemoteScreen.available)
+            IconButton(
+              icon: const Icon(Icons.settings_remote_outlined,
+                  color: Colors.white),
+              // A name, not translated.
+              tooltip: 'Vesper Remote',
+              visualDensity: VisualDensity.compact,
+              onPressed: () => unawaited(VesperRemoteScreen.open(context)),
+            ),
           const SizedBox(width: 4),
           _phoneGear(),
         ],
@@ -8528,6 +8539,11 @@ class _TvHomeScreenState extends State<TvHomeScreen>
         if (_destSpec('recordings') case final spec?)
           RollDownMenuItem(
               value: 'recordings', icon: spec.icon, label: spec.label),
+        if (VesperRemoteScreen.available)
+          const RollDownMenuItem(
+              value: 'remote',
+              icon: Icons.settings_remote_outlined,
+              label: 'Vesper Remote'),
         RollDownMenuItem(
             value: 'update',
             icon: Icons.playlist_add_check,
@@ -8553,6 +8569,8 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       case 'recordings':
         unawaited(Navigator.of(context)
             .push(MaterialPageRoute(builder: (_) => const RecordingsScreen())));
+      case 'remote':
+        unawaited(VesperRemoteScreen.open(context));
       case 'update':
         unawaited(_refreshPlaylist(context));
       case 'exit':

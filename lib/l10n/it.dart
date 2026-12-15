@@ -6191,6 +6191,60 @@ const Map<String, String> kIt = {
       "Questo box non ha una pagina per consentire Mostra sopra altre app, quindi il PiP non può funzionare.",
   "VesperTV PiP":
       "VesperTV PiP",
+  "Remote: {phone}":
+      "Telecomando: {phone}",
+  "Allow {phone} to control VesperTV on this TV?":
+      "Consentire a {phone} di controllare VesperTV su questa TV?",
+  "Connecting to {tv}…":
+      "Connessione a {tv}…",
+  "{tv} didn't allow this phone":
+      "{tv} non ha consentito questo telefono",
+  "{tv} is asking about another phone. Try again.":
+      "{tv} sta chiedendo per un altro telefono. Riprova.",
+  "Pick a profile on {tv} first":
+      "Scegli prima un profilo su {tv}",
+  "Turn on Play on TV on {tv}":
+      "Attiva «Riproduci sulla TV» su {tv}",
+  "Not on the same Wi-Fi as {tv}":
+      "Non sulla stessa Wi-Fi di {tv}",
+  "Add to Home screen":
+      "Aggiungi alla schermata Home",
+  "This phone's home screen doesn't take shortcuts":
+      "La schermata Home di questo telefono non accetta scorciatoie",
+  "Choose a TV":
+      "Scegli una TV",
+  "No TV found on this Wi-Fi. Open VesperTV on your TV.":
+      "Nessuna TV trovata su questa Wi-Fi. Apri VesperTV sulla TV.",
+  "Sections":
+      "Sezioni",
+  "Edit order":
+      "Modifica l'ordine",
+  "Options":
+      "Opzioni",
+  "Recall":
+      "Recenti",
+  "Round trip":
+      "Andata e ritorno",
+  "Press to TV":
+      "Pressione → TV",
+  "Keep at least two tabs":
+      "Lascia almeno due schede",
+  "The same order as the tabs on the TV. Drag a tab under \"In More\" to put it in More.":
+      "Lo stesso ordine delle schede sulla TV. Trascina una scheda sotto «In Altro» per metterla in Altro.",
+  "In More":
+      "In Altro",
+  "Nothing is playing on the TV":
+      "Niente in riproduzione sulla TV",
+  "Arrows and OK":
+      "Frecce e OK",
+  "Type for the TV":
+      "Scrivi per la TV",
+  "Typing on the TV":
+      "Scrittura sulla TV",
+  "Drive VesperTV on your TV from this phone":
+      "Controlla VesperTV sulla TV da questo telefono",
+  "Enter the TV's address":
+      "Inserisci l'indirizzo della TV",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
@@ -6382,8 +6436,4 @@ const Map<String, String> kItStreams = {
       "V-Musik è la scheda musica. Collega il tuo account YouTube Music per portare qui i tuoi suggerimenti rapidi, playlist, brani che ti piacciono e libreria, oppure importa le tue playlist Spotify. Entrambe sono facoltative e restano nelle impostazioni di V-Musik.",
   "Connect YouTube Music":
       "Collega YouTube Music",
-  "Remote: {phone}":
-      "Telecomando: {phone}",
-  "Allow {phone} to control VesperTV on this TV?":
-      "Consentire a {phone} di controllare VesperTV su questa TV?",
 };

@@ -160,6 +160,9 @@ import 'services/vesper_ai/mcp_bridge.dart';
 import 'services/play_on_tv/play_on_tv.dart';
 import 'screens/play_on_tv/play_on_tv_host.dart';
 import 'screens/vesper_remote/remote_tv_host.dart';
+import 'screens/vesper_remote/remote_launch.dart';
+import 'screens/vesper_remote/remote_shortcut.dart';
+import 'screens/vesper_remote/vesper_remote_screen.dart';
 import 'services/hub_remote.dart';
 import 'services/vesper_ai/vesper_ai.dart';
 import 'services/vesper_ai/vesper_tools.dart';
@@ -369,6 +372,16 @@ class _NoxIptvAppState extends State<NoxIptvApp>
   AppLifecycleListener? _comebackLifecycle;
   bool _ready = false;
 
+  /// Vesper Remote's shortcut started this launch (Android): the remote page
+  /// alone, nothing else started (see [_remoteOnlyLaunch]). This launch only:
+  /// never saved, Open on never touched.
+  bool _remoteOnly = false;
+  AppLifecycleListener? _remoteOnlyLifecycle;
+
+  /// A remote shortcut tapped before the app was ready (the splash, Who's
+  /// watching?): the page opens once it is.
+  bool _remotePending = false;
+
   /// Black over the app while the launch / a warm return opens the last
   /// channel full screen: the TV home showed for a moment first, TiviMate
   /// goes straight to the channel (owner, 2026-11-19). Dropped once the
@@ -485,6 +498,8 @@ class _NoxIptvAppState extends State<NoxIptvApp>
     // The application Navigator must exist before startup playback can push.
     await WidgetsBinding.instance.endOfFrame;
     if (selection != null && !selection.isCompleted) selection.complete();
+    // A remote shortcut tapped while Who's watching? showed.
+    if (_remotePending) _openRemoteFromShortcut();
     final sameViewer = _resumeIfViewer != null &&
         _resumeIfViewer == _storage.getActiveViewerId();
     final resume = _resumeAfterSelection || sameViewer;
@@ -1004,6 +1019,7 @@ class _NoxIptvAppState extends State<NoxIptvApp>
     _relaunchLifecycle?.dispose();
     _vesperLifecycle?.dispose();
     _playOnTvLifecycle?.dispose();
+    _remoteOnlyLifecycle?.dispose();
     PlayOnTv.instance.pause();
     _launcherLifecycle?.dispose();
     _comebackLifecycle?.dispose();
@@ -1231,12 +1247,52 @@ class _NoxIptvAppState extends State<NoxIptvApp>
   /// animation playing out fully even though the actual boot is quick.
   static const _minSplashDuration = Duration(milliseconds: 2600);
 
+  /// Vesper Remote's shortcut on an Android phone (owner, 2026-12-15:
+  /// "pad usable in about 1 s"): the remote page alone, straight away. Only
+  /// storage, the preferences (theme, language) and Play on TV's identity
+  /// are set up: no splash, no playlists, catalog, guide or channel, no
+  /// startup routes. Nothing is saved for it: Settings > Open on and the
+  /// start section's crash guard are never touched, so the next normal
+  /// launch opens on the viewer's own choice. Back, or the app leaving the
+  /// screen, closes it (a full exit: a warm one would bring this same
+  /// remote-only page back on the next launcher tap).
+  Future<bool> _remoteOnlyLaunch(DateTime started) async {
+    if (!await RemoteShortcut.takeLaunch()) return false;
+    // vespertv://remote on a TV box (adb, another app): the usual start.
+    if (await DeviceTypeService.isTelevision()) return false;
+    final up = await RemoteLaunch.prepare(_storage);
+    _preferences = up.prefs;
+    _cloudSync = up.sync;
+    _remoteOnlyLifecycle = AppLifecycleListener(onHide: AppExit.full);
+    debugPrint('VesperRemote: remote-only start from the shortcut, page in '
+        '${DateTime.now().difference(started).inMilliseconds} ms '
+        '(Open on untouched)');
+    if (mounted) setState(() => _remoteOnly = true);
+    return true;
+  }
+
+  /// A remote shortcut while the app runs: the remote page over what's
+  /// open (music keeps playing, Back returns there). Never twice.
+  void _openRemoteFromShortcut() {
+    if (_remoteOnly || VesperRemoteScreen.isOpen) return;
+    final nav = _navigatorKey.currentState;
+    if (!_ready || _profileSelection != null || nav == null) {
+      _remotePending = true;
+      return;
+    }
+    _remotePending = false;
+    debugPrint('VesperRemote: opened from the shortcut over the app');
+    unawaited(nav.push(MaterialPageRoute<void>(
+        builder: (_) => const VesperRemoteScreen(fromShortcut: true))));
+  }
+
   Future<void> _bootstrap() async {
     setState(() => _bootstrapError = null);
     final started = DateTime.now();
     try {
       _storage = StorageService();
       await _storage.init();
+      if (Platform.isAndroid && await _remoteOnlyLaunch(started)) return;
       // A playlist's DNS (Settings > Playlist Manager > DNS, PlaylistDns):
       // its loads, guides and streams; every other connection unchanged.
       // Android, Apple TV and iPhone (mpv / AetherEngine through
@@ -2150,6 +2206,17 @@ class _NoxIptvAppState extends State<NoxIptvApp>
       }
       if (!mounted) return;
       PerfDiagnostics.mark('ui');
+      // Vesper Remote's shortcuts (phones): the app icon's long press, a
+      // tap while the app runs, and an iPhone launch from its quick action,
+      // which opens the remote over the usual start (Open on untouched).
+      if (RemoteShortcut.here) {
+        RemoteShortcut.listen(_openRemoteFromShortcut);
+        unawaited(RemoteShortcut.publish());
+        if (_remotePending || await RemoteShortcut.takeLaunch()) {
+          WidgetsBinding.instance
+              .addPostFrameCallback((_) => _openRemoteFromShortcut());
+        }
+      }
       StartupQuiet.uiShown();
       StartupJobs.begin();
       UserActivity.begin();
@@ -2731,6 +2798,7 @@ class _NoxIptvAppState extends State<NoxIptvApp>
   Widget build(BuildContext context) {
     _syncSplashPulse(_bootstrapError == null &&
         !_ready &&
+        !_remoteOnly &&
         !_newUserPromptPending &&
         !_syncPromptPending &&
         !_syncing);
@@ -2761,6 +2829,16 @@ class _NoxIptvAppState extends State<NoxIptvApp>
             ),
           ),
         ),
+      );
+    }
+
+    // Vesper Remote's shortcut (Android): the remote alone, no splash, no
+    // providers (nothing but storage, preferences and Play on TV is up).
+    if (_remoteOnly) {
+      return MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: _appTheme(_preferences.palette, false),
+        home: const VesperRemoteScreen(fromShortcut: true),
       );
     }
 

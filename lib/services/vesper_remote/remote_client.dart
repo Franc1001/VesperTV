@@ -68,8 +68,9 @@ class VesperRemoteClient extends ChangeNotifier {
   /// When [state] came (a file's place moves on from there).
   final stateAge = Stopwatch();
 
-  /// The TV's name from its hello.
+  /// The TV's name and Play on TV id from its hello.
   String tvName = '';
+  String? tvId;
 
   /// How 'sync' or 'pair' trusted this session.
   String trust = '';
@@ -251,6 +252,7 @@ class VesperRemoteClient extends ChangeNotifier {
       return;
     }
     tvName = hello.name;
+    tvId = hello.id;
     PlayOnTvSyncAccess? access;
     try {
       access = await syncAccess();

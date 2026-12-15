@@ -123,4 +123,15 @@ void main() {
           ['recordings', 'sports']);
     });
   });
+
+  test('the phone leaves out a TV-only "(press OK ...)" hint, not "(optional)"',
+      () {
+    expect(RemoteFields.phoneLabel('Search everything... (press OK to type)'),
+        'Search everything...');
+    expect(RemoteFields.phoneLabel('Tout rechercher… (OK pour écrire)'),
+        'Tout rechercher…');
+    expect(
+        RemoteFields.phoneLabel('Password (optional)'), 'Password (optional)');
+    expect(RemoteFields.phoneLabel('Name'), 'Name');
+  });
 }

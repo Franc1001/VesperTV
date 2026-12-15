@@ -95,6 +95,7 @@ import 'trackers_screen.dart';
 import 'transfer_screen.dart';
 import 'vesper_ai_settings_screen.dart';
 import '../walkthrough/walkthrough_screen.dart';
+import '../vesper_remote/vesper_remote_screen.dart';
 
 /// One row of a Settings category. [title] stays short, [subtitle] is one
 /// line at most, and [help] (the full explanation) shows under the list
@@ -2718,6 +2719,16 @@ class SettingsCatalog {
                   page: (_) => const ReleaseNotesScreen()),
           ]),
           if (PlayOnTv.canReceive) _playOnTv(),
+          // A phone: Vesper Remote drives VesperTV on a TV on the Wi-Fi.
+          if (VesperRemoteScreen.available)
+            SettingsSection(title: 'Vesper Remote', [
+              SettingsLink(
+                  id: 'vesper_remote',
+                  icon: Icons.settings_remote_outlined,
+                  title: 'Vesper Remote',
+                  subtitle: tr('Drive VesperTV on your TV from this phone'),
+                  page: (_) => const VesperRemoteScreen()),
+            ]),
           if (_prefs.isTelevision) _remote(),
         ],
       );

@@ -47,6 +47,17 @@
 	<array>
 		<string>audio</string>
 	</array>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>app.vespertv.remote</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Vesper Remote</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>av.remote</string>
+		</dict>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

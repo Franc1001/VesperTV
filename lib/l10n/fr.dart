@@ -6202,6 +6202,60 @@ const Map<String, String> kFr = {
       "Ce boîtier n'a pas de page pour autoriser l'affichage par-dessus d'autres applis, donc le PiP ne peut pas y fonctionner.",
   "VesperTV PiP":
       "VesperTV PiP",
+  "Remote: {phone}":
+      "Télécommande : {phone}",
+  "Allow {phone} to control VesperTV on this TV?":
+      "Autoriser {phone} à contrôler VesperTV sur ce téléviseur ?",
+  "Connecting to {tv}…":
+      "Connexion à {tv}…",
+  "{tv} didn't allow this phone":
+      "{tv} n'a pas autorisé ce téléphone",
+  "{tv} is asking about another phone. Try again.":
+      "{tv} pose déjà la question pour un autre téléphone. Réessayez.",
+  "Pick a profile on {tv} first":
+      "Choisissez d'abord un profil sur {tv}",
+  "Turn on Play on TV on {tv}":
+      "Activez « Lire sur la télé » sur {tv}",
+  "Not on the same Wi-Fi as {tv}":
+      "Pas sur le même Wi-Fi que {tv}",
+  "Add to Home screen":
+      "Ajouter à l'écran d'accueil",
+  "This phone's home screen doesn't take shortcuts":
+      "L'écran d'accueil de ce téléphone n'accepte pas les raccourcis",
+  "Choose a TV":
+      "Choisir une TV",
+  "No TV found on this Wi-Fi. Open VesperTV on your TV.":
+      "Aucune TV trouvée sur ce Wi-Fi. Ouvrez VesperTV sur votre TV.",
+  "Sections":
+      "Sections",
+  "Edit order":
+      "Modifier l'ordre",
+  "Options":
+      "Options",
+  "Recall":
+      "Rappel",
+  "Round trip":
+      "Aller-retour",
+  "Press to TV":
+      "Appui → TV",
+  "Keep at least two tabs":
+      "Gardez au moins deux onglets",
+  "The same order as the tabs on the TV. Drag a tab under \"In More\" to put it in More.":
+      "Le même ordre que les onglets de la TV. Faites glisser un onglet sous « Dans Plus » pour le mettre dans Plus.",
+  "In More":
+      "Dans Plus",
+  "Nothing is playing on the TV":
+      "Rien n'est en lecture sur la TV",
+  "Arrows and OK":
+      "Flèches et OK",
+  "Type for the TV":
+      "Saisir pour la TV",
+  "Typing on the TV":
+      "Saisie sur la TV",
+  "Drive VesperTV on your TV from this phone":
+      "Pilotez VesperTV sur votre TV depuis ce téléphone",
+  "Enter the TV's address":
+      "Saisir l'adresse de la TV",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
@@ -6393,8 +6447,4 @@ const Map<String, String> kFrStreams = {
       "V-Musik est l'onglet musique. Connectez votre compte YouTube Music pour retrouver vos sélections rapides, playlists, titres aimés et bibliothèque, ou importez vos playlists Spotify. Les deux sont facultatifs et restent dans les réglages de V-Musik.",
   "Connect YouTube Music":
       "Connecter YouTube Music",
-  "Remote: {phone}":
-      "Télécommande : {phone}",
-  "Allow {phone} to control VesperTV on this TV?":
-      "Autoriser {phone} à contrôler VesperTV sur ce téléviseur ?",
 };

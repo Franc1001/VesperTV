@@ -13,6 +13,7 @@ import UniformTypeIdentifiers
   private var voice: VesperVoice?
   private var backupFolder: VesperBackupFolder?
   private var icloud: VesperICloud?
+  private var remoteShortcut: VesperRemoteShortcut?
 
   override func application(
     _ application: UIApplication,
@@ -39,6 +40,55 @@ import UniformTypeIdentifiers
       icloud = VesperICloud(messenger: registrar.messenger())
     }
     VesperNowPlaying.register(engineBridge.pluginRegistry)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "VesperRemoteShortcut") {
+      let shortcut = VesperRemoteShortcut(messenger: registrar.messenger())
+      registrar.addSceneDelegate(shortcut)
+      remoteShortcut = shortcut
+    }
+  }
+}
+
+/// Vesper Remote's Home-screen quick action (Info.plist UIApplicationShortcutItems,
+/// dev-notes/vesper-remote.md), channel `vespertv/remote_shortcut`: a launch from it is kept
+/// for Dart's `takeLaunch` (the remote page opens after the start, Open on untouched); a tap
+/// while the app runs sends "open". iPhone / iPad only (tvOS has no quick actions).
+final class VesperRemoteShortcut: NSObject, FlutterSceneLifeCycleDelegate {
+  static let type = "app.vespertv.remote"
+  private let channel: FlutterMethodChannel
+  private var pending = false
+
+  init(messenger: FlutterBinaryMessenger) {
+    channel = FlutterMethodChannel(name: "vespertv/remote_shortcut", binaryMessenger: messenger)
+    super.init()
+    channel.setMethodCallHandler { [weak self] call, result in
+      switch call.method {
+      case "takeLaunch":
+        let was = self?.pending ?? false
+        self?.pending = false
+        result(was)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  func scene(
+    _ scene: UIScene, willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions?
+  ) -> Bool {
+    guard let item = connectionOptions?.shortcutItem, item.type == Self.type else { return false }
+    pending = true
+    return true
+  }
+
+  func windowScene(
+    _ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem,
+    completionHandler: @escaping (Bool) -> Void
+  ) -> Bool {
+    guard shortcutItem.type == Self.type else { return false }
+    channel.invokeMethod("open", arguments: nil)
+    completionHandler(true)
+    return true
   }
 }
 

@@ -6155,6 +6155,60 @@ const Map<String, String> kEl = {
       "Αυτή η συσκευή δεν έχει σελίδα για να επιτρέψει την εμφάνιση πάνω από άλλες εφαρμογές, οπότε το PiP δεν μπορεί να λειτουργήσει.",
   "VesperTV PiP":
       "VesperTV PiP",
+  "Remote: {phone}":
+      "Τηλεχειριστήριο: {phone}",
+  "Allow {phone} to control VesperTV on this TV?":
+      "Να επιτραπεί στο {phone} να χειρίζεται το VesperTV σε αυτή την τηλεόραση;",
+  "Connecting to {tv}…":
+      "Σύνδεση με {tv}…",
+  "{tv} didn't allow this phone":
+      "Το {tv} δεν επέτρεψε αυτό το τηλέφωνο",
+  "{tv} is asking about another phone. Try again.":
+      "Το {tv} ρωτά ήδη για άλλο τηλέφωνο. Δοκιμάστε ξανά.",
+  "Pick a profile on {tv} first":
+      "Επιλέξτε πρώτα ένα προφίλ στο {tv}",
+  "Turn on Play on TV on {tv}":
+      "Ενεργοποιήστε την «Αναπαραγωγή στην τηλεόραση» στο {tv}",
+  "Not on the same Wi-Fi as {tv}":
+      "Δεν είναι στο ίδιο Wi-Fi με το {tv}",
+  "Add to Home screen":
+      "Προσθήκη στην αρχική οθόνη",
+  "This phone's home screen doesn't take shortcuts":
+      "Η αρχική οθόνη αυτού του τηλεφώνου δεν δέχεται συντομεύσεις",
+  "Choose a TV":
+      "Επιλογή τηλεόρασης",
+  "No TV found on this Wi-Fi. Open VesperTV on your TV.":
+      "Δεν βρέθηκε τηλεόραση σε αυτό το Wi-Fi. Ανοίξτε το VesperTV στην τηλεόρασή σας.",
+  "Sections":
+      "Ενότητες",
+  "Edit order":
+      "Αλλαγή σειράς",
+  "Options":
+      "Επιλογές",
+  "Recall":
+      "Πρόσφατα",
+  "Round trip":
+      "Μετ' επιστροφής",
+  "Press to TV":
+      "Πάτημα → TV",
+  "Keep at least two tabs":
+      "Κρατήστε τουλάχιστον δύο καρτέλες",
+  "The same order as the tabs on the TV. Drag a tab under \"In More\" to put it in More.":
+      "Η ίδια σειρά με τις καρτέλες της τηλεόρασης. Σύρετε μια καρτέλα κάτω από το «Στο Περισσότερα» για να μπει στο Περισσότερα.",
+  "In More":
+      "Στο Περισσότερα",
+  "Nothing is playing on the TV":
+      "Δεν παίζει τίποτα στην τηλεόραση",
+  "Arrows and OK":
+      "Βέλη και OK",
+  "Type for the TV":
+      "Πληκτρολόγηση για την τηλεόραση",
+  "Typing on the TV":
+      "Πληκτρολόγηση στην τηλεόραση",
+  "Drive VesperTV on your TV from this phone":
+      "Χειριστείτε το VesperTV στην τηλεόρασή σας από αυτό το τηλέφωνο",
+  "Enter the TV's address":
+      "Εισαγωγή διεύθυνσης τηλεόρασης",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
@@ -6346,8 +6400,4 @@ const Map<String, String> kElStreams = {
       "Το V-Musik είναι η καρτέλα μουσικής. Συνδέστε τον λογαριασμό σας στο YouTube Music για να φέρετε τις γρήγορες επιλογές, τις λίστες, τα αγαπημένα και τη βιβλιοθήκη σας, ή εισαγάγετε τις λίστες σας από το Spotify. Και τα δύο είναι προαιρετικά και μένουν στις ρυθμίσεις του V-Musik.",
   "Connect YouTube Music":
       "Σύνδεση YouTube Music",
-  "Remote: {phone}":
-      "Τηλεχειριστήριο: {phone}",
-  "Allow {phone} to control VesperTV on this TV?":
-      "Να επιτραπεί στο {phone} να χειρίζεται το VesperTV σε αυτή την τηλεόραση;",
 };

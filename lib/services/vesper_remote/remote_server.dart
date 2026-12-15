@@ -175,6 +175,10 @@ class _RemoteSession {
   /// Keys this remote holds down, and when each lets go by itself.
   final _held = <int, Timer>{};
 
+  /// How long the TV took with each key (arrived -> dispatched): the Send
+  /// log's line when the remote leaves.
+  final _handled = RemoteLatency(keep: 500);
+
   /// The last state sent, and when.
   String? _sentState;
   RemoteNow? _sentNow;
@@ -345,7 +349,12 @@ class _RemoteSession {
         await close('bye');
         return;
       case RemoteKey(:final code, :final action):
-        if (RemoteKeys.allowed(code)) await _key(code, action);
+        if (RemoteKeys.allowed(code)) {
+          await _key(code, action);
+          final took = arrived.elapsedMicroseconds;
+          // Counted as its own round trip: p50 / p90 of the TV's part.
+          _handled.add(took, took);
+        }
       case RemoteAction(:final id):
         if (RemoteActions.allowed.contains(id)) {
           await _run(() => _host.action(id));
@@ -471,6 +480,10 @@ class _RemoteSession {
         await _host.releaseKeys();
       } catch (_) {}
     }
-    if (joined) server.log('VesperRemote: a remote left');
+    if (joined) {
+      server.log('VesperRemote: a remote left after ${_handled.count} keys, '
+          'the TV took p50 ${RemoteLatency.ms(_handled.p50)} ms, '
+          'p90 ${RemoteLatency.ms(_handled.p90)} ms a key');
+    }
   }
 }
