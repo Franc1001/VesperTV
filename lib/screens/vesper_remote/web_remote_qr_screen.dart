@@ -22,7 +22,8 @@ class WebRemoteQrScreen extends StatefulWidget {
   /// Tests: the link instead of Play on TV's.
   final Future<String?> Function()? link;
 
-  /// Where the TV has the remote: an Android TV box (PlayOnTv.remoteHere).
+  /// Where the TV has the remote: an Android TV box or an Apple TV
+  /// (PlayOnTv.remoteHere).
   static bool get available => PlayOnTv.remoteHere;
 
   static Future<void> open(BuildContext context) => Navigator.of(context)

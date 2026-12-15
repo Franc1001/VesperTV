@@ -1858,7 +1858,11 @@ class _NoxIptvAppState extends State<NoxIptvApp>
                 playback: _playbackService,
                 prefs: _preferences,
                 epg: _epgService,
-                profileName: () => _viewerProfileService.active.name)
+                profileName: () => _viewerProfileService.active.name,
+                // Apple TV's mpv after Mute: the viewer's own volume.
+                restoreVolume: () => _storage.getDesktopMuted()
+                    ? 0
+                    : _storage.getDesktopVolume())
             : null
         // The splash, Who's watching? and a locked profile's PIN: no
         // question and nothing played until a profile is in.

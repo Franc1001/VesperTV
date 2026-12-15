@@ -38,7 +38,7 @@
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Vesper turns what you say into a command (the words go to Apple's speech recognition).</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>VesperTV uses your local network to reach your own media server or shared folder, to copy your setup from a phone or another device on the same Wi-Fi, and to find your TVs for Play on TV.</string>
+	<string>VesperTV uses your local network to reach your own media server or shared folder, to copy your setup from a phone or another device on the same Wi-Fi, and to find your TVs for Play on TV and Vesper Remote.</string>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>

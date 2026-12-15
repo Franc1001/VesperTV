@@ -55,10 +55,11 @@ class PlayOnTv extends ChangeNotifier {
   /// the app); null = no remote yet (the TV doesn't list the feature).
   RemoteTvHost? remoteHost;
 
-  /// Takes a remote: an Android TV box (Fire TV, Google TV). Apple TV and
-  /// computers have no way to press keys in the app yet (phase 4).
+  /// Takes a remote: an Android TV box (Fire TV, Google TV: real key
+  /// presses) or an Apple TV (key events made in the app,
+  /// RemoteKeyInjector). Computers don't (yet).
   static bool get remoteHere =>
-      DeviceTypeService.television && !isAppleTv && Platform.isAndroid;
+      isAppleTv || (DeviceTypeService.television && Platform.isAndroid);
 
   /// Remotes connected to this TV now.
   int get remoteSessions => _receiver?.remote?.sessions ?? 0;
@@ -148,8 +149,7 @@ class PlayOnTv extends ChangeNotifier {
         return h(message, via: via);
       },
       askAllow: (phone) async => await askAllow?.call(phone),
-      askRemote: (phone) async =>
-          await (askRemote ?? askAllow)?.call(phone),
+      askRemote: (phone) async => await (askRemote ?? askAllow)?.call(phone),
       ready: () => ready?.call() ?? true,
       onNotReady: (phone) => onNotReady?.call(phone),
       appHeaders: kRelayAppHeaders,
@@ -334,8 +334,7 @@ class _NoRemoteHost implements RemoteTvHost {
   @override
   Future<bool> open(String tab) async => false;
   @override
-  Future<bool> text(String field, String value,
-          {required bool submit}) async =>
+  Future<bool> text(String field, String value, {required bool submit}) async =>
       false;
   @override
   Future<void> reorder(List<String> tabs, List<String> more) async {}

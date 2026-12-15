@@ -5,9 +5,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:media_kit/media_kit.dart';
 
 import '../../l10n/l10n.dart';
+import '../../models/channel.dart';
 import '../../services/app_preferences.dart';
+import '../../services/desktop_mini_player.dart';
 import '../../services/epg_service.dart';
 import '../../services/guide_key.dart';
 import '../../services/music/music_player.dart';
@@ -16,11 +19,15 @@ import '../../services/playback_service.dart';
 import '../../services/recording_service.dart';
 import '../../services/remote_buttons.dart';
 import '../../services/vesper_remote/remote_fields.dart';
+import '../../services/vesper_remote/remote_key_injector.dart';
+import '../../services/vesper_remote/remote_mpv.dart';
 import '../../services/vesper_remote/remote_protocol.dart';
 import '../../services/vesper_remote/remote_server.dart';
 import '../../utils/constants.dart';
+import '../../utils/desktop_platform.dart';
 import '../../widgets/player_options_order.dart';
 import '../../widgets/top_notice_overlay.dart';
+import '../desktop_player_screen.dart';
 
 /// Vesper Remote's TV side in the app (remote_server.dart runs the
 /// sessions): a phone's key goes to the activity like the remote's own
@@ -29,6 +36,11 @@ import '../../widgets/top_notice_overlay.dart';
 /// tile opens the main tab as the pill does, a reorder writes the viewer's
 /// `vesper_tab_order`, and typed text goes into the focused field as if
 /// typed there.
+///
+/// Apple TV ([mpv]): the keys become Flutter key events in the app
+/// ([RemoteKeyInjector]: tvOS lets no app press keys), and what plays is
+/// mpv's: the full screen ([RemoteMpvScreen], DesktopPlayerScreen) or the
+/// preview ([DesktopMiniPlayer]).
 class AppRemoteTvHost implements RemoteTvHost {
   AppRemoteTvHost({
     required this.navigatorKey,
@@ -37,7 +49,14 @@ class AppRemoteTvHost implements RemoteTvHost {
     required this.epg,
     required this.profileName,
     MethodChannel? channel,
-  }) : _channel = channel ?? const MethodChannel('vespertv/assist');
+    bool? mpv,
+    RemoteKeyInjector? keys,
+    double Function()? restoreVolume,
+  })  : _channel = channel ?? const MethodChannel('vespertv/assist'),
+        mpv = mpv ?? isAppleTv,
+        _restoreVolume = restoreVolume ?? (() => 100) {
+    _keys = keys ?? (this.mpv ? RemoteKeyInjector() : null);
+  }
 
   final GlobalKey<NavigatorState> navigatorKey;
   final PlaybackService playback;
@@ -46,6 +65,16 @@ class AppRemoteTvHost implements RemoteTvHost {
   final String Function() profileName;
   final MethodChannel _channel;
 
+  /// Plays through media_kit (Apple TV), not PlaybackService.
+  final bool mpv;
+
+  /// Keys pressed in the app (Apple TV); null = the activity's
+  /// (RemoteAssistBridge.kt).
+  RemoteKeyInjector? _keys;
+
+  /// mpv's volume when the sound comes back (the viewer's own).
+  final double Function() _restoreVolume;
+
   bool _muted = false;
   bool _listening = false;
 
@@ -53,6 +82,18 @@ class AppRemoteTvHost implements RemoteTvHost {
 
   @override
   Future<void> key(int code, RemoteKeyAction action) async {
+    final keys = _keys;
+    if (keys != null) {
+      switch (action) {
+        case RemoteKeyAction.down:
+          keys.down(code);
+        case RemoteKeyAction.up:
+          keys.up(code);
+        case RemoteKeyAction.press:
+          keys.press(code);
+      }
+      return;
+    }
     try {
       switch (action) {
         case RemoteKeyAction.down:
@@ -70,6 +111,11 @@ class AppRemoteTvHost implements RemoteTvHost {
 
   @override
   Future<void> releaseKeys() async {
+    final keys = _keys;
+    if (keys != null) {
+      keys.releaseAll();
+      return;
+    }
     try {
       await _channel.invokeMethod<void>('keysUp');
     } on MissingPluginException {
@@ -97,6 +143,10 @@ class AppRemoteTvHost implements RemoteTvHost {
       case RemoteActions.recall:
         // The player's Recall (recent channels); out of it, the channel
         // before this one.
+        if (player is RemoteMpvScreen) {
+          (player as RemoteMpvScreen).remoteRecall();
+          return;
+        }
         if (player != null && PlayerOptionsOrder.activate('recall')) return;
         await RemoteButtons.instance.runner?.call(RemoteActions.lastChannel);
         return;
@@ -105,6 +155,10 @@ class AppRemoteTvHost implements RemoteTvHost {
         // movie / episode full screen, as OK on the preview. Already full
         // screen, or nothing playing (V-Musik isn't a player) = nothing,
         // not even a notice.
+        if (mpv) {
+          if (player == null) _mpvFullScreen();
+          return;
+        }
         if (player != null ||
             playback.currentChannel == null ||
             playback.controller == null) {
@@ -116,9 +170,53 @@ class AppRemoteTvHost implements RemoteTvHost {
     await RemoteButtons.instance.runner?.call(id);
   }
 
+  /// Apple TV: the preview full screen on the same player, as OK on it in
+  /// the guide (TvHomeScreen._previewOrOpenChannel / its catch-up).
+  void _mpvFullScreen() {
+    final mini = DesktopMiniPlayer.instance;
+    final channel = mini.channel.value;
+    final nav = navigatorKey.currentState;
+    if (channel == null || nav == null) return;
+    final session = mini.take();
+    if (session == null) return;
+    debugPrint('VesperRemote: full screen on ${channel.name}');
+    unawaited(nav.push(MaterialPageRoute(
+        builder: (_) => DesktopPlayerScreen(
+              channel: channel,
+              existingPlayer: session.$1,
+              existingController: session.$2,
+            ))));
+  }
+
+  /// Apple TV: what plays now, full screen first, else the preview.
+  ({Channel channel, Player? player, bool catchup})? _mpvPlaying() {
+    final screen = RemoteButtons.instance.player;
+    if (screen is RemoteMpvScreen) {
+      final s = screen as RemoteMpvScreen;
+      return (
+        channel: s.remoteChannel,
+        player: s.remotePlayer,
+        catchup: s.remoteInCatchup
+      );
+    }
+    final mini = DesktopMiniPlayer.instance;
+    final channel = mini.channel.value;
+    if (channel == null) return null;
+    return (channel: channel, player: mini.player, catchup: mini.inCatchup);
+  }
+
   /// VesperTV's own sound (never the TV's volume): the playing video's.
   void _setMuted(bool on) {
     _muted = on;
+    if (mpv) {
+      final player = _mpvPlaying()?.player;
+      if (player != null) {
+        unawaited(player.setVolume(on ? 0 : _restoreVolume()));
+      }
+      debugPrint('VesperRemote: sound ${on ? 'off' : 'on'}');
+      PlayOnTv.instance.remoteChanged();
+      return;
+    }
     unawaited(playback.controller?.setVolume(on ? 0 : 1));
     debugPrint('VesperRemote: sound ${on ? 'off' : 'on'}');
     PlayOnTv.instance.remoteChanged();
@@ -126,8 +224,22 @@ class AppRemoteTvHost implements RemoteTvHost {
 
   /// A new channel while muted stays muted.
   void _playbackChanged() {
-    if (_muted) unawaited(playback.controller?.setVolume(0));
+    if (mpv) {
+      _keepMpvMuted();
+    } else if (_muted) {
+      unawaited(playback.controller?.setVolume(0));
+    }
     PlayOnTv.instance.remoteChanged();
+  }
+
+  /// Apple TV: a player that opened a stream at the viewer's volume (a zap,
+  /// the preview's next channel) goes back to 0 while muted.
+  void _keepMpvMuted() {
+    if (!_muted) return;
+    final player = _mpvPlaying()?.player;
+    if (player != null && player.state.volume > 0) {
+      unawaited(player.setVolume(0));
+    }
   }
 
   // -------------------------------------------------------------- sections
@@ -247,6 +359,7 @@ class AppRemoteTvHost implements RemoteTvHost {
   }
 
   RemoteNow? _now() {
+    if (mpv) return _nowMpv();
     final c = playback.liveChannel;
     final controller = playback.controller;
     if (c != null) {
@@ -295,6 +408,38 @@ class AppRemoteTvHost implements RemoteTvHost {
     return null;
   }
 
+  /// Apple TV's now-on card: mpv's player state (the poll also keeps a
+  /// muted player at 0 after a zap).
+  RemoteNow? _nowMpv() {
+    final playing = _mpvPlaying();
+    if (playing == null) return null;
+    _keepMpvMuted();
+    final c = playing.channel;
+    final st = playing.player?.state;
+    final paused = st != null && !st.playing;
+    final logo = c.logoUrl ?? '';
+    if (c.isLive) {
+      final programme = epg.getCurrentProgram(c.epgId);
+      return RemoteNow(
+        kind: playing.catchup ? 'catchup' : 'live',
+        title: c.name,
+        subtitle: programme?.title ?? '',
+        logo: logo,
+        startMs: programme?.start.millisecondsSinceEpoch ?? 0,
+        endMs: programme?.stop.millisecondsSinceEpoch ?? 0,
+        paused: paused,
+      );
+    }
+    return RemoteNow(
+      kind: 'movie',
+      title: c.name,
+      logo: logo,
+      positionMs: st?.position.inMilliseconds ?? 0,
+      durationMs: st?.duration.inMilliseconds ?? 0,
+      paused: paused,
+    );
+  }
+
   // -------------------------------------------------------------- sessions
 
   @override
@@ -308,11 +453,17 @@ class AppRemoteTvHost implements RemoteTvHost {
       _listening = true;
       FocusManager.instance.addListener(_focusChanged);
       playback.addListener(_playbackChanged);
+      if (mpv) DesktopMiniPlayer.instance.channel.addListener(_playbackChanged);
       prefs.addListener(_prefsChanged);
     } else if (open == 0 && _listening) {
       _listening = false;
       FocusManager.instance.removeListener(_focusChanged);
       playback.removeListener(_playbackChanged);
+      if (mpv) {
+        DesktopMiniPlayer.instance.channel.removeListener(_playbackChanged);
+        // The last phone left with a held key: it goes up.
+        _keys?.releaseAll();
+      }
       prefs.removeListener(_prefsChanged);
     }
   }

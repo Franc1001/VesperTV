@@ -4,8 +4,8 @@ Owner-approved plan: `dev-notes/vesper-remote-plan.md` (phases 1 + 2, his answer
 `claude/vesper-remote` (General, 2026-12-15).
 
 ## What it does
-A page in VesperTV on a phone (Android, iPhone) drives VesperTV on an Android TV / Fire TV / Google TV box on the same
-Wi-Fi, while VesperTV is open there:
+A page in VesperTV on a phone (Android, iPhone) drives VesperTV on an Android TV / Fire TV / Google TV box or an Apple
+TV (since TestFlight 1314, section "Apple TV as the TV") on the same Wi-Fi, while VesperTV is open there:
 - top: what the TV plays now (live: channel + programme + progress; file: title + position; V-Musik: the song),
   crossfading when it changes; a tap on a channel / movie / episode (a full-screen cue at its right) = the TV goes
   full screen on it (Remote buttons' `full_screen`: the player over what's open, as OK on the preview); nothing
@@ -27,8 +27,33 @@ Wi-Fi, while VesperTV is open there:
   in the state. The TV's bracketed remote hint ("(press OK to type)") is left out of the phone's label;
 - a line under the pad: press -> TV time with p50 / p90, and the round trip.
 
-Not done: TV power / system volume, Apple TV or a computer as the TV (`PlayOnTv.remoteHere` = Android TV boxes only),
-the Quick Settings tile and iOS 18 Control Center control (later, owner).
+Not done: TV power / system volume, a computer as the TV (`PlayOnTv.remoteHere` = Android TV boxes + Apple TV), the
+Quick Settings tile and iOS 18 Control Center control (later, owner).
+
+## Apple TV as the TV (owner, 2026-12-15: "Yes A for sure", for TestFlight 1314)
+tvOS lets no app press keys, so the TV side makes them in Dart (`RemoteKeyInjector`,
+lib/services/vesper_remote/remote_key_injector.dart): a phone's Android key code becomes a Flutter `KeyDownEvent` /
+`KeyRepeatEvent` / `KeyUpEvent` handed to `HardwareKeyboard.handleKeyEvent` and then
+`keyEventManager.keyMessageHandler` (the focus tree: early handlers, focused node and parents, late handlers), the
+path `HeldOkRepeat` already takes for OK's repeats. Arrows -> arrow keys, OK -> select, the play row -> media keys,
+CH+ / CH- -> channelUp / channelDown (DesktopPlayerScreen zaps on them), digits, Enter, Delete. A held key repeats
+after 400 ms then every 50 ms (Android's numbers); OK / Enter are left to `HeldOkRepeat`, which repeats any activate
+key that goes down. **Back** = a `popRoute` pushed on Flutter's navigation channel (`ui.channelBuffers`), what the
+tvOS engine sends for Menu, so PopScope, the TV home's Back chain and AppleTvMenu's notes take it as theirs (at the
+TV home's root it arms AppleTvMenu's exit like an in-app Back; it never leaves the app by itself). A key the Siri
+Remote holds isn't pressed again; the last phone leaving releases anything still held.
+- **What plays** is mpv's (`AppRemoteTvHost(mpv: isAppleTv)`): DesktopPlayerScreen registers with RemoteButtons on
+  Apple TV as `RemotePlayerTarget` + `RemoteMpvScreen` (lib/services/vesper_remote/remote_mpv.dart), else the guide's
+  preview (`DesktopMiniPlayer`). Now-on card from its channel + mpv's position / pause; the card's tap = the preview
+  full screen on the same player (`take()`, as OK on it in the guide); Info = the player bar, Options = the options
+  row, Recall = its Recall picker, Mute = mpv's volume 0 / the viewer's own (kept at 0 after a zap: the 1 s poll).
+- The QR (Settings > Backup & devices > Vesper Remote, the pill's More) and the web page work as on a box; the
+  Info.plist local-network texts (iOS + tvOS) name Vesper Remote.
+- Tests: test/vesper_remote_apple_tv_test.dart (keys reach the focused widget, holds repeat, OK left to
+  HeldOkRepeat, a key the Siri Remote holds, release all, Back closes the top page through the real navigation
+  channel, key codes, the host's routing and the preview's now-on card). **Not run on an Apple TV**: the owner's own
+  Apple TV test of 1314 is the first. Fallback if it misbehaves there: `remoteHere` back to Android boxes, and the
+  phone's TV list says it doesn't work with Apple TV yet.
 
 ## Trust and protocol (lib/services/vesper_remote/)
 - Same switch and allowed phones as Play on TV (`PlayOnTvReceiver`, port 47632): the TV's hello lists `remote` in its
