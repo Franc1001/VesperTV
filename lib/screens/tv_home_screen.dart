@@ -4501,6 +4501,10 @@ class _TvHomeScreenState extends State<TvHomeScreen>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final route = ModalRoute.of(context);
+    // A dialog over the home closed (the launch update prompt; dialogs never
+    // reach didPopNext, appRouteObserver only reports pages): the focus
+    // restore it held back runs now, so Later lands on the playing row.
+    if (route?.isCurrent == true) _rerunSkippedFocusRestore();
     // The covered root can be built lazily, after the initial Sports page
     // has already closed. Never leave its video hidden in that case.
     if (_startupSportsCovered && route?.isCurrent == true) {
@@ -4638,8 +4642,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       Future<void>.delayed(const Duration(seconds: 6), () {
         if (!mounted || !_holdGuideLayout) return;
         _holdGuideLayout = false;
-        if (ModalRoute.of(context)?.isCurrent != true) return;
-        if (!_gridFocusHasPrimary()) {
+        if (!_gridFocusHasPrimary() && !_skipFocusUnderDialog()) {
           debugPrint('GuideFocus: guide never took focus, tabs column');
           _landingNode().requestFocus();
           setState(() => _focusDepth = 0);
@@ -5028,9 +5031,43 @@ class _TvHomeScreenState extends State<TvHomeScreen>
               DesktopMiniPlayer.instance.returningChannel
           : null);
 
+  /// A focus restore skipped because a dialog was over the home: rerun on
+  /// its close ([didChangeDependencies]), so Later lands on the playing
+  /// channel's row.
+  bool _focusRestoreSkipped = false;
+
+  void _rerunSkippedFocusRestore() {
+    final skipped = _focusRestoreSkipped ||
+        (_timelineGuideKey.currentState?.takeRestoreSkipped() ?? false);
+    _focusRestoreSkipped = false;
+    if (!skipped || _tab != 'TV') return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      debugPrint('GuideFocus: the dialog closed, restore again');
+      if (context.read<AppPreferences>().guideViewMode == 'timeline') {
+        _focusPlayingInGuide();
+      } else {
+        unawaited(_restoreLiveFocus());
+      }
+    });
+  }
+
+  bool _skipFocusUnderDialog() {
+    if (ModalRoute.of(context)?.isCurrent != false) return false;
+    _focusRestoreSkipped = true;
+    debugPrint('GuideFocus: a dialog is open, restore after it closes');
+    return true;
+  }
+
   void _focusPlayingInGuide([int tries = 3]) {
-    // Never takes the remote from a popup or a page over the home.
-    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    if (!mounted) return;
+    // A dialog over the home (the launch's update prompt, shown on the same
+    // Back from the resumed full screen) keeps the remote: this restore ran
+    // a few frames after it opened and took focus to the guide under it, so
+    // the prompt could never be closed (user report, after the sidebar's
+    // Exit: a fresh start checks for updates again; a warm exit doesn't).
+    // The restore runs again when the dialog closes (didChangeDependencies).
+    if (_skipFocusUnderDialog()) return;
     final playback = context.read<PlaybackService>();
     final channel = _playingLive(playback);
     if (channel == null) {
@@ -5097,6 +5134,8 @@ class _TvHomeScreenState extends State<TvHomeScreen>
   }
 
   Future<void> _restoreLiveFocus() async {
+    // Never under a dialog (see _focusPlayingInGuide).
+    if (_skipFocusUnderDialog()) return;
     final playback = context.read<PlaybackService>();
     final channel = _playingLive(playback);
     // Every early return below used to just do nothing — fine in theory
@@ -15688,7 +15727,12 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
   /// Focuses [row]'s block at [time] once that row is built (a few frames
   /// at most).
   void _focusRowAt(int row, DateTime time, int triesLeft) {
-    if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
+    if (!mounted) return;
+    // Never under a dialog (see _focusPlayingInGuide).
+    if (ModalRoute.of(context)?.isCurrent == false) {
+      _restoreSkipped = true;
+      return;
+    }
     final blocks = _rowBlocks[row];
     final best = blocks == null ? null : _bestBlockFor(blocks, time);
     if (best != null) {
@@ -16673,6 +16717,14 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
     _restoring = null;
   }
 
+  /// A row focus held back under a dialog (the TV home reruns its restore).
+  bool _restoreSkipped = false;
+  bool takeRestoreSkipped() {
+    final was = _restoreSkipped;
+    _restoreSkipped = false;
+    return was;
+  }
+
   /// False when [channelId] isn't in this guide's list (yet).
   bool restoreFocusToChannel(String channelId, {DateTime? at}) {
     _endRestore();
@@ -16718,7 +16770,12 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
     // is very unlikely to already be built. A few frames more when it
     // still isn't (the guide's first build after a launch).
     void focusRow(int tries) {
-      if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
+      if (!mounted) return;
+      // Never under a dialog (see _focusPlayingInGuide).
+      if (ModalRoute.of(context)?.isCurrent == false) {
+        _restoreSkipped = true;
+        return;
+      }
       final blocks = _rowBlocks[rowIndex];
       final best =
           blocks == null ? null : _bestBlockFor(blocks, DateTime.now());
