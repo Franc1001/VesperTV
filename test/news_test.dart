@@ -94,11 +94,16 @@ const _bankJson = '''{
     "QC": {"name": "Québec", "outlets": [
       {"id": "lapresse", "name": "La Presse", "lang": "fr",
        "feeds": {"top": "https://lapresse.test/top"}}]},
-    "NU": {"name": "Nunavut"}
+    "NU": {"name": "Nunavut"},
+    "ON": {"name": "Ontario", "outlets": [
+      {"id": "cbc-on", "name": "CBC Toronto",
+       "feeds": {"top": "https://cbc-on.test/top"}}]}
    }
   },
   "US": {"name": "United States",
-   "outlets": [{"id": "npr", "name": "NPR", "feeds": {"top": "https://npr.test/top"}}]}
+   "googleNews": {"hl": "en-US", "gl": "US", "ceid": "US:en"},
+   "outlets": [{"id": "npr", "name": "NPR", "feeds": {"top": "https://npr.test/top"}}],
+   "regions": {"VT": {"name": "Vermont"}}}
  }
 }''';
 
@@ -301,13 +306,13 @@ void main() {
 
     test('country + region: national, the region\'s own, Google News',
         () async {
-      await news.setPrefs(const NewsPrefs(country: 'CA', region: 'QC'));
+      await news.setPrefs(const NewsPrefs(country: 'CA', regions: ['CA:QC']));
       expect(news.outlets().map((o) => o.id).toList(),
           ['cbc', 'lapresse', 'gnews-ca']);
     });
 
     test('a region with no outlet reads Google News for that place', () async {
-      await news.setPrefs(const NewsPrefs(country: 'CA', region: 'NU'));
+      await news.setPrefs(const NewsPrefs(country: 'CA', regions: ['CA:NU']));
       final regional = news.outlets()[1];
       expect(regional.id, 'gnews-ca-nu');
       expect(regional.feeds['top'],
@@ -326,9 +331,42 @@ void main() {
       expect(p.shownTopics, ['top', 'world']);
     });
 
-    test('a country with no Google News: its own outlets only', () async {
-      await news.setPrefs(const NewsPrefs(country: 'US'));
-      expect(news.outlets().map((o) => o.id), ['npr']);
+    test('several regions, one from across the border, no outlet twice',
+        () async {
+      await news.setPrefs(const NewsPrefs(
+          country: 'CA', regions: ['CA:QC', 'CA:ON', 'US:VT', 'CA:QC']));
+      expect(news.pickedRegions().map((r) => r.key).toList(),
+          ['CA:QC', 'CA:ON', 'US:VT']);
+      expect(news.outlets().map((o) => o.id).toList(),
+          ['cbc', 'lapresse', 'cbc-on', 'gnews-us-vt', 'gnews-ca']);
+      expect(news.regionNameOf('lapresse'), 'Québec');
+      expect(news.regionNameOf('cbc-on'), 'Ontario');
+      expect(news.regionNameOf('gnews-us-vt'), 'Vermont');
+      expect(news.regionNameOf('cbc'), isNull);
+      expect(news.outletsOf('CA:ON').map((o) => o.id), ['cbc-on']);
+    });
+
+    test('the old single region becomes the list', () {
+      final p = NewsPrefs.parse('{"country":"CA","region":"QC"}');
+      expect(p.regions, ['CA:QC']);
+      final noCountry = NewsPrefs.parse('{"region":"ON"}');
+      expect(noCountry.regions, [':ON']);
+      expect(NewsPrefs.parse(p.encode()).regions, ['CA:QC']);
+    });
+
+    test('a region of the device country (no country picked) resolves',
+        () async {
+      await news.setPrefs(const NewsPrefs(country: 'CA', regions: [':ON']));
+      expect(news.pickedRegions().single.key, 'CA:ON');
+    });
+
+    test('pick / unpick a region keeps the others', () async {
+      await news.setPrefs(const NewsPrefs(country: 'CA', regions: ['CA:QC']));
+      final ca = news.bank.countries['CA']!;
+      await news.pickRegion(ca, ca.regions['ON']!, true);
+      expect(news.prefs.regions, ['CA:QC', 'CA:ON']);
+      await news.pickRegion(ca, ca.regions['QC']!, false);
+      expect(news.prefs.regions, ['CA:ON']);
     });
   });
 
@@ -342,7 +380,7 @@ void main() {
       prefs = AppPreferences(storage);
       await prefs.init();
       news = NewsService(storage)..debugSetBank(NewsBank.parse(_bankJson)!);
-      await news.setPrefs(const NewsPrefs(country: 'CA', region: 'QC'));
+      await news.setPrefs(const NewsPrefs(country: 'CA', regions: ['CA:QC']));
       news.debugFetch = (url) async => _rss;
     });
 
@@ -356,6 +394,8 @@ void main() {
       expect(find.text('CBC News'), findsWidgets);
       expect(find.text('La Presse'), findsOneWidget);
       expect(find.text('Top stories'), findsOneWidget);
+      // One region: no region chips.
+      expect(find.text('Québec'), findsNothing);
       // One story per outlet's top feed, deduplicated by link.
       expect(find.text('Storm knocks out power to 200,000 in Quebec'),
           findsWidgets);
@@ -539,5 +579,37 @@ void main() {
         now: at);
     expect(news.pinned(now: at.add(const Duration(minutes: 59))), hasLength(1));
     expect(news.pinned(now: at.add(const Duration(minutes: 61))), isEmpty);
+  });
+
+  testWidgets('2+ regions: a region chip row, its outlets, the region tag',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = StorageService();
+    await storage.init();
+    final prefs = AppPreferences(storage);
+    await prefs.init();
+    final news = NewsService(storage)..debugSetBank(NewsBank.parse(_bankJson)!);
+    await news
+        .setPrefs(const NewsPrefs(country: 'CA', regions: ['CA:QC', 'CA:ON']));
+    news.debugFetch = (url) async => url.contains('cbc-on')
+        ? _rss.replaceAll('example.ca/', 'example.ca/on-')
+        : _rss;
+    await tester.binding.setSurfaceSize(const Size(960, 540));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(ChangeNotifierProvider.value(
+        value: prefs, child: MaterialApp(home: NewsScreen(service: news))));
+    await tester.pumpAndSettle();
+    expect(find.text('Québec'), findsWidgets);
+    expect(find.text('Ontario'), findsWidgets);
+    // Up from the outlets = the region chips, Right = Québec.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'news-regions');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    // Québec's outlets only: La Presse, no CBC Toronto chip.
+    expect(find.text('La Presse'), findsOneWidget);
+    expect(find.text('CBC Toronto'), findsNothing);
+    expect(find.textContaining('La Presse · Québec'), findsWidgets);
   });
 }

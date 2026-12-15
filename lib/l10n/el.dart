@@ -6474,6 +6474,22 @@ const Map<String, String> kEl = {
       "Οι αγορές είναι απενεργοποιημένες σε αυτή τη συσκευή (Χρόνος επί οθόνης).",
   "Open Settings > your name > Subscriptions.":
       "Ανοίξτε Ρυθμίσεις > το όνομά σας > Συνδρομές.",
+  "Regions in {country}":
+      "Περιοχές: {country}",
+  "Adds this state, province or region's local news. Pick as many as you like. A region with no outlet of its own reads Google News for that place.":
+      "Προσθέτει τις τοπικές ειδήσεις αυτής της πολιτείας, επαρχίας ή περιοχής. Επιλέξτε όσες θέλετε. Μια περιοχή χωρίς δικό της μέσο διαβάζει το Google News για εκείνο το μέρος.",
+  "Regions in other countries":
+      "Περιοχές άλλων χωρών",
+  "Add a region from another country":
+      "Προσθήκη περιοχής άλλης χώρας",
+  "For a region across a border: its local news joins your feed, your country stays the main one.":
+      "Για μια περιοχή πέρα από τα σύνορα: οι τοπικές της ειδήσεις προστίθενται, η χώρα σας μένει η κύρια.",
+  "Read the full story":
+      "Διαβάστε όλη την είδηση",
+  "This story can't be shown here, scan to read it on your phone.":
+      "Αυτή η είδηση δεν μπορεί να εμφανιστεί εδώ, σαρώστε για να τη διαβάσετε στο τηλέφωνο.",
+  "Read on {outlet}":
+      "Διαβάστε στο {outlet}",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

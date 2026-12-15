@@ -72,24 +72,68 @@ SettingsCategory newsSettingsCategory(
             valueText: p.country == null
                 ? '${tr('This device\'s country')} (${country?.name ?? '?'})'
                 : null,
-            onPick: (code) => unawaited(save(code.isEmpty
-                ? p.copyWith(clearCountry: true, clearRegion: true)
-                : p.copyWith(country: code, clearRegion: true)))),
-        if (regions.isNotEmpty)
-          SettingsChoice(
-              id: 'news_region',
-              icon: Icons.place_outlined,
-              title: tr('Region'),
-              help: tr(
-                  'Adds your state, province or region\'s local news. A region with no outlet of its own reads Google News for that place.'),
-              options: [
-                SettingsOption('', tr('Whole country')),
-                for (final r in regions) SettingsOption(r.code, r.name),
-              ],
-              selected: p.region ?? '',
-              onPick: (code) => unawaited(save(code.isEmpty
-                  ? p.copyWith(clearRegion: true)
-                  : p.copyWith(region: code)))),
+            // The picked regions keep their own country when the main
+            // one changes (written out as CC:RR).
+            onPick: (code) {
+              final kept = [for (final r in news.pickedRegions()) r.key];
+              unawaited(save(code.isEmpty
+                  ? p.copyWith(clearCountry: true, regions: kept)
+                  : p.copyWith(country: code, regions: kept)));
+            }),
+      ]),
+      // Several at once (owner, 2026-12-15: "I live in Quebec but work in
+      // Ontario, I'd like to see both").
+      if (country != null && regions.isNotEmpty)
+        SettingsSection(
+            title: tr('Regions in {country}', {'country': country.name}),
+            [
+              for (final r in regions)
+                SettingsToggle(
+                    id: 'news_region_${country.code}_${r.code}',
+                    icon: Icons.place_outlined,
+                    title: r.name,
+                    help: tr(
+                        'Adds this state, province or region\'s local news. Pick as many as you like. A region with no outlet of its own reads Google News for that place.'),
+                    value: news.isRegionPicked(country, r),
+                    onChanged: (v) => unawaited(
+                        news.pickRegion(country, r, v).then((_) => refresh()))),
+            ]),
+      SettingsSection(title: tr('Regions in other countries'), [
+        // The ones picked so far: OK takes one off.
+        for (final picked in news.pickedRegions())
+          if (picked.country.code != country?.code)
+            SettingsToggle(
+                id: 'news_region_${picked.country.code}_${picked.region.code}',
+                icon: Icons.place_outlined,
+                title: '${picked.region.name} · ${picked.country.name}',
+                value: true,
+                onChanged: (v) => unawaited(news
+                    .pickRegion(picked.country, picked.region, v)
+                    .then((_) => refresh()))),
+        SettingsChoice(
+            id: 'news_region_other',
+            icon: Icons.add_location_alt_outlined,
+            title: tr('Add a region from another country'),
+            help: tr(
+                'For a region across a border: its local news joins your feed, your country stays the main one.'),
+            options: [
+              for (final c in countries)
+                if (c.code != country?.code)
+                  for (final r
+                      in (c.regions.values.toList()
+                        ..sort((a, b) => a.name.compareTo(b.name))))
+                    SettingsOption(
+                        '${c.code}:${r.code}', '${r.name} · ${c.name}'),
+            ],
+            selected: '',
+            valueText: '',
+            onPick: (key) {
+              final i = key.indexOf(':');
+              final c = news.bank.countries[key.substring(0, i)];
+              final r = c?.regions[key.substring(i + 1)];
+              if (c == null || r == null) return;
+              unawaited(news.pickRegion(c, r, true).then((_) => refresh()));
+            }),
       ]),
       SettingsSection(title: tr('Outlets'), [
         for (final o in news.allOutlets())

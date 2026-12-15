@@ -6522,6 +6522,22 @@ const Map<String, String> kFr = {
       "Les achats sont désactivés sur cet appareil (Temps d'écran).",
   "Open Settings > your name > Subscriptions.":
       "Ouvrez Réglages > votre nom > Abonnements.",
+  "Regions in {country}":
+      "Régions : {country}",
+  "Adds this state, province or region's local news. Pick as many as you like. A region with no outlet of its own reads Google News for that place.":
+      "Ajoute les nouvelles locales de cet état, province ou région. Choisissez-en autant que vous voulez. Une région sans média à elle lit Google Actualités pour cet endroit.",
+  "Regions in other countries":
+      "Régions d'autres pays",
+  "Add a region from another country":
+      "Ajouter une région d'un autre pays",
+  "For a region across a border: its local news joins your feed, your country stays the main one.":
+      "Pour une région de l'autre côté d'une frontière : ses nouvelles locales s'ajoutent, votre pays reste le principal.",
+  "Read the full story":
+      "Lire la nouvelle complète",
+  "This story can't be shown here, scan to read it on your phone.":
+      "Cette nouvelle ne peut pas s'afficher ici, scannez pour la lire sur votre téléphone.",
+  "Read on {outlet}":
+      "Lire sur {outlet}",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

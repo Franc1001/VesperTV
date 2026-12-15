@@ -69,14 +69,17 @@ class _NewsScreenState extends State<NewsScreen> {
   NewsService get _news => widget.service;
 
   final _header = FocusNode(debugLabel: 'news-header');
+  final _regionRow = FocusNode(debugLabel: 'news-regions');
   final _outletRow = FocusNode(debugLabel: 'news-outlets');
   final _topicRow = FocusNode(debugLabel: 'news-topics');
   final _list = FocusNode(debugLabel: 'news-list');
   final _listScroll = ScrollController();
+  final _regionScroll = ScrollController();
   final _outletScroll = ScrollController();
   final _topicScroll = ScrollController();
 
   int _headerIndex = 0; // 0 Refresh, 1 Settings
+  int _region = 0; // 0 = All (only with 2+ picked regions)
   int _outlet = 0; // 0 = All
   int _topic = 0;
   int _story = 0;
@@ -88,7 +91,7 @@ class _NewsScreenState extends State<NewsScreen> {
   void initState() {
     super.initState();
     _news.addListener(_changed);
-    for (final n in [_header, _outletRow, _topicRow, _list]) {
+    for (final n in [_header, _regionRow, _outletRow, _topicRow, _list]) {
       n.addListener(_changed);
     }
     unawaited(_news.loadBank().then((_) => _load()));
@@ -103,10 +106,11 @@ class _NewsScreenState extends State<NewsScreen> {
     _refresh?.cancel();
     _holdTimer?.cancel();
     _news.removeListener(_changed);
-    for (final n in [_header, _outletRow, _topicRow, _list]) {
+    for (final n in [_header, _regionRow, _outletRow, _topicRow, _list]) {
       n.dispose();
     }
     _listScroll.dispose();
+    _regionScroll.dispose();
     _outletScroll.dispose();
     _topicScroll.dispose();
     super.dispose();
@@ -116,7 +120,20 @@ class _NewsScreenState extends State<NewsScreen> {
     if (mounted) setState(() {});
   }
 
-  List<NewsOutlet> get _outlets => _news.outlets();
+  /// The region chips ("All · Québec · Ontario"): only with 2+ picked.
+  List<({String key, String name})> get _regions {
+    final picked = _news.pickedRegions();
+    if (picked.length < 2) return const [];
+    return [for (final p in picked) (key: p.key, name: p.region.name)];
+  }
+
+  String? get _regionKey {
+    final r = _regions;
+    return _region == 0 || _region > r.length ? null : r[_region - 1].key;
+  }
+
+  /// The outlet chips: the picked region's outlets, or every one.
+  List<NewsOutlet> get _outlets => _news.outletsOf(_regionKey);
   List<String> get _topics => _news.prefs.shownTopics;
 
   String? get _outletId => _outlet == 0 || _outlet > _outlets.length
@@ -129,8 +146,11 @@ class _NewsScreenState extends State<NewsScreen> {
   /// The chips' stories; on All + Top stories the Breaking news of the
   /// last hour first ([NewsService.pinned]).
   List<NewsStory> get _stories {
-    final loaded = _news.stories(_outletId, _topicId) ?? const <NewsStory>[];
-    if (_outletId != null || _topicId != 'top') return loaded;
+    final loaded = _news.stories(_outletId, _topicId, region: _regionKey) ??
+        const <NewsStory>[];
+    if (_outletId != null || _regionKey != null || _topicId != 'top') {
+      return loaded;
+    }
     final pinned = _news.pinned();
     if (pinned.isEmpty) return loaded;
     final keys = {for (final p in pinned) p.key};
@@ -138,7 +158,7 @@ class _NewsScreenState extends State<NewsScreen> {
   }
 
   Future<void> _load({bool force = false}) async {
-    await _news.load(_outletId, _topicId, force: force);
+    await _news.load(_outletId, _topicId, force: force, region: _regionKey);
     if (!mounted) return;
     if (_story >= _stories.length) _story = 0;
     setState(() {});
@@ -284,13 +304,15 @@ class _NewsScreenState extends State<NewsScreen> {
       final outlets = _outlets;
       final topics = _topics;
       final stories = _stories;
-      final loading = _news.loading(_outletId, _topicId) &&
-          _news.stories(_outletId, _topicId) == null;
+      final loading = _news.loading(_outletId, _topicId, region: _regionKey) &&
+          _news.stories(_outletId, _topicId, region: _regionKey) == null;
       final country = _news.country;
+      final regions = _regions;
       final place = [
-        if (_news.region case final r?) r.name,
+        for (final p in _news.pickedRegions()) p.region.name,
         if (country != null) country.name,
       ].join(', ');
+      final firstRow = regions.isEmpty ? _outletRow : _regionRow;
       final current =
           stories.isEmpty ? null : stories[_story.clamp(0, stories.length - 1)];
       return Scaffold(
@@ -330,7 +352,7 @@ class _NewsScreenState extends State<NewsScreen> {
                         } else {
                           unawaited(_openSettings());
                         }
-                      }, down: _outletRow),
+                      }, down: firstRow),
                       child: Row(children: [
                         _Chip(
                           label: tr('Refresh'),
@@ -351,6 +373,25 @@ class _NewsScreenState extends State<NewsScreen> {
                     ),
                   ]),
                   const SizedBox(height: 10),
+                  if (regions.isNotEmpty) ...[
+                    _chipRow(
+                      node: _regionRow,
+                      controller: _regionScroll,
+                      labels: [
+                        tr('All'),
+                        for (final r in regions) r.name,
+                      ],
+                      index: _region,
+                      up: _header,
+                      down: _outletRow,
+                      onMove: (i) {
+                        _region = i;
+                        _outlet = 0;
+                        _pickChip();
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                   _chipRow(
                     node: _outletRow,
                     controller: _outletScroll,
@@ -360,7 +401,7 @@ class _NewsScreenState extends State<NewsScreen> {
                     ],
                     index: _outlet,
                     autofocus: true,
-                    up: _header,
+                    up: firstRow == _outletRow ? _header : _regionRow,
                     down: _topicRow,
                     onMove: (i) {
                       _outlet = i;
@@ -406,6 +447,8 @@ class _NewsScreenState extends State<NewsScreen> {
                                         itemBuilder: (_, i) => _StoryRow(
                                           story: stories[i],
                                           breaking: _news.isPinned(stories[i]),
+                                          region: _news.regionNameOf(
+                                              stories[i].outletId),
                                           outlet: _news
                                                   .outletById(
                                                       stories[i].outletId)
@@ -435,6 +478,7 @@ class _NewsScreenState extends State<NewsScreen> {
                               ? const SizedBox()
                               : _StoryPreview(
                                   story: current,
+                                  region: _news.regionNameOf(current.outletId),
                                   outlet: _news
                                           .outletById(current.outletId)
                                           ?.name ??
@@ -480,7 +524,13 @@ class _NewsScreenState extends State<NewsScreen> {
             if (i != before) onMove(i);
           }, () => down.requestFocus(), up: up, down: down);
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            _revealChip(controller, node == _outletRow ? _outlet : _topic,
+            _revealChip(
+                controller,
+                node == _outletRow
+                    ? _outlet
+                    : node == _regionRow
+                        ? _region
+                        : _topic,
                 labels.length);
           });
           return result;
@@ -560,6 +610,7 @@ class _StoryRow extends StatelessWidget {
   const _StoryRow({
     required this.story,
     required this.outlet,
+    this.region,
     required this.focused,
     required this.selected,
     required this.accent,
@@ -571,6 +622,9 @@ class _StoryRow extends StatelessWidget {
   final NewsStory story;
   final bool breaking;
   final String outlet;
+
+  /// The picked region the story's outlet is from (2+ regions).
+  final String? region;
   final bool focused;
   final bool selected;
   final Color accent;
@@ -651,7 +705,7 @@ class _StoryRow extends StatelessWidget {
                         height: 1.2)),
                 const SizedBox(height: 3),
                 Text(
-                    [outlet, newsAge(story.published)]
+                    [outlet, region ?? '', newsAge(story.published)]
                         .where((s) => s.isNotEmpty)
                         .join(' · '),
                     maxLines: 1,
@@ -668,10 +722,11 @@ class _StoryRow extends StatelessWidget {
 }
 
 class _StoryPreview extends StatelessWidget {
-  const _StoryPreview({required this.story, required this.outlet});
+  const _StoryPreview({required this.story, required this.outlet, this.region});
 
   final NewsStory story;
   final String outlet;
+  final String? region;
 
   @override
   Widget build(BuildContext context) {
@@ -705,7 +760,7 @@ class _StoryPreview extends StatelessWidget {
                     fontSize: 20, fontWeight: FontWeight.bold, height: 1.2)),
             const SizedBox(height: 6),
             Text(
-                [outlet, newsAge(story.published)]
+                [outlet, region ?? '', newsAge(story.published)]
                     .where((s) => s.isNotEmpty)
                     .join(' · '),
                 style: const TextStyle(color: Colors.white60)),

@@ -6330,6 +6330,22 @@ const Map<String, String> kUk = {
       "Покупки вимкнено на цьому пристрої (Екранний час).",
   "Open Settings > your name > Subscriptions.":
       "Відкрийте Параметри > ваше ім'я > Підписки.",
+  "Regions in {country}":
+      "Регіони: {country}",
+  "Adds this state, province or region's local news. Pick as many as you like. A region with no outlet of its own reads Google News for that place.":
+      "Додає місцеві новини цього штату, провінції чи регіону. Вибирайте скільки завгодно. Регіон без власного медіа читає Google Новини для цього місця.",
+  "Regions in other countries":
+      "Регіони інших країн",
+  "Add a region from another country":
+      "Додати регіон з іншої країни",
+  "For a region across a border: its local news joins your feed, your country stays the main one.":
+      "Для регіону за кордоном: його місцеві новини додаються, ваша країна лишається основною.",
+  "Read the full story":
+      "Читати всю новину",
+  "This story can't be shown here, scan to read it on your phone.":
+      "Цю новину не можна показати тут, скануйте, щоб прочитати її на телефоні.",
+  "Read on {outlet}":
+      "Читати на {outlet}",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

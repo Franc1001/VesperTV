@@ -23,6 +23,7 @@ import '../../widgets/mode_button.dart';
 import '../../widgets/settings_scaffold.dart';
 import '../desktop_player_screen.dart';
 import '../player_screen.dart';
+import 'news_reader_screen.dart';
 import 'news_screen.dart' show newsAge;
 
 /// A story: what the feed gives (headline, summary, picture, time), a code
@@ -140,6 +141,20 @@ class _NewsStoryScreenState extends State<NewsStoryScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (story.link.startsWith('http')) ...[
+                    // The story's own text, read here (falls back to the
+                    // summary + the code when it can't).
+                    ModeButton(
+                      key: const ValueKey('news-read-full'),
+                      label: tr('Read the full story'),
+                      icon: Icons.article_outlined,
+                      selected: false,
+                      autofocus: true,
+                      onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                              builder: (_) => NewsReaderScreen(
+                                  story: story, service: widget.service))),
+                    ),
+                    const SizedBox(height: 16),
                     Center(
                       child: Container(
                         color: Colors.white,
@@ -168,7 +183,7 @@ class _NewsStoryScreenState extends State<NewsStoryScreen> {
                       label: tr('Back'),
                       icon: Icons.arrow_back,
                       selected: false,
-                      autofocus: true,
+                      autofocus: !story.link.startsWith('http'),
                       onTap: () => Navigator.of(context).maybePop(),
                     ),
                   ] else
@@ -178,7 +193,7 @@ class _NewsStoryScreenState extends State<NewsStoryScreen> {
                         label: m.channel.name,
                         icon: Icons.live_tv,
                         selected: false,
-                        autofocus: i == 0,
+                        autofocus: i == 0 && !story.link.startsWith('http'),
                         onTap: () => unawaited(_watch(m.channel)),
                       ),
                       const SizedBox(height: 8),

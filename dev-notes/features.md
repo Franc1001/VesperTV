@@ -2263,13 +2263,32 @@ computers; every call site is behind `kAppStoreBinary` (the compiler drops it on
   36 / 96, ES 27 / 78, IT 31 / 70, DE 25 / 67, PL 22 / 40, GR 16 / 23, BR 35 / 60, UA 12 / 21, PT 10 / 25. Not
   found / blocked: AP, PBS, CNN (stale), ESPN, TSN, RDS, Le Soleil, Postmedia papers, Reach (UK locals), FAZ, BR24,
   RTVE. Some (CalMatters, VTDigger, Halifax Examiner, Suspilne...) sit behind Cloudflare and may refuse a box.
-- **Choices** (`NewsPrefs`, per viewer `vesper_news`, synced): country (default the device's), region, hidden
-  outlets, topics, Breaking news. Settings > News (its own category) + Settings > Appearance > Tabs > News (per viewer
+- **Choices** (`NewsPrefs`, per viewer `vesper_news`, synced): country (default the device's; national news), regions
+  (several, any country: `CC:RR`, an empty CC = the main country; owner: "I live in Quebec but work in Ontario"; the
+  old single `region` reads as one entry), hidden outlets, topics, Breaking news. The feed mixes every picked
+  region's outlets, newest first, no story twice; each regional story says its region (`regionNameOf`); 2+ regions =
+  a region chip row (All · Québec · Ontario) above the outlets, which then list that region's outlets
+  (`outletsOf`). Watch live and Breaking count every picked region's outlets. Settings > News (its own category) + Settings > Appearance > Tabs > News (per viewer
   `vesper_show_news_tab`, off). Never on a Kids profile (`AppPreferences.newsTabHidden`).
 - **Tab** (`NewsScreen`, main tab id `news` after V-Musik, phone: ☰ menu): one focus node per row (header, outlets,
   topics, stories), the stories list lazy with a fixed extent and an index (never focus on an unbuilt card);
   pictures decoded at their box size. OK = `NewsStoryScreen` (summary, QR of the link, Watch live); hold OK = hide
   the outlet. Refresh every 15 min only while the tab is open; feeds kept 10 min.
+- **Reader view** (owner: "a reader view for the full story, falling back to the QR"): the story page's first button
+  **Read the full story** = `NewsReaderScreen`. `NewsReader.read` fetches only the story opened (redirects, 8 s, 3 MB,
+  the news user agent, no cookies, nothing saved but pictures in the image cache), `extractArticle`
+  (news_reader_extract.dart, pure Dart on `compute`, package:html): drops script / nav / header / footer / aside /
+  forms and anything named comment, share, related, promo, cookie, consent, ad, sidebar, newsletter... (unless it holds
+  1500+ characters of paragraphs); the story = the `<article>` / articleBody / `<main>` with 600+ characters of
+  paragraphs, else the parent scoring most paragraph text; keeps paragraphs, subheads, quotes, lists, its photos
+  (data-src / srcset, no logos / icons / pixels) and captions; the publisher's scripts never run. Falls back to the
+  summary + QR ("This story can't be shown here...") on no answer / timeout / not HTML / too big / under 600
+  characters / a paywall, sign-in or cookie wall (`_wallPhrases`, 8 languages). Text follows Interface size; Up / Down
+  96 px (held 288), Page Up / Down a screen, jumpTo only; the outlet's favicon + name and a small QR at the top,
+  "Read on {outlet}" + QR at the end. Sample 2026-12-15 (`dart run tool/news_reader_sample.dart 20`, the newest story of
+  20 national outlets): 15 clean (CBC, NPR, BBC, franceinfo, ANSA, ERT, tagesschau, TVN24, Ukrainska Pravda, g1, CBS,
+  Guardian, El Mundo, Corriere, Spiegel); fallback: El País (403), CTV (wall), Le Monde + RTP (short), Kathimerini (no
+  link in its feed). Tests: test/news_reader_test.dart + test/fixtures/news/.
 - **Watch live** (`newsChannelsFor`): the viewer's visible live channels (hidden groups out): a channel whose NAME
   names the story (event-style names like `NEWS 03: White House briefing @ 15 Dec 02:00 PM ET`, read with
   `parseChannelNameEvent`, or 24/7 names with the programme in them) first, then a guide programme on now naming it,
