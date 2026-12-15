@@ -23,9 +23,10 @@ import java.util.function.LongSupplier;
 /**
  * Extra VOD reserve over the main player's existing 500ms live policy.
  *
- * <p>The speed: the buffer's growth while waiting, in seconds of film per second. Movies /
- * episodes start (and start again after a seek) with 5 s buffered, 2 s when the download is
- * clearly faster than the film (1.5x: a normal film on a slow server shouldn't wait 5 s). After
+ * <p>The speed: the buffer's growth while waiting, in seconds of film per second, known after 1 s
+ * of samples. Movies / episodes start (and start again after a seek) with 2 s buffered once the
+ * download keeps up with the film (1.1x; emulator 2026-12-14: 5 s at 1.3x cost 3.4 s more than
+ * 1298 to the picture, for no stop), 5 s below that or while the speed isn't known yet. After
  * the buffer ran out, they start again once it holds what ~40 s of play needs at that speed: 2 s
  * at or above the film's own speed, at most 10 s (the old fixed rule; owner's box 2026-12-13: a
  * stop waited 10 s at any speed). A stop within 10 s of a start never waits longer than the
@@ -36,7 +37,7 @@ public final class OnDemandLoadControl implements LoadControl {
   private static final String TAG = "VesperBuffer";
   static final long START_RESERVE_US = 5_000_000L;
   /** At least this fast (x the film) at a start: 2 s is enough. */
-  static final double FAST_START_RATIO = 1.5;
+  static final double FAST_START_RATIO = 1.1;
   static final long MIN_RESTART_US = 2_000_000L;
   static final long MAX_RESTART_US = 10_000_000L;
   /** The restart reserve covers this much play at the measured speed. */
@@ -45,7 +46,7 @@ public final class OnDemandLoadControl implements LoadControl {
   static final long EARLY_US = 10_000_000L;
   /** The speed: the buffer's growth over the last [SPEED_WINDOW_MS], once [SPEED_MIN_SPAN_MS]. */
   static final long SPEED_WINDOW_MS = 3_000;
-  static final long SPEED_MIN_SPAN_MS = 1_500;
+  static final long SPEED_MIN_SPAN_MS = 1_000;
   /**
    * A new wait, new samples: a start became a stop (or the other way), ExoPlayer's own "last
    * rebuffer" time changed, the position moved (a seek), the buffer was emptied, or no sample for
