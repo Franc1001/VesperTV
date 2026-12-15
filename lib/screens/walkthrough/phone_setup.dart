@@ -227,6 +227,7 @@ class PhoneSetup extends ChangeNotifier implements RemoteSetupHost {
       return RemoteSetupAnswer(ask.q, ok: true);
     }
     final v = ask.values;
+    if (v['next'] == true) return _passed(ask);
     if (v['skip'] == true) {
       _status[step] = 'skip';
       debugPrint('PhoneSetup: $step skipped');
@@ -247,6 +248,26 @@ class PhoneSetup extends ChangeNotifier implements RemoteSetupHost {
     }
     _note();
     return RemoteSetupAnswer(ask.q, ok: r.ok, error: r.error, extra: r.extra);
+  }
+
+  /// Next on the phone: a step is done once the phone moves past it, its
+  /// value changed or not (owner, box 1315: Next on the language already
+  /// picked left it without its check mark). Finish is its own button, and
+  /// the playlist step with no playlist is only left by Skip. Next on the
+  /// groups is Done with groups (an Xtream catalog downloads then).
+  Future<RemoteSetupAnswer> _passed(RemoteSetupAsk ask) async {
+    final step = ask.step;
+    var counts = step != finish && steps.contains(step);
+    if (step == playlist && playlists.profiles.isEmpty) counts = false;
+    if (counts && step == groups) {
+      counts = (await _groups(const {'done': true})).ok;
+    }
+    if (counts && _status[step] != 'done') {
+      _status[step] = 'done';
+      debugPrint('PhoneSetup: $step done (Next)');
+      _note();
+    }
+    return RemoteSetupAnswer(ask.q, ok: true);
   }
 
   static const _ok = (ok: true, error: null, extra: <String, Object?>{});

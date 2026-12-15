@@ -21,6 +21,10 @@ shown on the phone and the TV stays on the step. Branch `claude/phone-setup` (Ge
   leaves Profile, Open on and Sports Trak out, as the walkthrough does. Pills at the top go to any step; Back / Skip /
   Next under the card.
 - **Each step applies on the TV at once**, through the same setters the walkthrough's pages and Settings use.
+- **A step is done when the phone moves past it**, not when it writes a setting (owner, box 1315: Next on the English
+  already picked showed no check mark). The page's Next sends `{next: true}` for the step (`nextFrom`), the TV marks
+  it done (`PhoneSetup._passed`) whether or not its value changed; Next on Groups = Done with groups. Finish stays its
+  own button; the playlist step with no playlist has no Next (Skip only). Skip marks "skipped"; Next later = done.
 - **Finish** on the phone: the setup key goes, the TV's screen closes and the walkthrough opens its last page (Done;
   on Apple builds the purchase's entry point from `claude/apple-purchase` sits there). Nothing about setup is gated by
   the purchase: its gate is playback only.
@@ -52,7 +56,7 @@ the phone: it becomes the household PIN when there is none, else it must be that
   language reloads the page, so a language picked on the phone switches both.
 - **Groups**: the TV starts the playlist editor's server (Group Management's "Use your phone") and sends its Groups
   page link (`qrUrlFor(tab: groups)`, with the editor's own code) over the setup session: the phone opens it in a new
-  tab, no second QR. "Done with groups" marks the step and starts an Xtream playlist's catalog download
+  tab, no second QR. "Done with groups" (or Next) marks the step and starts an Xtream playlist's catalog download
   (`warmAllCategories`, as Add Playlist's Download after Choose Groups First). The editor server stops with the TV's
   screen.
 - Closing the TV's screen closes the setup pages (`closeSetupPages`) and keeps the key: picking Set up through my
