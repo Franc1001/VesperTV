@@ -75,6 +75,9 @@ class AppPurchase extends ChangeNotifier {
 
   PurchaseEntitlement _entitlement = PurchaseEntitlement.none;
   bool _answered = false;
+  bool _sandboxOpen = false;
+  String? _environment;
+  Future<String?>? _askingEnvironment;
   bool _started = false;
   Future<void>? _refreshing;
   AppLifecycleListener? _lifecycle;
@@ -88,9 +91,19 @@ class AppPurchase extends ChangeNotifier {
   /// StoreKit has answered at least once this run.
   bool get answered => _answered;
 
-  /// Videos play: nothing is asked here, or the trial / subscription /
-  /// Lifetime is on.
-  bool get unlocked => !required || _entitlement.activeAt(DateTime.now());
+  /// Videos play: nothing is asked here, the trial / subscription /
+  /// Lifetime is on, or [sandboxOpen].
+  bool get unlocked =>
+      !required || _entitlement.activeAt(DateTime.now()) || _sandboxOpen;
+
+  /// TestFlight before App Store Connect sells anything (owner, 2026-12-15:
+  /// the Paid Apps agreement waits for tax numbers, so StoreKit has no
+  /// products and nobody could even start the trial): StoreKit's environment
+  /// is the sandbox (AppTransaction, verified) AND the products can't be
+  /// loaded (none, or an error) = the gate is open. Production never opens
+  /// this way, and once the products load in the sandbox the normal gate and
+  /// the sandbox's no-charge purchases apply again.
+  bool get sandboxOpen => _sandboxOpen;
 
   /// Reads the kept answer, asks StoreKit, and listens for changes. Once.
   Future<void> start() async {
@@ -99,6 +112,8 @@ class AppPurchase extends ChangeNotifier {
     await _readCache();
     _backend.onChanged = () => unawaited(refresh());
     _lifecycle = AppLifecycleListener(onResume: () => unawaited(refresh()));
+    // Asked beside the entitlement, not after it (the gate waits for both).
+    unawaited(_storeEnvironment());
     await refresh();
   }
 
@@ -106,6 +121,9 @@ class AppPurchase extends ChangeNotifier {
   void debugReset() {
     _entitlement = PurchaseEntitlement.none;
     _answered = false;
+    _sandboxOpen = false;
+    _environment = null;
+    _askingEnvironment = null;
     _started = false;
     _refreshing = null;
     _paywallOpen = false;
@@ -122,6 +140,11 @@ class AppPurchase extends ChangeNotifier {
       });
 
   Future<void> _refresh() async {
+    await _readEntitlement();
+    await _checkSandbox();
+  }
+
+  Future<void> _readEntitlement() async {
     try {
       final fresh = await _backend.entitlement(productIds);
       _answered = true;
@@ -142,6 +165,56 @@ class AppPurchase extends ChangeNotifier {
     } catch (e) {
       debugPrint('Purchase: StoreKit gave no answer ($e), '
           'keeping ${_entitlement.describe()}');
+    }
+  }
+
+  /// [sandboxOpen]: only when nothing is owned, StoreKit says sandbox and
+  /// the products don't load.
+  Future<void> _checkSandbox() async {
+    if (_entitlement.activeAt(DateTime.now()) ||
+        await _storeEnvironment() != 'sandbox') {
+      _setSandboxOpen(false);
+      return;
+    }
+    var loaded = false;
+    try {
+      final sold = await _backend
+          .products(productIds)
+          .timeout(const Duration(seconds: 5));
+      loaded = sold.isNotEmpty;
+    } catch (_) {}
+    _setSandboxOpen(!loaded);
+  }
+
+  void _setSandboxOpen(bool open) {
+    if (open == _sandboxOpen) return;
+    _sandboxOpen = open;
+    debugPrint(open
+        ? 'Purchase: products unavailable in sandbox: open (TestFlight)'
+        : 'Purchase: products available in the sandbox: the gate is on');
+    notifyListeners();
+  }
+
+  /// production / sandbox / xcode, null = unknown (asked again next time).
+  /// One question at a time; a known answer is kept for the run.
+  Future<String?> _storeEnvironment() async {
+    final known = _environment;
+    if (known != null) return known;
+    final asking = _askingEnvironment ??= _askEnvironment();
+    final env = await asking;
+    if (identical(_askingEnvironment, asking)) _askingEnvironment = null;
+    return _environment ??= env;
+  }
+
+  Future<String?> _askEnvironment() async {
+    try {
+      final env =
+          await _backend.environment().timeout(const Duration(seconds: 5));
+      debugPrint('Purchase: StoreKit environment ${env ?? 'unknown'}');
+      return env;
+    } catch (e) {
+      debugPrint('Purchase: StoreKit environment unknown ($e)');
+      return null;
     }
   }
 
@@ -415,6 +488,11 @@ abstract class PurchaseBackend {
   Future<String> restore();
   Future<bool> manage();
   Future<bool> canPay();
+
+  /// StoreKit's environment from the verified AppTransaction: 'production',
+  /// 'sandbox' (TestFlight, a sandbox account) or 'xcode'; null = unknown
+  /// (iOS / tvOS 15, not verified, no answer).
+  Future<String?> environment();
 }
 
 class MethodChannelPurchaseBackend extends PurchaseBackend {
@@ -466,4 +544,7 @@ class MethodChannelPurchaseBackend extends PurchaseBackend {
   @override
   Future<bool> manage() async =>
       await _channel.invokeMethod<bool>('manage') ?? false;
+
+  @override
+  Future<String?> environment() => _channel.invokeMethod<String>('environment');
 }

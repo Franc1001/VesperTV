@@ -28,6 +28,18 @@ preview, mini player, Multiview, catch-up, recovery). Trailers
 (`playlistId == 'trailer'`) stay open. A refused video stops its player and
 opens the paywall once (`AppPurchase.askToSubscribe`).
 
+**TestFlight before the products exist** (owner, 2026-12-15, TestFlight 1320: "I just want it on
+testflight I don't want to send it to review yet"; the Paid Apps agreement stays "Pending User Info"
+until the tax numbers are in, so StoreKit sells nothing and nobody could start the trial): the gate
+is open (`AppPurchase.sandboxOpen`) only when nothing is owned, StoreKit's environment is the
+**sandbox** (Swift `environment`: the VERIFIED AppTransaction, iOS / tvOS 16+; 15, unverified or no
+answer = unknown = gated) AND the products can't be loaded (none, or an error). Production and Xcode's
+StoreKit testing never open this way. Checked at every refresh (start, return to the app, StoreKit
+change): once the products load in the sandbox, the normal gate and the sandbox's no-charge purchases
+apply. Send log `Purchase: products unavailable in sandbox: open (TestFlight)` /
+`Purchase: StoreKit environment sandbox`. App Review runs in the sandbox too: the products must load
+there (agreement active, purchases added to the version), or the reviewer sees no paywall.
+
 Not gated, on purpose: V-Musik fed by a V-Musik server (its own audio player).
 Owner, 2026-12-15: "it's okay for VMusik ... If it gets out there I'm fine with
 people using this for free". TestFlight purchases are StoreKit sandbox (no

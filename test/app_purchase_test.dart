@@ -3,6 +3,7 @@
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +26,12 @@ class _FakeStore extends PurchaseBackend {
   ];
   final bought = <String>[];
   List<String>? asked;
+
+  /// StoreKit's environment (AppTransaction); null = unknown.
+  String? env = 'production';
+  bool envFails = false;
+  bool productsFail = false;
+  int environmentAsks = 0;
   String restoreAnswer = 'done';
   int restores = 0;
 
@@ -36,7 +43,17 @@ class _FakeStore extends PurchaseBackend {
   }
 
   @override
-  Future<List<StoreProduct>> products(List<String> ids) async => sold;
+  Future<List<StoreProduct>> products(List<String> ids) async {
+    if (productsFail) throw StateError('StoreKit: no products');
+    return sold;
+  }
+
+  @override
+  Future<String?> environment() async {
+    environmentAsks++;
+    if (envFails) throw StateError('no app transaction');
+    return env;
+  }
 
   @override
   Future<PurchaseOutcome> buy(String productId) async {
@@ -295,6 +312,117 @@ void main() {
     expect(find.byKey(const ValueKey('paywall-close')), findsOneWidget);
   });
 
+  group(
+      'TestFlight before App Store Connect sells anything (owner, 2026-12-15)',
+      () {
+    late List<String> log;
+    late DebugPrintCallback oldPrint;
+
+    setUp(() {
+      log = [];
+      oldPrint = debugPrint;
+      debugPrint = (message, {wrapWidth}) => log.add(message ?? '');
+    });
+
+    tearDown(() => debugPrint = oldPrint);
+
+    const openLine =
+        'Purchase: products unavailable in sandbox: open (TestFlight)';
+
+    test('sandbox + no products: videos play, the log says why', () async {
+      store.env = 'sandbox';
+      store.sold = const [];
+      var shown = 0;
+      AppPurchase.instance.showPaywall = () => shown++;
+      await AppPurchase.instance.start();
+      expect(AppPurchase.instance.sandboxOpen, isTrue);
+      expect(await AppPurchase.instance.allowsPlayback(), isTrue);
+      expect(shown, 0);
+      expect(log, contains(openLine));
+    });
+
+    test('sandbox + StoreKit failing to load the products: open', () async {
+      store.env = 'sandbox';
+      store.productsFail = true;
+      await AppPurchase.instance.start();
+      expect(await AppPurchase.instance.allowsPlayback(), isTrue);
+      expect(log, contains(openLine));
+    });
+
+    test('sandbox with the products loading: the normal gate, test purchases',
+        () async {
+      store.env = 'sandbox';
+      await AppPurchase.instance.start();
+      expect(AppPurchase.instance.sandboxOpen, isFalse);
+      expect(await AppPurchase.instance.allowsPlayback(), isFalse);
+      expect(log, isNot(contains(openLine)));
+      expect(await AppPurchase.instance.buy(AppPurchase.yearlyId),
+          PurchaseOutcome.done);
+      expect(await AppPurchase.instance.allowsPlayback(), isTrue);
+    });
+
+    test('products that start loading later close the sandbox opening again',
+        () async {
+      store.env = 'sandbox';
+      store.sold = const [];
+      await AppPurchase.instance.start();
+      expect(AppPurchase.instance.unlocked, isTrue);
+      store.sold = const [
+        StoreProduct(id: AppPurchase.lifetimeId, price: r'$49.99'),
+      ];
+      await AppPurchase.instance.refresh();
+      expect(AppPurchase.instance.sandboxOpen, isFalse);
+      expect(await AppPurchase.instance.allowsPlayback(), isFalse);
+    });
+
+    test('production with no products: gated exactly as before', () async {
+      store.env = 'production';
+      store.sold = const [];
+      store.productsFail = true;
+      await AppPurchase.instance.start();
+      expect(AppPurchase.instance.sandboxOpen, isFalse);
+      expect(await AppPurchase.instance.allowsPlayback(), isFalse);
+      expect(log, isNot(contains(openLine)));
+    });
+
+    test('Xcode\'s StoreKit testing is not the sandbox: gated', () async {
+      store.env = 'xcode';
+      store.sold = const [];
+      await AppPurchase.instance.start();
+      expect(await AppPurchase.instance.allowsPlayback(), isFalse);
+    });
+
+    test('environment unknown (iOS 15, not verified, no answer): gated',
+        () async {
+      store.env = null;
+      store.sold = const [];
+      await AppPurchase.instance.start();
+      expect(await AppPurchase.instance.allowsPlayback(), isFalse);
+      store.envFails = true;
+      await AppPurchase.instance.refresh();
+      expect(await AppPurchase.instance.allowsPlayback(), isFalse);
+      // Unknown is asked again; a known answer is kept for the run.
+      store.envFails = false;
+      store.env = 'sandbox';
+      await AppPurchase.instance.refresh();
+      expect(AppPurchase.instance.sandboxOpen, isTrue);
+      final asks = store.environmentAsks;
+      await AppPurchase.instance.refresh();
+      expect(store.environmentAsks, asks);
+    });
+
+    test('something owned: the products are never asked for the opening',
+        () async {
+      store.env = 'sandbox';
+      store.sold = const [];
+      store.owned = const PurchaseEntitlement(
+          active: true, productId: AppPurchase.lifetimeId, lifetime: true);
+      await AppPurchase.instance.start();
+      expect(AppPurchase.instance.sandboxOpen, isFalse);
+      expect(AppPurchase.instance.unlocked, isTrue);
+    });
+  });
+
   group('the Swift channel contract', () {
     const channel = MethodChannel('vespertv/purchase');
     final calls = <MethodCall>[];
@@ -334,6 +462,7 @@ void main() {
           'restore' => 'cancelled',
           'canPay' => false,
           'manage' => false,
+          'environment' => 'sandbox',
           _ => null,
         };
       });
@@ -359,6 +488,8 @@ void main() {
       expect(await backend.restore(), 'cancelled');
       expect(await backend.canPay(), isFalse);
       expect(await backend.manage(), isFalse);
+      expect(await backend.environment(), 'sandbox');
+      expect(calls.last.method, 'environment');
     });
   });
 }

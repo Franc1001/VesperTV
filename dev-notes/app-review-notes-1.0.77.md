@@ -83,6 +83,10 @@ screenshots or the What's New text. "No ads, no tracking" is fine.
 - Purchase screen filled in from `claude/apple-purchase` (TestFlight 1318): Settings > Help > VesperTV
   subscription, product ids app.vespertv.player.yearly / app.vespertv.player.lifetime (owner created them
   2026-12-15). The paywall is only in TestFlight / App Store archives (`VESPER_PAYWALL`), never Game Room.
+- TestFlight 1320 plays without a purchase while StoreKit has no products in the sandbox
+  (apple-purchase.md, "TestFlight before the products exist"). App Review is the sandbox too: before
+  sending, check on TestFlight that the paywall shows the prices (agreement active, both purchases
+  added to the version), or the reviewer never sees the purchases.
 - Sports Trak needs no mention (scores from public sports data). Its Betting odds switch isn't on App Store
   builds (`appStoreBuild` in settings_catalog.dart, "no gambling content").
 - Vesper Remote on Apple TV is new since 1314 and runs on the owner's Apple TV first: if it's dropped before review
