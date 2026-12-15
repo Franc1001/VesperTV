@@ -1,6 +1,8 @@
 // Copyright (C) 2026 VesperTV contributors
 // SPDX-License-Identifier: GPL-3.0-only
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -611,5 +613,76 @@ void main() {
     expect(find.text('La Presse'), findsOneWidget);
     expect(find.text('CBC Toronto'), findsNothing);
     expect(find.textContaining('La Presse · Québec'), findsWidgets);
+  });
+
+  testWidgets(
+      '60k channels: the story page shows in its first frame, '
+      'Watch live fills in later and is kept for the story', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = StorageService();
+    await storage.init();
+    final prefs = AppPreferences(storage);
+    await prefs.init();
+    final news = NewsService(storage)..debugSetBank(NewsBank.parse(_bankJson)!);
+    await news.setPrefs(const NewsPrefs(country: 'CA'));
+    NewsChannelIndex.debugReset();
+    NewsStoryScreen.debugChannels = [
+      for (var i = 0; i < 60000; i++) _ch('$i', 'Channel number $i HD'),
+      _ch('cbc', 'CA| CBC News Network HD'),
+    ];
+    addTearDown(() => NewsStoryScreen.debugChannels = null);
+    final story = NewsStory(
+        outletId: 'cbc',
+        title: 'Storm knocks out power in Quebec',
+        link: 'https://cbc.test/storm');
+    Future<void> open() => tester.pumpWidget(ChangeNotifierProvider.value(
+        value: prefs,
+        child:
+            MaterialApp(home: NewsStoryScreen(story: story, service: news))));
+    await open();
+    expect(find.text('Storm knocks out power in Quebec'), findsOneWidget);
+    expect(find.byKey(const ValueKey('news-watch-0')), findsNothing);
+    var frames = 0;
+    while (find.byKey(const ValueKey('news-watch-0')).evaluate().isEmpty &&
+        frames < 2000) {
+      await tester.pump(const Duration(milliseconds: 1));
+      frames++;
+    }
+    expect(find.text('CA| CBC News Network HD'), findsOneWidget);
+    // Opened again: the kept answer, in its first frames.
+    await tester.pumpWidget(const SizedBox());
+    await open();
+    await tester.pump();
+    expect(find.text('CA| CBC News Network HD'), findsOneWidget);
+  });
+
+  test('60k channels: the index and the match let the event loop run',
+      () async {
+    NewsChannelIndex.debugReset();
+    final channels = [
+      for (var i = 0; i < 60000; i++) _ch('$i', 'Channel number $i HD'),
+      _ch('n',
+          'NEWS 03: Storm knocks out power in Quebec @ 15 Dec 02:00 PM ET'),
+    ];
+    var ticks = 0;
+    final ticker = Timer.periodic(Duration.zero, (_) => ticks++);
+    final clock = Stopwatch()..start();
+    final m = await newsChannelsForAsync(
+        NewsStory(
+            outletId: 'x',
+            title: 'Storm knocks out power in Quebec',
+            link: 'https://x'),
+        channels);
+    ticker.cancel();
+    expect(m.single.why, 'name');
+    expect(ticks, greaterThan(5),
+        reason:
+            'other work ran between slices (${clock.elapsedMilliseconds} ms)');
+    // The same list again: the kept index, no folding.
+    final again = Stopwatch()..start();
+    await newsChannelsForAsync(
+        NewsStory(outletId: 'x', title: 'Other story', link: 'https://y'),
+        channels);
+    expect(again.elapsedMilliseconds, lessThan(clock.elapsedMilliseconds));
   });
 }
