@@ -1095,6 +1095,10 @@ class AppConstants {
   /// frosted glass panels over a soft glow or the Home wallpaper. Per
   /// viewer, off.
   static const String keyFrostTheme = 'vesper_frost_theme';
+
+  /// OLED black was on when Frost turned it off (per viewer): Frost off puts
+  /// it back (owner, 2026-12-15).
+  static const String keyOledBeforeFrost = 'vesper_oled_before_frost';
   /// Settings > Appearance > Guide text (per viewer): the Timeline guide's
   /// programme titles and channel names. '' = white, 'accent' = the
   /// palette colour, or a `GroupColor` id (`guideTextColorOf`).

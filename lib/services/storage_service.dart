@@ -883,8 +883,7 @@ class StorageService {
       _prefs.setStringList(AppConstants.keyAtmosTitles, ids.toList());
 
   Set<String> getMpvTlsHosts() =>
-      (_prefs.getStringList(AppConstants.keyMpvTlsHosts) ?? const [])
-          .toSet();
+      (_prefs.getStringList(AppConstants.keyMpvTlsHosts) ?? const []).toSet();
   Future<void> setMpvTlsHosts(Set<String> hosts) =>
       _prefs.setStringList(AppConstants.keyMpvTlsHosts, hosts.toList());
 
@@ -1997,6 +1996,7 @@ class StorageService {
       _prefs.getBool(AppConstants.keyExpandedBrowse) ?? false;
   Future<void> setExpandedBrowse(bool value) =>
       _prefs.setBool(AppConstants.keyExpandedBrowse, value);
+
   /// Posters: Vertical / Wide (per viewer since 2026-12-12; Main keeps the
   /// old device key, see [_migrateViewerWideCards]).
   bool getWideCards() =>
@@ -2072,6 +2072,13 @@ class StorageService {
       _prefs.getBool(_vk(AppConstants.keyFrostTheme)) ?? false;
   Future<void> setFrostTheme(bool value) =>
       _prefs.setBool(_vk(AppConstants.keyFrostTheme), value);
+
+  /// See [AppConstants.keyOledBeforeFrost].
+  bool getOledBeforeFrost() =>
+      _prefs.getBool(_vk(AppConstants.keyOledBeforeFrost)) ?? false;
+  Future<void> setOledBeforeFrost(bool value) => value
+      ? _prefs.setBool(_vk(AppConstants.keyOledBeforeFrost), true)
+      : _prefs.remove(_vk(AppConstants.keyOledBeforeFrost));
 
   bool getFrostedTabBar() =>
       _prefs.getBool(_vk(AppConstants.keyFrostedTabBar)) ?? false;

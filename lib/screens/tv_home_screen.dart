@@ -18902,8 +18902,10 @@ class _ProgramBlockState extends State<_ProgramBlock> {
     // off-white outline and white text; no sheen, no glow.
     final quiet = FocusLook.of(context);
     // Frost theme: the block's baked glass (rounded TiviMate), white when
-    // focused; Quiet keeps its own focus look.
-    final frost = FrostScope.of(context) && !quiet;
+    // focused. Quiet: only the focused block wears Quiet's own look; the
+    // others stay glass (all went plain, the shows on now black boxes:
+    // owner's photo, 2026-12-15).
+    final frost = FrostScope.of(context) && !(quiet && _focused);
     final focusText =
         frost ? Frost.onFocus : FocusLook.focusedText(context, accent);
     return Padding(

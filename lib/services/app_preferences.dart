@@ -100,11 +100,24 @@ class AppPreferences extends ChangeNotifier {
   /// off until loaded.
   bool frostTheme = false;
 
+  /// Frost and OLED black never show together (OLED black hid Frost: the
+  /// owner turned Frost on and saw nothing, 2026-12-15). Frost on turns OLED
+  /// black off and remembers it was on; Frost off puts it back.
   void setFrostTheme(bool value) {
     frostTheme = value;
     _storage.setFrostTheme(value);
+    if (value && oledBlack) {
+      oledBlack = false;
+      _storage.setOledBlack(false);
+      _storage.setOledBeforeFrost(true);
+    } else if (!value && _storage.getOledBeforeFrost()) {
+      oledBlack = true;
+      _storage.setOledBlack(true);
+      _storage.setOledBeforeFrost(false);
+    }
     notifyListeners();
   }
+
   /// The Timeline guide's programme titles and channel names (per viewer):
   /// '' = white, else `guideTextColorOf`'s ids.
   late String guideTextColor;
@@ -1085,9 +1098,15 @@ class AppPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// OLED black on while Frost is on: Frost goes off (it would draw nothing).
   void setOledBlack(bool value) {
     oledBlack = value;
     _storage.setOledBlack(value);
+    _storage.setOledBeforeFrost(false);
+    if (value && frostTheme) {
+      frostTheme = false;
+      _storage.setFrostTheme(false);
+    }
     notifyListeners();
   }
 
