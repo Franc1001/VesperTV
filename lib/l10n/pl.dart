@@ -6188,6 +6188,10 @@ const Map<String, String> kPl = {
       "Filmy odtwarzają się z subskrypcją VesperTV. Rozpocznij bezpłatny okres próbny przyciskiem Subskrypcja poniżej lub później w Ustawienia > Pomoc.",
   "Subscription":
       "Subskrypcja",
+  "Purchases are turned off on this device (Screen Time).":
+      "Zakupy są wyłączone na tym urządzeniu (Czas przed ekranem).",
+  "Open Settings > your name > Subscriptions.":
+      "Otwórz Ustawienia > Twoje imię i nazwisko > Subskrypcje.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

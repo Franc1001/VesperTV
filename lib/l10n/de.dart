@@ -6250,6 +6250,10 @@ const Map<String, String> kDe = {
       "Videos laufen mit dem VesperTV-Abo. Starte die Gratis-Testphase unten mit Abo oder später unter Einstellungen > Hilfe.",
   "Subscription":
       "Abo",
+  "Purchases are turned off on this device (Screen Time).":
+      "Käufe sind auf diesem Gerät deaktiviert (Bildschirmzeit).",
+  "Open Settings > your name > Subscriptions.":
+      "Öffne Einstellungen > dein Name > Abonnements.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

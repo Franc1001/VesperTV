@@ -27,17 +27,10 @@ class PaywallScreen extends StatefulWidget {
   const PaywallScreen({super.key});
 
   /// Pushes the page on [navigator] (the root one from the gate).
-  static Future<void> open(NavigatorState navigator) async {
-    final purchase = AppPurchase.instance;
-    purchase.paywallShown(true);
-    try {
-      await navigator.push(MaterialPageRoute<void>(
+  static Future<void> open(NavigatorState navigator) =>
+      navigator.push(MaterialPageRoute<void>(
           settings: const RouteSettings(name: 'paywall'),
           builder: (_) => const PaywallScreen()));
-    } finally {
-      purchase.paywallShown(false);
-    }
-  }
 
   @override
   State<PaywallScreen> createState() => _PaywallScreenState();
@@ -56,6 +49,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
   @override
   void initState() {
     super.initState();
+    // Every way in (the gate, Settings, the walkthrough): the gate never
+    // stacks a second one.
+    _purchase.paywallShown(true);
     _purchase.addListener(_changed);
     unawaited(_load());
   }
@@ -63,6 +59,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
   @override
   void dispose() {
     _purchase.removeListener(_changed);
+    _purchase.paywallShown(false);
     for (final node in _nodes) {
       node.dispose();
     }
@@ -80,10 +77,14 @@ class _PaywallScreenState extends State<PaywallScreen> {
     });
     try {
       final products = await _purchase.products();
+      final canPay = await _purchase.canPay();
       if (!mounted) return;
       setState(() {
         _products = products;
         _failed = products.isEmpty;
+        if (!canPay) {
+          _note = tr('Purchases are turned off on this device (Screen Time).');
+        }
       });
     } catch (e) {
       debugPrint('Purchase: products failed ($e)');
@@ -125,22 +126,28 @@ class _PaywallScreenState extends State<PaywallScreen> {
       _busy = true;
       _note = null;
     });
-    final ok = await _purchase.restore();
+    final result = await _purchase.restore();
     if (!mounted) return;
     setState(() {
       _busy = false;
-      _note = ok
-          ? tr('Thank you! Enjoy VesperTV.')
-          : tr('Nothing to restore on this Apple Account.');
+      _note = switch (result) {
+        RestoreResult.restored => tr('Thank you! Enjoy VesperTV.'),
+        RestoreResult.nothing =>
+          tr('Nothing to restore on this Apple Account.'),
+        RestoreResult.failed =>
+          tr('The App Store didn\'t answer. Check the network and try again.'),
+      };
     });
-    if (ok) _closeSoon();
+    if (result == RestoreResult.restored) _closeSoon();
   }
 
   Future<void> _manage() async {
     final shown = await _purchase.manage();
     if (!shown && mounted) {
-      setState(() => _note = tr(
-          'On Apple TV: Settings > Users and Accounts > your account > Subscriptions.'));
+      setState(() => _note = isAppleTv
+          ? tr(
+              'On Apple TV: Settings > Users and Accounts > your account > Subscriptions.')
+          : tr('Open Settings > your name > Subscriptions.'));
     }
   }
 
@@ -251,8 +258,11 @@ class _PaywallScreenState extends State<PaywallScreen> {
         if (yearly.hasTrial) {
           buttons.add(button(tr('Start the free trial'), () => _buy(yearly),
               icon: Icons.play_arrow, key: const ValueKey('paywall-trial')));
-          lines.add(_line(tr('{trial}, then {renewal}.',
-              {'trial': trialText(yearly), 'renewal': renewal})));
+          // App Review 3.1.2: what is billed is the most prominent.
+          lines.add(_line(
+              tr('{trial}, then {renewal}.',
+                  {'trial': trialText(yearly), 'renewal': renewal}),
+              price: true));
         } else {
           buttons.add(button(
               tr('Subscribe for {renewal}', {'renewal': renewal}),
@@ -385,19 +395,42 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 ),
               ),
             ),
+            // iPhone / iPad: a way out to tap (Apple TV: Menu).
+            if (!isAppleTv)
+              SafeArea(
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: Focus(
+                    canRequestFocus: false,
+                    skipTraversal: true,
+                    child: IconButton(
+                      key: const ValueKey('paywall-close'),
+                      tooltip: tr('Close'),
+                      icon: const Icon(Icons.close, color: Colors.white),
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
     );
   }
 
-  Widget _line(String text, {bool strong = false}) => Padding(
+  Widget _line(String text, {bool strong = false, bool price = false}) =>
+      Padding(
         padding: const EdgeInsets.symmetric(vertical: 3),
         child: Text(text,
             textAlign: TextAlign.center,
             style: TextStyle(
-                color: strong ? Colors.white : Colors.white70,
-                fontWeight: strong ? FontWeight.w600 : FontWeight.normal)),
+                color: strong || price ? Colors.white : Colors.white70,
+                fontSize: price ? 19 : null,
+                fontWeight: price
+                    ? FontWeight.bold
+                    : strong
+                        ? FontWeight.w600
+                        : FontWeight.normal)),
       );
 }
 

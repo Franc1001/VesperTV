@@ -6174,6 +6174,10 @@ const Map<String, String> kUk = {
       "Відео відтворюються з підпискою VesperTV. Почніть безкоштовний пробний період кнопкою Підписка нижче або пізніше в Налаштування > Довідка.",
   "Subscription":
       "Підписка",
+  "Purchases are turned off on this device (Screen Time).":
+      "Покупки вимкнено на цьому пристрої (Екранний час).",
+  "Open Settings > your name > Subscriptions.":
+      "Відкрийте Параметри > ваше ім'я > Підписки.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

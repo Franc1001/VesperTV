@@ -1070,7 +1070,9 @@ final class VesperPurchase {
         let answer: Any?
         switch call.method {
         case "entitlement":
-          answer = await entitlement()
+          answer = await entitlement((call.arguments as? [String]) ?? [])
+        case "canPay":
+          answer = AppStore.canMakePayments
         case "products":
           answer = await products((call.arguments as? [String]) ?? [])
         case "buy":
@@ -1115,20 +1117,36 @@ final class VesperPurchase {
     }
   }
 
-  static func entitlement() async -> [String: Any] {
+  /// Only VesperTV's own products count ([ids]: yearly, lifetime), never an
+  /// upgraded-away one. A subscription in its billing grace period stays on
+  /// until the grace ends (renewalInfo.gracePeriodExpirationDate).
+  static func entitlement(_ ids: [String]) async -> [String: Any] {
     var best: [String: Any] = ["active": false]
     for await result in Transaction.currentEntitlements {
-      guard case .verified(let t) = result, t.revocationDate == nil else { continue }
+      guard case .verified(let t) = result, t.revocationDate == nil, !t.isUpgraded,
+        ids.isEmpty || ids.contains(t.productID)
+      else { continue }
       if t.productType == .nonConsumable {
         return ["active": true, "product": t.productID, "lifetime": true]
       }
       guard t.productType == .autoRenewable else { continue }
-      if let end = t.expirationDate, end < Date() { continue }
       var sub: [String: Any] = [
         "active": true, "product": t.productID, "lifetime": false,
         "trial": t.offerType == .introductory,
       ]
-      if let end = t.expirationDate {
+      var end = t.expirationDate
+      if let group = t.subscriptionGroupID,
+        let statuses = try? await Product.SubscriptionInfo.status(for: group)
+      {
+        for status in statuses where status.state == .inGracePeriod {
+          if case .verified(let renewal) = status.renewalInfo,
+            let grace = renewal.gracePeriodExpirationDate, grace > (end ?? .distantPast)
+          {
+            end = grace
+          }
+        }
+      }
+      if let end {
         sub["expires"] = Int64(end.timeIntervalSince1970 * 1000)
       }
       best = sub

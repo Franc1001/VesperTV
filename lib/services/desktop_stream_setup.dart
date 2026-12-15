@@ -821,7 +821,9 @@ Future<void> openDesktopStream(Player player, Channel channel,
     return;
   }
   // App Store builds (iPhone / iPad / Apple TV): a video needs the free
-  // trial, the subscription or Lifetime (AppPurchase). Trailers stay open.
+  // trial, the subscription or Lifetime (AppPurchase). Trailers stay open;
+  // V-Musik over a server never comes here and stays open on purpose (owner,
+  // 2026-12-15).
   if (AppPurchase.required &&
       channel.playlistId != 'trailer' &&
       !await AppPurchase.instance.allowsPlayback()) {

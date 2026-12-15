@@ -6318,6 +6318,10 @@ const Map<String, String> kEl = {
       "Τα βίντεο παίζουν με τη συνδρομή VesperTV. Ξεκινήστε τη δωρεάν δοκιμή με το Συνδρομή παρακάτω, ή αργότερα από Ρυθμίσεις > Βοήθεια.",
   "Subscription":
       "Συνδρομή",
+  "Purchases are turned off on this device (Screen Time).":
+      "Οι αγορές είναι απενεργοποιημένες σε αυτή τη συσκευή (Χρόνος επί οθόνης).",
+  "Open Settings > your name > Subscriptions.":
+      "Ανοίξτε Ρυθμίσεις > το όνομά σας > Συνδρομές.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

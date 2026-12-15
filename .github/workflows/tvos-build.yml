@@ -248,7 +248,9 @@ jobs:
           else
             echo "No APPLE_DIST_CERT_P12 secret: the engine stays unsigned (internal TestFlight only)."
           fi
-          flutter-tvos build tvos --release --no-codesign --dart-define=VESPER_APPSTORE=true 2>&1 | tee out/build-release.log
+          # VESPER_PAYWALL: the subscription (lib/services/app_purchase.dart),
+          # only in the TestFlight / App Store archive, never the sideloaded .ipa.
+          flutter-tvos build tvos --release --no-codesign --dart-define=VESPER_APPSTORE=true --dart-define=VESPER_PAYWALL=true 2>&1 | tee out/build-release.log
           grep -q 'no "Apple Distribution" certificate found' out/build-release.log \
             && echo "::warning::Flutter engine embedded unsigned (ITMS-91065: internal TestFlight only)" || true
           # Archived unsigned: automatic signing first makes a development

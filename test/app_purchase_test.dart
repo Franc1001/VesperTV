@@ -24,10 +24,13 @@ class _FakeStore extends PurchaseBackend {
     StoreProduct(id: AppPurchase.lifetimeId, price: r'$49.99'),
   ];
   final bought = <String>[];
+  List<String>? asked;
+  bool restoreReached = true;
   int restores = 0;
 
   @override
-  Future<PurchaseEntitlement> entitlement() async {
+  Future<PurchaseEntitlement> entitlement(List<String> ids) async {
+    asked = ids;
     if (offline) throw StateError('offline');
     return owned;
   }
@@ -50,7 +53,13 @@ class _FakeStore extends PurchaseBackend {
   }
 
   @override
-  Future<void> restore() async => restores++;
+  Future<bool> restore() async {
+    restores++;
+    return restoreReached;
+  }
+
+  @override
+  Future<bool> canPay() async => true;
 
   @override
   Future<bool> manage() async => false;
@@ -228,5 +237,126 @@ void main() {
     expect(store.restores, 1);
     expect(
         find.text('Nothing to restore on this Apple Account.'), findsOneWidget);
+  });
+
+  test('only VesperTV\'s own products are asked about', () async {
+    await AppPurchase.instance.start();
+    expect(store.asked, AppPurchase.productIds);
+  });
+
+  test('a subscription that ran out by its date: kept for the offline grace',
+      () async {
+    final ended = DateTime.now().subtract(const Duration(hours: 5));
+    SharedPreferences.setMockInitialValues({
+      AppPurchase.cacheKey: jsonEncode(PurchaseEntitlement(
+              active: true, productId: AppPurchase.yearlyId, expires: ended)
+          .toJson()),
+    });
+    await AppPurchase.instance.start();
+    expect(AppPurchase.instance.unlocked, isTrue);
+  });
+
+  test('a refunded subscription (before its date) ends at once', () async {
+    SharedPreferences.setMockInitialValues({
+      AppPurchase.cacheKey: jsonEncode(PurchaseEntitlement(
+              active: true,
+              productId: AppPurchase.yearlyId,
+              expires: DateTime.now().add(const Duration(days: 200)))
+          .toJson()),
+    });
+    await AppPurchase.instance.start();
+    expect(AppPurchase.instance.unlocked, isFalse);
+  });
+
+  test('restore: the App Store not answering is not "nothing to restore"',
+      () async {
+    await AppPurchase.instance.start();
+    store.restoreReached = false;
+    expect(await AppPurchase.instance.restore(), RestoreResult.failed);
+    store.restoreReached = true;
+    expect(await AppPurchase.instance.restore(), RestoreResult.nothing);
+  });
+
+  testWidgets('paywall: a gate request while one is open stacks nothing',
+      (tester) async {
+    var asked = 0;
+    AppPurchase.instance.showPaywall = () => asked++;
+    await AppPurchase.instance.start();
+    await pumpPaywall(tester);
+    AppPurchase.instance.askToSubscribe();
+    expect(asked, 0);
+  });
+
+  testWidgets('paywall: a close button on iPhone / iPad', (tester) async {
+    await AppPurchase.instance.start();
+    await pumpPaywall(tester);
+    expect(find.byKey(const ValueKey('paywall-close')), findsOneWidget);
+  });
+
+  group('the Swift channel contract', () {
+    const channel = MethodChannel('vespertv/purchase');
+    final calls = <MethodCall>[];
+
+    setUp(() {
+      calls.clear();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+        calls.add(call);
+        return switch (call.method) {
+          'entitlement' => {
+              'active': true,
+              'product': AppPurchase.yearlyId,
+              'lifetime': false,
+              'trial': true,
+              'expires': 1800000000000,
+            },
+          'products' => [
+              {
+                'id': AppPurchase.yearlyId,
+                'price': r'$19.99',
+                'name': 'Yearly',
+                'kind': 'subscription',
+                'periodUnit': 'year',
+                'periodValue': 1,
+                'trialUnit': 'day',
+                'trialValue': 7,
+              },
+              {
+                'id': AppPurchase.lifetimeId,
+                'price': r'$49.99',
+                'name': 'Lifetime',
+                'kind': 'lifetime',
+              },
+            ],
+          'buy' => 'pending',
+          'restore' => false,
+          'canPay' => false,
+          'manage' => false,
+          _ => null,
+        };
+      });
+    });
+
+    tearDown(() => TestDefaultBinaryMessengerBinding
+        .instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null));
+
+    test('names, arguments and answers match VesperPurchase', () async {
+      final backend = MethodChannelPurchaseBackend();
+      final e = await backend.entitlement(AppPurchase.productIds);
+      expect(calls.last.arguments, AppPurchase.productIds);
+      expect(e.active, isTrue);
+      expect(e.trial, isTrue);
+      expect(e.expires, DateTime.fromMillisecondsSinceEpoch(1800000000000));
+      final products = await backend.products(AppPurchase.productIds);
+      expect(products.first.subscription, isTrue);
+      expect(products.first.hasTrial, isTrue);
+      expect(products.last.subscription, isFalse);
+      expect(await backend.buy(AppPurchase.yearlyId), PurchaseOutcome.pending);
+      expect(calls.last.arguments, AppPurchase.yearlyId);
+      expect(await backend.restore(), isFalse);
+      expect(await backend.canPay(), isFalse);
+      expect(await backend.manage(), isFalse);
+    });
   });
 }

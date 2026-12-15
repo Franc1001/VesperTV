@@ -1,8 +1,11 @@
 # VesperTV subscription on the App Store builds
 
-Owner, 2026-12-15: "free trials and subscriptions". Only the App Store builds on
-iPhone, iPad and Apple TV (`kAppStoreBinary` + `isAppleTv` / `isIosTarget`:
-`AppPurchase.required`). Android, Windows, Linux and Mac never ask for money and
+Owner, 2026-12-15: "free trials and subscriptions". Only the TestFlight / App
+Store archive on iPhone, iPad and Apple TV (`kAppStoreBinary` + `kPaywallBuild`
++ `isAppleTv` / `isIosTarget`: `AppPurchase.required`). `kPaywallBuild` =
+`--dart-define=VESPER_PAYWALL=true`, set only on the testflight steps of
+ios-build.yml / tvos-build.yml: the sideloaded .ipa (Game Room) never asks,
+so it keeps playing before the products exist in App Store Connect. Android, Windows, Linux and Mac never ask for money and
 never run any of this.
 
 ## Products (App Store Connect, the owner's job)
@@ -25,11 +28,20 @@ preview, mini player, Multiview, catch-up, recovery). Trailers
 (`playlistId == 'trailer'`) stay open. A refused video stops its player and
 opens the paywall once (`AppPurchase.askToSubscribe`).
 
-Not gated: V-Musik fed by a V-Musik server (its own audio player). Say if it
-should be.
+Not gated, on purpose: V-Musik fed by a V-Musik server (its own audio player).
+Owner, 2026-12-15: "it's okay for VMusik ... If it gets out there I'm fine with
+people using this for free". TestFlight purchases are StoreKit sandbox (no
+charge); nothing here tells sandbox from production.
 
 ## How
 
+- General's review (2026-12-15) fixed: only our two product ids count (no
+  upgraded-away ones), a subscription in its billing grace period stays on
+  until `gracePeriodExpirationDate`, a restore the App Store didn't answer
+  says so (not "nothing to restore"), the price line is the most prominent
+  element (3.1.2), a close button on iPhone / iPad, one paywall at a time from
+  every way in, Screen Time's "no purchases" is said (`canPay`). Left as is:
+  `purchase(confirmIn:)` (17+, only needed with several windows).
 - Swift `VesperPurchase` in both runners' AppDelegate.swift (channel
   `vespertv/purchase`), StoreKit 2, no server, no plugin (`in_app_purchase` has
   no tvOS support): `entitlement` (Transaction.currentEntitlements, verified,
@@ -42,8 +54,11 @@ should be.
   return to the app and on `changed`. The last answer is kept in
   `vesper_purchase_state` (device-only, in `_transferSkipPrefixes`: never
   transferred, synced or backed up), so a launch with no network keeps
-  working: Lifetime for good, a subscription until its end date + 3 days.
-  An answer from StoreKit always replaces the kept one. With nothing known
+  working when the channel itself fails. StoreKit answers from the device's
+  own copy even offline, so a renewal made while offline isn't on it yet: a
+  kept subscription that ran out BY ITS DATE less than 3 days ago stays on
+  when StoreKit says nothing; one that StoreKit drops before its date (a
+  refund) ends at once. With nothing known
   yet the gate waits up to 6 s for StoreKit's first answer.
 - Paywall `PaywallScreen` (lib/screens/purchase/paywall_screen.dart): glass on
   the Settings backdrop, Up / Down through the buttons (Left / Right in the
@@ -64,5 +79,7 @@ should be.
 - Swift is compiled only by the iOS / tvOS CI. Never run against StoreKit yet:
   needs the products in App Store Connect (or a StoreKit configuration file
   in Xcode) and a TestFlight / sandbox account.
+- The Terms of Use (Apple's EULA) link must also be in the App Store Connect
+  metadata (owner).
 - Wording: the app is never called free on Apple; only "free trial" (Apple's
   own term for the introductory offer).
