@@ -6249,6 +6249,75 @@ const Map<String, String> kEl = {
       "Κάθε κωδικός είναι νέος: κάθε τηλέφωνο κρατά τον δικό του. Αναπαραγωγή στην τηλεόραση > Ξεχάστε τα επιτρεπόμενα κινητά τους αφαιρεί.",
   "Your phone as the remote: scan a code, no app needed":
       "Το τηλέφωνό σας ως τηλεχειριστήριο: σαρώστε έναν κωδικό, χωρίς εφαρμογή",
+  // News (lib/services/news/).
+  "Adds a News tab: headlines from public news feeds for your country and region (Settings > News).":
+      "Προσθέτει καρτέλα Ειδήσεις: τίτλοι από δημόσιες ροές ειδήσεων της χώρας και της περιοχής σας (Ρυθμίσεις > Ειδήσεις).",
+  "Adds a News tab: headlines, summaries and pictures from public news feeds (no full articles). OK on a story shows a code to read it on your phone and the live channels from your playlists that carry it.":
+      "Προσθέτει καρτέλα Ειδήσεις: τίτλοι, περιλήψεις και εικόνες από δημόσιες ροές (όχι ολόκληρα άρθρα). Το OK σε μια είδηση δείχνει κωδικό για να τη διαβάσετε στο τηλέφωνο και τα ζωντανά κανάλια των λιστών σας που τη μεταδίδουν.",
+  "Adds your state, province or region's local news. A region with no outlet of its own reads Google News for that place.":
+      "Προσθέτει τις τοπικές ειδήσεις της πολιτείας, επαρχίας ή περιοχής σας. Μια περιοχή χωρίς δικό της μέσο διαβάζει το Google News για εκείνο το μέρος.",
+  "BREAKING":
+      "ΕΚΤΑΚΤΟ",
+  "Breaking news":
+      "Έκτακτες ειδήσεις",
+  "Climate":
+      "Κλίμα",
+  "Economy":
+      "Οικονομία",
+  "Entertainment":
+      "Ψυχαγωγία",
+  "Gaming":
+      "Βιντεοπαιχνίδια",
+  "Headlines from public news feeds, by country and region.":
+      "Τίτλοι από δημόσιες ροές ειδήσεων, ανά χώρα και περιοχή.",
+  "Health":
+      "Υγεία",
+  "Play/Pause: read it or watch it live":
+      "Αναπαραγωγή/Παύση: διαβάστε την ή δείτε τη ζωντανά",
+  "National":
+      "Εθνικά",
+  "News tab":
+      "Καρτέλα Ειδήσεις",
+  "No channel for this story in your playlists.":
+      "Κανένα κανάλι για αυτή την είδηση στις λίστες σας.",
+  "No stories here right now.":
+      "Καμία είδηση εδώ αυτή τη στιγμή.",
+  "Not on a Kids profile":
+      "Όχι σε προφίλ Παιδιών",
+  "OK: read the story · Hold OK: hide this outlet · Outlets and region: Settings > News":
+      "OK: διαβάστε την είδηση · Παρατεταμένο OK: απόκρυψη αυτού του μέσου · Μέσα και περιοχή: Ρυθμίσεις > Ειδήσεις",
+  "Outlets":
+      "Μέσα",
+  "Politics":
+      "Πολιτική",
+  "Region":
+      "Περιοχή",
+  "Scan to read the whole story on your phone":
+      "Σαρώστε για να διαβάσετε όλη την είδηση στο τηλέφωνο",
+  "Science":
+      "Επιστήμη",
+  "Tech":
+      "Τεχνολογία",
+  "This device's country":
+      "Η χώρα αυτής της συσκευής",
+  "Top stories":
+      "Κύριες ειδήσεις",
+  "Topics":
+      "Θέματα",
+  "Where":
+      "Πού",
+  "While VesperTV is open, a small pop-up at the top left when three or more of your outlets put the same story at the top within half an hour. It never takes the remote.":
+      "Όσο το VesperTV είναι ανοιχτό, ένα μικρό παράθυρο πάνω αριστερά όταν τρία ή περισσότερα από τα μέσα σας βάζουν την ίδια είδηση στην κορυφή μέσα σε μισή ώρα. Δεν παίρνει ποτέ το τηλεχειριστήριο.",
+  "Whole country":
+      "Όλη η χώρα",
+  "just now":
+      "μόλις τώρα",
+  "{n} h ago":
+      "πριν από {n} ώ",
+  "{n} min ago":
+      "πριν από {n} λεπ.",
+  "{outlet} hidden. Settings > News brings it back.":
+      "Το {outlet} κρύφτηκε. Ρυθμίσεις > Ειδήσεις το επαναφέρει.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

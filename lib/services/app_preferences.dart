@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
 import '../models/cyberpunk_palette.dart';
+import '../utils/app_store.dart';
 import '../utils/constants.dart';
 import '../utils/data_overlay_options.dart';
 import '../utils/poster_look.dart';
@@ -228,6 +229,13 @@ class AppPreferences extends ChangeNotifier {
   /// after TV Shows with a row of favourite movies and one of favourite
   /// shows. Off by default, per viewer like the other Tabs switches.
   late bool showFavouritesTab;
+
+  /// The opt-in News tab (per viewer, off; never on App Store builds, never
+  /// on a Kids profile).
+  late bool showNewsTab;
+
+  bool get newsTabHidden =>
+      kAppStoreBinary || !showNewsTab || _storage.activeViewerRestricted;
 
   /// That tab's id in the TV home ([isTabHidden]). Not 'Favorites': that's
   /// a group id (CLAUDE.md §10); its label is tr('Favourites').
@@ -884,6 +892,7 @@ class AppPreferences extends ChangeNotifier {
     hideMultiview = _storage.getHideMultiview();
     hideHome = _storage.getHideHome();
     showFavouritesTab = _storage.getShowFavouritesTab();
+    showNewsTab = _storage.getShowNewsTab();
     onDemandDefault = _tabOfOnDemandId(_storage.getOnDemandDefault());
     _readTabLayout();
     _readColumnTabOrder();
@@ -980,6 +989,7 @@ class AppPreferences extends ChangeNotifier {
     hideMultiview = _storage.getHideMultiview();
     hideHome = _storage.getHideHome();
     showFavouritesTab = _storage.getShowFavouritesTab();
+    showNewsTab = _storage.getShowNewsTab();
     onDemandDefault = _tabOfOnDemandId(_storage.getOnDemandDefault());
     _readTabLayout();
     _readColumnTabOrder();
@@ -1403,6 +1413,12 @@ class AppPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setShowNewsTab(bool value) {
+    showNewsTab = value;
+    _storage.setShowNewsTab(value);
+    notifyListeners();
+  }
+
   void setShowFavouritesTab(bool value) {
     showFavouritesTab = value;
     _storage.setShowFavouritesTab(value);
@@ -1446,6 +1462,7 @@ class AppPreferences extends ChangeNotifier {
     'TV',
     'ondemand',
     'hub',
+    'news',
     'music',
     'recordings',
   ];
@@ -1556,6 +1573,7 @@ class AppPreferences extends ChangeNotifier {
     'TV Shows',
     favouritesTab,
     'hub',
+    'news',
     'music',
     'recordings',
   ];

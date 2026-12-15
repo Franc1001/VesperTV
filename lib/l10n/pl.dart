@@ -6119,6 +6119,75 @@ const Map<String, String> kPl = {
       "Każdy kod jest nowy: każdy telefon zachowuje własny. Odtwórz na telewizorze > Zapomnij dozwolone telefony je usuwa.",
   "Your phone as the remote: scan a code, no app needed":
       "Telefon jako pilot: zeskanuj kod, bez aplikacji",
+  // News (lib/services/news/).
+  "Adds a News tab: headlines from public news feeds for your country and region (Settings > News).":
+      "Dodaje kartę Wiadomości: nagłówki z publicznych kanałów wiadomości Twojego kraju i regionu (Ustawienia > Wiadomości).",
+  "Adds a News tab: headlines, summaries and pictures from public news feeds (no full articles). OK on a story shows a code to read it on your phone and the live channels from your playlists that carry it.":
+      "Dodaje kartę Wiadomości: nagłówki, streszczenia i zdjęcia z publicznych kanałów (bez całych artykułów). OK na wiadomości pokazuje kod do czytania na telefonie i kanały na żywo z Twoich playlist, które o niej mówią.",
+  "Adds your state, province or region's local news. A region with no outlet of its own reads Google News for that place.":
+      "Dodaje lokalne wiadomości Twojego stanu, prowincji lub regionu. Region bez własnego medium czyta Google News dla tego miejsca.",
+  "BREAKING":
+      "PILNE",
+  "Breaking news":
+      "Pilne wiadomości",
+  "Climate":
+      "Klimat",
+  "Economy":
+      "Gospodarka",
+  "Entertainment":
+      "Rozrywka",
+  "Gaming":
+      "Gry",
+  "Headlines from public news feeds, by country and region.":
+      "Nagłówki z publicznych kanałów wiadomości, według kraju i regionu.",
+  "Health":
+      "Zdrowie",
+  "Play/Pause: read it or watch it live":
+      "Odtwórz/Pauza: przeczytaj lub oglądaj na żywo",
+  "National":
+      "Kraj",
+  "News tab":
+      "Karta Wiadomości",
+  "No channel for this story in your playlists.":
+      "Brak kanału dla tej wiadomości w Twoich playlistach.",
+  "No stories here right now.":
+      "Na razie brak wiadomości.",
+  "Not on a Kids profile":
+      "Nie w profilu Dziecka",
+  "OK: read the story · Hold OK: hide this outlet · Outlets and region: Settings > News":
+      "OK: czytaj · Przytrzymaj OK: ukryj to medium · Media i region: Ustawienia > Wiadomości",
+  "Outlets":
+      "Media",
+  "Politics":
+      "Polityka",
+  "Region":
+      "Region",
+  "Scan to read the whole story on your phone":
+      "Zeskanuj, aby przeczytać całą wiadomość na telefonie",
+  "Science":
+      "Nauka",
+  "Tech":
+      "Technologia",
+  "This device's country":
+      "Kraj tego urządzenia",
+  "Top stories":
+      "Najważniejsze",
+  "Topics":
+      "Tematy",
+  "Where":
+      "Gdzie",
+  "While VesperTV is open, a small pop-up at the top left when three or more of your outlets put the same story at the top within half an hour. It never takes the remote.":
+      "Gdy VesperTV jest otwarty, małe okienko w lewym górnym rogu, gdy trzy lub więcej Twoich mediów umieści tę samą wiadomość na górze w ciągu pół godziny. Nigdy nie przejmuje pilota.",
+  "Whole country":
+      "Cały kraj",
+  "just now":
+      "przed chwilą",
+  "{n} h ago":
+      "{n} godz. temu",
+  "{n} min ago":
+      "{n} min temu",
+  "{outlet} hidden. Settings > News brings it back.":
+      "Ukryto {outlet}. Ustawienia > Wiadomości przywracają.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
