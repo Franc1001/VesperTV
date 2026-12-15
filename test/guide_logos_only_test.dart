@@ -227,6 +227,18 @@ void main() {
     }
   });
 
+  testWidgets('the loading name is one line where two do not fit',
+      (tester) async {
+    for (final (size, lines) in [('compact', false), ('normal', true)]) {
+      await pumpHome(tester, logosOnly: true, uiSize: size);
+      final name = tester.widget<GuideChannelName>(find.descendant(
+          of: _logoImage, matching: find.byType(GuideChannelName)));
+      expect(name.twoLines, lines, reason: size);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 30));
+    }
+  });
+
   testWidgets('without Logos only a loading logo still shows nothing',
       (tester) async {
     await pumpHome(tester, logosOnly: false, mode: 'live');

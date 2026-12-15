@@ -17158,24 +17158,32 @@ class _ChannelLabel extends StatelessWidget {
 
   /// [_logosOnly]: the logo in [logoOnlyBox], centred in the room after the
   /// number (Discord suggestion, 2026-12-07); a channel without one, or
-  /// whose logo doesn't load, shows its name there instead (two lines).
+  /// whose logo doesn't load, shows its name there instead (two lines where
+  /// they fit).
   Widget _logoOnly(BuildContext context, double fontSize) {
-    Widget name() => Align(
-          alignment: Alignment.centerLeft,
-          child: GuideChannelName(
-              channel: channel,
-              twoLines: true,
-              style: TextStyle(
-                  color: _guideTextColor ?? Colors.white,
-                  fontSize: fontSize)),
-        );
     final url = channel.logoUrl;
     // Under the playlist name on the row that has one; otherwise centred in
     // the row (GitHub #46). REC / 4K come and go in the top-right corner
     // and may touch the logo's corner: the logo never moves for them.
     final room =
         EdgeInsets.only(top: playlistTag == null ? 0 : logoOnlyTopRoom);
-    if (url == null || url.isEmpty) {
+    final noLogo = url == null || url.isEmpty;
+    // One line where two don't fit (Compact UI's 20 px logo box): the second
+    // came out cut in half.
+    final height =
+        noLogo ? _TimelineGuideState._rowHeight - room.top : logoOnlyHeight;
+    final twoLines =
+        height >= 2 * 1.2 * MediaQuery.textScalerOf(context).scale(fontSize);
+    Widget name() => Align(
+          alignment: Alignment.centerLeft,
+          child: GuideChannelName(
+              channel: channel,
+              twoLines: twoLines,
+              style: TextStyle(
+                  color: _guideTextColor ?? Colors.white,
+                  fontSize: fontSize)),
+        );
+    if (noLogo) {
       return Padding(padding: room, child: name());
     }
     final box = logoOnlyBox;
