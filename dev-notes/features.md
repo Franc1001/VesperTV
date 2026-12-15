@@ -2294,6 +2294,12 @@ computers; every call site is behind `kAppStoreBinary` (the compiler drops it on
   `parseChannelNameEvent`, or 24/7 names with the programme in them) first, then a guide programme on now naming it,
   then the outlet's own channel (`channels` aliases in the bank, else its name, whole words), then the country's
   other news networks. Idle slots (`NO EVENT`) never. Same significant-word overlap as Breaking news.
+  Never blocks the page (owner's Homatics, box 1316: 4-5 s MainStall per story on ~8k guide channels + big playlists):
+  the story page shows first, Watch live fills in after with a spinner (`newsChannelsForAsync`); the names are folded
+  once per channel list (`NewsChannelIndex`, kept while `visibleChannels` returns the same list) and both the index
+  and the match run in slices of at most 6 ms; what's on now = `EpgService.getCurrentProgram` (the guide slice
+  already in memory, no database read); the answer is kept per story (`NewsService.watchLiveFor`, 50). Send log
+  `News: Watch live, N channel(s) of M in T ms`.
 - **Breaking news** (`BreakingNewsOverlay`, off by default, per viewer): while the app is open, every 10 min, each
   shown outlet's top feed (Google News left out: it carries the others). Breaking = 3+ different outlets with the same
   story (`sameStory`: folded significant words, 3 shared, 2 for short headlines, 30 % of the shorter) in their top 3,

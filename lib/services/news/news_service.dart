@@ -10,6 +10,7 @@ import 'package:http/http.dart' as http;
 
 import '../storage_service.dart';
 import 'news_bank.dart';
+import 'news_match.dart';
 import 'news_story.dart';
 
 /// The viewer's News choices (per viewer, synced like other viewer keys).
@@ -293,6 +294,17 @@ class NewsService extends ChangeNotifier {
   }
 
   // ---- stories ---------------------------------------------------------
+
+  /// Watch live's channels per story (kept for this run, 50 stories).
+  final Map<String, List<NewsChannelMatch>> _watchLive = {};
+
+  List<NewsChannelMatch>? watchLiveFor(NewsStory story) =>
+      _watchLive[story.key];
+
+  void keepWatchLive(NewsStory story, List<NewsChannelMatch> matches) {
+    if (_watchLive.length >= 50) _watchLive.remove(_watchLive.keys.first);
+    _watchLive[story.key] = matches;
+  }
 
   /// Breaking news shown in the last hour: on top of the News tab's All /
   /// Top stories with a BREAKING tag.

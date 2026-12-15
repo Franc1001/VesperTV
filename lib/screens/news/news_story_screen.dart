@@ -36,6 +36,10 @@ class NewsStoryScreen extends StatefulWidget {
   final NewsStory story;
   final NewsService service;
 
+  /// Tests: the channels Watch live looks through.
+  @visibleForTesting
+  static List<Channel>? debugChannels;
+
   @override
   State<NewsStoryScreen> createState() => _NewsStoryScreenState();
 }
@@ -46,26 +50,41 @@ class _NewsStoryScreenState extends State<NewsStoryScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _match());
+    // After the page's first frame: it shows at once.
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_match()));
   }
 
-  void _match() {
+  /// Watch live, filled in after the page shows (never in its first
+  /// frame): matched in slices, kept per story ([NewsService.watchLiveFor]).
+  Future<void> _match() async {
     if (!mounted) return;
-    final manager = context.read<PlaylistManager?>();
-    final epg = context.read<EpgService?>();
-    final channels = manager?.visibleChannels(category: 'tv') ?? const [];
     final service = widget.service;
-    final matches = newsChannelsFor(
-      widget.story,
+    final story = widget.story;
+    final cached = service.watchLiveFor(story);
+    if (cached != null) {
+      setState(() => _channels = cached);
+      return;
+    }
+    final channels = NewsStoryScreen.debugChannels ??
+        context.read<PlaylistManager?>()?.visibleChannels(category: 'tv') ??
+        const <Channel>[];
+    final epg = context.read<EpgService?>();
+    final clock = Stopwatch()..start();
+    final matches = await newsChannelsForAsync(
+      story,
       channels,
-      outlet: service.outletById(widget.story.outletId),
+      outlet: service.outletById(story.outletId),
       networks: service.allOutlets(),
+      // What's on now comes from the guide already in memory (no database
+      // read on this path).
       nowTitle:
           epg == null ? null : (c) => epg.getCurrentProgram(c.epgId)?.title,
     );
-    debugPrint('News: Watch live, ${matches.length} channel(s) '
+    debugPrint('News: Watch live, ${matches.length} channel(s) of '
+        '${channels.length} in ${clock.elapsedMilliseconds} ms '
         '(${matches.map((m) => m.why).join(', ')})');
-    setState(() => _channels = matches);
+    service.keepWatchLive(story, matches);
+    if (mounted) setState(() => _channels = matches);
   }
 
   Future<void> _watch(Channel channel) async {

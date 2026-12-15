@@ -1,6 +1,8 @@
 // Copyright (C) 2026 VesperTV contributors
 // SPDX-License-Identifier: GPL-3.0-only
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import '../../models/channel.dart';
 import '../channel_name_events.dart';
 import 'news_bank.dart';
@@ -224,58 +226,174 @@ List<NewsChannelMatch> newsChannelsFor(
   String? Function(Channel channel)? nowTitle,
   int max = 6,
 }) {
-  final words = significantWords(story.title);
-  List<String> phrases(NewsOutlet o) => [
+  final job = _MatchJob(story, outlet, networks, nowTitle);
+  for (final c in channels) {
+    final e = NewsChannelEntry.of(c);
+    if (e != null) job.score(e);
+  }
+  return job.best(max);
+}
+
+/// [newsChannelsFor] without holding the UI (owner's Homatics, box 1316: one
+/// story page held it 4-5 s on ~8k guide channels and big playlists): the
+/// channel names are folded once per channel list ([NewsChannelIndex]) and
+/// both the index and the match run in slices of at most [budget], letting
+/// frames through between them.
+Future<List<NewsChannelMatch>> newsChannelsForAsync(
+  NewsStory story,
+  List<Channel> channels, {
+  NewsOutlet? outlet,
+  List<NewsOutlet> networks = const [],
+  String? Function(Channel channel)? nowTitle,
+  int max = 6,
+  Duration budget = const Duration(milliseconds: 6),
+}) async {
+  final index = await NewsChannelIndex.of(channels, budget: budget);
+  final job = _MatchJob(story, outlet, networks, nowTitle);
+  final clock = Stopwatch()..start();
+  for (final e in index.entries) {
+    job.score(e);
+    if (clock.elapsed > budget) {
+      await Future<void>.delayed(Duration.zero);
+      clock.reset();
+    }
+  }
+  return job.best(max);
+}
+
+/// A live channel's name, folded once.
+class NewsChannelEntry {
+  NewsChannelEntry._(this.channel, this.folded, this.words);
+
+  final Channel channel;
+  final String folded;
+
+  /// Its name's significant words (an event-style name: its event's).
+  final Set<String> words;
+
+  /// Null for what Watch live never lists (not live, an idle event slot).
+  static NewsChannelEntry? of(Channel c) {
+    if (!c.isLive) return null;
+    final name = c.name;
+    if (isIdleEventChannelName(name)) return null;
+    final event = name.contains('@') ? parseChannelNameEvent(name) : null;
+    return NewsChannelEntry._(
+        c, newsFold(name), significantWords(event?.title ?? name));
+  }
+}
+
+/// Every live channel of one channel list, folded once and kept while the
+/// list is the same object (PlaylistManager.visibleChannels keeps its list
+/// until the channels change).
+class NewsChannelIndex {
+  NewsChannelIndex._(this.source, this.entries);
+
+  final List<Channel> source;
+  final List<NewsChannelEntry> entries;
+
+  static NewsChannelIndex? _kept;
+  static Future<NewsChannelIndex>? _building;
+  static List<Channel>? _buildingFor;
+
+  static Future<NewsChannelIndex> of(List<Channel> channels,
+      {Duration budget = const Duration(milliseconds: 6)}) {
+    final kept = _kept;
+    if (kept != null && identical(kept.source, channels)) {
+      return Future.value(kept);
+    }
+    if (_building != null && identical(_buildingFor, channels)) {
+      return _building!;
+    }
+    _buildingFor = channels;
+    return _building = _build(channels, budget).whenComplete(() {
+      if (identical(_buildingFor, channels)) {
+        _building = null;
+        _buildingFor = null;
+      }
+    });
+  }
+
+  static Future<NewsChannelIndex> _build(
+      List<Channel> channels, Duration budget) async {
+    final entries = <NewsChannelEntry>[];
+    final clock = Stopwatch()..start();
+    for (final c in channels) {
+      if (NewsChannelEntry.of(c) case final e?) entries.add(e);
+      if (clock.elapsed > budget) {
+        await Future<void>.delayed(Duration.zero);
+        clock.reset();
+      }
+    }
+    return _kept = NewsChannelIndex._(channels, entries);
+  }
+
+  @visibleForTesting
+  static void debugReset() {
+    _kept = null;
+    _building = null;
+    _buildingFor = null;
+  }
+}
+
+class _MatchJob {
+  _MatchJob(NewsStory story, NewsOutlet? outlet, List<NewsOutlet> networks,
+      this.nowTitle)
+      : words = significantWords(story.title),
+        own = outlet == null ? const [] : _phrases(outlet),
+        others = [
+          for (final n in networks)
+            if (n.id != outlet?.id) ..._phrases(n)
+        ];
+
+  final Set<String> words;
+  final List<String> own;
+  final List<String> others;
+  final String? Function(Channel channel)? nowTitle;
+  final out = <NewsChannelMatch>[];
+
+  static List<String> _phrases(NewsOutlet o) => [
         for (final n in [...o.channels, if (o.channels.isEmpty) o.name])
           if (newsFold(n).trim().length >= 3) newsFold(n).trim()
       ];
-  final own = outlet == null ? const <String>[] : phrases(outlet);
-  final others = [
-    for (final n in networks)
-      if (n.id != outlet?.id) ...phrases(n)
-  ];
-  final out = <NewsChannelMatch>[];
-  for (final c in channels) {
-    if (!c.isLive) continue;
-    final name = c.name;
-    if (isIdleEventChannelName(name)) continue;
-    final folded = newsFold(name);
+
+  void score(NewsChannelEntry e) {
     var score = 0;
     var why = '';
-    final event = parseChannelNameEvent(name);
-    final nameWords = significantWords(event?.title ?? name);
-    final byName = sharedWords(words, nameWords);
-    if (byName >= 2 && sameStory(words, nameWords)) {
+    final byName = sharedWords(words, e.words);
+    if (byName >= 2 && sameStory(words, e.words)) {
       score = 100 + byName * 10;
       why = 'name';
     }
-    if (score == 0 && nowTitle != null) {
-      final title = nowTitle(c);
-      if (title != null && title.isNotEmpty) {
-        final titleWords = significantWords(title);
-        final byGuide = sharedWords(words, titleWords);
-        if (byGuide >= 2 && sameStory(words, titleWords)) {
-          // Always under a name match (100+).
-          score = 60 + (byGuide > 3 ? 3 : byGuide) * 10;
-          why = 'guide';
-        }
+    final title = score == 0 ? nowTitle?.call(e.channel) : null;
+    if (title != null && title.isNotEmpty) {
+      final titleWords = significantWords(title);
+      final byGuide = sharedWords(words, titleWords);
+      if (byGuide >= 2 && sameStory(words, titleWords)) {
+        // Always under a name match (100+).
+        score = 60 + (byGuide > 3 ? 3 : byGuide) * 10;
+        why = 'guide';
       }
     }
-    if (score == 0 && own.any((p) => _hasPhrase(folded, p))) {
+    if (score == 0 && own.any((p) => _hasPhrase(e.folded, p))) {
       score = 50;
       why = 'outlet';
     }
-    if (score == 0 && others.any((p) => _hasPhrase(folded, p))) {
+    if (score == 0 && others.any((p) => _hasPhrase(e.folded, p))) {
       score = 30;
       why = 'network';
     }
-    if (score > 0) out.add(NewsChannelMatch(c, score, why));
+    if (score > 0) out.add(NewsChannelMatch(e.channel, score, why));
   }
-  out.sort((a, b) {
-    final s = b.score.compareTo(a.score);
-    return s != 0 ? s : a.channel.name.length.compareTo(b.channel.name.length);
-  });
-  return out.take(max).toList();
+
+  List<NewsChannelMatch> best(int max) {
+    out.sort((a, b) {
+      final s = b.score.compareTo(a.score);
+      return s != 0
+          ? s
+          : a.channel.name.length.compareTo(b.channel.name.length);
+    });
+    return out.take(max).toList();
+  }
 }
 
 /// [phrase] in [text] as whole words ("cbc news" in "ca| cbc news hd", not
