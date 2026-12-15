@@ -6066,6 +6066,30 @@ const Map<String, String> kUk = {
       "Введіть адресу телевізора",
   "Full screen on the TV":
       "На весь екран на телевізорі",
+  "Add this page to your Home screen to keep the remote one tap away.":
+      "Додайте цю сторінку на головний екран, щоб пульт був під рукою.",
+  "Can't reach the TV. Is VesperTV open on it? If its address changed, scan its QR code again.":
+      "Не вдається з'єднатися з телевізором. Чи відкрито на ньому VesperTV? Якщо його адреса змінилася, знову відскануйте QR-код.",
+  "Scan the QR code on your TV: Settings > Backup & devices > Vesper Remote.":
+      "Відскануйте QR-код на телевізорі: Налаштування > Резервні копії та пристрої > Vesper Remote.",
+  "This TV no longer knows this phone. Scan the QR code on the TV again.":
+      "Цей телевізор більше не знає цей телефон. Знову відскануйте QR-код на телевізорі.",
+  "This is another TV. Scan the QR code on the TV you want to use.":
+      "Це інший телевізор. Відскануйте QR-код на телевізорі, яким хочете керувати.",
+  "Vesper Remote uses the Play on TV switch, which is off on this TV.":
+      "Vesper Remote використовує перемикач «Відтворити на телевізорі», який на цьому телевізорі вимкнено.",
+  "Turn on Play on TV":
+      "Увімкнути «Відтворити на телевізорі»",
+  "Connect this TV to Wi-Fi to use Vesper Remote.":
+      "Під'єднайте цей телевізор до Wi-Fi, щоб користуватися Vesper Remote.",
+  "Scan with your phone's camera: it becomes this TV's remote, no app needed.":
+      "Відскануйте камерою телефона: він стане пультом цього телевізора, без застосунку.",
+  "Your phone and this TV on the same Wi-Fi. Add the page to the phone's Home screen to keep it.":
+      "Телефон і цей телевізор в одній мережі Wi-Fi. Додайте сторінку на головний екран телефона, щоб зберегти її.",
+  "Each code is new: every phone keeps its own. Play on TV > Forget allowed phones removes them.":
+      "Кожен код новий: кожен телефон зберігає свій. «Відтворити на телевізорі» > «Забути дозволені телефони» їх видаляє.",
+  "Your phone as the remote: scan a code, no app needed":
+      "Телефон як пульт: відскануйте код, без застосунку",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

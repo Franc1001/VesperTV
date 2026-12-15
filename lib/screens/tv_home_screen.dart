@@ -138,6 +138,7 @@ import '../widgets/plane_video.dart';
 import '../widgets/connection_badge.dart';
 import '../utils/alpha_build.dart';
 import 'vesper_remote/vesper_remote_screen.dart';
+import 'vesper_remote/web_remote_qr_screen.dart';
 
 /// Directional D-pad focus movement between widgets (arrow keys via the
 /// default `FocusTraversalPolicy`) does *not* automatically scroll a newly
@@ -4598,7 +4599,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       Future<void>.delayed(const Duration(seconds: 6), () {
         if (!mounted || !_holdGuideLayout) return;
         _holdGuideLayout = false;
-        if (!_gridFocusHasPrimary()) {
+        if (!_gridFocusHasPrimary() && _homeOnTop) {
           debugPrint('GuideFocus: guide never took focus, tabs column');
           _landingNode().requestFocus();
           setState(() => _focusDepth = 0);
@@ -4954,8 +4955,15 @@ class _TvHomeScreenState extends State<TvHomeScreen>
               DesktopMiniPlayer.instance.returningChannel
           : null);
 
+  /// No page over the TV home: a focus restore may run. A page opened
+  /// right after a pop (Vesper Remote's Settings tile, Remote buttons, Vesper
+  /// AI's "open": [GuideKey.openSection] pops to the home, then pushes) owns
+  /// the focus: a restore retried a frame later took it back under that
+  /// page, and the remote moved nothing there (emulator, 2026-12-15).
+  bool get _homeOnTop => ModalRoute.of(context)?.isCurrent ?? true;
+
   void _focusPlayingInGuide([int tries = 3]) {
-    if (!mounted) return;
+    if (!mounted || !_homeOnTop) return;
     final playback = context.read<PlaybackService>();
     final channel = _playingLive(playback);
     if (channel == null) {
@@ -4995,7 +5003,9 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     final until = _holdGuideUntil;
     if (_holdGuideLayout && until != null && DateTime.now().isBefore(until)) {
       Future<void>.delayed(const Duration(milliseconds: 250), () {
-        if (mounted && _holdGuideLayout) _focusPlayingInGuide(tries);
+        if (mounted && _holdGuideLayout && _homeOnTop) {
+          _focusPlayingInGuide(tries);
+        }
       });
       return;
     }
@@ -5003,6 +5013,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       _col0Scope.requestFocus();
       return;
     }
+    // _focusPlayingInGuide checks _homeOnTop again on the next frame.
     WidgetsBinding.instance
         .addPostFrameCallback((_) => _focusPlayingInGuide(tries - 1));
     WidgetsBinding.instance.scheduleFrame();
@@ -6207,6 +6218,12 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     return [
       RollDownMenuItem(
           value: 'settings', icon: Icons.settings, label: tr('Settings')),
+      // Vesper Remote on the web: the QR code for a phone (TV boxes).
+      if (WebRemoteQrScreen.available)
+        const RollDownMenuItem(
+            value: 'web_remote',
+            icon: Icons.settings_remote_outlined,
+            label: 'Vesper Remote'),
       // The tabs moved here (Recordings by default), after Settings (owner,
       // 2026-12-08); hold OK on one = Move to tabs.
       for (final (id, spec) in _shownMoreTabs())
@@ -6268,6 +6285,11 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     switch (pick) {
       case 'settings':
         _pillGo(home, _openSettings);
+      case 'web_remote':
+        _pillGo(
+            home,
+            () => unawaited(_pushOverLiveVideo(MaterialPageRoute(
+                builder: (_) => const WebRemoteQrScreen()))));
       case 'update':
         _pillGo(home, () => _refreshPlaylist(context));
       case 'vesper':

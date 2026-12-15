@@ -6248,6 +6248,30 @@ const Map<String, String> kPt = {
       "Introduzir o endereço da TV",
   "Full screen on the TV":
       "Ecrã inteiro na TV",
+  "Add this page to your Home screen to keep the remote one tap away.":
+      "Adicione esta página ao ecrã principal para ter o comando à distância de um toque.",
+  "Can't reach the TV. Is VesperTV open on it? If its address changed, scan its QR code again.":
+      "Não é possível ligar à TV. O VesperTV está aberto nela? Se o endereço mudou, digitalize de novo o código QR.",
+  "Scan the QR code on your TV: Settings > Backup & devices > Vesper Remote.":
+      "Digitalize o código QR na TV: Definições > Cópia e dispositivos > Vesper Remote.",
+  "This TV no longer knows this phone. Scan the QR code on the TV again.":
+      "Esta TV já não reconhece este telemóvel. Digitalize de novo o código QR na TV.",
+  "This is another TV. Scan the QR code on the TV you want to use.":
+      "Esta é outra TV. Digitalize o código QR na TV que quer usar.",
+  "Vesper Remote uses the Play on TV switch, which is off on this TV.":
+      "O Vesper Remote usa o interruptor Reproduzir na TV, que está desligado nesta TV.",
+  "Turn on Play on TV":
+      "Ligar Reproduzir na TV",
+  "Connect this TV to Wi-Fi to use Vesper Remote.":
+      "Ligue esta TV ao Wi-Fi para usar o Vesper Remote.",
+  "Scan with your phone's camera: it becomes this TV's remote, no app needed.":
+      "Digitalize com a câmara do telemóvel: passa a ser o comando desta TV, sem app.",
+  "Your phone and this TV on the same Wi-Fi. Add the page to the phone's Home screen to keep it.":
+      "O telemóvel e esta TV na mesma rede Wi-Fi. Adicione a página ao ecrã principal do telemóvel para a guardar.",
+  "Each code is new: every phone keeps its own. Play on TV > Forget allowed phones removes them.":
+      "Cada código é novo: cada telemóvel guarda o seu. Reproduzir na TV > Esquecer telemóveis permitidos remove-os.",
+  "Your phone as the remote: scan a code, no app needed":
+      "O telemóvel como comando: digitalize um código, sem app",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

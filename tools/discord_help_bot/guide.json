@@ -2432,6 +2432,14 @@
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
+    "id": "eb65aa789eab676f",
+    "category": "Sync",
+    "title": "Vesper Remote without the app: scan a code",
+    "answer": "The TV shows a QR code. Scan it with any phone on the same Wi-Fi (iPhone or Android, no app needed): the phone opens a page the TV itself serves, with the same remote as the app: what the TV plays (tap it for full screen), the TV's tabs and Settings, Back, Home, Guide, Info, Options, Recall, the round pad, the play row and typing into the TV's fields. No question on the TV: being able to scan its screen is enough. Add the page to the phone's Home screen (Share > Add to Home Screen on an iPhone) to keep it. Each code is new, each phone keeps its own; Play on TV > Forget allowed phones removes them all. It uses the Play on TV switch. If the TV's address on the Wi-Fi changes, scan its code again.",
+    "controls": "TV box: Settings > Backup & devices > Vesper Remote · the top pill's More > Vesper Remote TV BOXES",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
     "id": "051e4837dfd605e8",
     "category": "Sync",
     "title": "Vesper Remote: your phone as the TV's remote",

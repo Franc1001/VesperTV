@@ -6258,6 +6258,30 @@ const Map<String, String> kFr = {
       "Saisir l'adresse de la TV",
   "Full screen on the TV":
       "Plein écran sur la TV",
+  "Add this page to your Home screen to keep the remote one tap away.":
+      "Ajoutez cette page à votre écran d'accueil pour garder la télécommande à portée de doigt.",
+  "Can't reach the TV. Is VesperTV open on it? If its address changed, scan its QR code again.":
+      "Impossible de joindre la TV. VesperTV y est-il ouvert ? Si son adresse a changé, scannez à nouveau son code QR.",
+  "Scan the QR code on your TV: Settings > Backup & devices > Vesper Remote.":
+      "Scannez le code QR sur votre TV : Paramètres > Sauvegarde et appareils > Vesper Remote.",
+  "This TV no longer knows this phone. Scan the QR code on the TV again.":
+      "Cette TV ne reconnaît plus ce téléphone. Scannez à nouveau le code QR sur la TV.",
+  "This is another TV. Scan the QR code on the TV you want to use.":
+      "C'est une autre TV. Scannez le code QR sur la TV que vous voulez utiliser.",
+  "Vesper Remote uses the Play on TV switch, which is off on this TV.":
+      "Vesper Remote utilise l'interrupteur Lire sur la télé, désactivé sur cette TV.",
+  "Turn on Play on TV":
+      "Activer Lire sur la télé",
+  "Connect this TV to Wi-Fi to use Vesper Remote.":
+      "Connectez cette TV au Wi-Fi pour utiliser Vesper Remote.",
+  "Scan with your phone's camera: it becomes this TV's remote, no app needed.":
+      "Scannez avec l'appareil photo de votre téléphone : il devient la télécommande de cette TV, sans application.",
+  "Your phone and this TV on the same Wi-Fi. Add the page to the phone's Home screen to keep it.":
+      "Votre téléphone et cette TV sur le même Wi-Fi. Ajoutez la page à l'écran d'accueil du téléphone pour la garder.",
+  "Each code is new: every phone keeps its own. Play on TV > Forget allowed phones removes them.":
+      "Chaque code est nouveau : chaque téléphone garde le sien. Lire sur la télé > Oublier les téléphones autorisés les supprime.",
+  "Your phone as the remote: scan a code, no app needed":
+      "Votre téléphone comme télécommande : scannez un code, sans application",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

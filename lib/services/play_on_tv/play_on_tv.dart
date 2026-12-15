@@ -16,6 +16,7 @@ import '../storage_service.dart';
 import '../vesper_remote/remote_client.dart';
 import '../vesper_remote/remote_protocol.dart';
 import '../vesper_remote/remote_server.dart';
+import '../vesper_remote/web_remote_page.dart';
 import 'play_on_tv_protocol.dart';
 import 'play_on_tv_receiver.dart';
 import 'play_on_tv_sender.dart';
@@ -110,8 +111,10 @@ class PlayOnTv extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Forgets every allowed phone: each asks again next time.
+  /// Forgets every allowed phone: each asks again next time (web remotes
+  /// need a new scan, the QR codes not used yet included).
   Future<void> forgetAllowed() async {
+    _receiver?.forgetWebPending();
     await _storage?.setPlayOnTvAllowed(null);
     debugPrint('PlayOnTv: allowed phones forgotten');
     notifyListeners();
@@ -152,11 +155,14 @@ class PlayOnTv extends ChangeNotifier {
       appHeaders: kRelayAppHeaders,
     );
     if (remoteHere && receiver.remote == null) {
+      receiver.webFile = WebRemotePage.file;
       receiver.remote = VesperRemoteServer(
         identity: _identity,
         name: () => _name.isEmpty ? 'TV' : _name,
         syncAccess: _access,
         allow: receiver.allowRemote,
+        webKey: receiver.webRemoteKey,
+        webJoined: receiver.webRemoteJoined,
         host: () => remoteHost ?? const _NoRemoteHost(),
         ready: () => remoteHost != null && (ready?.call() ?? true),
         log: debugPrint,
@@ -212,6 +218,22 @@ class PlayOnTv extends ChangeNotifier {
         _identityId = id;
         return PlayOnTvIdentity.fromSeed(id, seed);
       }();
+
+  /// Vesper Remote on the web: a new QR link to this TV's page,
+  /// `http://<this TV>:<port>/remote#<key>` ([WebRemoteKey]); null when
+  /// nothing listens (Play on TV off, the app in the background) or this TV
+  /// has no address on a home network.
+  Future<String?> newWebRemoteLink() async {
+    final receiver = _receiver;
+    if (!remoteHere || receiver == null || !receiver.running) return null;
+    // Looked up again: the box may have moved to another network.
+    final host = await _localAddress() ?? _lanHost;
+    final port = receiver.port;
+    if (host == null || port == null) return null;
+    _lanHost = host;
+    final key = receiver.newWebRemote((await _identity()).id);
+    return 'http://$host:$port$kWebRemotePagePath#${key.fragment}';
+  }
 
   /// Vesper Remote on a phone: a client for one remote page.
   VesperRemoteClient newRemoteClient() => VesperRemoteClient(

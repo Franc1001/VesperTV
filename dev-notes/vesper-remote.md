@@ -85,13 +85,49 @@ and when the page closes; TV `VesperRemote: a remote left after N keys, the TV t
 - Entry points without a shortcut: the phone's header remote button and ☰ > Vesper Remote, Settings > Backup &
   devices > Vesper Remote (phones only: `VesperRemoteScreen.available` = `PlayOnTv.canSend`).
 
+## On the web, no app needed (owner, 2026-12-15, branch `claude/web-remote`)
+A TV box shows a QR code: Settings > Backup & devices > **Vesper Remote** (`WebRemoteQrScreen`, row only where
+`PlayOnTv.remoteHere`) and the pill's More > Vesper Remote. It opens `http://<tv-ip>:<Play on TV port>/remote#<tvId>.<keyId>.<key>`,
+a page the TV serves itself (`assets/remote/remote.html`, routes `/remote`, `/remote/manifest.json`, `/remote/icon.png` in
+`PlayOnTvReceiver._webRemoteFile`, only with the remote on: Play on TV's switch). The page is the phone remote: the now-on
+card (tap = full screen), the pill's tabs + Settings, keys, D-pad (holds), play row, typing into the TV's field, the
+latency line; frost look, no blur; `navigator.vibrate` where it exists (never on iOS).
+- **Trust:** the key is 32 random bytes in the URL fragment only (never sent to a server). Each QR opening makes a new key
+  (`PlayOnTvReceiver.newWebRemote`), waiting in memory 15 min (4 at most); the first page that joins with it becomes an
+  allowed phone (`web:<keyId>.<key>` in Play on TV's allowed list, device-only): no "Allow?" on the TV (scanning the
+  TV's screen = being in the room). Forget allowed phones forgets them, waiting keys included.
+- **Join:** mode `web` + `kid`; the who box is ChaCha20-Poly1305 with the QR key (`sealRemoteWebJson`, version byte 2,
+  aad `RemoteAad.join('web', ...)`); session key HKDF-SHA256 as the app's; frames the app's format with
+  ChaCha20-Poly1305 instead of AES-GCM (`RemoteCipher(web: true)`): an http page on a LAN address is no secure context,
+  no WebCrypto, so the page brings plain-JS SHA-256 / HMAC / HKDF / ChaCha20-Poly1305 (Poly1305 on BigInt). Checked
+  against node's own crypto (test/web_remote.test.mjs) and the same vectors in Dart (test/vesper_remote_web_test.dart).
+- **Page:** the key goes to localStorage too; the fragment stays in the address so Add to Home Screen keeps it (an
+  iPhone's Home screen copy has its own storage; the manifest has no start_url). The TV's words come in the page
+  (`WebRemotePage.strings` translated by `tr`, `<` escaped). The TV checks Origin nowhere: the key is the gate. CSP:
+  inline script / style only, images from anywhere (logos), the socket back to the TV.
+- **Says what's wrong:** another TV answered at that address (`othertv`), the TV refused the key (forgotten) = scan
+  again; three tries without reaching the TV = "Can't reach the TV ... if its address changed, scan its QR code
+  again" (it keeps trying). A Home screen copy whose TV moved to another address can't even load the page (no offline
+  cache over http: no service worker outside a secure context): the phone's browser shows its own error.
+- Hidden page = a bye and the socket closes (the TV lets go at once); shown again = reconnects. One socket at a time
+  (a second visibilitychange opened another: the TV kept two sessions). A new code scanned while the page is open only
+  changes the '#': the page reloads with the new key (else it kept the old, forgotten one).
+- Emulator run (Android TV + desktop Chrome through adb forward, 2026-12-15): page, manifest, icon and headers served;
+  join with the QR key, no question; tap the card = full screen; Settings tile (lit while open); pad; Search typed live.
+  Found there: Settings opened over another page had no focus (the TV home's guide restore took it back under the
+  page; fixed, bugs-and-fixes row). Not checked: a real phone (iPhone Safari, Add to Home Screen), a real box.
+
 ## Tests
 vesper_remote_protocol_test (frames, replay, latency maths, session key), vesper_remote_session_test (a real loopback
 receiver + server + client: sync join, pair ask, refusal, key order + acks, held key release, pings, reorder, text,
 raw replay, wrong challenge), vesper_remote_tv_test (field read / typing, passwords, numbers, tab order merge, label
 trim, full screen only with something playing and no player open, Settings, Sports Mode's Settings asks the PIN),
 vesper_remote_launch_test (Open on untouched, the next launch's section, the pad's zones and holds, the now-on card +
-its tap, the Settings tile, the text box). Emulator run: everything above, landscape + portrait, Search typed live into the TV.
+its tap, the Settings tile, the text box). The web remote: test/web_remote.test.mjs (node: the page's crypto against
+node's, the shared vectors, a whole session against a fake TV, replay, other TV, refused key, unreachable, tiles,
+HTML escaping, zones, translations) and test/vesper_remote_web_test.dart (the vectors in Dart, the page routes and
+headers, a web join over real sockets with no question, allowed after, unknown / wrong / forgotten keys refused,
+every page text translated, the QR screen). Emulator run: everything above, landscape + portrait, Search typed live into the TV.
 
 ## Not checked
 A real box + phone on Wi-Fi (latency there), an iPhone at all (the page, the quick action), Fire OS / Google TV focus
