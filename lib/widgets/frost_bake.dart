@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -34,6 +35,13 @@ class FrostBake extends ChangeNotifier {
   /// slide is over by then).
   static const settle = Duration(milliseconds: 600);
   static const _recheck = Duration(milliseconds: 150);
+
+  /// Android only (The Prez, 2026-12-15): made for the Android boxes' weak
+  /// GPUs and measured there. Apple TV, iPhone / iPad and computers draw
+  /// the Frost panels as they are: a picture drawn from other toImageSync
+  /// images hasn't been seen under Impeller, and their GPUs don't need it.
+  /// By Flutter's target platform (Apple TV says iOS), so tests pick.
+  static bool get supported => defaultTargetPlatform == TargetPlatform.android;
 
   /// The biggest picture made, in pixels (a 4K screen's is drawn scaled).
   static const _maxPixels = 1920 * 1080;
@@ -91,6 +99,7 @@ class FrostBake extends ChangeNotifier {
   /// Every TV home build: whether to bake at all (Frost on, nothing moving
   /// behind the panels) and what decides where the panels lie.
   void update({required bool enabled, required Object signature}) {
+    if (!supported) enabled = false;
     if (enabled == _enabled && signature == _signature) return;
     _enabled = enabled;
     _signature = signature;

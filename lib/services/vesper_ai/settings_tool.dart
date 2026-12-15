@@ -543,6 +543,17 @@ final List<_AiSetting> _aiSettings = [
           'profile).',
       (b) => b.prefs.oledBlack,
       (b, on) => b.prefs.setOledBlack(on)),
+  // Owner, 2026-12-14 (utils/frost_look.dart).
+  _switch(
+      'frost_theme',
+      'look',
+      'Frost theme',
+      'Frosted glass panels on the TV home and Home over a soft glow in '
+          'the theme colours, or over the Home wallpaper; with Refined '
+          'finish the focused items are glass bubbles. Not with OLED black '
+          '(this profile).',
+      (b) => b.prefs.frostTheme,
+      (b, on) => b.prefs.setFrostTheme(on)),
   // Owner, 2026-12-11: the guide's writing, like Settings.
   _AiSetting(
       'guide_text_color',

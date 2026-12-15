@@ -210,8 +210,7 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump(const Duration(seconds: 20));
       }
-      debugPrint('homeBuilds around a hold menu: $builds');
-      expect(builds[true], builds[false]);
+      expect(builds[true], builds[false], reason: 'TV home builds: $builds');
     });
   }
 
@@ -364,9 +363,8 @@ void main() {
           if (d > 0) differ++;
           if (d > worst) worst = d;
         }
-        // ignore: avoid_print
-        print('bake vs live, depth $depth: $differ bytes differ, worst $worst');
-        expect(worst, lessThanOrEqualTo(2));
+        expect(worst, lessThanOrEqualTo(2),
+            reason: 'depth $depth: $differ bytes differ');
       });
     }
 
@@ -486,6 +484,26 @@ void main() {
       expect(bake.debugBakes, bakes + 1);
       expect(bake.ready, isTrue);
     });
+
+    testWidgets('Apple TV, iPhone / iPad and computers: plain panels, no bake',
+        (tester) async {
+      await pumpHome(tester, frost: true);
+      await settle(tester);
+      expect(FrostBake.supported, isFalse);
+      final bake = bakeOf(tester);
+      expect(bake.debugBakes, 0);
+      expect(bake.ready, isFalse);
+      expect(bake.debugState, contains('enabled=false'));
+      expect(panels(tester), isNotEmpty, reason: 'Frost itself stays');
+      expect(panels(tester).every((p) => !p.debugBaked), isTrue);
+      expect(tester.takeException(), isNull);
+    },
+        variant: const TargetPlatformVariant({
+          TargetPlatform.iOS,
+          TargetPlatform.macOS,
+          TargetPlatform.windows,
+          TargetPlatform.linux,
+        }));
 
     testWidgets('full video: nothing baked', (tester) async {
       await pumpHome(tester, frost: true, fullVideo: true);

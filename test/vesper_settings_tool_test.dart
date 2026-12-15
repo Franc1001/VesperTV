@@ -420,6 +420,17 @@ void main() {
     expect(prefs.nowPlayingTagColor, '');
   });
 
+  // Owner, 2026-12-14: the Frost theme, per profile, off by default.
+  test('frost_theme: off by default, turns Frost on', () async {
+    final list = await box.call('settings', {'action': 'list'});
+    expect(setting(list, 'frost_theme')['value'], false);
+    final r = await box.call(
+        'settings', {'action': 'set', 'key': 'frost_theme', 'value': 'on'});
+    expect(r['error'], isNull, reason: '$r');
+    expect(prefs.frostTheme, isTrue);
+    expect(storage.getFrostTheme(), isTrue);
+  });
+
   // Owner, 2026-12-05: the opt-in Favourites tab (movies + shows).
   test('favourites_tab: off by default, turns the tab on', () async {
     final list = await box.call('settings', {'action': 'list'});

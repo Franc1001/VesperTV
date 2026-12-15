@@ -51,6 +51,10 @@ then draw nothing.
 - **Clips:** a passed column is laid out 56 px wide and clipped away (`_collapsible`'s OverflowBox +
   ClipRect). Each panel goes into the picture cut by its parents' clips (`describeApproximatePaintClip` up the
   tree), or it showed as a glass strip over the guide.
+- **Android only** (`FrostBake.supported`, Flutter's target platform; The Prez, 2026-12-15): it's for the Android
+  boxes' weak GPUs and was measured there. Apple TV, iPhone / iPad and computers draw the Frost panels as they
+  are: a picture drawn from other toImageSync images hasn't been seen under Impeller (iOS / tvOS), and those GPUs
+  don't need it. Frost itself stays on every platform.
 - **Not baked:** full video, the What's New art (things move behind the panels there), phones' compact layout.
   The top pill and the full-video now card aren't `bake: true`.
 - **Cost of making it:** 0 ms on the UI thread (`toImageSync` queues the drawing). The raster thread draws it
@@ -62,7 +66,7 @@ then draw nothing.
     clip fix the groups / guide views differ by up to 128 levels);
   - presses bake nothing; a slide is live at once and baked once landed;
   - made again for palette, Refined finish, Interface size, a new wallpaper picture;
-  - full video bakes nothing;
+  - full video bakes nothing; iOS / macOS / Windows / Linux bake nothing and keep the plain panels;
   - nothing scheduled once made;
   - a panel moved without notice is drawn live and baked again.
 
@@ -82,14 +86,32 @@ Emulator (AVD, software GPU: pays per blended pixel), guide part with the previe
 - warm pass: 54 / 52 frames (0.9 a press both), raster mean 5.8 / 7.6 ms;
 - first pass: p90 8.8 / 16.4, frames over 16 ms 0 / 12.
 
+## Tested where
+
+**Only Android has been tested**: the owner's Homatics (box runs 1304-1306) and the Android TV emulator. Nothing
+on Apple TV, iPhone / iPad, Windows, Mac or Linux, and no tvOS / iOS CI run of this branch yet.
+
+Check list for the next batched Apple TV build (Frost on, bake off there):
+- the Timeline guide with the preview playing on the native video plane (the hole shows the video, the panels
+  around it);
+- groups <-> guide slides (the panels slide, no leftover glass);
+- Refined finish on and off (bubbles vs flat focus);
+- a Home wallpaper picked, then removed (the backdrop follows);
+- Home with Frost (glow / wallpaper behind the rows).
+
+Computers (Windows, Mac, Linux): the same list, plus a window resize, windowed <-> full screen, and the mouse over
+the glass rows.
+
 ## Left
 
 - The hold menu's own raster with Frost: Flutter p90 23-26 ms vs 19 without (box, 1305 / 1306). The page under it
   keeps its bake (the menu moves nothing), so what's left is the menu's glass and dim over the smoked panels. Not
   a blocker.
-- No docs/remote.html row for the Frost theme yet.
 
 ## Tools
+
+Measurement / look tools, kept for later tuning. They live in `tool/`, so `flutter test` (which runs `test/`)
+never runs them: run one by path, e.g. `flutter test tool/frost_bubble_margin_test.dart`.
 
 - `tool/frost_raster_bench_test.dart`: CPU raster per frame of the TV home's layers (a proxy: overstates image
   draws).
