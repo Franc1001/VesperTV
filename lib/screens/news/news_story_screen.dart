@@ -23,6 +23,7 @@ import '../../widgets/mode_button.dart';
 import '../../widgets/settings_scaffold.dart';
 import '../desktop_player_screen.dart';
 import '../player_screen.dart';
+import 'news_reader_screen.dart';
 import 'news_screen.dart' show newsAge;
 
 /// A story: what the feed gives (headline, summary, picture, time), a code
@@ -35,6 +36,10 @@ class NewsStoryScreen extends StatefulWidget {
   final NewsStory story;
   final NewsService service;
 
+  /// Tests: the channels Watch live looks through.
+  @visibleForTesting
+  static List<Channel>? debugChannels;
+
   @override
   State<NewsStoryScreen> createState() => _NewsStoryScreenState();
 }
@@ -45,26 +50,41 @@ class _NewsStoryScreenState extends State<NewsStoryScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _match());
+    // After the page's first frame: it shows at once.
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_match()));
   }
 
-  void _match() {
+  /// Watch live, filled in after the page shows (never in its first
+  /// frame): matched in slices, kept per story ([NewsService.watchLiveFor]).
+  Future<void> _match() async {
     if (!mounted) return;
-    final manager = context.read<PlaylistManager?>();
-    final epg = context.read<EpgService?>();
-    final channels = manager?.visibleChannels(category: 'tv') ?? const [];
     final service = widget.service;
-    final matches = newsChannelsFor(
-      widget.story,
+    final story = widget.story;
+    final cached = service.watchLiveFor(story);
+    if (cached != null) {
+      setState(() => _channels = cached);
+      return;
+    }
+    final channels = NewsStoryScreen.debugChannels ??
+        context.read<PlaylistManager?>()?.visibleChannels(category: 'tv') ??
+        const <Channel>[];
+    final epg = context.read<EpgService?>();
+    final clock = Stopwatch()..start();
+    final matches = await newsChannelsForAsync(
+      story,
       channels,
-      outlet: service.outletById(widget.story.outletId),
+      outlet: service.outletById(story.outletId),
       networks: service.allOutlets(),
+      // What's on now comes from the guide already in memory (no database
+      // read on this path).
       nowTitle:
           epg == null ? null : (c) => epg.getCurrentProgram(c.epgId)?.title,
     );
-    debugPrint('News: Watch live, ${matches.length} channel(s) '
+    debugPrint('News: Watch live, ${matches.length} channel(s) of '
+        '${channels.length} in ${clock.elapsedMilliseconds} ms '
         '(${matches.map((m) => m.why).join(', ')})');
-    setState(() => _channels = matches);
+    service.keepWatchLive(story, matches);
+    if (mounted) setState(() => _channels = matches);
   }
 
   Future<void> _watch(Channel channel) async {
@@ -140,6 +160,20 @@ class _NewsStoryScreenState extends State<NewsStoryScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (story.link.startsWith('http')) ...[
+                    // The story's own text, read here (falls back to the
+                    // summary + the code when it can't).
+                    ModeButton(
+                      key: const ValueKey('news-read-full'),
+                      label: tr('Read the full story'),
+                      icon: Icons.article_outlined,
+                      selected: false,
+                      autofocus: true,
+                      onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                              builder: (_) => NewsReaderScreen(
+                                  story: story, service: widget.service))),
+                    ),
+                    const SizedBox(height: 16),
                     Center(
                       child: Container(
                         color: Colors.white,
@@ -168,7 +202,7 @@ class _NewsStoryScreenState extends State<NewsStoryScreen> {
                       label: tr('Back'),
                       icon: Icons.arrow_back,
                       selected: false,
-                      autofocus: true,
+                      autofocus: !story.link.startsWith('http'),
                       onTap: () => Navigator.of(context).maybePop(),
                     ),
                   ] else
@@ -178,7 +212,7 @@ class _NewsStoryScreenState extends State<NewsStoryScreen> {
                         label: m.channel.name,
                         icon: Icons.live_tv,
                         selected: false,
-                        autofocus: i == 0,
+                        autofocus: i == 0 && !story.link.startsWith('http'),
                         onTap: () => unawaited(_watch(m.channel)),
                       ),
                       const SizedBox(height: 8),

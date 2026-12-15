@@ -13,6 +13,8 @@ dependencies:
   video_player_hdr: ^1.2.0
   http: ^1.2.0
   xml: ^6.5.0
+  # News reader view: the article page parsed (lib/services/news/news_reader.dart).
+  html: ^0.15.4
   provider: ^6.1.5+1
   shared_preferences: ^2.2.0
   intl: ^0.20.2

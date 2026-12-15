@@ -6198,6 +6198,12 @@ const Map<String, String> kPl = {
       "Dodaj region z innego kraju",
   "For a region across a border: its local news joins your feed, your country stays the main one.":
       "Dla regionu za granicą: jego lokalne wiadomości dołączają, Twój kraj pozostaje główny.",
+  "Read the full story":
+      "Czytaj całą wiadomość",
+  "This story can't be shown here, scan to read it on your phone.":
+      "Tej wiadomości nie da się tu pokazać, zeskanuj, aby przeczytać ją na telefonie.",
+  "Read on {outlet}":
+      "Czytaj w {outlet}",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
