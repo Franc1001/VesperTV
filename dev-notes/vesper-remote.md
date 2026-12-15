@@ -7,10 +7,16 @@ Owner-approved plan: `dev-notes/vesper-remote-plan.md` (phases 1 + 2, his answer
 A page in VesperTV on a phone (Android, iPhone) drives VesperTV on an Android TV / Fire TV / Google TV box on the same
 Wi-Fi, while VesperTV is open there:
 - top: what the TV plays now (live: channel + programme + progress; file: title + position; V-Musik: the song),
-  crossfading when it changes;
+  crossfading when it changes; a tap on a channel / movie / episode (a full-screen cue at its right) = the TV goes
+  full screen on it (Remote buttons' `full_screen`: the player over what's open, as OK on the preview); nothing
+  playing, V-Musik, or the player already open = nothing at all, not even a notice (owner, box 1312);
 - **Sections**: the TV pill's own tabs, in that TV profile's `vesper_tab_order` (pill tabs, then More's), the current
   one lit; tap = the TV opens it (`GuideKey.openMainTab` -> `TvHomeScreen._openDest`); **Edit order** (or hold a tile)
-  reorders and writes the TV's own order (at least 2 tabs stay in the pill; under "In More" = in More);
+  reorders and writes the TV's own order (at least 2 tabs stay in the pill; under "In More" = in More); then
+  **Settings**, always (never in the order, no hold): the TV's Settings through Remote buttons' `settings` = the TV
+  home's `_openSettings` (its PIN, as the pill's More > Settings); lit while Settings covers the home. With no TV home
+  (Sports Mode) `AppVesperHost` opened Settings without the PIN: it now asks it there too (Vesper AI and Remote
+  buttons too);
 - keys: Back, Home, Guide, Info, Options (the player's options row), Recall; the round pad (arrows + OK; a hold is a
   hold: down on touch, up on release, the TV repeats after 400 ms then every 50 ms like a remote); Rewind, CH-,
   Play / Pause, CH+, Fast forward (all down / up), Mute (VesperTV's own sound: controller volume 0 / 1, kept on zaps);
@@ -83,8 +89,9 @@ and when the page closes; TV `VesperRemote: a remote left after N keys, the TV t
 vesper_remote_protocol_test (frames, replay, latency maths, session key), vesper_remote_session_test (a real loopback
 receiver + server + client: sync join, pair ask, refusal, key order + acks, held key release, pings, reorder, text,
 raw replay, wrong challenge), vesper_remote_tv_test (field read / typing, passwords, numbers, tab order merge, label
-trim), vesper_remote_launch_test (Open on untouched, the next launch's section, the pad's zones and holds, the now-on
-card, the text box). Emulator run: everything above, landscape + portrait, Search typed live into the TV.
+trim, full screen only with something playing and no player open, Settings, Sports Mode's Settings asks the PIN),
+vesper_remote_launch_test (Open on untouched, the next launch's section, the pad's zones and holds, the now-on card +
+its tap, the Settings tile, the text box). Emulator run: everything above, landscape + portrait, Search typed live into the TV.
 
 ## Not checked
 A real box + phone on Wi-Fi (latency there), an iPhone at all (the page, the quick action), Fire OS / Google TV focus

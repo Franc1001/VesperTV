@@ -163,6 +163,75 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
+    testWidgets(
+        'a tap on the now-on card: full screen for a channel or a movie, '
+        'never for nothing or V-Musik', (tester) async {
+      var taps = 0;
+      Widget card(RemoteNow? now) => MaterialApp(
+            home: Scaffold(
+              body: RemoteNowCard(
+                  now: now,
+                  age: Stopwatch(),
+                  tvName: 'Living room',
+                  status: null,
+                  onTap: () => taps++),
+            ),
+          );
+      for (final kind in ['live', 'catchup', 'movie']) {
+        await tester.pumpWidget(card(RemoteNow(kind: kind, title: 'On $kind')));
+        await tester.pumpAndSettle();
+        expect(find.byIcon(Icons.fullscreen), findsOneWidget, reason: kind);
+        await tester.tap(find.text('On $kind'));
+      }
+      expect(taps, 3);
+      await tester.pumpWidget(card(
+          const RemoteNow(kind: 'music', title: 'A song', subtitle: 'Artist')));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.fullscreen), findsNothing);
+      await tester.tap(find.text('A song'));
+      await tester.pumpWidget(card(null));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Living room'));
+      expect(taps, 3);
+      expect(RemoteNowCard.canFullScreen(null), isFalse);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    test('the section tiles end with Settings, always, once', () {
+      const tv = RemoteTab('TV', 'TV');
+      const hub = RemoteTab('hub', 'Media Hub');
+      expect(RemoteSectionTile.tilesFor([tv, hub]).map((t) => t.id),
+          ['TV', 'hub', RemoteActions.settings]);
+      // A TV that shows no tab at all: Settings is still there.
+      expect(RemoteSectionTile.tilesFor(const []).map((t) => t.id),
+          [RemoteActions.settings]);
+      expect(
+          RemoteSectionTile.tilesFor([tv, RemoteSectionTile.settings])
+              .map((t) => t.id),
+          ['TV', RemoteActions.settings]);
+    });
+
+    testWidgets('the Settings tile: its icon and name, a tap sends it',
+        (tester) async {
+      var taps = 0;
+      await tester.pumpWidget(MaterialApp(
+        home: Center(
+          child: SizedBox(
+            width: 90,
+            child: RemoteSectionTile(
+                tab: RemoteSectionTile.settings,
+                lit: false,
+                onTap: () => taps++),
+          ),
+        ),
+      ));
+      expect(find.text('Settings'), findsOneWidget);
+      expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      expect(taps, 1);
+    });
+
     testWidgets('the text box: every change goes out, the action key submits',
         (tester) async {
       final changed = <String>[];

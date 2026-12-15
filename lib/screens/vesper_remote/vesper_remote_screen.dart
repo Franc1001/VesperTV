@@ -525,6 +525,8 @@ class _VesperRemoteScreenState extends State<VesperRemoteScreen> {
 
   Widget _nowCard() => RemoteNowCard(
         now: _client.connected ? _client.state?.now : null,
+        // Full screen on what plays (the card says when it can).
+        onTap: () => _client.action(RemoteActions.fullScreen),
         age: _client.stateAge,
         tvName: _tv?.name ?? 'Vesper Remote',
         status: _statusLine() ??
@@ -537,8 +539,9 @@ class _VesperRemoteScreenState extends State<VesperRemoteScreen> {
 
   Widget _sections(BuildContext context, {int perRow = 4}) {
     final state = _client.state;
-    final tabs = state?.pillTabs ?? const <RemoteTab>[];
-    if (tabs.isEmpty) return const SizedBox.shrink();
+    if (state == null) return const SizedBox.shrink();
+    // The TV's tabs, then Settings (always).
+    final tiles = RemoteSectionTile.tilesFor(state.pillTabs);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -570,15 +573,21 @@ class _VesperRemoteScreenState extends State<VesperRemoteScreen> {
             spacing: gap,
             runSpacing: gap,
             children: [
-              for (final tab in tabs)
+              for (final tab in tiles)
                 SizedBox(
                   width: w,
-                  child: RemoteSectionTile(
-                    tab: tab,
-                    lit: state?.section == tab.id,
-                    onTap: () => _client.open(tab.id),
-                    onLongPress: _editOrder,
-                  ),
+                  child: tab.id == RemoteSectionTile.settings.id
+                      ? RemoteSectionTile(
+                          tab: tab,
+                          lit: state.section == tab.id,
+                          onTap: () => _client.action(RemoteActions.settings),
+                        )
+                      : RemoteSectionTile(
+                          tab: tab,
+                          lit: state.section == tab.id,
+                          onTap: () => _client.open(tab.id),
+                          onLongPress: _editOrder,
+                        ),
                 ),
             ],
           );
