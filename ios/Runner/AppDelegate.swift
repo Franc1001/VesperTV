@@ -4,6 +4,7 @@ import CloudKit
 import Flutter
 import MediaPlayer
 import Speech
+import StoreKit
 import UIKit
 import UniformTypeIdentifiers
 
@@ -40,6 +41,7 @@ import UniformTypeIdentifiers
       icloud = VesperICloud(messenger: registrar.messenger())
     }
     VesperNowPlaying.register(engineBridge.pluginRegistry)
+    VesperPurchase.register(engineBridge.pluginRegistry)
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "VesperRemoteShortcut") {
       let shortcut = VesperRemoteShortcut(messenger: registrar.messenger())
       registrar.addSceneDelegate(shortcut)
@@ -1265,4 +1267,158 @@ final class VesperNowPlaying: NSObject {
     MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
     stopListening()
   }
+}
+
+/// The VesperTV subscription (App Store builds, lib/services/app_purchase.dart,
+/// channel `vespertv/purchase`, dev-notes/apple-purchase.md): StoreKit 2 on the
+/// device, no server. `entitlement` = what this Apple Account owns now
+/// (Transaction.currentEntitlements, verified only), `products` = price,
+/// period and the free trial this account can still have, `buy`, `restore`
+/// (AppStore.sync), `manage` (Apple's sheet; iPhone / iPad only). Transaction
+/// updates (renewals, refunds, a purchase on another device) are finished
+/// and told to Dart as `changed`.
+final class VesperPurchase {
+  static var channel: FlutterMethodChannel?
+  static var updates: Task<Void, Never>?
+
+  static func register(_ registry: FlutterPluginRegistry) {
+    guard let registrar = registry.registrar(forPlugin: "VesperPurchase") else { return }
+    let channel = FlutterMethodChannel(
+      name: "vespertv/purchase", binaryMessenger: registrar.messenger())
+    VesperPurchase.channel = channel
+    listen()
+    channel.setMethodCallHandler { call, result in
+      Task {
+        let answer: Any?
+        switch call.method {
+        case "entitlement":
+          answer = await entitlement()
+        case "products":
+          answer = await products((call.arguments as? [String]) ?? [])
+        case "buy":
+          answer = await buy((call.arguments as? String) ?? "")
+        case "restore":
+          do {
+            try await AppStore.sync()
+            answer = true
+          } catch {
+            NSLog("VesperPurchase: restore failed: \(error)")
+            answer = false
+          }
+        case "manage":
+          answer = await manage()
+        default:
+          answer = FlutterMethodNotImplemented
+        }
+        await MainActor.run { result(answer) }
+      }
+    }
+  }
+
+  static func listen() {
+    guard updates == nil else { return }
+    updates = Task.detached {
+      for await update in Transaction.updates {
+        if case .verified(let transaction) = update {
+          await transaction.finish()
+        }
+        await MainActor.run { VesperPurchase.channel?.invokeMethod("changed", arguments: nil) }
+      }
+    }
+  }
+
+  static func unitName(_ unit: Product.SubscriptionPeriod.Unit) -> String {
+    switch unit {
+    case .day: return "day"
+    case .week: return "week"
+    case .month: return "month"
+    case .year: return "year"
+    @unknown default: return "day"
+    }
+  }
+
+  static func entitlement() async -> [String: Any] {
+    var best: [String: Any] = ["active": false]
+    for await result in Transaction.currentEntitlements {
+      guard case .verified(let t) = result, t.revocationDate == nil else { continue }
+      if t.productType == .nonConsumable {
+        return ["active": true, "product": t.productID, "lifetime": true]
+      }
+      guard t.productType == .autoRenewable else { continue }
+      if let end = t.expirationDate, end < Date() { continue }
+      var sub: [String: Any] = [
+        "active": true, "product": t.productID, "lifetime": false,
+        "trial": t.offerType == .introductory,
+      ]
+      if let end = t.expirationDate {
+        sub["expires"] = Int64(end.timeIntervalSince1970 * 1000)
+      }
+      best = sub
+    }
+    return best
+  }
+
+  static func products(_ ids: [String]) async -> [[String: Any]] {
+    do {
+      var out: [[String: Any]] = []
+      for p in try await Product.products(for: ids) {
+        var item: [String: Any] = [
+          "id": p.id, "price": p.displayPrice, "name": p.displayName,
+          "kind": p.type == .autoRenewable ? "subscription" : "lifetime",
+        ]
+        if let sub = p.subscription {
+          item["periodUnit"] = unitName(sub.subscriptionPeriod.unit)
+          item["periodValue"] = sub.subscriptionPeriod.value
+          if let intro = sub.introductoryOffer, intro.paymentMode == .freeTrial,
+            await sub.isEligibleForIntroOffer
+          {
+            item["trialUnit"] = unitName(intro.period.unit)
+            item["trialValue"] = intro.period.value
+          }
+        }
+        out.append(item)
+      }
+      return out
+    } catch {
+      NSLog("VesperPurchase: products failed: \(error)")
+      return []
+    }
+  }
+
+  static func buy(_ id: String) async -> String {
+    do {
+      guard let product = try await Product.products(for: [id]).first else { return "failed" }
+      switch try await product.purchase() {
+      case .success(let verification):
+        guard case .verified(let transaction) = verification else { return "failed" }
+        await transaction.finish()
+        return "done"
+      case .pending:
+        return "pending"
+      case .userCancelled:
+        return "cancelled"
+      @unknown default:
+        return "failed"
+      }
+    } catch {
+      NSLog("VesperPurchase: buy \(id) failed: \(error)")
+      return "failed"
+    }
+  }
+
+  @MainActor
+  static func manage() async -> Bool {
+    guard
+      let scene = UIApplication.shared.connectedScenes
+        .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene
+    else { return false }
+    do {
+      try await AppStore.showManageSubscriptions(in: scene)
+      return true
+    } catch {
+      NSLog("VesperPurchase: manage failed: \(error)")
+      return false
+    }
+  }
+
 }

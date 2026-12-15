@@ -6285,6 +6285,75 @@ const Map<String, String> kIt = {
       "Ogni codice è nuovo: ogni telefono tiene il suo. Riproduci sulla TV > Dimentica i telefoni consentiti li rimuove.",
   "Your phone as the remote: scan a code, no app needed":
       "Il telefono come telecomando: scansiona un codice, senza app",
+  // The App Store subscription (lib/services/app_purchase.dart).
+  "VesperTV subscription":
+      "Abbonamento VesperTV",
+  "Watch your own playlists, guide, Media Hub and Sports Trak on your iPhone, iPad and Apple TV.":
+      "Guarda le tue playlist, la guida, Media Hub e Sports Trak su iPhone, iPad e Apple TV.",
+  "Loading prices…":
+      "Caricamento dei prezzi…",
+  "The App Store didn't answer. Check the network and try again.":
+      "L'App Store non ha risposto. Controlla la rete e riprova.",
+  "Start the free trial":
+      "Inizia la prova gratuita",
+  "{trial}, then {renewal}.":
+      "{trial}, poi {renewal}.",
+  "Subscribe for {renewal}":
+      "Abbonati a {renewal}",
+  "Lifetime for {price}":
+      "A vita per {price}",
+  "Lifetime: pay once, no renewals.":
+      "A vita: un solo pagamento, nessun rinnovo.",
+  "Restore Purchases":
+      "Ripristina acquisti",
+  "Manage subscription":
+      "Gestisci abbonamento",
+  "Terms of Use":
+      "Condizioni d'uso",
+  "Privacy Policy":
+      "Informativa sulla privacy",
+  "Thank you! Enjoy VesperTV.":
+      "Grazie! Buona visione con VesperTV.",
+  "Waiting for approval. VesperTV opens up once it is approved.":
+      "In attesa di approvazione. VesperTV si sblocca appena viene approvato.",
+  "Something went wrong. Try again.":
+      "Qualcosa è andato storto. Riprova.",
+  "Nothing to restore on this Apple Account.":
+      "Niente da ripristinare su questo Account Apple.",
+  "On Apple TV: Settings > Users and Accounts > your account > Subscriptions.":
+      "Su Apple TV: Impostazioni > Utenti e account > il tuo account > Abbonamenti.",
+  "Scan to read it on your phone":
+      "Scansiona per leggerlo sul telefono",
+  "Payment is charged to your Apple Account. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the period. Manage or cancel it in your Apple Account settings.":
+      "Il pagamento viene addebitato sul tuo Account Apple. L'abbonamento si rinnova automaticamente se non viene annullato almeno 24 ore prima della fine del periodo. Gestiscilo o annullalo nelle impostazioni del tuo Account Apple.",
+  "{n}-day free trial":
+      "Prova gratuita di {n} giorni",
+  "{n}-week free trial":
+      "Prova gratuita di {n} settimane",
+  "{n}-month free trial":
+      "Prova gratuita di {n} mesi",
+  "{n}-year free trial":
+      "Prova gratuita di {n} anni",
+  "{price} a year":
+      "{price} all'anno",
+  "{price} a month":
+      "{price} al mese",
+  "{price} a week":
+      "{price} a settimana",
+  "Not subscribed":
+      "Non abbonato",
+  "Lifetime: thank you!":
+      "A vita: grazie!",
+  "Subscribed":
+      "Abbonato",
+  "Free trial until {date}":
+      "Prova gratuita fino al {date}",
+  "Subscribed until {date}":
+      "Abbonato fino al {date}",
+  "Videos play with the VesperTV subscription. Start the free trial with Subscription below, or later from Settings > Help.":
+      "I video si guardano con l'abbonamento VesperTV. Inizia la prova gratuita con Abbonamento qui sotto, o più tardi da Impostazioni > Aiuto.",
+  "Subscription":
+      "Abbonamento",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

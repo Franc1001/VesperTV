@@ -1,0 +1,232 @@
+// Copyright (C) 2026 VesperTV contributors
+// SPDX-License-Identifier: GPL-3.0-only
+
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nox_iptv/screens/purchase/paywall_screen.dart';
+import 'package:nox_iptv/services/app_purchase.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _FakeStore extends PurchaseBackend {
+  PurchaseEntitlement owned = PurchaseEntitlement.none;
+  bool offline = false;
+  List<StoreProduct> sold = const [
+    StoreProduct(
+        id: AppPurchase.yearlyId,
+        price: r'$19.99',
+        subscription: true,
+        periodUnit: 'year',
+        trialUnit: 'day',
+        trialValue: 7),
+    StoreProduct(id: AppPurchase.lifetimeId, price: r'$49.99'),
+  ];
+  final bought = <String>[];
+  int restores = 0;
+
+  @override
+  Future<PurchaseEntitlement> entitlement() async {
+    if (offline) throw StateError('offline');
+    return owned;
+  }
+
+  @override
+  Future<List<StoreProduct>> products(List<String> ids) async => sold;
+
+  @override
+  Future<PurchaseOutcome> buy(String productId) async {
+    bought.add(productId);
+    owned = productId == AppPurchase.lifetimeId
+        ? const PurchaseEntitlement(
+            active: true, productId: AppPurchase.lifetimeId, lifetime: true)
+        : PurchaseEntitlement(
+            active: true,
+            productId: productId,
+            trial: true,
+            expires: DateTime.now().add(const Duration(days: 7)));
+    return PurchaseOutcome.done;
+  }
+
+  @override
+  Future<void> restore() async => restores++;
+
+  @override
+  Future<bool> manage() async => false;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late _FakeStore store;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    AppPurchase.instance.debugReset();
+    AppPurchase.debugRequired = true;
+    store = _FakeStore();
+    AppPurchase.instance.backend = store;
+  });
+
+  tearDown(() {
+    AppPurchase.instance.debugReset();
+    AppPurchase.debugRequired = null;
+  });
+
+  test('builds that never ask: always unlocked, StoreKit never asked',
+      () async {
+    AppPurchase.debugRequired = false;
+    store.offline = true;
+    await AppPurchase.instance.start();
+    expect(AppPurchase.instance.unlocked, isTrue);
+    expect(await AppPurchase.instance.allowsPlayback(), isTrue);
+  });
+
+  test('the real gate: only an App Store build on an Apple device', () {
+    AppPurchase.debugRequired = null;
+    // Tests are not an App Store build (no VESPER_APPSTORE define).
+    expect(AppPurchase.required, isFalse);
+  });
+
+  test('nothing owned = playback refused, the paywall asked once', () async {
+    var shown = 0;
+    AppPurchase.instance.showPaywall = () {
+      shown++;
+      AppPurchase.instance.paywallShown(true);
+    };
+    await AppPurchase.instance.start();
+    expect(await AppPurchase.instance.allowsPlayback(), isFalse);
+    AppPurchase.instance.askToSubscribe();
+    AppPurchase.instance.askToSubscribe();
+    expect(shown, 1);
+  });
+
+  test('a trial / subscription / Lifetime opens playback and is kept',
+      () async {
+    store.owned = PurchaseEntitlement(
+        active: true,
+        productId: AppPurchase.yearlyId,
+        trial: true,
+        expires: DateTime.now().add(const Duration(days: 5)));
+    await AppPurchase.instance.start();
+    expect(await AppPurchase.instance.allowsPlayback(), isTrue);
+    final prefs = await SharedPreferences.getInstance();
+    final kept = jsonDecode(prefs.getString(AppPurchase.cacheKey)!) as Map;
+    expect(kept['active'], isTrue);
+    expect(kept['trial'], isTrue);
+  });
+
+  test('offline launch keeps the last answer', () async {
+    SharedPreferences.setMockInitialValues({
+      AppPurchase.cacheKey: jsonEncode(const PurchaseEntitlement(
+              active: true, productId: AppPurchase.lifetimeId, lifetime: true)
+          .toJson()),
+    });
+    store.offline = true;
+    await AppPurchase.instance.start();
+    expect(AppPurchase.instance.answered, isFalse);
+    expect(await AppPurchase.instance.allowsPlayback(), isTrue);
+  });
+
+  test('StoreKit answering "nothing" replaces a kept subscription', () async {
+    SharedPreferences.setMockInitialValues({
+      AppPurchase.cacheKey: jsonEncode(PurchaseEntitlement(
+              active: true,
+              productId: AppPurchase.yearlyId,
+              expires: DateTime.now().add(const Duration(days: 30)))
+          .toJson()),
+    });
+    await AppPurchase.instance.start();
+    expect(AppPurchase.instance.unlocked, isFalse);
+  });
+
+  test('a kept subscription ends after its date + the offline grace', () {
+    final now = DateTime(2026, 12, 15);
+    final sub = PurchaseEntitlement(
+        active: true,
+        productId: AppPurchase.yearlyId,
+        expires: now.subtract(const Duration(days: 1)));
+    expect(sub.activeAt(now), isTrue);
+    expect(sub.activeAt(now.add(AppPurchase.offlineGrace)), isFalse);
+    const lifetime = PurchaseEntitlement(active: true, lifetime: true);
+    expect(lifetime.activeAt(now.add(const Duration(days: 3650))), isTrue);
+  });
+
+  test('a change StoreKit reports is read again', () async {
+    await AppPurchase.instance.start();
+    expect(AppPurchase.instance.unlocked, isFalse);
+    store.owned = const PurchaseEntitlement(
+        active: true, productId: AppPurchase.lifetimeId, lifetime: true);
+    store.onChanged!();
+    await Future<void>.delayed(Duration.zero);
+    expect(AppPurchase.instance.unlocked, isTrue);
+  });
+
+  test('prices and periods come from StoreKit, never the app', () {
+    final yearly = store.sold.first;
+    expect(renewalText(yearly), r'$19.99 a year');
+    expect(trialText(yearly), '7-day free trial');
+    const twoYears =
+        StoreProduct(id: 'x', price: '€30', periodUnit: 'year', periodValue: 2);
+    expect(renewalText(twoYears), '€30');
+  });
+
+  Future<void> pumpPaywall(WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const MaterialApp(home: PaywallScreen()));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('paywall: StoreKit prices, trial line, the remote walks it',
+      (tester) async {
+    await AppPurchase.instance.start();
+    await pumpPaywall(tester);
+    expect(find.text('Start the free trial'), findsOneWidget);
+    expect(find.text(r'7-day free trial, then $19.99 a year.'), findsOneWidget);
+    expect(find.text(r'Lifetime for $49.99'), findsOneWidget);
+    expect(find.text('Restore Purchases'), findsOneWidget);
+    expect(find.text('Manage subscription'), findsOneWidget);
+    expect(find.text('Terms of Use'), findsOneWidget);
+    expect(find.text('Privacy Policy'), findsOneWidget);
+
+    FocusNode? focused() => FocusManager.instance.primaryFocus;
+    expect(focused()?.debugLabel, 'paywall-0');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    expect(focused()?.debugLabel, 'paywall-1');
+    for (var i = 0; i < 10; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+    }
+    // Lands on the last one (Privacy Policy) and stays.
+    expect(focused()?.debugLabel, 'paywall-5');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
+    expect(focused()?.debugLabel, 'paywall-4');
+  });
+
+  testWidgets('paywall: the trial button buys the yearly subscription',
+      (tester) async {
+    await AppPurchase.instance.start();
+    await pumpPaywall(tester);
+    await tester.tap(find.byKey(const ValueKey('paywall-trial')));
+    await tester.pump();
+    await tester.pump();
+    expect(store.bought, [AppPurchase.yearlyId]);
+    expect(AppPurchase.instance.unlocked, isTrue);
+    expect(find.text('Thank you! Enjoy VesperTV.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('paywall: Restore asks the App Store', (tester) async {
+    await AppPurchase.instance.start();
+    await pumpPaywall(tester);
+    await tester.tap(find.byKey(const ValueKey('paywall-restore')));
+    await tester.pump();
+    await tester.pump();
+    expect(store.restores, 1);
+    expect(
+        find.text('Nothing to restore on this Apple Account.'), findsOneWidget);
+  });
+}

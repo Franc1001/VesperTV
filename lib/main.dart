@@ -180,6 +180,8 @@ import 'utils/alpha_build.dart';
 import 'services/playlist_dns.dart';
 import 'services/playlist_wireguard.dart';
 import 'widgets/wireguard_down_dialog.dart';
+import 'services/app_purchase.dart';
+import 'screens/purchase/paywall_screen.dart';
 
 @pragma('vm:entry-point')
 void sportsPhoneGoalMain() => sportsGoalBackgroundMain();
@@ -1414,6 +1416,15 @@ class _NoxIptvAppState extends State<NoxIptvApp>
       _playlistManager = PlaylistManager(_storage, _catalogDb);
       desktopPlaylistOff = _playlistManager.isPlaylistOffForViewer;
       desktopChannelLocked = _playlistManager.isChannelLocked;
+      // App Store builds on iPhone / iPad / Apple TV: the subscription
+      // (AppPurchase). The gate in openDesktopStream shows the paywall.
+      if (AppPurchase.required) {
+        AppPurchase.instance.showPaywall = () {
+          final nav = _navigatorKey.currentState;
+          if (nav != null) unawaited(PaywallScreen.open(nav));
+        };
+        unawaited(AppPurchase.instance.start());
+      }
       desktopLiveAudio = (player, channel) async {
         if (!AudioTrackPreferences.hasOwnChoice(_storage, channel)) return;
         try {

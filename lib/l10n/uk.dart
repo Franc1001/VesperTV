@@ -6105,6 +6105,75 @@ const Map<String, String> kUk = {
       "Кожен код новий: кожен телефон зберігає свій. «Відтворити на телевізорі» > «Забути дозволені телефони» їх видаляє.",
   "Your phone as the remote: scan a code, no app needed":
       "Телефон як пульт: відскануйте код, без застосунку",
+  // The App Store subscription (lib/services/app_purchase.dart).
+  "VesperTV subscription":
+      "Підписка VesperTV",
+  "Watch your own playlists, guide, Media Hub and Sports Trak on your iPhone, iPad and Apple TV.":
+      "Дивіться власні плейлисти, телепрограму, Media Hub і Sports Trak на iPhone, iPad і Apple TV.",
+  "Loading prices…":
+      "Завантаження цін…",
+  "The App Store didn't answer. Check the network and try again.":
+      "App Store не відповів. Перевірте мережу й спробуйте ще раз.",
+  "Start the free trial":
+      "Почати безкоштовний пробний період",
+  "{trial}, then {renewal}.":
+      "{trial}, потім {renewal}.",
+  "Subscribe for {renewal}":
+      "Підписатися за {renewal}",
+  "Lifetime for {price}":
+      "Назавжди за {price}",
+  "Lifetime: pay once, no renewals.":
+      "Назавжди: один платіж, без поновлень.",
+  "Restore Purchases":
+      "Відновити покупки",
+  "Manage subscription":
+      "Керувати підпискою",
+  "Terms of Use":
+      "Умови використання",
+  "Privacy Policy":
+      "Політика конфіденційності",
+  "Thank you! Enjoy VesperTV.":
+      "Дякуємо! Приємного перегляду з VesperTV.",
+  "Waiting for approval. VesperTV opens up once it is approved.":
+      "Очікує схвалення. VesperTV відкриється, щойно його схвалять.",
+  "Something went wrong. Try again.":
+      "Щось пішло не так. Спробуйте ще раз.",
+  "Nothing to restore on this Apple Account.":
+      "На цьому обліковому записі Apple нічого відновлювати.",
+  "On Apple TV: Settings > Users and Accounts > your account > Subscriptions.":
+      "На Apple TV: Параметри > Користувачі й облікові записи > ваш обліковий запис > Підписки.",
+  "Scan to read it on your phone":
+      "Скануйте, щоб прочитати на телефоні",
+  "Payment is charged to your Apple Account. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the period. Manage or cancel it in your Apple Account settings.":
+      "Оплата стягується з вашого облікового запису Apple. Підписка поновлюється автоматично, якщо її не скасовано щонайменше за 24 години до кінця періоду. Керуйте нею або скасуйте її в параметрах облікового запису Apple.",
+  "{n}-day free trial":
+      "Безкоштовний пробний період: {n} дн.",
+  "{n}-week free trial":
+      "Безкоштовний пробний період: {n} тиж.",
+  "{n}-month free trial":
+      "Безкоштовний пробний період: {n} міс.",
+  "{n}-year free trial":
+      "Безкоштовний пробний період: {n} р.",
+  "{price} a year":
+      "{price} на рік",
+  "{price} a month":
+      "{price} на місяць",
+  "{price} a week":
+      "{price} на тиждень",
+  "Not subscribed":
+      "Без підписки",
+  "Lifetime: thank you!":
+      "Назавжди: дякуємо!",
+  "Subscribed":
+      "Підписку оформлено",
+  "Free trial until {date}":
+      "Пробний період до {date}",
+  "Subscribed until {date}":
+      "Підписка до {date}",
+  "Videos play with the VesperTV subscription. Start the free trial with Subscription below, or later from Settings > Help.":
+      "Відео відтворюються з підпискою VesperTV. Почніть безкоштовний пробний період кнопкою Підписка нижче або пізніше в Налаштування > Довідка.",
+  "Subscription":
+      "Підписка",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

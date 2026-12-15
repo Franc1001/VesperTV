@@ -3304,6 +3304,9 @@ class StorageService {
   /// whole 325 KB snapshot, and each upload froze the remote ~1 s (owner's
   /// Formuler, LOG-9CQQJ4).
   static const _transferSkipPrefixes = [
+    // The App Store subscription StoreKit last confirmed: this device's
+    // Apple Account (AppPurchase).
+    'vesper_purchase_state',
     // What's New's matches: each device and profile makes its own.
     AppConstants.keyWhatsNewTmdbLastRefreshed,
     AppConstants.keyWhatsNewVodIds,

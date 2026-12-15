@@ -97,6 +97,8 @@ import 'vesper_ai_settings_screen.dart';
 import '../walkthrough/walkthrough_screen.dart';
 import '../vesper_remote/vesper_remote_screen.dart';
 import '../vesper_remote/web_remote_qr_screen.dart';
+import '../../services/app_purchase.dart';
+import '../purchase/paywall_screen.dart';
 
 /// One row of a Settings category. [title] stays short, [subtitle] is one
 /// line at most, and [help] (the full explanation) shows under the list
@@ -2918,6 +2920,16 @@ class SettingsCatalog {
         description: tr('Tips, support and how to reach us.'),
         sections: [
           SettingsSection([
+            // App Store builds on iPhone / iPad / Apple TV: what this Apple
+            // Account has, and the page to subscribe / restore / manage.
+            if (AppPurchase.required)
+              SettingsLink(
+                  id: 'subscription',
+                  icon: Icons.workspace_premium_outlined,
+                  title: tr('VesperTV subscription'),
+                  subtitle:
+                      statusText(context, AppPurchase.instance.entitlement),
+                  page: (_) => const PaywallScreen()),
             // App Store rules: a TV-box remote guide naming other platforms.
             if (!appStoreBuild)
               SettingsLink(
