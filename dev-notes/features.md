@@ -2245,3 +2245,50 @@ check) stay where they were; Home's LIVE pill sits at the top middle (it covered
   repaints its own layer only, for 1.6 s; nothing repeats.
 - **Pictures**: `flutter test tool/team_cards_sheet_test.dart --dart-define=OUT=<folder> --dart-define=LOGOS=<logos>`
   renders the real cards at 960x540. Tests: test/team_cards_test.dart (18).
+
+## News (2026-12-15, Claude, `claude/news`)
+
+Owner (with a reader app's photo): a News tab with outlet chips, topic chips, the list on the left and the story big on
+the right, "personalize it by country and even states/province/region", "out of app store for now". Android +
+computers; every call site is behind `kAppStoreBinary` (the compiler drops it on Apple: check_apple_path 0).
+
+- **Sources:** public RSS / Atom only, no keys, no scraping: the headline, summary, picture and time the feed gives
+  (`NewsFeedParser`: RSS 2.0 / RDF / Atom; picture = media:content (widest) / media:thumbnail / image enclosure /
+  itunes:image / the first `<img>` in the item's HTML, never the story's page). The feed bank is
+  `assets/news/news-feeds.json`, with `docs/news-feeds.json` (vespertv.app/news-feeds.json) fetched once a day and
+  merged over it (a country there replaces the bundled one), like device-defaults.json. Country → regions (state /
+  province...) → outlets → topic feeds; Google News is every country's extra outlet and the fallback for a region
+  with no outlet (`/rss/headlines/section/geo/<place>`). Verified 2026-12-15 (HTTP 200, 3+ items, newest item under
+  45 days, title checked): CA 72 outlets / 128 feeds (13 of 13 regions), US 129 / 201 (51 of 51), GB 21 / 62, FR
+  36 / 96, ES 27 / 78, IT 31 / 70, DE 25 / 67, PL 22 / 40, GR 16 / 23, BR 35 / 60, UA 12 / 21, PT 10 / 25. Not
+  found / blocked: AP, PBS, CNN (stale), ESPN, TSN, RDS, Le Soleil, Postmedia papers, Reach (UK locals), FAZ, BR24,
+  RTVE. Some (CalMatters, VTDigger, Halifax Examiner, Suspilne...) sit behind Cloudflare and may refuse a box.
+- **Choices** (`NewsPrefs`, per viewer `vesper_news`, synced): country (default the device's; national news), regions
+  (several, any country: `CC:RR`, an empty CC = the main country; owner: "I live in Quebec but work in Ontario"; the
+  old single `region` reads as one entry), hidden outlets, topics, Breaking news. The feed mixes every picked
+  region's outlets, newest first, no story twice; each regional story says its region (`regionNameOf`); 2+ regions =
+  a region chip row (All · Québec · Ontario) above the outlets, which then list that region's outlets
+  (`outletsOf`). Watch live and Breaking count every picked region's outlets. Settings > News (its own category) + Settings > Appearance > Tabs > News (per viewer
+  `vesper_show_news_tab`, off). Never on a Kids profile (`AppPreferences.newsTabHidden`).
+- **Tab** (`NewsScreen`, main tab id `news` after V-Musik, phone: ☰ menu): one focus node per row (header, outlets,
+  topics, stories), the stories list lazy with a fixed extent and an index (never focus on an unbuilt card);
+  pictures decoded at their box size. OK = `NewsStoryScreen` (summary, QR of the link, Watch live); hold OK = hide
+  the outlet. Refresh every 15 min only while the tab is open; feeds kept 10 min.
+- **Watch live** (`newsChannelsFor`): the viewer's visible live channels (hidden groups out): a channel whose NAME
+  names the story (event-style names like `NEWS 03: White House briefing @ 15 Dec 02:00 PM ET`, read with
+  `parseChannelNameEvent`, or 24/7 names with the programme in them) first, then a guide programme on now naming it,
+  then the outlet's own channel (`channels` aliases in the bank, else its name, whole words), then the country's
+  other news networks. Idle slots (`NO EVENT`) never. Same significant-word overlap as Breaking news.
+- **Breaking news** (`BreakingNewsOverlay`, off by default, per viewer): while the app is open, every 10 min, each
+  shown outlet's top feed (Google News left out: it carries the others). Breaking = 3+ different outlets with the same
+  story (`sameStory`: folded significant words, 3 shared, 2 for short headlines, 30 % of the shorter) in their top 3,
+  all published within 30 min of each other, the newest in the last hour (`findBreaking`). Once per story
+  (`vesper_news_breaking_seen`, device-only). Top-left under the game reminders and the goal alert
+  (`GoalsAlertOverlay.occupiedHeight`, new). Focus never moves to it. Owner: "Play pause is a good idea and limit Dpad
+  navigation glitches": while it shows, Play / Pause opens it anywhere (the full-screen player too) instead of
+  pausing: an early key handler (`FocusManager.addEarlyKeyEventHandler`) registered only while it shows, the rest of
+  the press swallowed (`HeldKeySwallow`); a learned Play / Pause through `BreakingNewsOverlay.takePlayPause`
+  (RemoteButtonActions.run). A ⏯ hint on it. A tap / click opens it too. The story stays on top of the News tab
+  (All + Top stories) with a BREAKING tag for an hour (`NewsService.pinBreaking`, memory only).
+- Tests: test/news_test.dart (parser RSS / Atom / pictures, clustering, Watch live incl. an event-named channel with
+  no guide, region picker + Google fallback, the tab's focus, the bundled bank).

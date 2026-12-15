@@ -6274,6 +6274,85 @@ const Map<String, String> kEs = {
       "Cada código es nuevo: cada teléfono conserva el suyo. Reproducir en la TV > Olvidar teléfonos permitidos los elimina.",
   "Your phone as the remote: scan a code, no app needed":
       "Tu teléfono como mando: escanea un código, sin aplicación",
+  // News (lib/services/news/).
+  "Adds a News tab: headlines from public news feeds for your country and region (Settings > News).":
+      "Añade una pestaña Noticias: titulares de fuentes de noticias públicas de tu país y región (Ajustes > Noticias).",
+  "Adds a News tab: headlines, summaries and pictures from public news feeds (no full articles). OK on a story shows a code to read it on your phone and the live channels from your playlists that carry it.":
+      "Añade una pestaña Noticias: titulares, resúmenes e imágenes de fuentes públicas (sin artículos completos). OK en una noticia muestra un código para leerla en tu teléfono y los canales en directo de tus listas que la emiten.",
+  "Adds your state, province or region's local news. A region with no outlet of its own reads Google News for that place.":
+      "Añade las noticias locales de tu estado, provincia o región. Una región sin medio propio usa Google Noticias para ese lugar.",
+  "BREAKING":
+      "ÚLTIMA HORA",
+  "Breaking news":
+      "Última hora",
+  "Climate":
+      "Clima",
+  "Economy":
+      "Economía",
+  "Entertainment":
+      "Entretenimiento",
+  "Gaming":
+      "Videojuegos",
+  "Headlines from public news feeds, by country and region.":
+      "Titulares de fuentes de noticias públicas, por país y región.",
+  "Health":
+      "Salud",
+  "Play/Pause: read it or watch it live":
+      "Reproducir/Pausa: léela o mírala en directo",
+  "National":
+      "Nacional",
+  "News tab":
+      "Pestaña Noticias",
+  "No channel for this story in your playlists.":
+      "Ningún canal para esta noticia en tus listas.",
+  "No stories here right now.":
+      "No hay noticias aquí ahora mismo.",
+  "Not on a Kids profile":
+      "No en un perfil Infantil",
+  "OK: read the story · Hold OK: hide this outlet · Outlets and region: Settings > News":
+      "OK: leer la noticia · Mantener OK: ocultar este medio · Medios y región: Ajustes > Noticias",
+  "Outlets":
+      "Medios",
+  "Politics":
+      "Política",
+  "Region":
+      "Región",
+  "Scan to read the whole story on your phone":
+      "Escanea para leer la noticia completa en tu teléfono",
+  "Science":
+      "Ciencia",
+  "Tech":
+      "Tecnología",
+  "This device's country":
+      "El país de este dispositivo",
+  "Top stories":
+      "Principales",
+  "Topics":
+      "Temas",
+  "Where":
+      "Dónde",
+  "While VesperTV is open, a small pop-up at the top left when three or more of your outlets put the same story at the top within half an hour. It never takes the remote.":
+      "Mientras VesperTV está abierto, un pequeño aviso arriba a la izquierda cuando tres o más de tus medios ponen la misma noticia arriba en media hora. Nunca toma el mando.",
+  "Whole country":
+      "Todo el país",
+  "just now":
+      "ahora mismo",
+  "{n} h ago":
+      "hace {n} h",
+  "{n} min ago":
+      "hace {n} min",
+  "{outlet} hidden. Settings > News brings it back.":
+      "{outlet} oculto. Ajustes > Noticias lo devuelve.",
+  "Regions in {country}":
+      "Regiones: {country}",
+  "Adds this state, province or region's local news. Pick as many as you like. A region with no outlet of its own reads Google News for that place.":
+      "Añade las noticias locales de este estado, provincia o región. Elige tantas como quieras. Una región sin medio propio usa Google Noticias para ese lugar.",
+  "Regions in other countries":
+      "Regiones de otros países",
+  "Add a region from another country":
+      "Añadir una región de otro país",
+  "For a region across a border: its local news joins your feed, your country stays the main one.":
+      "Para una región al otro lado de una frontera: sus noticias locales se suman, tu país sigue siendo el principal.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

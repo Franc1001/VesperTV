@@ -145,6 +145,8 @@ import '../widgets/connection_badge.dart';
 import '../utils/alpha_build.dart';
 import 'vesper_remote/vesper_remote_screen.dart';
 import 'vesper_remote/web_remote_qr_screen.dart';
+import '../services/news/news_service.dart';
+import 'news/news_screen.dart';
 
 /// Directional D-pad focus movement between widgets (arrow keys via the
 /// default `FocusTraversalPolicy`) does *not* automatically scroll a newly
@@ -6108,6 +6110,11 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       'music' => prefs.musicTabHidden
           ? null
           : (icon: Icons.graphic_eq, label: 'V-Musik'),
+      // News (opt-in, Settings > Appearance > Tabs; never on App Store
+      // builds or a Kids profile: AppPreferences.newsTabHidden).
+      'news' => prefs.newsTabHidden || NewsService.instance == null
+          ? null
+          : (icon: Icons.newspaper, label: tr('News')),
       'recordings' => prefs.hideRecordings
           ? null
           : RecordingService.downloadsSupported
@@ -6209,6 +6216,8 @@ class _TvHomeScreenState extends State<TvHomeScreen>
         go(_openMediaHub);
       case 'music':
         go(_openMusic);
+      case 'news':
+        go(_openNews);
       case 'recordings':
         go(() => Navigator.of(context).push(
             MaterialPageRoute(builder: (_) => const RecordingsScreen())));
@@ -9108,6 +9117,9 @@ class _TvHomeScreenState extends State<TvHomeScreen>
         if (_destSpec('recordings') case final spec?)
           RollDownMenuItem(
               value: 'recordings', icon: spec.icon, label: spec.label),
+        // News on a portrait phone: no pill slot, here.
+        if (_destSpec('news') case final spec?)
+          RollDownMenuItem(value: 'news', icon: spec.icon, label: spec.label),
         if (VesperRemoteScreen.available)
           const RollDownMenuItem(
               value: 'remote',
@@ -9140,6 +9152,8 @@ class _TvHomeScreenState extends State<TvHomeScreen>
             .push(MaterialPageRoute(builder: (_) => const RecordingsScreen())));
       case 'remote':
         unawaited(VesperRemoteScreen.open(context));
+      case 'news':
+        _openNews();
       case 'update':
         unawaited(_refreshPlaylist(context));
       case 'exit':
@@ -9358,6 +9372,14 @@ class _TvHomeScreenState extends State<TvHomeScreen>
 
   /// V-Musik: parks the live channel like Media Hub; back on the guide it
   /// plays again unless music plays by then ([_resumeParkedLive]).
+  /// The News tab (never in an App Store build: the compiler drops it).
+  void _openNews() {
+    if (kAppStoreBinary) return;
+    _returnToTv = true;
+    _parkLiveChannel(resumeOnReturn: true);
+    unawaited(openNews(context));
+  }
+
   void _openMusic({String? query}) {
     // No music here: Apple without a V-Musik server in Media Hub (the
     // YouTube Music part itself is never in an App Store binary:

@@ -6105,6 +6105,85 @@ const Map<String, String> kUk = {
       "Кожен код новий: кожен телефон зберігає свій. «Відтворити на телевізорі» > «Забути дозволені телефони» їх видаляє.",
   "Your phone as the remote: scan a code, no app needed":
       "Телефон як пульт: відскануйте код, без застосунку",
+  // News (lib/services/news/).
+  "Adds a News tab: headlines from public news feeds for your country and region (Settings > News).":
+      "Додає вкладку Новини: заголовки з публічних стрічок новин вашої країни та регіону (Налаштування > Новини).",
+  "Adds a News tab: headlines, summaries and pictures from public news feeds (no full articles). OK on a story shows a code to read it on your phone and the live channels from your playlists that carry it.":
+      "Додає вкладку Новини: заголовки, короткий зміст і зображення з публічних стрічок (без повних статей). OK на новині показує код, щоб прочитати її на телефоні, і прямі канали з ваших плейлистів, що її показують.",
+  "Adds your state, province or region's local news. A region with no outlet of its own reads Google News for that place.":
+      "Додає місцеві новини вашого штату, провінції чи регіону. Регіон без власного медіа читає Google Новини для цього місця.",
+  "BREAKING":
+      "ТЕРМІНОВО",
+  "Breaking news":
+      "Термінові новини",
+  "Climate":
+      "Клімат",
+  "Economy":
+      "Економіка",
+  "Entertainment":
+      "Розваги",
+  "Gaming":
+      "Ігри",
+  "Headlines from public news feeds, by country and region.":
+      "Заголовки з публічних стрічок новин за країною та регіоном.",
+  "Health":
+      "Здоров'я",
+  "Play/Pause: read it or watch it live":
+      "Відтворення/Пауза: прочитати або дивитися наживо",
+  "National":
+      "Країна",
+  "News tab":
+      "Вкладка Новини",
+  "No channel for this story in your playlists.":
+      "Немає каналу для цієї новини у ваших плейлистах.",
+  "No stories here right now.":
+      "Наразі тут немає новин.",
+  "Not on a Kids profile":
+      "Не в дитячому профілі",
+  "OK: read the story · Hold OK: hide this outlet · Outlets and region: Settings > News":
+      "OK: читати · Утримуйте OK: приховати це медіа · Медіа й регіон: Налаштування > Новини",
+  "Outlets":
+      "Медіа",
+  "Politics":
+      "Політика",
+  "Region":
+      "Регіон",
+  "Scan to read the whole story on your phone":
+      "Скануйте, щоб прочитати всю новину на телефоні",
+  "Science":
+      "Наука",
+  "Tech":
+      "Технології",
+  "This device's country":
+      "Країна цього пристрою",
+  "Top stories":
+      "Головне",
+  "Topics":
+      "Теми",
+  "Where":
+      "Де",
+  "While VesperTV is open, a small pop-up at the top left when three or more of your outlets put the same story at the top within half an hour. It never takes the remote.":
+      "Поки VesperTV відкритий, невелике вікно вгорі ліворуч, коли три або більше ваших медіа ставлять ту саму новину нагору протягом пів години. Воно ніколи не забирає пульт.",
+  "Whole country":
+      "Уся країна",
+  "just now":
+      "щойно",
+  "{n} h ago":
+      "{n} год тому",
+  "{n} min ago":
+      "{n} хв тому",
+  "{outlet} hidden. Settings > News brings it back.":
+      "{outlet} приховано. Налаштування > Новини повертають його.",
+  "Regions in {country}":
+      "Регіони: {country}",
+  "Adds this state, province or region's local news. Pick as many as you like. A region with no outlet of its own reads Google News for that place.":
+      "Додає місцеві новини цього штату, провінції чи регіону. Вибирайте скільки завгодно. Регіон без власного медіа читає Google Новини для цього місця.",
+  "Regions in other countries":
+      "Регіони інших країн",
+  "Add a region from another country":
+      "Додати регіон з іншої країни",
+  "For a region across a border: its local news joins your feed, your country stays the main one.":
+      "Для регіону за кордоном: його місцеві новини додаються, ваша країна лишається основною.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

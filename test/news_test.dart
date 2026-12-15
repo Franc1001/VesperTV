@@ -1,0 +1,615 @@
+// Copyright (C) 2026 VesperTV contributors
+// SPDX-License-Identifier: GPL-3.0-only
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nox_iptv/models/channel.dart';
+import 'package:nox_iptv/screens/news/news_screen.dart';
+import 'package:nox_iptv/services/news/news_bank.dart';
+import 'package:nox_iptv/services/news/news_match.dart';
+import 'package:nox_iptv/services/news/news_service.dart';
+import 'package:nox_iptv/services/news/news_story.dart';
+import 'package:nox_iptv/screens/news/news_story_screen.dart';
+import 'package:nox_iptv/widgets/breaking_news_overlay.dart';
+import 'package:nox_iptv/services/app_preferences.dart';
+import 'package:provider/provider.dart';
+import 'package:nox_iptv/services/storage_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const _rss = '''<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"
+     xmlns:dc="http://purl.org/dc/elements/1.1/"
+     xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel><title>Outlet</title>
+<item>
+  <title>Storm knocks out power to 200,000 in Quebec</title>
+  <link>https://example.ca/storm</link>
+  <description>&lt;p&gt;Hydro-Québec crews &amp;amp; teams work overnight.&lt;/p&gt;</description>
+  <pubDate>Mon, 15 Dec 2026 14:05:00 -0500</pubDate>
+  <media:content url="https://img.example.ca/small.jpg" medium="image" width="320"/>
+  <media:content url="https://img.example.ca/big.jpg" medium="image" width="1280"/>
+</item>
+<item>
+  <title>Budget vote tonight</title>
+  <guid isPermaLink="true">https://example.ca/budget</guid>
+  <description>Budget vote tonight</description>
+  <dc:date>2026-12-15T18:00:00Z</dc:date>
+  <enclosure url="https://img.example.ca/budget.png" type="image/png" length="1"/>
+</item>
+<item>
+  <title>Snow day</title>
+  <link>https://example.ca/snow</link>
+  <content:encoded><![CDATA[<p><img src="https://img.example.ca/snow.webp"/>Schools closed.</p>]]></content:encoded>
+</item>
+<item>
+  <title>Podcast episode</title>
+  <link>https://example.ca/pod</link>
+  <enclosure url="https://cdn.example.ca/ep.mp3" type="audio/mpeg" length="1"/>
+</item>
+</channel></rss>''';
+
+const _atom = '''<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+  <title>Atom outlet</title>
+  <link rel="self" href="https://example.org/feed"/>
+  <entry>
+    <title type="html">Ceasefire talks resume in Geneva</title>
+    <link rel="alternate" href="https://example.org/ceasefire"/>
+    <published>2026-12-15T13:00:00+01:00</published>
+    <summary type="html">&lt;b&gt;Delegations&lt;/b&gt; meet again.</summary>
+    <media:thumbnail url="https://img.example.org/c.jpg"/>
+  </entry>
+  <entry>
+    <title>No link entry</title>
+    <updated>2026-12-15T10:00:00Z</updated>
+  </entry>
+</feed>''';
+
+NewsStory _s(String outlet, String title, DateTime at) => NewsStory(
+    outletId: outlet,
+    title: title,
+    link: 'https://$outlet/$title',
+    published: at);
+
+Channel _ch(String id, String name) => Channel(
+    id: 'p::xt_live_$id',
+    rawId: 'xt_live_$id',
+    name: name,
+    url: 'http://x/$id',
+    group: 'News',
+    playlistId: 'p');
+
+const _bankJson = '''{
+ "version": 1,
+ "countries": {
+  "CA": {"name": "Canada", "lang": "en",
+   "googleNews": {"hl": "en-CA", "gl": "CA", "ceid": "CA:en"},
+   "outlets": [
+    {"id": "cbc", "name": "CBC News", "channels": ["CBC News Network"],
+     "feeds": {"top": "https://cbc.test/top", "world": "https://cbc.test/world"}},
+    {"id": "bad", "name": "No top", "feeds": {"world": "https://bad.test"}}
+   ],
+   "regions": {
+    "QC": {"name": "Québec", "outlets": [
+      {"id": "lapresse", "name": "La Presse", "lang": "fr",
+       "feeds": {"top": "https://lapresse.test/top"}}]},
+    "NU": {"name": "Nunavut"},
+    "ON": {"name": "Ontario", "outlets": [
+      {"id": "cbc-on", "name": "CBC Toronto",
+       "feeds": {"top": "https://cbc-on.test/top"}}]}
+   }
+  },
+  "US": {"name": "United States",
+   "googleNews": {"hl": "en-US", "gl": "US", "ceid": "US:en"},
+   "outlets": [{"id": "npr", "name": "NPR", "feeds": {"top": "https://npr.test/top"}}],
+   "regions": {"VT": {"name": "Vermont"}}}
+ }
+}''';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('feed parser', () {
+    test('RSS: title, link, plain summary, the widest media:content, date', () {
+      final s = NewsFeedParser.parse(_rss, outletId: 'cbc');
+      expect(s, hasLength(4));
+      expect(s[0].title, 'Storm knocks out power to 200,000 in Quebec');
+      expect(s[0].link, 'https://example.ca/storm');
+      expect(s[0].summary, 'Hydro-Québec crews & teams work overnight.');
+      expect(s[0].imageUrl, 'https://img.example.ca/big.jpg');
+      expect(s[0].published, DateTime.utc(2026, 12, 15, 19, 5));
+    });
+
+    test('RSS: guid link, repeated headline dropped, image enclosure, dc:date',
+        () {
+      final s = NewsFeedParser.parse(_rss, outletId: 'cbc')[1];
+      expect(s.link, 'https://example.ca/budget');
+      expect(s.summary, '');
+      expect(s.imageUrl, 'https://img.example.ca/budget.png');
+      expect(s.published, DateTime.utc(2026, 12, 15, 18));
+    });
+
+    test('RSS: <img> in content:encoded; an audio enclosure is no picture', () {
+      final s = NewsFeedParser.parse(_rss, outletId: 'cbc');
+      expect(s[2].imageUrl, 'https://img.example.ca/snow.webp');
+      expect(s[2].summary, 'Schools closed.');
+      expect(s[3].imageUrl, isNull);
+    });
+
+    test('Atom: alternate link, media:thumbnail, offset date', () {
+      final s = NewsFeedParser.parse(_atom, outletId: 'atom');
+      expect(s, hasLength(2));
+      expect(s[0].link, 'https://example.org/ceasefire');
+      expect(s[0].imageUrl, 'https://img.example.org/c.jpg');
+      expect(s[0].summary, 'Delegations meet again.');
+      expect(s[0].published, DateTime.utc(2026, 12, 15, 12));
+      expect(s[1].link, '');
+      expect(s[1].published, DateTime.utc(2026, 12, 15, 10));
+    });
+
+    test('a web page or junk is no feed (never scraped)', () {
+      expect(
+          NewsFeedParser.parse('<html><body>hi</body></html>', outletId: 'x'),
+          isEmpty);
+      expect(NewsFeedParser.parse('not xml', outletId: 'x'), isEmpty);
+    });
+  });
+
+  group('breaking news', () {
+    final now = DateTime.utc(2026, 12, 15, 15);
+    test('3 outlets, same story, within 30 min = breaking', () {
+      final found = findBreaking({
+        'cbc': [
+          _s('cbc', 'Earthquake strikes northern Japan, tsunami warning issued',
+              now.subtract(const Duration(minutes: 10)))
+        ],
+        'ctv': [
+          _s('ctv', 'Powerful earthquake strikes Japan; tsunami warning',
+              now.subtract(const Duration(minutes: 20)))
+        ],
+        'global': [
+          _s('global', 'Hockey night recap', now),
+          _s('global', 'Tsunami warning after earthquake in northern Japan',
+              now.subtract(const Duration(minutes: 5))),
+        ],
+      }, now: now);
+      expect(found, hasLength(1));
+      expect(found.first.outlets, 3);
+      expect(found.first.lead.outletId, 'global');
+    });
+
+    test('2 outlets is not breaking; nor one outlet twice', () {
+      expect(
+          findBreaking({
+            'cbc': [
+              _s('cbc', 'Earthquake strikes northern Japan', now),
+              _s('cbc', 'Northern Japan earthquake strikes', now),
+            ],
+            'ctv': [_s('ctv', 'Earthquake strikes northern Japan', now)],
+          }, now: now),
+          isEmpty);
+    });
+
+    test('spread over more than 30 min, out of the top 3, or old = not', () {
+      Map<String, List<NewsStory>> tops(List<Duration> ago) => {
+            for (final (i, a) in ago.indexed)
+              'o$i': [
+                _s('o$i', 'Earthquake strikes northern Japan', now.subtract(a))
+              ]
+          };
+      expect(
+          findBreaking(
+              tops(const [
+                Duration(minutes: 1),
+                Duration(minutes: 20),
+                Duration(minutes: 45)
+              ]),
+              now: now),
+          isEmpty);
+      expect(
+          findBreaking(
+              tops(const [
+                Duration(hours: 3),
+                Duration(hours: 3),
+                Duration(hours: 3)
+              ]),
+              now: now),
+          isEmpty);
+      final deep = {
+        for (final o in ['a', 'b', 'c'])
+          o: [
+            for (var i = 0; i < 3; i++) _s(o, '${o}lead$i ${o}item$i', now),
+            _s(o, 'Earthquake strikes northern Japan', now),
+          ]
+      };
+      expect(findBreaking(deep, now: now), isEmpty);
+    });
+
+    test('different stories that share common words stay apart', () {
+      expect(
+          sameStory(significantWords('Prime minister visits flood zone'),
+              significantWords('Prime minister announces new budget')),
+          isFalse);
+      expect(
+          sameStory(significantWords('Séisme au Québec : la région secouée'),
+              significantWords('Un séisme secoue la région de Québec')),
+          isTrue);
+    });
+  });
+
+  group('Watch live', () {
+    final story = NewsStory(
+        outletId: 'cbc',
+        title: 'White House briefing on the border deal',
+        link: 'https://x');
+
+    test('an event-named news channel with no guide comes first', () {
+      final channels = [
+        _ch('1', 'CA| CBC News Network HD'),
+        _ch('2', 'NEWS 03: White House briefing @ 15 Dec 02:00 PM ET'),
+        _ch('3', 'NEWS 04: NO EVENT'),
+        _ch('4', 'Cooking 24/7'),
+      ];
+      final m = newsChannelsFor(story, channels,
+          outlet: const NewsOutlet(
+              id: 'cbc',
+              name: 'CBC News',
+              feeds: {'top': 'x'},
+              channels: ['CBC News Network']));
+      expect(m.map((x) => x.channel.name).toList(), [
+        'NEWS 03: White House briefing @ 15 Dec 02:00 PM ET',
+        'CA| CBC News Network HD',
+      ]);
+      expect(m.first.why, 'name');
+    });
+
+    test('a 24/7 channel with the programme in its name; a guide title on now',
+        () {
+      final channels = [
+        _ch('1', '24/7 White House Briefing Room'),
+        _ch('2', 'World News Live'),
+      ];
+      final m = newsChannelsFor(story, channels,
+          nowTitle: (c) => c.name == 'World News Live'
+              ? 'Border deal: White House briefing'
+              : null);
+      expect(m.map((x) => x.why).toList(), ['name', 'guide']);
+    });
+
+    test('idle event slots never; whole words only for outlets', () {
+      final m = newsChannelsFor(
+          NewsStory(outletId: 'abc', title: 'Quiet day', link: 'x'),
+          [
+            _ch('1', 'ABC NEWS 01: NO EVENT'),
+            _ch('2', 'ABCD Kids'),
+            _ch('3', 'US: ABC News Live')
+          ],
+          outlet: const NewsOutlet(
+              id: 'abc', name: 'ABC News', feeds: {'top': 'x'}));
+      expect(m.map((x) => x.channel.name).toList(), ['US: ABC News Live']);
+    });
+  });
+
+  group('region picker and outlets', () {
+    late NewsService news;
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      final storage = StorageService();
+      await storage.init();
+      news = NewsService(storage)..debugSetBank(NewsBank.parse(_bankJson)!);
+    });
+
+    test('a broken outlet (no top feed) is left out of the bank', () {
+      expect(news.bank.countries['CA']!.outlets.map((o) => o.id), ['cbc']);
+    });
+
+    test('country + region: national, the region\'s own, Google News',
+        () async {
+      await news.setPrefs(const NewsPrefs(country: 'CA', regions: ['CA:QC']));
+      expect(news.outlets().map((o) => o.id).toList(),
+          ['cbc', 'lapresse', 'gnews-ca']);
+    });
+
+    test('a region with no outlet reads Google News for that place', () async {
+      await news.setPrefs(const NewsPrefs(country: 'CA', regions: ['CA:NU']));
+      final regional = news.outlets()[1];
+      expect(regional.id, 'gnews-ca-nu');
+      expect(regional.feeds['top'],
+          contains('/rss/headlines/section/geo/Nunavut?hl=en-CA&gl=CA'));
+    });
+
+    test('hiding an outlet, topics, and the choices survive a reload',
+        () async {
+      await news
+          .setPrefs(const NewsPrefs(country: 'CA', topics: ['world', 'top']));
+      await news.hideOutlet('cbc');
+      expect(news.outlets().map((o) => o.id), ['gnews-ca']);
+      final p = NewsPrefs.parse(news.prefs.encode());
+      expect(p.country, 'CA');
+      expect(p.hiddenOutlets, {'cbc'});
+      expect(p.shownTopics, ['top', 'world']);
+    });
+
+    test('several regions, one from across the border, no outlet twice',
+        () async {
+      await news.setPrefs(const NewsPrefs(
+          country: 'CA', regions: ['CA:QC', 'CA:ON', 'US:VT', 'CA:QC']));
+      expect(news.pickedRegions().map((r) => r.key).toList(),
+          ['CA:QC', 'CA:ON', 'US:VT']);
+      expect(news.outlets().map((o) => o.id).toList(),
+          ['cbc', 'lapresse', 'cbc-on', 'gnews-us-vt', 'gnews-ca']);
+      expect(news.regionNameOf('lapresse'), 'Québec');
+      expect(news.regionNameOf('cbc-on'), 'Ontario');
+      expect(news.regionNameOf('gnews-us-vt'), 'Vermont');
+      expect(news.regionNameOf('cbc'), isNull);
+      expect(news.outletsOf('CA:ON').map((o) => o.id), ['cbc-on']);
+    });
+
+    test('the old single region becomes the list', () {
+      final p = NewsPrefs.parse('{"country":"CA","region":"QC"}');
+      expect(p.regions, ['CA:QC']);
+      final noCountry = NewsPrefs.parse('{"region":"ON"}');
+      expect(noCountry.regions, [':ON']);
+      expect(NewsPrefs.parse(p.encode()).regions, ['CA:QC']);
+    });
+
+    test('a region of the device country (no country picked) resolves',
+        () async {
+      await news.setPrefs(const NewsPrefs(country: 'CA', regions: [':ON']));
+      expect(news.pickedRegions().single.key, 'CA:ON');
+    });
+
+    test('pick / unpick a region keeps the others', () async {
+      await news.setPrefs(const NewsPrefs(country: 'CA', regions: ['CA:QC']));
+      final ca = news.bank.countries['CA']!;
+      await news.pickRegion(ca, ca.regions['ON']!, true);
+      expect(news.prefs.regions, ['CA:QC', 'CA:ON']);
+      await news.pickRegion(ca, ca.regions['QC']!, false);
+      expect(news.prefs.regions, ['CA:ON']);
+    });
+  });
+
+  group('News tab', () {
+    late NewsService news;
+    late AppPreferences prefs;
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      final storage = StorageService();
+      await storage.init();
+      prefs = AppPreferences(storage);
+      await prefs.init();
+      news = NewsService(storage)..debugSetBank(NewsBank.parse(_bankJson)!);
+      await news.setPrefs(const NewsPrefs(country: 'CA', regions: ['CA:QC']));
+      news.debugFetch = (url) async => _rss;
+    });
+
+    testWidgets('outlet chips, topic chips, stories; the remote walks them',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(960, 540));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(ChangeNotifierProvider.value(
+          value: prefs, child: MaterialApp(home: NewsScreen(service: news))));
+      await tester.pumpAndSettle();
+      expect(find.text('CBC News'), findsWidgets);
+      expect(find.text('La Presse'), findsOneWidget);
+      expect(find.text('Top stories'), findsOneWidget);
+      // One region: no region chips.
+      expect(find.text('Québec'), findsNothing);
+      // One story per outlet's top feed, deduplicated by link.
+      expect(find.text('Storm knocks out power to 200,000 in Quebec'),
+          findsWidgets);
+
+      String? focused() => FocusManager.instance.primaryFocus?.debugLabel;
+      expect(focused(), 'news-outlets');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(focused(), 'news-topics');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(focused(), 'news-list');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pump();
+      expect(focused(), 'news-topics');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pump();
+      expect(focused(), 'news-header');
+    });
+  });
+
+  test(
+      'the bundled feed bank and the site copy parse, every outlet has a top feed',
+      () async {
+    final bundled =
+        NewsBank.parse(await rootBundle.loadString(NewsBank.assetPath))!;
+    for (final code in [
+      'CA',
+      'US',
+      'GB',
+      'FR',
+      'ES',
+      'IT',
+      'GR',
+      'DE',
+      'PL',
+      'UA',
+      'PT'
+    ]) {
+      final c = bundled.countries[code];
+      expect(c, isNotNull, reason: code);
+      expect(c!.outlets, isNotEmpty, reason: code);
+      expect(c.googleOutlet, isNotNull, reason: code);
+    }
+    expect(bundled.countries['CA']!.regions, hasLength(13));
+    expect(bundled.countries['US']!.regions, hasLength(51));
+    final ids = <String>{};
+    for (final c in bundled.countries.values) {
+      for (final o in [
+        ...c.outlets,
+        for (final r in c.regions.values) ...r.outlets
+      ]) {
+        expect(ids.add(o.id), isTrue, reason: 'duplicate ${o.id}');
+        expect(o.feeds['top'], startsWith('http'));
+      }
+    }
+  });
+
+  group('Breaking pop-up and Play / Pause', () {
+    late StorageService storage;
+    late NewsService news;
+    late AppPreferences prefs;
+    final story = BreakingStory([
+      NewsStory(
+          outletId: 'cbc',
+          title: 'Earthquake strikes northern Japan',
+          link: 'https://cbc.test/quake',
+          published: DateTime.now().toUtc()),
+    ]);
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      storage = StorageService();
+      await storage.init();
+      news = NewsService(storage)..debugSetBank(NewsBank.parse(_bankJson)!);
+      NewsService.instance = news;
+      prefs = AppPreferences(storage);
+      await prefs.init();
+    });
+    tearDown(() => NewsService.instance = null);
+
+    Future<int> pump(WidgetTester tester, GlobalKey<NavigatorState> nav,
+        {required bool popup}) async {
+      var paused = 0;
+      await tester.pumpWidget(ChangeNotifierProvider.value(
+          value: prefs,
+          child: MaterialApp(
+            navigatorKey: nav,
+            builder: (context, child) => Stack(children: [
+              child!,
+              BreakingNewsOverlay(storage: storage, navigatorKey: nav),
+            ]),
+            home: Focus(
+              autofocus: true,
+              onKeyEvent: (_, e) {
+                if (e is KeyDownEvent &&
+                    e.logicalKey == LogicalKeyboardKey.mediaPlayPause) {
+                  paused++;
+                  return KeyEventResult.handled;
+                }
+                return KeyEventResult.ignored;
+              },
+              child: const Scaffold(body: Text('player')),
+            ),
+          )));
+      if (popup) {
+        BreakingNewsOverlay.debugShow(story);
+        await tester.pump();
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.mediaPlayPause);
+      await tester.pumpAndSettle();
+      return paused;
+    }
+
+    testWidgets('with the pop-up: Play / Pause opens it, nothing pauses',
+        (tester) async {
+      final nav = GlobalKey<NavigatorState>();
+      final focusBefore = <String?>[];
+      final paused = await pump(tester, nav, popup: true);
+      expect(paused, 0);
+      expect(find.byType(NewsStoryScreen), findsOneWidget);
+      expect(find.byKey(const ValueKey('breaking-news')), findsNothing);
+      expect(focusBefore, isEmpty);
+      // The story stays on top of the News tab with its tag.
+      expect(news.pinned().single.link, 'https://cbc.test/quake');
+      // The pop-up is gone: Play / Pause is the app's again.
+      nav.currentState!.pop();
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.mediaPlayPause);
+      await tester.pump();
+      expect(BreakingNewsOverlay.takePlayPause(), isFalse);
+    });
+
+    testWidgets('without the pop-up: Play / Pause pauses as before',
+        (tester) async {
+      final paused =
+          await pump(tester, GlobalKey<NavigatorState>(), popup: false);
+      expect(paused, 1);
+      expect(find.byType(NewsStoryScreen), findsNothing);
+      expect(BreakingNewsOverlay.takePlayPause(), isFalse);
+    });
+
+    testWidgets('the pop-up never takes focus', (tester) async {
+      final nav = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(MaterialApp(
+        navigatorKey: nav,
+        builder: (context, child) => Stack(children: [
+          child!,
+          BreakingNewsOverlay(storage: storage, navigatorKey: nav),
+        ]),
+        home: const Scaffold(
+            body:
+                TextButton(autofocus: true, onPressed: null, child: Text('x'))),
+      ));
+      await tester.pump();
+      final before = FocusManager.instance.primaryFocus;
+      BreakingNewsOverlay.debugShow(story);
+      await tester.pump();
+      expect(find.byKey(const ValueKey('breaking-news')), findsOneWidget);
+      expect(FocusManager.instance.primaryFocus, before);
+      await tester.pump(const Duration(seconds: 16));
+      expect(find.byKey(const ValueKey('breaking-news')), findsNothing);
+      await tester.pump(const Duration(minutes: 2));
+    });
+  });
+
+  test('pinned Breaking news stays an hour', () async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = StorageService();
+    await storage.init();
+    final news = NewsService(storage);
+    final at = DateTime(2026, 12, 15, 12);
+    news.pinBreaking(NewsStory(outletId: 'a', title: 'T', link: 'https://a/t'),
+        now: at);
+    expect(news.pinned(now: at.add(const Duration(minutes: 59))), hasLength(1));
+    expect(news.pinned(now: at.add(const Duration(minutes: 61))), isEmpty);
+  });
+
+  testWidgets('2+ regions: a region chip row, its outlets, the region tag',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = StorageService();
+    await storage.init();
+    final prefs = AppPreferences(storage);
+    await prefs.init();
+    final news = NewsService(storage)..debugSetBank(NewsBank.parse(_bankJson)!);
+    await news
+        .setPrefs(const NewsPrefs(country: 'CA', regions: ['CA:QC', 'CA:ON']));
+    news.debugFetch = (url) async => url.contains('cbc-on')
+        ? _rss.replaceAll('example.ca/', 'example.ca/on-')
+        : _rss;
+    await tester.binding.setSurfaceSize(const Size(960, 540));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(ChangeNotifierProvider.value(
+        value: prefs, child: MaterialApp(home: NewsScreen(service: news))));
+    await tester.pumpAndSettle();
+    expect(find.text('Québec'), findsWidgets);
+    expect(find.text('Ontario'), findsWidgets);
+    // Up from the outlets = the region chips, Right = Québec.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'news-regions');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    // Québec's outlets only: La Presse, no CBC Toronto chip.
+    expect(find.text('La Presse'), findsOneWidget);
+    expect(find.text('CBC Toronto'), findsNothing);
+    expect(find.textContaining('La Presse · Québec'), findsWidgets);
+  });
+}
