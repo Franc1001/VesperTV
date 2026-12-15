@@ -8654,8 +8654,11 @@ class _TvHomeScreenState extends State<TvHomeScreen>
   Widget _fullVideoScrim(Widget child, {bool frostPanel = true}) {
     if (_frost) {
       if (!frostPanel) return child;
+      // Smoked over video only. Over the What's New art the columns wear
+      // the top pill's glass (owner's photo, 2026-12-15: the dark column
+      // beside the frosty pill); nothing is baked there, the cost is the same.
       return _frostPanel(child,
-          smoked: _fullVideo || _fullArt, inner: const EdgeInsets.only(top: 6));
+          smoked: _fullVideo, inner: const EdgeInsets.only(top: 6));
     }
     return _plainScrim(child);
   }
