@@ -11198,6 +11198,12 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     // programme on its line; no logo = the name as usual.
     final logoOnly = _logosOnly && (channel.logoUrl?.isNotEmpty ?? false);
     final logoWidth = logoOnly ? _liveLogoSize * 2 : _liveLogoSize;
+    Widget logoOnlyName() => Align(
+        alignment: Alignment.centerLeft,
+        child: Text(channel.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 11)));
     final row = HoldToActivate(
       onTap: () => isMoving
           ? _endChannelMove()
@@ -11231,15 +11237,18 @@ class _TvHomeScreenState extends State<TvHomeScreen>
                   memCacheWidth:
                       (logoWidth * MediaQuery.of(context).devicePixelRatio)
                           .round(),
-                  // Logos only: a logo that doesn't load shows the name.
-                  errorWidget: (_, __, ___) => logoOnly
-                      ? Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(channel.name,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 11)))
-                      : const Icon(Icons.tv))
+                  // Logos only: the name while the logo loads (a slow cache
+                  // after Media Hub left the column blank) and when it
+                  // doesn't load; the swap is instant, no fade per row.
+                  placeholder: logoOnly ? (_, __) => logoOnlyName() : null,
+                  fadeInDuration: logoOnly
+                      ? Duration.zero
+                      : const Duration(milliseconds: 500),
+                  fadeOutDuration: logoOnly
+                      ? Duration.zero
+                      : const Duration(milliseconds: 1000),
+                  errorWidget: (_, __, ___) =>
+                      logoOnly ? logoOnlyName() : const Icon(Icons.tv))
               : const Icon(Icons.tv),
         ),
         label: channel.name,
@@ -17184,6 +17193,14 @@ class _ChannelLabel extends StatelessWidget {
               memCacheWidth:
                   (box.width * MediaQuery.of(context).devicePixelRatio)
                       .round(),
+              // The name while the logo loads, so a slow image cache never
+              // leaves the column blank (back from Media Hub, its posters
+              // had pushed the logos out: 1303, 2026-12-14), and when it
+              // doesn't load. A logo in memory shows at once (no name);
+              // the swap is instant, no fade per row while scrolling.
+              placeholder: (_, __) => name(),
+              fadeInDuration: Duration.zero,
+              fadeOutDuration: Duration.zero,
               errorWidget: (_, __, ___) => name()),
         ),
       ),
