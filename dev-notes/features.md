@@ -2219,3 +2219,29 @@ TV Shows apart: `StorageService.getTabSearchGrid(movies:)`, `vesper_tab_search_g
 - The cards share their focus nodes between both layouts (`_tabResultNode`): with another node for a row's first card, the
   switch dropped the remote on the search field.
 - test/tab_search_test.dart, group "results in a grid". Not on a device yet.
+## Game cards in the teams' colours (2026-12-14, Claude, `claude/team-cards`)
+
+Owner's mockup of Home's Today's games ("more colorful with the teams colours", then "a premium feel"); from three
+rendered looks he picked **Glass with the ghost logos at 18 %**. Home's Today's games and every Sports Trak card (Live
+now, Later, Final, See all, the live list's grid) of a team game with both colours in the feed: the two teams' colours
+blurred behind smoky glass, each team's logo very large and faint behind the glass on its own side (ESPN's
+dark-background logo, 1.2 blur), the real logos about half the card's height with their codes, the time or the score
+in the dark middle (tabular figures, "7:00 PM" with a small PM, "97 – 101" with a light dash), the clock / FINAL small
+under it. Title, league, channel and every badge (LIVE, REC, reminder, WATCHING, odds, Hide scores, the Multiview
+check) stay where they were; Home's LIVE pill sits at the top middle (it covered the away logo).
+
+- **Colours** (`TeamCardColors`, lib/widgets/team_match_card.dart): ESPN `color` + `alternateColor` (now parsed into
+  `SportsTeam.altColor`). Two colours closer than 28 (CIE76 in Lab) read as one team: the pair that keeps the most
+  real colours (not grey / black / white) wins, then the fewest changes, the home team changing first: 76ers red
+  against Magic blue (not navy / grey), Heat red / Bulls black, Lightning white. White / light grey = silver, yellow
+  and other light colours a deep gold-like tone, black a charcoal (`tone`). No colours in the feed (fights, golf,
+  racing, TheSportsDB's leagues, CFL without them) = the old card.
+- **Highlight**: a thinner gold ring (1.5 px) with a soft outer glow, and the setup walkthrough's light
+  (`WalkthroughEdgeSweep`, now with optional width + glow) once round the edge, near-white, `TeamCardSweep.duration`
+  1600 ms (the walkthrough's is 900), 150 ms after the remote lands (a fast scroll never starts it), cut when it
+  leaves. Quiet focus style / reduced motion: no light, no glow (Quiet keeps its outline).
+- **Frame cost / memory**: the colours baked once per pair and size at a quarter size (~5 KB), the glass once per card
+  size for every card (~70-140 KB), at most 64 images (oldest go); ghosts decoded at 128 px; the focused card's light
+  repaints its own layer only, for 1.6 s; nothing repeats.
+- **Pictures**: `flutter test tool/team_cards_sheet_test.dart --dart-define=OUT=<folder> --dart-define=LOGOS=<logos>`
+  renders the real cards at 960x540. Tests: test/team_cards_test.dart (18).

@@ -2011,6 +2011,7 @@ class SportsTeam {
     required this.abbreviation,
     this.logoUrl,
     this.color,
+    this.altColor,
     this.record,
     this.score,
     this.pollRank,
@@ -2032,6 +2033,11 @@ class SportsTeam {
 
   /// Hex without `#`, e.g. `e30526`.
   final String? color;
+
+  /// The team's second colour (ESPN `alternateColor`), hex without `#`:
+  /// the colour card takes it when both teams' colours look alike
+  /// (TeamCardColors).
+  final String? altColor;
 
   /// "1-3-1" (W-L-OTL / W-D-L).
   final String? record;

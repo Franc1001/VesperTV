@@ -82,6 +82,8 @@ import '../utils/desktop_platform.dart';
 import '../widgets/ink_layer.dart';
 import '../widgets/desktop_video_status.dart';
 import '../widgets/plane_video.dart';
+import '../widgets/team_match_card.dart';
+import '../utils/focus_look.dart';
 
 /// The Home page (top of the tabs column, or Settings > Startup > Open on:
 /// Home): the viewer's profiles strip, a hero for the focused card, then
@@ -3535,6 +3537,14 @@ String _gameMiddle(SportsGame game, bool hideScores) =>
             ? game.statusText
             : '${game.first.score} – ${game.second.score}';
 
+/// The colour card's small line under the score: a live game's clock /
+/// period, "Final"; nothing before it starts or with scores hidden (the
+/// middle then shows that status itself).
+String? _gameSub(SportsGame game, bool hideScores) =>
+    game.state == GameState.pre || hideScores || game.first.score == null
+        ? null
+        : game.statusText;
+
 /// Broadcast red whatever the theme (the palette's error colour came out
 /// salmon on Neon Green).
 class _LivePill extends StatelessWidget {
@@ -3578,6 +3588,31 @@ class _CornerTag extends StatelessWidget {
   }
 }
 
+/// The render tool (tool/team_cards_sheet_test.dart): Home's own card for a
+/// game, as Today's games shows it.
+@visibleForTesting
+Widget debugHomeGameCard(SportsGame game,
+        {required String subtitle,
+        required FocusNode focusNode,
+        double width = 176,
+        double height = 99}) =>
+    _HomeCard(
+      item: _HomeItem(
+          key: 'game:${game.id}',
+          title: game.title,
+          subtitle: subtitle,
+          live: game.state == GameState.live,
+          game: game,
+          open: (_) async {}),
+      width: width,
+      height: height,
+      poster: false,
+      focusNode: focusNode,
+      onTap: () {},
+      onHold: () {},
+      onFocus: () {},
+    );
+
 /// A card: art with rounded corners that grows and gets a gold edge when
 /// focused, the title (and progress / LIVE) underneath.
 class _HomeCard extends StatefulWidget {
@@ -3614,6 +3649,34 @@ class _HomeCard extends StatefulWidget {
 class _HomeCardState extends State<_HomeCard> {
   bool _focused = false;
 
+  /// A colour game card's face: logos, their codes, time or score.
+  Widget _teamArt(SportsGame game, TeamCardColors teams) {
+    final hideScores = context.read<StorageService>().getSportsHideScores();
+    final h = widget.height;
+    return Stack(fit: StackFit.expand, children: [
+      TeamMatchBackground(colors: teams, game: game),
+      Padding(
+        padding: EdgeInsets.fromLTRB(4, h * 0.1, 4, h * 0.06),
+        child: Center(
+          child: TeamCardFace(
+            game: game,
+            colors: teams,
+            middle: _gameMiddle(game, hideScores),
+            sub: _gameSub(game, hideScores),
+            logoSize: h * 0.5,
+            codeSize: (h * 0.105).clamp(9.0, 13.0),
+            middleSize: (h * 0.2).clamp(14.0, 24.0),
+          ),
+        ),
+      ),
+    ]);
+  }
+
+  /// The walkthrough's light round a focused colour game card.
+  Widget _withSweep(bool team, Widget card) => team
+      ? TeamCardSweep(focused: _focused, radius: widget.radius, child: card)
+      : card;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -3621,7 +3684,19 @@ class _HomeCardState extends State<_HomeCard> {
     final url = item.imageUrl;
     // Channel logos sit on a panel; real art fills the card.
     final logo = item.live && !widget.poster && item.backdropUrl == null;
-    final art = url == null || url.isEmpty
+    // A game: both teams' colours fill the card (TeamCardColors), when the
+    // feed has them.
+    final game = item.game;
+    final teams = game != null &&
+            item.recording == null &&
+            (url == null || url.isEmpty)
+        ? TeamCardColors.of(game)
+        : null;
+    final effects = teams != null && TeamCardSweep.enabled(context);
+    final quiet = FocusLook.of(context);
+    final art = teams != null
+        ? _teamArt(game!, teams)
+        : url == null || url.isEmpty
         ? Center(
             child: item.recording != null
                 ? _RecordingCardFace(entry: item.recording!)
@@ -3646,7 +3721,7 @@ class _HomeCardState extends State<_HomeCard> {
       scale: _focused ? 1.08 : 1.0,
       duration: const Duration(milliseconds: 160),
       curve: Curves.easeOut,
-      child: AnimatedContainer(
+      child: _withSweep(teams != null, AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         width: widget.width,
         height: widget.height,
@@ -3658,17 +3733,33 @@ class _HomeCardState extends State<_HomeCard> {
             BoxDecoration(
               color: const Color(0xFF16161A),
               borderRadius: BorderRadius.circular(widget.radius),
+              // A colour card: a hairline edge; focused, a thin gold ring
+              // (Quiet: its outline) with, unless Quiet / reduced motion, a
+              // soft glow outside it.
               border: Border.all(
-                  color: _focused ? scheme.primary : Colors.white10,
-                  width: _focused ? 3 : 1),
-              boxShadow: GlassBlur.shadows(_focused
-                  ? [
-                      BoxShadow(
-                          color: scheme.primary.withValues(alpha: 0.35),
-                          blurRadius: 18,
-                          spreadRadius: 1)
-                    ]
-                  : const []),
+                  color: _focused
+                      ? (teams != null && quiet
+                          ? FocusLook.outline
+                          : scheme.primary)
+                      : teams != null
+                          ? Colors.white.withValues(alpha: 0.14)
+                          : Colors.white10,
+                  width: _focused ? (teams != null ? 1.5 : 3) : 1),
+              boxShadow: GlassBlur.shadows(
+                  _focused && (teams == null || effects)
+                      ? [
+                          teams != null
+                              ? BoxShadow(
+                                  color:
+                                      scheme.primary.withValues(alpha: 0.45),
+                                  blurRadius: 22)
+                              : BoxShadow(
+                                  color:
+                                      scheme.primary.withValues(alpha: 0.35),
+                                  blurRadius: 18,
+                                  spreadRadius: 1)
+                        ]
+                      : const []),
             ),
             focused: _focused,
             artwork: true),
@@ -3685,7 +3776,13 @@ class _HomeCardState extends State<_HomeCard> {
               fadeInDuration: const Duration(milliseconds: 200),
               errorWidget: (_) => const SizedBox.shrink(),
             ),
-          if (item.live) const Positioned(left: 8, top: 8, child: _LivePill()),
+          // A colour game card: over the dark middle, clear of the away
+          // team's logo.
+          if (item.live && teams != null)
+            const Positioned(
+                left: 0, right: 0, top: 6, child: Center(child: _LivePill()))
+          else if (item.live)
+            const Positioned(left: 8, top: 8, child: _LivePill()),
           if (item.recording?.state == RecState.recording)
             const Positioned(left: 8, top: 8, child: _RecPill()),
           if (item.done)
@@ -3718,7 +3815,7 @@ class _HomeCardState extends State<_HomeCard> {
               ),
             ),
         ]),
-      ),
+      )),
     );
     return HoldToActivate(
       onTap: widget.onTap,
