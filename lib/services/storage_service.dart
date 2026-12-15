@@ -2402,6 +2402,13 @@ class StorageService {
   Future<void> setPipSound(bool value) =>
       _prefs.setBool(AppConstants.keyPipSound, value);
 
+  /// See [AppConstants.keyExternalPlayerAway]: the open hand-off's note.
+  String? getExternalPlayerAway() =>
+      _prefs.getString(AppConstants.keyExternalPlayerAway);
+  Future<void> setExternalPlayerAway(String? note) => note == null
+      ? _prefs.remove(AppConstants.keyExternalPlayerAway)
+      : _prefs.setString(AppConstants.keyExternalPlayerAway, note);
+
   /// See [AppConstants.keyExternalPlayerMode]: `off`, `live`, `vod` or
   /// `all`. Off unless picked.
   String getExternalPlayerMode() =>

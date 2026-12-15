@@ -396,10 +396,16 @@ class _NoxIptvAppState extends State<NoxIptvApp>
   /// launch and a warm return), and the media_kit player (Apple TV,
   /// computers, iPhone) at [launch] only: it has no warm exit, and a computer
   /// quits after AppExit.beforeWarm.
+  /// This launch came back from a play in another app ([ExternalPlayer
+  /// .takeColdReturn]): no channel resumes over the title the viewer just
+  /// watched.
+  bool _backFromExternal = false;
+
   bool _fullscreenResumePlanned({bool launch = false}) =>
       // media_kit: Apple TV only for now (box test 2026-11-28); computers
       // and iPhone keep the resume after the live lists until tried there.
       (Platform.isAndroid || (launch && isAppleTv)) &&
+      !_backFromExternal &&
       !_preferences.launchWithProfiles &&
       _profileSelection == null &&
       !_preferences.sportsMode &&
@@ -1622,7 +1628,12 @@ class _NoxIptvAppState extends State<NoxIptvApp>
         }
       });
       _lockLifecycle = AppLifecycleListener(
-          onHide: () => _leftAt ??= DateTime.now(), onResume: _relockIfDue);
+          onHide: () {
+            // A play VesperTV handed to another app (Vimu, VLC...): not the
+            // viewer leaving, the profile stays unlocked when it comes back.
+            if (!ExternalPlayer.away) _leftAt ??= DateTime.now();
+          },
+          onResume: _relockIfDue);
       // Apple TV: tvOS keeps the app alive, so it never launched again and
       // Startup > Open on never applied (owner, 2026-11-28: "Because the
       // app never fully closed, we can never launch on home screen").
@@ -2166,7 +2177,22 @@ class _NoxIptvAppState extends State<NoxIptvApp>
       // A locked profile in use: Who's watching, its PIN to go back in.
       final locked = _viewerProfileService.lockActive();
       if (locked) debugPrint("ProfileLock: locked profile, Who's watching");
-      if (_preferences.launchWithProfiles || locked) {
+      // VesperTV was killed while another app played a title it handed
+      // over (Shield + Vimu): that play is recorded now, and the viewer it
+      // was for carries on without Who's watching (a locked profile still
+      // asks its PIN).
+      final back = Platform.isAndroid
+          ? await ExternalPlayer.instance.takeColdReturn(_storage)
+          : null;
+      final backHere = back != null && back.viewer == _storage.getActiveViewerId();
+      if (backHere) {
+        await ExternalPlayer.instance.applyColdReturn(back, _storage);
+        _backFromExternal = true;
+      } else if (back != null) {
+        debugPrint('ExternalPlayer: back for another profile: not applied');
+      }
+      if (!mounted) return;
+      if ((_preferences.launchWithProfiles && !backHere) || locked) {
         _profileSelection = Completer<void>();
       }
       ProfileGate.register(
@@ -2564,6 +2590,12 @@ class _NoxIptvAppState extends State<NoxIptvApp>
 
     _startupLog('resume asked (${usesMediaKit ? 'media_kit' : 'Android'}, '
         'cover ${_resumeCover.value ? 'up' : 'down'})');
+    if (_backFromExternal) {
+      _backFromExternal = false;
+      _earlyResume = null;
+      skipped('back from a play in another app');
+      return;
+    }
     // Started before the UI (_bootstrap): open the player on it.
     final early = _earlyResume;
     _earlyResume = null;

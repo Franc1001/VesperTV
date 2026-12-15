@@ -198,6 +198,12 @@ class AppConstants {
   /// missing = never set (works as Ask each time, no player tile).
   static const String keyExternalPlayerApp = 'vesper_external_player_app';
 
+  /// Device-only (the [keyExternalPlayer] prefix): the play handed to the
+  /// other app and not back yet (viewer, title, kind, start, app, when), so
+  /// a VesperTV killed while it played still records it on its next start
+  /// (`ExternalPlayer.takeColdReturn`).
+  static const String keyExternalPlayerAway = 'vesper_external_player_away';
+
   /// Its name as Android showed it when picked (shown even once it's gone).
   static const String keyExternalPlayerAppLabel =
       'vesper_external_player_app_label';
