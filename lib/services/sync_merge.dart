@@ -690,24 +690,40 @@ Object? _join(Object? l, Object? r) {
 }
 
 /// Both sides changed the key since [b].
+///
+/// A list one side emptied is often no key at all (an empty list is saved
+/// as no key: playlists a profile turned off, own groups, watch lists...):
+/// that side removed every entry. Read as "no value", the whole newer side
+/// won and brought back every entry the other device had removed: the box
+/// turned Main's last playlists back on, the phone (one playlist turned off
+/// in between) sent its whole older list up, and all three were off again
+/// everywhere (LOG-3C4VEC, 2026-12-14).
 Object? _both(Object? b, Object? l, Object? r, bool localNewer,
     {bool recency = false}) {
-  final ls = _stringList(l), rs = _stringList(r);
+  var ls = _stringList(l), rs = _stringList(r);
+  if (ls != null && r == null) rs = const [];
+  if (rs != null && l == null) ls = const [];
   if (ls != null && rs != null) {
     final bs = _stringList(b) ?? const <String>[];
-    final removed = bs.where((x) => !ls.contains(x)).toSet();
-    return _tag('l', [
+    final removed = bs.where((x) => !ls!.contains(x)).toSet();
+    final out = [
       for (final x in rs)
         if (!removed.contains(x)) x,
       for (final x in ls)
         if (!bs.contains(x) && !rs.contains(x)) x,
-    ]);
+    ];
+    // Still empty: no key, as the side that removed it saves it.
+    return out.isEmpty && (l == null || r == null) ? null : _tag('l', out);
   }
-  final li = _idList(l), ri = _idList(r);
+  var li = _idList(l), ri = _idList(r);
+  if (li != null && r == null) ri = const [];
+  if (ri != null && l == null) li = const [];
   if (li != null && ri != null) {
     final bi = _idList(b) ?? const <Map<String, Object?>>[];
-    return _tag(
-        's', jsonEncode(_mergeById(bi, li, ri, localNewer, recency: recency)));
+    final out = _mergeById(bi, li, ri, localNewer, recency: recency);
+    return out.isEmpty && (l == null || r == null)
+        ? null
+        : _tag('s', jsonEncode(out));
   }
   return localNewer ? l : r;
 }

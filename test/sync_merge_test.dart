@@ -68,6 +68,102 @@ void main() {
     expect(merged.values['fav'], l(['c', 'd']));
   });
 
+  group('a list one side emptied (no key) merges as an empty set', () {
+    // LOG-3C4VEC: the box turned Main's last playlists on (its list empty,
+    // so no key), the phone turned one off meanwhile; its newer stamp sent
+    // the whole older list back up.
+    final base = SyncSnapshot({
+      'off': l(['ott', 'nox'])
+    }, const {});
+
+    test('emptied there, one added here: only the addition stays', () {
+      final merged = mergeSync(
+          base: base,
+          local: {
+            'off': l(['ott', 'nox', 'blck'])
+          },
+          remote: const SyncSnapshot({}, {'off': 100}),
+          pending: const {'off': 200});
+      expect(merged.values['off'], l(['blck']));
+    });
+
+    test('emptied here, one added there: only the addition stays', () {
+      final merged = mergeSync(
+          base: base,
+          local: const {},
+          remote: SyncSnapshot({
+            'off': l(['ott', 'nox', 'blck'])
+          }, const {
+            'off': 100
+          }),
+          pending: const {'off': 200});
+      expect(merged.values['off'], l(['blck']));
+    });
+
+    test('either stamp, the same answer', () {
+      for (final (here, there) in [(200, 100), (100, 200)]) {
+        expect(
+            mergeSync(
+                base: base,
+                local: {
+                  'off': l(['ott', 'nox', 'blck'])
+                },
+                remote: SyncSnapshot(const {}, {'off': there}),
+                pending: {'off': here}).values['off'],
+            l(['blck']));
+      }
+    });
+
+    test('emptied on one side, edited to empty on the other: no key', () {
+      final merged = mergeSync(
+          base: base,
+          local: {'off': l(const [])},
+          remote: const SyncSnapshot({}, {'off': 100}),
+          pending: const {'off': 200});
+      expect(merged.values.containsKey('off'), isFalse);
+    });
+
+    test('a JSON id list (watch list, own groups) the same way', () {
+      final idBase = SyncSnapshot({
+        'w': ids([
+          {'id': '1'},
+          {'id': '2'}
+        ])
+      }, const {});
+      final merged = mergeSync(
+          base: idBase,
+          local: {
+            'w': ids([
+              {'id': '1'},
+              {'id': '2'},
+              {'id': '3'}
+            ])
+          },
+          remote: const SyncSnapshot({}, {'w': 100}),
+          pending: const {'w': 200});
+      expect(idsOf(merged.values['w']), ['3']);
+      final gone = mergeSync(
+          base: idBase,
+          local: {
+            'w': ids([
+              {'id': '1'}
+            ])
+          },
+          remote: const SyncSnapshot({}, {'w': 100}),
+          pending: const {'w': 200});
+      expect(gone.values.containsKey('w'), isFalse);
+    });
+
+    test('a plain value removed there still goes to the newer stamp', () {
+      final merged = mergeSync(
+          base: SyncSnapshot({'theme': s('gold')}, const {}),
+          local: {'theme': s('red')},
+          remote: const SyncSnapshot({}, {'theme': 100}),
+          pending: const {'theme': 200});
+      expect(merged.values['theme'], s('red'));
+    });
+  });
+
   test('playlists merge per id; an entry edited here and removed there stays',
       () {
     final p1 = {'id': 'p1', 'name': 'One'};
