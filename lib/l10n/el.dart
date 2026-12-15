@@ -6434,8 +6434,6 @@ const Map<String, String> kEl = {
       "Ευχαριστούμε! Απολαύστε το VesperTV.",
   "Waiting for approval. VesperTV opens up once it is approved.":
       "Αναμονή έγκρισης. Το VesperTV ανοίγει μόλις εγκριθεί.",
-  "Something went wrong. Try again.":
-      "Κάτι πήγε στραβά. Δοκιμάστε ξανά.",
   "Nothing to restore on this Apple Account.":
       "Δεν υπάρχει τίποτα για επαναφορά σε αυτόν τον λογαριασμό Apple.",
   "On Apple TV: Settings > Users and Accounts > your account > Subscriptions.":

@@ -6366,8 +6366,6 @@ const Map<String, String> kDe = {
       "Danke! Viel Spaß mit VesperTV.",
   "Waiting for approval. VesperTV opens up once it is approved.":
       "Warte auf Freigabe. VesperTV öffnet sich, sobald sie erteilt ist.",
-  "Something went wrong. Try again.":
-      "Etwas ist schiefgelaufen. Versuche es erneut.",
   "Nothing to restore on this Apple Account.":
       "Auf diesem Apple Account gibt es nichts wiederherzustellen.",
   "On Apple TV: Settings > Users and Accounts > your account > Subscriptions.":

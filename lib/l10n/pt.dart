@@ -6472,8 +6472,6 @@ const Map<String, String> kPt = {
       "Obrigado! Aproveite o VesperTV.",
   "Waiting for approval. VesperTV opens up once it is approved.":
       "A aguardar aprovação. O VesperTV abre assim que for aprovado.",
-  "Something went wrong. Try again.":
-      "Algo correu mal. Tente novamente.",
   "Nothing to restore on this Apple Account.":
       "Nada a restaurar nesta conta Apple.",
   "On Apple TV: Settings > Users and Accounts > your account > Subscriptions.":

@@ -6290,8 +6290,6 @@ const Map<String, String> kUk = {
       "Дякуємо! Приємного перегляду з VesperTV.",
   "Waiting for approval. VesperTV opens up once it is approved.":
       "Очікує схвалення. VesperTV відкриється, щойно його схвалять.",
-  "Something went wrong. Try again.":
-      "Щось пішло не так. Спробуйте ще раз.",
   "Nothing to restore on this Apple Account.":
       "На цьому обліковому записі Apple нічого відновлювати.",
   "On Apple TV: Settings > Users and Accounts > your account > Subscriptions.":

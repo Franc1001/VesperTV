@@ -6470,8 +6470,6 @@ const Map<String, String> kIt = {
       "Grazie! Buona visione con VesperTV.",
   "Waiting for approval. VesperTV opens up once it is approved.":
       "In attesa di approvazione. VesperTV si sblocca appena viene approvato.",
-  "Something went wrong. Try again.":
-      "Qualcosa è andato storto. Riprova.",
   "Nothing to restore on this Apple Account.":
       "Niente da ripristinare su questo Account Apple.",
   "On Apple TV: Settings > Users and Accounts > your account > Subscriptions.":
