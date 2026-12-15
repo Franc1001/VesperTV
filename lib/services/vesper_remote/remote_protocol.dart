@@ -571,9 +571,71 @@ sealed class RemoteMessage {
         return RemotePong(t is num ? t.toInt() : 0, d is num ? d.toInt() : 0);
       case 's':
         return RemoteStateMessage(RemoteState.fromJson(json));
+      case 'sq':
+        final q = json['q'], step = json['s'], values = json['v'];
+        if (q is! num || step is! String || step.length > 40) return null;
+        return RemoteSetupAsk(q.toInt(), step,
+            values is Map ? Map<String, Object?>.from(values) : const {},
+            go: json['go'] == true);
+      case 'sa':
+        final q = json['q'];
+        if (q is! num) return null;
+        return RemoteSetupAnswer(q.toInt(),
+            ok: json['ok'] == true,
+            error: json['e'] is String ? json['e'] as String : null,
+            extra: json['x'] is Map
+                ? Map<String, Object?>.from(json['x'] as Map)
+                : const {});
+      case 'ss':
+        return RemoteSetupState(Map<String, Object?>.of(json)..remove('y'));
     }
     return null;
   }
+}
+
+// --------------------------------------------------- setup through a phone
+
+/// Phone -> TV, setup through a phone (dev-notes/phone-setup.md): apply
+/// [step] with [values] ([go]: only "the phone is on this step now", for
+/// the TV's list). [q] comes back in the answer.
+class RemoteSetupAsk extends RemoteMessage {
+  const RemoteSetupAsk(this.q, this.step, this.values, {this.go = false});
+  final int q;
+  final String step;
+  final Map<String, Object?> values;
+  final bool go;
+  @override
+  Map<String, Object?> toJson() =>
+      {'y': 'sq', 'q': q, 's': step, 'v': values, if (go) 'go': true};
+}
+
+/// TV -> phone: how [RemoteSetupAsk] [q] went: [error] in the TV's
+/// language when it didn't (a wrong password...), [extra] for the step
+/// (the groups page's link).
+class RemoteSetupAnswer extends RemoteMessage {
+  const RemoteSetupAnswer(this.q,
+      {required this.ok, this.error, this.extra = const {}});
+  final int q;
+  final bool ok;
+  final String? error;
+  final Map<String, Object?> extra;
+  @override
+  Map<String, Object?> toJson() => {
+        'y': 'sa',
+        'q': q,
+        'ok': ok,
+        if (error != null) 'e': error,
+        if (extra.isNotEmpty) 'x': extra,
+      };
+}
+
+/// TV -> phone: the setup's steps, what each has, the choices
+/// (PhoneSetup.state()).
+class RemoteSetupState extends RemoteMessage {
+  const RemoteSetupState(this.state);
+  final Map<String, Object?> state;
+  @override
+  Map<String, Object?> toJson() => {'y': 'ss', ...state};
 }
 
 /// Phone -> TV: a key ([RemoteKeys]) going down, up, or a tap.

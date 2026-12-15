@@ -30,6 +30,9 @@ typedef WebRemoteFile = Future<({List<int> bytes, ContentType type})?> Function(
 /// The web remote's page on the TV's own server (WebRemotePage).
 const String kWebRemotePagePath = '/remote';
 
+/// Setup through a phone's page (dev-notes/phone-setup.md).
+const String kPhoneSetupPagePath = '/setup';
+
 /// The phones allowed on this TV (device-only storage).
 abstract interface class PlayOnTvTrust {
   List<PlayOnTvAllowed> load();
@@ -280,7 +283,9 @@ class PlayOnTvReceiver {
       final path = req.uri.path;
       if (req.method == 'GET' &&
           (path == kWebRemotePagePath ||
-              path.startsWith('$kWebRemotePagePath/'))) {
+              path.startsWith('$kWebRemotePagePath/') ||
+              path == kPhoneSetupPagePath ||
+              path == '$kPhoneSetupPagePath/')) {
         return await _webRemoteFile(req, path);
       }
       if (req.method == 'GET' && req.uri.path == '/vtv-play/hello') {

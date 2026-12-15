@@ -1161,6 +1161,11 @@ class StorageService {
       ? _prefs.remove(AppConstants.keyPlayOnTvAllowed)
       : _prefs.setString(AppConstants.keyPlayOnTvAllowed, json);
 
+  String? getPhoneSetup() => _prefs.getString(AppConstants.keyPhoneSetup);
+  Future<void> setPhoneSetup(String? value) => value == null
+      ? _prefs.remove(AppConstants.keyPhoneSetup)
+      : _prefs.setString(AppConstants.keyPhoneSetup, value);
+
   String? getRemoteTv() => _prefs.getString(AppConstants.keyRemoteTv);
   Future<void> setRemoteTv(String id) =>
       _prefs.setString(AppConstants.keyRemoteTv, id);

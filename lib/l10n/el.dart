@@ -6249,6 +6249,91 @@ const Map<String, String> kEl = {
       "Κάθε κωδικός είναι νέος: κάθε τηλέφωνο κρατά τον δικό του. Αναπαραγωγή στην τηλεόραση > Ξεχάστε τα επιτρεπόμενα κινητά τους αφαιρεί.",
   "Your phone as the remote: scan a code, no app needed":
       "Το τηλέφωνό σας ως τηλεχειριστήριο: σαρώστε έναν κωδικό, χωρίς εφαρμογή",
+  // Setup through a phone (General).
+  "A PIN for the TV (4 digits): it keeps the kids profile closed":
+      "Ένας κωδικός PIN για την τηλεόραση (4 ψηφία): κρατά κλειστό το παιδικό προφίλ",
+  "A child watches too: add a kids profile":
+      "Βλέπει και ένα παιδί: προσθέστε παιδικό προφίλ",
+  "Add a playlist first.":
+      "Προσθέστε πρώτα μια λίστα.",
+  "Add the playlist":
+      "Προσθήκη της λίστας",
+  "All set!":
+      "Όλα έτοιμα!",
+  "Basic or Advanced":
+      "Βασική ή Προχωρημένη",
+  "Checking the playlist…":
+      "Έλεγχος της λίστας…",
+  "Checking with your provider…":
+      "Έλεγχος με τον πάροχό σας…",
+  "Connect this TV to Wi-Fi first.":
+      "Συνδέστε πρώτα αυτή την τηλεόραση στο Wi-Fi.",
+  "Done with groups":
+      "Τέλος με τις ομάδες",
+  "EPG (XMLTV) URL (optional)":
+      "URL EPG (XMLTV) (προαιρετικό)",
+  "Each choice shows on the TV at once.":
+      "Κάθε επιλογή εμφανίζεται αμέσως στην τηλεόραση.",
+  "Enjoy VesperTV. Everything is in Settings on the TV.":
+      "Καλή διασκέδαση με το VesperTV. Όλα βρίσκονται στις Ρυθμίσεις της τηλεόρασης.",
+  "Finish":
+      "Τέλος",
+  "Finish closes the setup on the TV. Everything stays in Settings there.":
+      "Το Τέλος κλείνει τη ρύθμιση στην τηλεόραση. Όλα μένουν στις Ρυθμίσεις.",
+  "Hide the groups you never watch: a shorter guide, faster on small boxes. Nothing is deleted.":
+      "Κρύψτε τις ομάδες που δεν βλέπετε ποτέ: πιο σύντομος οδηγός, πιο γρήγορος σε μικρά box. Δεν διαγράφεται τίποτα.",
+  "It opens in a new tab. Come back to this one when you are done.":
+      "Ανοίγει σε νέα καρτέλα. Επιστρέψτε σε αυτήν όταν τελειώσετε.",
+  "M3U playlist URL":
+      "URL λίστας M3U",
+  "Open the groups page":
+      "Άνοιγμα της σελίδας ομάδων",
+  "Pick at least one league.":
+      "Επιλέξτε τουλάχιστον ένα πρωτάθλημα.",
+  "Scan the QR code on the TV: its setup walkthrough > Set up through my phone.":
+      "Σαρώστε τον κωδικό QR στην τηλεόραση: ο οδηγός ρύθμισής της > Ρύθμιση μέσω του κινητού μου.",
+  "Scan with your phone's camera, on the same Wi-Fi. The whole setup is on the phone, and each step happens here at once.":
+      "Σαρώστε με την κάμερα του κινητού σας, στο ίδιο Wi-Fi. Όλη η ρύθμιση γίνεται στο κινητό και κάθε βήμα εφαρμόζεται εδώ αμέσως.",
+  "Set up through my phone":
+      "Ρύθμιση μέσω του κινητού μου",
+  "Set up through your phone":
+      "Ρύθμιση μέσω του κινητού σας",
+  "Setup through your phone uses the Play on TV switch, which is off on this device.":
+      "Η ρύθμιση μέσω του κινητού σας χρησιμοποιεί τον διακόπτη Αναπαραγωγή στην τηλεόραση, που είναι απενεργοποιημένος σε αυτή τη συσκευή.",
+  "Something went wrong. Try again.":
+      "Κάτι πήγε στραβά. Δοκιμάστε ξανά.",
+  "The PIN is 4 digits.":
+      "Το PIN είναι 4 ψηφία.",
+  "The TV and this page change at once.":
+      "Η τηλεόραση και αυτή η σελίδα αλλάζουν ταυτόχρονα.",
+  "The TV did not answer. Try again.":
+      "Η τηλεόραση δεν απάντησε. Δοκιμάστε ξανά.",
+  "The TV's PIN":
+      "Το PIN της τηλεόρασης",
+  "The child's name":
+      "Το όνομα του παιδιού",
+  "The leagues you follow: live scores and the channel for each game.":
+      "Τα πρωταθλήματα που ακολουθείτε: ζωντανά σκορ και το κανάλι για κάθε αγώνα.",
+  "The setup is closed on {tv}. Pick Set up through my phone on its first setup page to go on.":
+      "Η ρύθμιση έχει κλείσει στο {tv}. Επιλέξτε Ρύθμιση μέσω του κινητού μου στην πρώτη της σελίδα ρύθμισης για να συνεχίσετε.",
+  "Type a name.":
+      "Πληκτρολογήστε ένα όνομα.",
+  "Use the remote instead":
+      "Χρήση του τηλεχειριστηρίου",
+  "What VesperTV shows when it starts.":
+      "Τι δείχνει το VesperTV όταν ξεκινά.",
+  "What the kids profile can watch is picked on the TV: Settings > Profiles.":
+      "Τι μπορεί να δει το παιδικό προφίλ επιλέγεται στην τηλεόραση: Ρυθμίσεις > Προφίλ.",
+  "What your provider gave you: an Xtream Codes login or an M3U link. VesperTV comes with no channels.":
+      "Αυτό που σας έδωσε ο πάροχός σας: σύνδεση Xtream Codes ή σύνδεσμος M3U. Το VesperTV δεν περιλαμβάνει κανάλια.",
+  "Your name":
+      "Το όνομά σας",
+  "Your phone":
+      "Το κινητό σας",
+  "skipped":
+      "παραλείφθηκε",
+  "{phone} is setting up this TV. Each step shows here.":
+      "Το {phone} ρυθμίζει αυτή την τηλεόραση. Κάθε βήμα εμφανίζεται εδώ.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

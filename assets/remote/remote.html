@@ -132,6 +132,8 @@ header .name { font-weight: 700; font-size: 17px; flex: 1; overflow: hidden; whi
 // The TV fills this in with its language's words (WebRemotePage).
 const STRINGS = /*VTV_STRINGS*/{};
 
+// VTV_CORE_START: shared with the setup page (setup.html gets this part
+// where it says VTV_CORE; WebRemotePage.setupPageIn).
 function t(en, args) {
   let s = Object.prototype.hasOwnProperty.call(STRINGS, en) ? STRINGS[en] : en;
   for (const k in (args || {})) s = s.split('{' + k + '}').join(String(args[k]));
@@ -462,6 +464,7 @@ class Link {
     this.random = o.random;
     this.timers = o.timers;
     this.onChange = o.onChange || (() => {});
+    this.onMessage = o.onMessage || null;
     this.status = 'idle';
     this.tvName = '';
     this.state = null;
@@ -591,6 +594,8 @@ class Link {
     } else if (m.y === 's') {
       this.state = m;
       this.onChange();
+    } else if (this.onMessage) {
+      this.onMessage(m);
     }
     if (this.pending.size > 64) {
       for (const [q, s] of this.pending) if (now - s.at > 10000000) this.pending.delete(q);
@@ -632,6 +637,8 @@ class Link {
     this.status = 'idle';
   }
 }
+
+// VTV_CORE_END
 
 // --------------------------------------------------------------------- UI
 

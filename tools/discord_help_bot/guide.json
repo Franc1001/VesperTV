@@ -2448,6 +2448,14 @@
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
+    "id": "fe7403c86c5762bd",
+    "category": "Sync",
+    "title": "Set up VesperTV from your phone",
+    "answer": "The first page of the setup walkthrough (on a fresh start, or Settings > Help > Setup walkthrough) shows one QR code. Scan it with any phone on the same Wi-Fi (no app needed): the whole setup is on the phone (language, Basic or Advanced, your playlist, its groups, the look, your profile and a kids profile, what VesperTV opens on, Sports Trak's leagues) and each step happens on the TV at once, while the TV shows the steps with check marks and the one you are on. A wrong login is told on the phone and the TV waits on that step. Passwords and PINs are typed on the phone and never show on the TV. The language you pick changes the TV and the phone's page. Use the remote instead (or Back) goes on with the remote at that step; picking Set up through my phone again uses the same QR code until you finish (24 hours at most). It uses the Play on TV switch.",
+    "controls": "The setup walkthrough's first page > Set up through my phone TV BOXES · APPLE TV · COMPUTERS",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
     "id": "eb65aa789eab676f",
     "category": "Sync",
     "title": "Vesper Remote without the app: scan a code",

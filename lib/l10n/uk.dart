@@ -6105,6 +6105,91 @@ const Map<String, String> kUk = {
       "Кожен код новий: кожен телефон зберігає свій. «Відтворити на телевізорі» > «Забути дозволені телефони» їх видаляє.",
   "Your phone as the remote: scan a code, no app needed":
       "Телефон як пульт: відскануйте код, без застосунку",
+  // Setup through a phone (General).
+  "A PIN for the TV (4 digits): it keeps the kids profile closed":
+      "PIN-код для телевізора (4 цифри): він тримає дитячий профіль закритим",
+  "A child watches too: add a kids profile":
+      "Дивиться й дитина: додайте дитячий профіль",
+  "Add a playlist first.":
+      "Спершу додайте плейлист.",
+  "Add the playlist":
+      "Додати плейлист",
+  "All set!":
+      "Усе готово!",
+  "Basic or Advanced":
+      "Базовий чи розширений",
+  "Checking the playlist…":
+      "Перевірка плейлиста…",
+  "Checking with your provider…":
+      "Перевірка в провайдера…",
+  "Connect this TV to Wi-Fi first.":
+      "Спершу підключіть цей телевізор до Wi-Fi.",
+  "Done with groups":
+      "Групи готові",
+  "EPG (XMLTV) URL (optional)":
+      "URL EPG (XMLTV) (необов'язково)",
+  "Each choice shows on the TV at once.":
+      "Кожен вибір одразу з'являється на телевізорі.",
+  "Enjoy VesperTV. Everything is in Settings on the TV.":
+      "Приємного перегляду з VesperTV. Усе є в Налаштуваннях на телевізорі.",
+  "Finish":
+      "Готово",
+  "Finish closes the setup on the TV. Everything stays in Settings there.":
+      "Готово закриває налаштування на телевізорі. Усе залишається там у Налаштуваннях.",
+  "Hide the groups you never watch: a shorter guide, faster on small boxes. Nothing is deleted.":
+      "Сховайте групи, які ви ніколи не дивитеся: коротший гід, швидший на невеликих приставках. Нічого не видаляється.",
+  "It opens in a new tab. Come back to this one when you are done.":
+      "Відкривається в новій вкладці. Поверніться до цієї, коли закінчите.",
+  "M3U playlist URL":
+      "URL плейлиста M3U",
+  "Open the groups page":
+      "Відкрити сторінку груп",
+  "Pick at least one league.":
+      "Оберіть щонайменше одну лігу.",
+  "Scan the QR code on the TV: its setup walkthrough > Set up through my phone.":
+      "Відскануйте QR-код на телевізорі: його майстер налаштування > Налаштувати через мій телефон.",
+  "Scan with your phone's camera, on the same Wi-Fi. The whole setup is on the phone, and each step happens here at once.":
+      "Скануйте камерою телефона в тій самій мережі Wi-Fi. Усе налаштування відбувається на телефоні, а кожен крок одразу застосовується тут.",
+  "Set up through my phone":
+      "Налаштувати через мій телефон",
+  "Set up through your phone":
+      "Налаштувати через ваш телефон",
+  "Setup through your phone uses the Play on TV switch, which is off on this device.":
+      "Налаштування через телефон використовує перемикач Відтворити на телевізорі, який вимкнено на цьому пристрої.",
+  "Something went wrong. Try again.":
+      "Щось пішло не так. Спробуйте ще раз.",
+  "The PIN is 4 digits.":
+      "PIN-код складається з 4 цифр.",
+  "The TV and this page change at once.":
+      "Телевізор і ця сторінка змінюються одночасно.",
+  "The TV did not answer. Try again.":
+      "Телевізор не відповів. Спробуйте ще раз.",
+  "The TV's PIN":
+      "PIN-код телевізора",
+  "The child's name":
+      "Ім'я дитини",
+  "The leagues you follow: live scores and the channel for each game.":
+      "Ліги, за якими ви стежите: результати наживо та канал для кожного матчу.",
+  "The setup is closed on {tv}. Pick Set up through my phone on its first setup page to go on.":
+      "Налаштування закрито на {tv}. Щоб продовжити, оберіть Налаштувати через мій телефон на його першій сторінці налаштування.",
+  "Type a name.":
+      "Введіть ім'я.",
+  "Use the remote instead":
+      "Натомість скористатися пультом",
+  "What VesperTV shows when it starts.":
+      "Що VesperTV показує під час запуску.",
+  "What the kids profile can watch is picked on the TV: Settings > Profiles.":
+      "Що може дивитися дитячий профіль, обирається на телевізорі: Налаштування > Профілі.",
+  "What your provider gave you: an Xtream Codes login or an M3U link. VesperTV comes with no channels.":
+      "Те, що надав вам провайдер: логін Xtream Codes або посилання M3U. VesperTV не містить каналів.",
+  "Your name":
+      "Ваше ім'я",
+  "Your phone":
+      "Ваш телефон",
+  "skipped":
+      "пропущено",
+  "{phone} is setting up this TV. Each step shows here.":
+      "{phone} налаштовує цей телевізор. Кожен крок показано тут.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

@@ -64,6 +64,91 @@ class PlayOnTv extends ChangeNotifier {
   /// Remotes connected to this TV now.
   int get remoteSessions => _receiver?.remote?.sessions ?? 0;
 
+  // ---------------------------------------------- setup through a phone
+
+  /// Setup through a phone (dev-notes/phone-setup.md): wherever phones can
+  /// reach this device (TV boxes, Apple TV, computers with Play on TV on).
+  static bool get setupHere => canReceive;
+
+  /// What a phone's setup page drives: the TV's setup screen while it is
+  /// open (null = no setup: a page that joins is refused).
+  RemoteSetupHost? setupHost;
+
+  /// A setup key lasts until Done, or this long.
+  static const setupKeyLife = Duration(hours: 24);
+
+  /// The setup's state changed: its page hears of it soon.
+  void setupChanged() => _receiver?.remote?.changed();
+
+  /// Setup pages connected now.
+  int get setupSessions => _receiver?.remote?.setupSessions ?? 0;
+
+  ({String kid, List<int> key, DateTime at})? _setupKey() =>
+      setupKeyFrom(_storage?.getPhoneSetup(), DateTime.now());
+
+  /// The saved setup key ([StorageService.getPhoneSetup]) while it lasts
+  /// ([setupKeyLife] from when it was made), else null.
+  @visibleForTesting
+  static ({String kid, List<int> key, DateTime at})? setupKeyFrom(
+      String? saved, DateTime now) {
+    try {
+      final m = jsonDecode(saved ?? '');
+      if (m is! Map || m['kid'] is! String || m['key'] is! String) {
+        return null;
+      }
+      final at = DateTime.fromMillisecondsSinceEpoch((m['at'] as num).toInt());
+      if (now.difference(at) > setupKeyLife) return null;
+      final key = base64Url.decode(base64Url.normalize(m['key'] as String));
+      if (key.length != 32) return null;
+      return (kid: m['kid'] as String, key: key, at: at);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<List<int>?> _setupKeyFor(String kid) async {
+    final k = _setupKey();
+    return k != null && k.kid == kid ? k.key : null;
+  }
+
+  /// The setup page's QR link, `http://<this device>:<port>/setup#<key>`:
+  /// the same key until Done or [setupKeyLife] ([fresh]: a new run, a new
+  /// key). Null when nothing listens or there's no home-network address.
+  Future<String?> newSetupLink({bool fresh = false}) async {
+    final receiver = _receiver;
+    if (!setupHere || receiver == null || !receiver.running) return null;
+    final host = await _localAddress() ?? _lanHost;
+    final port = receiver.port;
+    if (host == null || port == null) return null;
+    _lanHost = host;
+    final tvId = (await _identity()).id;
+    var saved = fresh ? null : _setupKey();
+    if (saved == null) {
+      final key = WebRemoteKey.create(tvId);
+      saved = (kid: key.keyId, key: key.key, at: DateTime.now());
+      await _storage?.setPhoneSetup(jsonEncode({
+        'kid': saved.kid,
+        'key': base64Url.encode(saved.key).replaceAll('=', ''),
+        'at': saved.at.millisecondsSinceEpoch,
+      }));
+    }
+    final key = WebRemoteKey(tvId: tvId, keyId: saved.kid, key: saved.key);
+    return 'http://$host:$port$kPhoneSetupPagePath#${key.fragment}';
+  }
+
+  /// This device's name as phones see it.
+  String get name => _name.isEmpty ? (isDesktop ? 'Computer' : 'TV') : _name;
+
+  /// The TV's setup screen closed (the remote took over): its pages close,
+  /// the key stays (the same QR resumes).
+  Future<void> closeSetupPages() async => _receiver?.remote?.closeSetup();
+
+  /// The setup is over (Done): the key goes and its pages close.
+  Future<void> endSetup() async {
+    await _storage?.setPhoneSetup(null);
+    await _receiver?.remote?.closeSetup();
+  }
+
   /// The TV's state changed: the remotes hear of it soon.
   void remoteChanged() => _receiver?.remote?.changed();
 
@@ -154,17 +239,31 @@ class PlayOnTv extends ChangeNotifier {
       onNotReady: (phone) => onNotReady?.call(phone),
       appHeaders: kRelayAppHeaders,
     );
-    if (remoteHere && receiver.remote == null) {
-      receiver.webFile = WebRemotePage.file;
+    // The remote's server (Vesper Remote, and the setup through a phone,
+    // which every receiver offers: computers too).
+    if ((remoteHere || setupHere) && receiver.remote == null) {
+      // No Vesper Remote here (a computer): the setup page and its icon
+      // only, not a remote page that could never join.
+      receiver.webFile = remoteHere
+          ? WebRemotePage.file
+          : (path) async =>
+              path.startsWith(kPhoneSetupPagePath) || path == '/remote/icon.png'
+                  ? WebRemotePage.file(path)
+                  : null;
       receiver.remote = VesperRemoteServer(
         identity: _identity,
         name: () => _name.isEmpty ? 'TV' : _name,
         syncAccess: _access,
         allow: receiver.allowRemote,
-        webKey: receiver.webRemoteKey,
+        webKey: remoteHere ? receiver.webRemoteKey : null,
         webJoined: receiver.webRemoteJoined,
+        setupKey: _setupKeyFor,
+        setup: () => setupHost,
         host: () => remoteHost ?? const _NoRemoteHost(),
-        ready: () => remoteHost != null && (ready?.call() ?? true),
+        ready: () => ready?.call() ?? true,
+        // A remote needs this TV's host; a setup page only the app past
+        // its splash (the walkthrough is open).
+        remoteReady: () => remoteHost != null,
         log: debugPrint,
       );
     }

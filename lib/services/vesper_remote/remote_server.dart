@@ -33,6 +33,19 @@ abstract interface class RemoteTvHost {
   void sessionsChanged(int open, {String? phone});
 }
 
+/// Setup through a phone (dev-notes/phone-setup.md): what a phone's setup
+/// page acts on (the TV's setup screen, PhoneSetup).
+abstract interface class RemoteSetupHost {
+  /// The steps, what each has, the choices: sent to the page.
+  Map<String, Object?> state();
+
+  /// Applies one step from the page (or notes the page is on it).
+  Future<RemoteSetupAnswer> ask(RemoteSetupAsk ask);
+
+  /// [open] setup pages are connected now; [phone] has just joined.
+  void phonesChanged(int open, {String? phone});
+}
+
 /// Is this phone allowed, asking the viewer when not ([PlayOnTvReceiver]'s
 /// question; [asking] runs first, so the phone can say the TV is asking):
 /// null = allowed (now), else why not.
@@ -54,7 +67,10 @@ class VesperRemoteServer {
     required this.host,
     this.webKey,
     this.webJoined,
+    this.setupKey,
+    this.setup,
     this.ready = _always,
+    this.remoteReady = _always,
     this.log = _print,
     this.joinTimeout = const Duration(seconds: 90),
   });
@@ -71,7 +87,15 @@ class VesperRemoteServer {
   /// A web remote joined with [keyId]: the TV keeps that key (a QR key is
   /// only waiting until a page uses it).
   final Future<void> Function(String keyId, String name)? webJoined;
+
+  /// Setup through a phone: the setup QR's key [keyId] (null = not a setup
+  /// key), and what its page drives (null = no setup open on the TV now).
+  final RemoteWebKey? setupKey;
+  final RemoteSetupHost? Function()? setup;
   final bool Function() ready;
+
+  /// A remote (not a setup page) also needs this: the TV's host is set.
+  final bool Function() remoteReady;
   final void Function(String line) log;
 
   /// The longest a phone may take to join (the TV's question included).
@@ -85,8 +109,11 @@ class VesperRemoteServer {
 
   final _sessions = <_RemoteSession>[];
 
-  /// Remotes connected now.
-  int get sessions => _sessions.where((s) => s.joined).length;
+  /// Remotes connected now (setup pages aren't remotes).
+  int get sessions => _sessions.where((s) => s.joined && !s.setup).length;
+
+  /// Setup pages connected now.
+  int get setupSessions => _sessions.where((s) => s.joined && s.setup).length;
 
   Timer? _poll;
 
@@ -154,7 +181,22 @@ class VesperRemoteServer {
     }
   }
 
+  /// The setup ended on the TV (Done, the remote took over): its pages
+  /// close.
+  Future<void> closeSetup() async {
+    for (final s in [..._sessions]) {
+      if (s.setup) await s.close('setup ended');
+    }
+  }
+
+  void _setupChanged({String? phone}) {
+    try {
+      setup?.call()?.phonesChanged(setupSessions, phone: phone);
+    } catch (_) {}
+  }
+
   void _sessionsChanged({String? phone}) {
+    _setupChanged();
     final open = sessions;
     _poll?.cancel();
     _poll = null;
@@ -181,6 +223,9 @@ class _RemoteSession {
 
   /// Joined as the web remote: its frames are ChaCha20-Poly1305.
   bool _web = false;
+
+  /// Joined with the setup QR's key: a setup page, not a remote.
+  bool setup = false;
   RemoteCipher? _cipher;
   String _phone = '';
   Timer? _quiet;
@@ -313,7 +358,11 @@ class _RemoteSession {
       // The web remote: the QR's key, no question (scanning the TV's screen
       // = being in the room).
       final kid = join.keyId;
-      final key = kid == null ? null : await server.webKey?.call(kid);
+      // The setup QR's key first: a setup page, never an allowed phone.
+      final setupKey = kid == null ? null : await server.setupKey?.call(kid);
+      if (setupKey != null) setup = true;
+      final key =
+          setupKey ?? (kid == null ? null : await server.webKey?.call(kid));
       if (key == null) {
         return _refuse(RemoteJoinResult.refused, 'unknown web key');
       }
@@ -328,7 +377,7 @@ class _RemoteSession {
     if (who == null) return _refuse(RemoteJoinResult.refused, 'bad seal');
     final name = who['n'] is String ? (who['n'] as String).trim() : '';
     _phone = name.length > 60 ? name.substring(0, 60) : name;
-    if (!server.ready()) {
+    if (!server.ready() || (!setup && !server.remoteReady())) {
       return _refuse(RemoteJoinResult.notready, 'not ready');
     }
     if (join.mode == 'pair') {
@@ -337,7 +386,10 @@ class _RemoteSession {
       if (verdict != null) return _refuse(verdict, verdict.name);
     }
     if (_closed) return;
-    if (_web) {
+    if (setup && server.setup?.call() == null) {
+      return _refuse(RemoteJoinResult.refused, 'no setup open');
+    }
+    if (_web && !setup) {
       try {
         await server.webJoined?.call(join.keyId!, _phone);
       } catch (_) {}
@@ -350,6 +402,13 @@ class _RemoteSession {
         web: _web);
     joined = true;
     _say(RemoteJoinResult.ok);
+    if (setup) {
+      server.log('PhoneSetup: a setup page joined '
+          '(${server.setupSessions} open)');
+      server._setupChanged(phone: _phone.isEmpty ? 'Phone' : _phone);
+      await _pushState();
+      return;
+    }
     server.log(
         'VesperRemote: a ${_web ? 'web remote' : who['k'] ?? 'phone'} joined '
         '(${join.mode}, ${server.sessions} open)');
@@ -378,6 +437,34 @@ class _RemoteSession {
     }
     final message = RemoteMessage.fromJson(opened.json);
     if (message == null) return;
+    // A setup page: pings, bye and its steps only (no keys).
+    if (setup) {
+      switch (message) {
+        case RemotePing(:final phoneMicros):
+          await _send(RemotePong(phoneMicros, arrived.elapsedMicroseconds));
+        case RemoteBye():
+          await close('bye');
+        case RemoteSetupAsk():
+          final host = server.setup?.call();
+          if (host == null) {
+            await _send(RemoteSetupAnswer(message.q, ok: false));
+            await close('no setup open');
+            return;
+          }
+          RemoteSetupAnswer answer;
+          try {
+            answer = await host.ask(message);
+          } catch (e) {
+            server.log('PhoneSetup: ${message.step} failed (${e.runtimeType})');
+            answer = RemoteSetupAnswer(message.q, ok: false);
+          }
+          await _send(answer);
+          pushSoon();
+        default:
+          return;
+      }
+      return;
+    }
     switch (message) {
       case RemotePing(:final phoneMicros):
         await _send(RemotePong(phoneMicros, arrived.elapsedMicroseconds));
@@ -404,7 +491,12 @@ class _RemoteSession {
       case RemoteReorder(:final tabs, :final more):
         await _run(() => _host.reorder(tabs, more));
         pushSoon();
-      case RemoteAck() || RemotePong() || RemoteStateMessage():
+      case RemoteAck() ||
+            RemotePong() ||
+            RemoteStateMessage() ||
+            RemoteSetupAsk() ||
+            RemoteSetupAnswer() ||
+            RemoteSetupState():
         return;
     }
     await _send(RemoteAck(opened.seq, arrived.elapsedMicroseconds));
@@ -466,6 +558,7 @@ class _RemoteSession {
   /// doesn't cost a message every half second.
   Future<void> _pushState() async {
     if (!joined || _closed) return;
+    if (setup) return _pushSetup();
     final RemoteState state;
     try {
       state = _host.state();
@@ -496,6 +589,22 @@ class _RemoteSession {
     await _send(RemoteStateMessage(state));
   }
 
+  /// A setup page's state, when it changed.
+  Future<void> _pushSetup() async {
+    final host = server.setup?.call();
+    if (host == null) return;
+    final Map<String, Object?> state;
+    try {
+      state = host.state();
+    } catch (_) {
+      return;
+    }
+    final text = jsonEncode(state);
+    if (text == _sentState) return;
+    _sentState = text;
+    await _send(RemoteSetupState(state));
+  }
+
   Future<void> close(String why) async {
     if (_closed) return;
     _closed = true;
@@ -517,7 +626,9 @@ class _RemoteSession {
         await _host.releaseKeys();
       } catch (_) {}
     }
-    if (joined) {
+    if (joined && setup) {
+      server.log('PhoneSetup: a setup page left');
+    } else if (joined) {
       server.log('VesperRemote: a remote left after ${_handled.count} keys, '
           'the TV took p50 ${RemoteLatency.ms(_handled.p50)} ms, '
           'p90 ${RemoteLatency.ms(_handled.p90)} ms a key');

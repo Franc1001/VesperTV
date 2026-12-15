@@ -667,6 +667,11 @@ class AppConstants {
   /// Device-only like every `play_on_tv_dev_` key.
   static const String keyRemoteTv = 'play_on_tv_dev_remote_tv';
 
+  /// Setup through a phone: the setup QR's key while a setup runs
+  /// (`{kid, key, at}`, 24 h at most; dev-notes/phone-setup.md).
+  /// Device-only like every `play_on_tv_dev_` key.
+  static const String keyPhoneSetup = 'play_on_tv_dev_setup';
+
   /// What AI apps / Vesper changed in the playlist editor, for undo
   /// (`AiEditLog`, per viewer). Device-only: the edits themselves sync.
   static const String keyAiEditorUndo = 'vesper_ai_dev_editor_undo';
@@ -1103,6 +1108,7 @@ class AppConstants {
   /// OLED black was on when Frost turned it off (per viewer): Frost off puts
   /// it back (owner, 2026-12-15).
   static const String keyOledBeforeFrost = 'vesper_oled_before_frost';
+
   /// Settings > Appearance > Guide text (per viewer): the Timeline guide's
   /// programme titles and channel names. '' = white, 'accent' = the
   /// palette colour, or a `GroupColor` id (`guideTextColorOf`).

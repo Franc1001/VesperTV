@@ -59,7 +59,78 @@ class WebRemotePage {
     '{tv} is asking about another phone. Try again.',
   ];
 
+  /// Every English text the setup page shows (assets/remote/setup.html:
+  /// its `t('…')` and the step names). test/phone_setup_test.dart checks
+  /// the page uses no other and that each has its translations.
+  static const setupStrings = [
+    'A PIN for the TV (4 digits): it keeps the kids profile closed',
+    'A child watches too: add a kids profile',
+    'Add the playlist',
+    'Add your playlist',
+    'Advanced',
+    'All set!',
+    'Back',
+    'Basic',
+    'Basic or Advanced',
+    "Can't reach the TV. Is VesperTV open on it? If its address changed, scan its QR code again.",
+    'Checking with your provider…',
+    'Colour',
+    'Compact',
+    'Connecting to {tv}…',
+    'Done with groups',
+    'EPG (XMLTV) URL (optional)',
+    'Each choice shows on the TV at once.',
+    'Enjoy VesperTV. Everything is in Settings on the TV.',
+    'Finish',
+    'Finish closes the setup on the TV. Everything stays in Settings there.',
+    'Groups',
+    'Hide the groups you never watch: a shorter guide, faster on small boxes. Nothing is deleted.',
+    'How big should things be?',
+    'How do you want to use VesperTV?',
+    'It opens in a new tab. Come back to this one when you are done.',
+    'Language',
+    'Large',
+    'Left column',
+    'Look',
+    'M3U playlist URL',
+    'Next',
+    'Normal',
+    'Open on',
+    'Open the groups page',
+    'Password',
+    'Pick a profile on {tv} first',
+    'Playlist',
+    'Playlist name',
+    'Profile',
+    'Reconnecting...',
+    'Scan the QR code on the TV: its setup walkthrough > Set up through my phone.',
+    'Server',
+    'Skip',
+    'The TV and this page change at once.',
+    'The TV did not answer. Try again.',
+    "The TV's PIN",
+    'The Universal Media Player',
+    "The child's name",
+    'The leagues you follow: live scores and the channel for each game.',
+    'The setup is closed on {tv}. Pick Set up through my phone on its first setup page to go on.',
+    'This is another TV. Scan the QR code on the TV you want to use.',
+    'Top pill',
+    'Top pill, slides away',
+    'Turn on Play on TV on {tv}',
+    'Username',
+    'What VesperTV shows when it starts.',
+    'What the kids profile can watch is picked on the TV: Settings > Profiles.',
+    'What your provider gave you: an Xtream Codes login or an M3U link. VesperTV comes with no channels.',
+    'Where do you want the tabs?',
+    'You already have {n} playlists.',
+    "You're all set",
+    'Your name',
+    'Your typical basic IPTV player',
+    '{tv} is asking about another phone. Try again.',
+  ];
+
   static String? _html;
+  static String? _setupHtml;
   static Uint8List? _icon;
 
   /// [path]'s file, or null ([PlayOnTvReceiver.webFile]).
@@ -69,6 +140,14 @@ class WebRemotePage {
       case '/remote' || '/remote/':
         _html ??= await rootBundle.loadString('assets/remote/remote.html');
         return (bytes: utf8.encode(pageIn(_html!, tr)), type: ContentType.html);
+      case '/setup' || '/setup/':
+        _html ??= await rootBundle.loadString('assets/remote/remote.html');
+        _setupHtml ??= await rootBundle.loadString('assets/remote/setup.html');
+        return (
+          bytes:
+              utf8.encode(setupPageIn(_setupHtml!, _html!, tr, L10n.setting)),
+          type: ContentType.html
+        );
       case '/remote/manifest.json':
         return (
           bytes: utf8.encode(manifest),
@@ -94,6 +173,28 @@ class WebRemotePage {
     };
     final json = jsonEncode(words).replaceAll('<', r'\u003c');
     return html.replaceFirst('/*VTV_STRINGS*/{}', json);
+  }
+
+  /// The setup page: [setup] with the web remote's crypto and TV link
+  /// (remote.html between VTV_CORE_START and VTV_CORE_END: one copy of
+  /// it), [translate]'s words for [setupStrings] and the TV's language
+  /// [lang] (the page reloads when the TV's changes).
+  @visibleForTesting
+  static String setupPageIn(String setup, String remote,
+      String Function(String) translate, String lang) {
+    final from = remote.indexOf('// VTV_CORE_START');
+    final to = remote.indexOf('// VTV_CORE_END');
+    final core = from < 0 || to < from ? '' : remote.substring(from, to);
+    final words = <String, String>{
+      for (final en in setupStrings)
+        if (translate(en) case final local when local != en) en: local,
+    };
+    final json = jsonEncode(words).replaceAll('<', r'\u003c');
+    return setup
+        .replaceFirst('/*VTV_STRINGS*/{}', json)
+        .replaceFirst(
+            "/*VTV_LANG*/'en'", jsonEncode(lang).replaceAll('<', r'\u003c'))
+        .replaceFirst('/*VTV_CORE*/', core);
   }
 
   /// Add to Home Screen: no start_url, so the phone keeps the address it

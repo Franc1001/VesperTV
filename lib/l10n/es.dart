@@ -6274,6 +6274,91 @@ const Map<String, String> kEs = {
       "Cada código es nuevo: cada teléfono conserva el suyo. Reproducir en la TV > Olvidar teléfonos permitidos los elimina.",
   "Your phone as the remote: scan a code, no app needed":
       "Tu teléfono como mando: escanea un código, sin aplicación",
+  // Setup through a phone (General).
+  "A PIN for the TV (4 digits): it keeps the kids profile closed":
+      "Un PIN para la TV (4 dígitos): mantiene cerrado el perfil infantil",
+  "A child watches too: add a kids profile":
+      "También mira un niño: añade un perfil infantil",
+  "Add a playlist first.":
+      "Primero añade una lista.",
+  "Add the playlist":
+      "Añadir la lista",
+  "All set!":
+      "¡Todo listo!",
+  "Basic or Advanced":
+      "Básico o avanzado",
+  "Checking the playlist…":
+      "Comprobando la lista…",
+  "Checking with your provider…":
+      "Comprobando con tu proveedor…",
+  "Connect this TV to Wi-Fi first.":
+      "Primero conecta esta TV al Wi-Fi.",
+  "Done with groups":
+      "Grupos terminados",
+  "EPG (XMLTV) URL (optional)":
+      "URL de EPG (XMLTV) (opcional)",
+  "Each choice shows on the TV at once.":
+      "Cada elección se ve en la TV al instante.",
+  "Enjoy VesperTV. Everything is in Settings on the TV.":
+      "Disfruta de VesperTV. Todo está en Ajustes, en la TV.",
+  "Finish":
+      "Terminar",
+  "Finish closes the setup on the TV. Everything stays in Settings there.":
+      "Terminar cierra la configuración en la TV. Todo queda en Ajustes.",
+  "Hide the groups you never watch: a shorter guide, faster on small boxes. Nothing is deleted.":
+      "Oculta los grupos que nunca ves: una guía más corta y más rápida en cajas pequeñas. No se borra nada.",
+  "It opens in a new tab. Come back to this one when you are done.":
+      "Se abre en una pestaña nueva. Vuelve a esta cuando termines.",
+  "M3U playlist URL":
+      "URL de la lista M3U",
+  "Open the groups page":
+      "Abrir la página de grupos",
+  "Pick at least one league.":
+      "Elige al menos una liga.",
+  "Scan the QR code on the TV: its setup walkthrough > Set up through my phone.":
+      "Escanea el código QR de la TV: su guía de configuración > Configurar con mi teléfono.",
+  "Scan with your phone's camera, on the same Wi-Fi. The whole setup is on the phone, and each step happens here at once.":
+      "Escanea con la cámara de tu teléfono, en el mismo Wi-Fi. Toda la configuración se hace en el teléfono y cada paso se aplica aquí al instante.",
+  "Set up through my phone":
+      "Configurar con mi teléfono",
+  "Set up through your phone":
+      "Configurar con tu teléfono",
+  "Setup through your phone uses the Play on TV switch, which is off on this device.":
+      "La configuración con tu teléfono usa el interruptor Reproducir en la TV, que está desactivado en este dispositivo.",
+  "Something went wrong. Try again.":
+      "Algo salió mal. Inténtalo de nuevo.",
+  "The PIN is 4 digits.":
+      "El PIN tiene 4 dígitos.",
+  "The TV and this page change at once.":
+      "La TV y esta página cambian a la vez.",
+  "The TV did not answer. Try again.":
+      "La TV no respondió. Inténtalo de nuevo.",
+  "The TV's PIN":
+      "El PIN de la TV",
+  "The child's name":
+      "El nombre del niño",
+  "The leagues you follow: live scores and the channel for each game.":
+      "Las ligas que sigues: resultados en vivo y el canal de cada partido.",
+  "The setup is closed on {tv}. Pick Set up through my phone on its first setup page to go on.":
+      "La configuración está cerrada en {tv}. Elige Configurar con mi teléfono en su primera página de configuración para continuar.",
+  "Type a name.":
+      "Escribe un nombre.",
+  "Use the remote instead":
+      "Usar el mando en su lugar",
+  "What VesperTV shows when it starts.":
+      "Lo que VesperTV muestra al iniciar.",
+  "What the kids profile can watch is picked on the TV: Settings > Profiles.":
+      "Lo que puede ver el perfil infantil se elige en la TV: Ajustes > Perfiles.",
+  "What your provider gave you: an Xtream Codes login or an M3U link. VesperTV comes with no channels.":
+      "Lo que te dio tu proveedor: un acceso Xtream Codes o un enlace M3U. VesperTV no incluye canales.",
+  "Your name":
+      "Tu nombre",
+  "Your phone":
+      "Tu teléfono",
+  "skipped":
+      "omitido",
+  "{phone} is setting up this TV. Each step shows here.":
+      "{phone} está configurando esta TV. Cada paso se muestra aquí.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
