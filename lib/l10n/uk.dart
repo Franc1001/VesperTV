@@ -6079,6 +6079,8 @@ const Map<String, String> kUk = {
       "Керуйте VesperTV на телевізорі з цього телефона",
   "Enter the TV's address":
       "Введіть адресу телевізора",
+  "Full screen on the TV":
+      "На весь екран на телевізорі",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

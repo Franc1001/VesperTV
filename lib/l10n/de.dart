@@ -6155,6 +6155,8 @@ const Map<String, String> kDe = {
       "Steuere VesperTV auf deinem Fernseher mit diesem Handy",
   "Enter the TV's address":
       "Adresse des Fernsehers eingeben",
+  "Full screen on the TV":
+      "Vollbild auf dem Fernseher",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

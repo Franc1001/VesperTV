@@ -240,9 +240,19 @@ class RemoteNowCard extends StatelessWidget {
     required this.age,
     required this.tvName,
     required this.status,
+    this.onTap,
   });
 
   final RemoteNow? now;
+
+  /// A tap on a playing channel / movie / episode (owner, box 1312: the TV
+  /// goes full screen on it). Not offered for nothing playing or V-Musik.
+  final VoidCallback? onTap;
+
+  /// [now] is something the TV's player shows full screen.
+  static bool canFullScreen(RemoteNow? now) =>
+      now != null &&
+      (now.kind == 'live' || now.kind == 'catchup' || now.kind == 'movie');
 
   /// How old [now] is: a playing file's place moves on from it.
   final Stopwatch age;
@@ -254,6 +264,24 @@ class RemoteNowCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final now = this.now;
+    final tap = canFullScreen(now) ? onTap : null;
+    final card = _card(context, now, tappable: tap != null);
+    if (tap == null) return card;
+    return Semantics(
+      button: true,
+      hint: tr('Full screen on the TV'),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          HapticFeedback.lightImpact();
+          tap();
+        },
+        child: card,
+      ),
+    );
+  }
+
+  Widget _card(BuildContext context, RemoteNow? now, {required bool tappable}) {
     return RemoteGlass(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       child: AnimatedSwitcher(
@@ -274,7 +302,9 @@ class RemoteNowCard extends StatelessWidget {
         ),
         child: KeyedSubtree(
           key: ValueKey(now?.identity ?? 'none:${status ?? ''}'),
-          child: now == null ? _empty(context) : _playing(context, now),
+          child: now == null
+              ? _empty(context)
+              : _playing(context, now, tappable: tappable),
         ),
       ),
     );
@@ -303,7 +333,8 @@ class RemoteNowCard extends StatelessWidget {
         ),
       ]);
 
-  Widget _playing(BuildContext context, RemoteNow now) {
+  Widget _playing(BuildContext context, RemoteNow now,
+      {required bool tappable}) {
     final accent = Theme.of(context).colorScheme.primary;
     final live = now.kind == 'live' || now.kind == 'catchup';
     return Row(children: [
@@ -369,6 +400,11 @@ class RemoteNowCard extends StatelessWidget {
           ],
         ),
       ),
+      if (tappable)
+        const Padding(
+          padding: EdgeInsets.only(left: 8),
+          child: Icon(Icons.fullscreen, size: 22, color: Colors.white54),
+        ),
     ]);
   }
 
@@ -496,8 +532,20 @@ class RemoteSectionTile extends StatefulWidget {
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
 
+  /// The Settings tile, after the TV's tabs (owner, box 1312): always
+  /// there, never in the tab order; opens the TV's Settings.
+  static const settings = RemoteTab(RemoteActions.settings, 'Settings');
+
+  /// The tiles for the TV's pill [tabs]: them, then Settings.
+  static List<RemoteTab> tilesFor(List<RemoteTab> tabs) => [
+        for (final t in tabs)
+          if (t.id != settings.id) t,
+        settings,
+      ];
+
   static IconData iconOf(String id) => switch (id) {
         'Home' => Icons.home_outlined,
+        'settings' => Icons.settings_outlined,
         'search' => Icons.search,
         'multiview' => Icons.grid_view,
         'sports' => Icons.sports_hockey,

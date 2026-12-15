@@ -6223,6 +6223,8 @@ const Map<String, String> kEl = {
       "Χειριστείτε το VesperTV στην τηλεόρασή σας από αυτό το τηλέφωνο",
   "Enter the TV's address":
       "Εισαγωγή διεύθυνσης τηλεόρασης",
+  "Full screen on the TV":
+      "Πλήρης οθόνη στην τηλεόραση",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

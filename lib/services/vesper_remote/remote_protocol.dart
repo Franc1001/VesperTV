@@ -380,6 +380,13 @@ class RemoteActions {
   static const skipAhead = 'fast_forward';
   static const lastChannel = 'last_channel';
 
+  /// The now-on card: full screen on what the TV plays (nothing when
+  /// nothing plays or the player is already open).
+  static const fullScreen = 'full_screen';
+
+  /// The Settings tile: the TV's Settings, through its PIN as on the TV.
+  static const settings = 'settings';
+
   static const allowed = {
     home,
     recall,
@@ -388,6 +395,8 @@ class RemoteActions {
     skipBack,
     skipAhead,
     lastChannel,
+    fullScreen,
+    settings,
     'guide',
     'info',
     'play_pause',

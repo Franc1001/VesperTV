@@ -100,7 +100,19 @@ class AppRemoteTvHost implements RemoteTvHost {
         if (player != null && PlayerOptionsOrder.activate('recall')) return;
         await RemoteButtons.instance.runner?.call(RemoteActions.lastChannel);
         return;
+      case RemoteActions.fullScreen:
+        // The phone's now-on card (owner, box 1312): the playing channel /
+        // movie / episode full screen, as OK on the preview. Already full
+        // screen, or nothing playing (V-Musik isn't a player) = nothing,
+        // not even a notice.
+        if (player != null ||
+            playback.currentChannel == null ||
+            playback.controller == null) {
+          return;
+        }
     }
+    // Full screen and Settings are Remote buttons' own actions (Settings
+    // through the TV home's opener: its PIN, as More > Settings).
     await RemoteButtons.instance.runner?.call(id);
   }
 

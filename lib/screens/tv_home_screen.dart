@@ -308,7 +308,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     if (!mounted) return false;
     _remoteDest = switch (section) {
       'home' => 'Home',
-      'hub' || 'sports' || 'music' || 'search' => section,
+      'hub' || 'sports' || 'music' || 'search' || 'settings' => section,
       _ => _remoteDest,
     };
     final prefs = context.read<AppPreferences>();
