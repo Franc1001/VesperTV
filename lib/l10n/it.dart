@@ -6370,6 +6370,75 @@ const Map<String, String> kIt = {
       "saltato",
   "{phone} is setting up this TV. Each step shows here.":
       "{phone} sta configurando questa TV. Ogni passaggio compare qui.",
+  // News (lib/services/news/).
+  "Adds a News tab: headlines from public news feeds for your country and region (Settings > News).":
+      "Aggiunge una scheda Notizie: titoli dai feed di notizie pubblici del tuo paese e della tua regione (Impostazioni > Notizie).",
+  "Adds a News tab: headlines, summaries and pictures from public news feeds (no full articles). OK on a story shows a code to read it on your phone and the live channels from your playlists that carry it.":
+      "Aggiunge una scheda Notizie: titoli, sommari e immagini dai feed pubblici (nessun articolo completo). OK su una notizia mostra un codice per leggerla sul telefono e i canali in diretta delle tue playlist che la trasmettono.",
+  "Adds your state, province or region's local news. A region with no outlet of its own reads Google News for that place.":
+      "Aggiunge le notizie locali del tuo stato, provincia o regione. Una regione senza testate proprie usa Google News per quel luogo.",
+  "BREAKING":
+      "ULTIM'ORA",
+  "Breaking news":
+      "Ultim'ora",
+  "Climate":
+      "Clima",
+  "Economy":
+      "Economia",
+  "Entertainment":
+      "Spettacolo",
+  "Gaming":
+      "Videogiochi",
+  "Headlines from public news feeds, by country and region.":
+      "Titoli dai feed di notizie pubblici, per paese e regione.",
+  "Health":
+      "Salute",
+  "Play/Pause: read it or watch it live":
+      "Play/Pausa: leggila o guardala in diretta",
+  "National":
+      "Nazionale",
+  "News tab":
+      "Scheda Notizie",
+  "No channel for this story in your playlists.":
+      "Nessun canale per questa notizia nelle tue playlist.",
+  "No stories here right now.":
+      "Nessuna notizia qui al momento.",
+  "Not on a Kids profile":
+      "Non su un profilo Bambini",
+  "OK: read the story · Hold OK: hide this outlet · Outlets and region: Settings > News":
+      "OK: leggi la notizia · Tieni premuto OK: nascondi questa testata · Testate e regione: Impostazioni > Notizie",
+  "Outlets":
+      "Testate",
+  "Politics":
+      "Politica",
+  "Region":
+      "Regione",
+  "Scan to read the whole story on your phone":
+      "Scansiona per leggere la notizia completa sul telefono",
+  "Science":
+      "Scienza",
+  "Tech":
+      "Tecnologia",
+  "This device's country":
+      "Il paese di questo dispositivo",
+  "Top stories":
+      "In primo piano",
+  "Topics":
+      "Argomenti",
+  "Where":
+      "Dove",
+  "While VesperTV is open, a small pop-up at the top left when three or more of your outlets put the same story at the top within half an hour. It never takes the remote.":
+      "Mentre VesperTV è aperto, un piccolo avviso in alto a sinistra quando tre o più delle tue testate mettono la stessa notizia in cima entro mezz'ora. Non prende mai il telecomando.",
+  "Whole country":
+      "Tutto il paese",
+  "just now":
+      "adesso",
+  "{n} h ago":
+      "{n} h fa",
+  "{n} min ago":
+      "{n} min fa",
+  "{outlet} hidden. Settings > News brings it back.":
+      "{outlet} nascosta. Impostazioni > Notizie la riporta.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

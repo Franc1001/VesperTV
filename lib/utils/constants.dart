@@ -530,6 +530,15 @@ class AppConstants {
   /// Settings > Appearance > Tabs > Favourites: the opt-in tab of favourite
   /// movies and shows (owner, 2026-12-05). Per viewer, off by default.
   static const String keyShowFavouritesTab = 'vesper_show_favourites_tab';
+  // News (per viewer): the tab, and the country / region / outlets / topics /
+  // Breaking news choices (lib/services/news/news_prefs.dart).
+  static const String keyShowNewsTab = 'vesper_show_news_tab';
+  static const String keyNewsPrefs = 'vesper_news';
+  // News, this device only: the site's feed list and when it was fetched,
+  // and the Breaking news stories already shown.
+  static const String keyNewsBank = 'vesper_news_bank';
+  static const String keyNewsBankAt = 'vesper_news_bank_at';
+  static const String keyNewsBreakingSeen = 'vesper_news_breaking_seen';
 
   /// The On Demand tab's default choice (per viewer): 'movies', 'series'
   /// or 'favourites' (the Favourites tab). OK on On Demand opens it; hold OK

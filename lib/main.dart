@@ -180,6 +180,8 @@ import 'utils/alpha_build.dart';
 import 'services/playlist_dns.dart';
 import 'services/playlist_wireguard.dart';
 import 'widgets/wireguard_down_dialog.dart';
+import 'services/news/news_service.dart';
+import 'widgets/breaking_news_overlay.dart';
 
 @pragma('vm:entry-point')
 void sportsPhoneGoalMain() => sportsGoalBackgroundMain();
@@ -1292,6 +1294,8 @@ class _NoxIptvAppState extends State<NoxIptvApp>
     try {
       _storage = StorageService();
       await _storage.init();
+      // News (Android + computers; never in an App Store build).
+      if (!kAppStoreBinary) NewsService.instance = NewsService(_storage);
       if (Platform.isAndroid && await _remoteOnlyLaunch(started)) return;
       // A playlist's DNS (Settings > Playlist Manager > DNS, PlaylistDns):
       // its loads, guides and streams; every other connection unchanged.
@@ -3127,6 +3131,9 @@ class _NoxIptvAppState extends State<NoxIptvApp>
                   const ProgrammeReminderOverlay(),
                   const ProviderExpiryOverlay(),
                   const GoalsAlertOverlay(),
+                  if (!kAppStoreBinary)
+                    BreakingNewsOverlay(
+                        storage: _storage, navigatorKey: _navigatorKey),
                 ],
                 const TopNoticeOverlay(),
                 if (!AppPreferences.musicOnly) const ChannelNumberOverlay(),

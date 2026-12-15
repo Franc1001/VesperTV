@@ -97,6 +97,8 @@ import 'vesper_ai_settings_screen.dart';
 import '../walkthrough/walkthrough_screen.dart';
 import '../vesper_remote/vesper_remote_screen.dart';
 import '../vesper_remote/web_remote_qr_screen.dart';
+import '../../services/news/news_service.dart';
+import '../news/news_settings_category.dart';
 
 /// One row of a Settings category. [title] stays short, [subtitle] is one
 /// line at most, and [help] (the full explanation) shows under the list
@@ -468,6 +470,9 @@ class SettingsCatalog {
       _appearance(prefs),
       _playback(prefs),
       _sports(prefs),
+      // News (Android + computers; never in an App Store build).
+      if (!kAppStoreBinary && NewsService.instance != null)
+        newsSettingsCategory(prefs, NewsService.instance!, refresh),
       _profiles(prefs),
       if (RecordingService.downloadsSupported)
         _recordings()
@@ -923,6 +928,14 @@ class SettingsCatalog {
                 tr('Adds a tab with your favourite movies and shows.'),
                 prefs.showFavouritesTab,
                 prefs.setShowFavouritesTab),
+          if (!kAppStoreBinary && NewsService.instance != null)
+            _tab(
+                'tab_news',
+                Icons.newspaper,
+                tr('News'),
+                tr('Adds a News tab: headlines from public news feeds for your country and region (Settings > News).'),
+                prefs.showNewsTab,
+                prefs.setShowNewsTab),
           _tab(
               'tab_whats_new',
               Icons.new_releases_outlined,

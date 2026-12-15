@@ -1444,6 +1444,29 @@ class StorageService {
   bool getHideHome() => _prefs.getBool(_vk(AppConstants.keyHideHome)) ?? false;
   Future<void> setHideHome(bool value) =>
       _prefs.setBool(_vk(AppConstants.keyHideHome), value);
+  bool getShowNewsTab() =>
+      _prefs.getBool(_vk(AppConstants.keyShowNewsTab)) ?? false;
+  Future<void> setShowNewsTab(bool value) =>
+      _prefs.setBool(_vk(AppConstants.keyShowNewsTab), value);
+  String? getNewsPrefs() => _prefs.getString(_vk(AppConstants.keyNewsPrefs));
+  Future<void> setNewsPrefs(String value) =>
+      _prefs.setString(_vk(AppConstants.keyNewsPrefs), value);
+  String? getNewsBank() => _prefs.getString(AppConstants.keyNewsBank);
+  int getNewsBankAt() => _prefs.getInt(AppConstants.keyNewsBankAt) ?? 0;
+  Future<void> setNewsBank(String json, int at) async {
+    await _prefs.setString(AppConstants.keyNewsBank, json);
+    await _prefs.setInt(AppConstants.keyNewsBankAt, at);
+  }
+
+  List<String> getNewsBreakingSeen() =>
+      _prefs.getStringList(AppConstants.keyNewsBreakingSeen) ?? const [];
+  Future<void> setNewsBreakingSeen(List<String> value) =>
+      _prefs.setStringList(AppConstants.keyNewsBreakingSeen, value);
+
+  /// The profile in use is a Kids profile.
+  bool get activeViewerRestricted =>
+      getViewerProfiles().any((p) => p.id == _activeViewerId && p.isRestricted);
+
   bool getShowFavouritesTab() =>
       _prefs.getBool(_vk(AppConstants.keyShowFavouritesTab)) ?? false;
   Future<void> setShowFavouritesTab(bool value) =>
@@ -3309,6 +3332,11 @@ class StorageService {
   /// whole 325 KB snapshot, and each upload froze the remote ~1 s (owner's
   /// Formuler, LOG-9CQQJ4).
   static const _transferSkipPrefixes = [
+    // News: the site's feed list (a cache) and the Breaking news already
+    // shown on this device.
+    AppConstants.keyNewsBank,
+    AppConstants.keyNewsBankAt,
+    AppConstants.keyNewsBreakingSeen,
     // What's New's matches: each device and profile makes its own.
     AppConstants.keyWhatsNewTmdbLastRefreshed,
     AppConstants.keyWhatsNewVodIds,

@@ -1040,6 +1040,14 @@
     "url": "https://vespertv.app/remote.html#Movies%20%26%20Shows"
   },
   {
+    "id": "0e3dc0f1de9aa28a",
+    "category": "Movies & Shows",
+    "title": "News: headlines for your country and region",
+    "answer": "Off unless you turn it on. It adds a News tab (its own row in the left column and the top pill; on a portrait phone, in the round ☰ menu) with headlines, summaries and pictures from public news feeds: never whole articles. Up / Down walk the rows: Refresh and Settings, the outlet chips (All, then each outlet), the topic chips (Top stories, World, National, Politics, Economy, Tech, Science, Health, Climate, Sports, Entertainment, Gaming) and the stories; Left / Right move along a chip row. The story the remote is on shows big on the right. OK opens it: the summary, a code to read the whole story on your phone, and Watch live : the live channels from your own playlists that carry it (a channel whose name or programme on now names the story first, then the outlet's own channel and your country's news channels; hidden groups stay hidden). Hold OK on a story hides its outlet. Settings > News picks the country (your device's by default), a state, province or region for local news (a region with no outlet of its own reads Google News for that place), which outlets and which topics. Breaking news (off by default): while VesperTV is open, a small pop-up at the top left when three or more of your outlets put the same story at the top within half an hour; focus never moves to it; while it shows, Play/Pause opens it (anywhere, the full-screen player too, a learned Play/Pause button as well) instead of pausing, and a tap or click opens it. The story then stays on top of the News tab (All, Top stories) with a BREAKING tag for an hour. It refreshes every 15 minutes while the tab is open. Never on a Kids profile. Android and computers; just for this profile.",
+    "controls": "Settings > Appearance > Tabs > News · Settings > News",
+    "url": "https://vespertv.app/remote.html#Movies%20%26%20Shows"
+  },
+  {
     "id": "63ff9ed0f31de539",
     "category": "Movies & Shows",
     "title": "A Favourites tab for movies and shows",

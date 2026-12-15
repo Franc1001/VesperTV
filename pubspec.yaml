@@ -156,6 +156,9 @@ flutter:
     - assets/remote/remote.html
     - assets/remote/setup.html
     - assets/remote/icon.png
+    # News (Android + computers): the bundled feed bank; vespertv.app/news-feeds.json
+    # (docs/news-feeds.json) is merged over it once a day.
+    - assets/news/news-feeds.json
     - assets/vesper_ai/phone.html
 
 # Generates android/ic_launcher (legacy + adaptive) and the ios/web/macos/
