@@ -4,7 +4,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
-import 'package:flutter/widgets.dart' show AppLifecycleState;
+import 'package:flutter/widgets.dart'
+    show AppLifecycleListener, AppLifecycleState;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -615,6 +616,16 @@ class CloudSyncService extends ChangeNotifier {
   /// [pushLocal]: see [SyncEngine.sync] (false only before the services
   /// load, [syncBeforeLoad]).
   Future<int> syncNow({bool pushLocal = true}) async {
+    final pulled = await _syncFollowing(pushLocal: pushLocal);
+    if (_sendAfterSync) {
+      _sendAfterSync = false;
+      unawaited(_sendUnsent());
+    }
+    return pulled;
+  }
+
+  /// [syncNow]'s sync, following a renamed or moved server.
+  Future<int> _syncFollowing({required bool pushLocal}) async {
     var pulled = await _syncOnce(pushLocal: pushLocal);
     final renamedFrom = _renamedFrom;
     if (pulled == null &&
@@ -835,6 +846,11 @@ class CloudSyncService extends ChangeNotifier {
   DateTime? _lastAttempt;
   Timer? _periodic;
   Timer? _changeTimer;
+  AppLifecycleListener? _lifecycle;
+
+  /// The app left the screen while a sync was running: what that one missed
+  /// goes when it ends ([_sendOnLeaving]).
+  bool _sendAfterSync = false;
 
   /// Called with the keys a live sync wrote, so the app can reload what
   /// holds them (favourites, hidden groups, positions, palette).
@@ -891,13 +907,52 @@ class CloudSyncService extends ChangeNotifier {
   }
 
   /// The services are up: from now on only live-safe keys are written,
-  /// and sync runs on a timer, on resume and after changes.
+  /// and sync runs on a timer, on resume, after changes and on leaving the
+  /// screen with changes not sent yet.
   void startAutomatic() {
     _appLoaded = true;
     _periodic?.cancel();
     _periodic = Timer.periodic(_every, (_) {
       if (onScreen()) unawaited(syncNow());
     });
+    _lifecycle?.dispose();
+    try {
+      _lifecycle =
+          AppLifecycleListener(onHide: () => unawaited(_sendOnLeaving()));
+    } catch (_) {
+      _lifecycle = null; // No binding (tests).
+    }
+  }
+
+  /// The app left the screen: what [noteLocalChange] is still waiting to
+  /// send goes now. Its timer does nothing off screen, so a change made
+  /// just before leaving waited for this device's next launch (owner's
+  /// phone, LOG-3C4VEC: a playlist turned on never reached the TV).
+  Future<void> _sendOnLeaving() async {
+    if (_status != SyncStatus.on) return;
+    if (_syncing) {
+      // It may have read the settings before the change: looked at again
+      // when it ends.
+      _sendAfterSync = true;
+      return;
+    }
+    _changeTimer?.cancel();
+    _changeTimer = null;
+    await _sendUnsent();
+  }
+
+  /// One sync if something here differs from what was last agreed with the
+  /// server.
+  Future<void> _sendUnsent() async {
+    if (_status != SyncStatus.on) return;
+    try {
+      final engine = await _ensureEngine();
+      // Asked here rather than "is the timer waiting": a change whose sync
+      // failed has no timer any more.
+      if (await engine.hasLocalChanges()) await syncNow();
+    } catch (e) {
+      debugPrint('Sync: couldn\'t send on leaving ($e)');
+    }
   }
 
   /// Whether VesperTV is on screen. In the background Android cuts an
@@ -939,7 +994,7 @@ class CloudSyncService extends ChangeNotifier {
     _changeTimer =
         Timer(wait.isNegative ? const Duration(seconds: 10) : wait, () async {
       _changeTimer = null;
-      // Left the app meanwhile: coming back syncs it ([onResumed]).
+      // Left the app meanwhile: leaving sent it ([_sendOnLeaving]).
       if (!onScreen()) return;
       final engine = await _ensureEngine();
       if (await engine.hasLocalChanges()) await syncNow();
@@ -950,6 +1005,7 @@ class CloudSyncService extends ChangeNotifier {
   void dispose() {
     _periodic?.cancel();
     _changeTimer?.cancel();
+    _lifecycle?.dispose();
     super.dispose();
   }
 }
