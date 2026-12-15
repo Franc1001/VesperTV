@@ -6201,6 +6201,10 @@ const Map<String, String> kIt = {
       "Lettere, numeri, simboli e un tasto microfono se il dispositivo consente la dettatura",
   "Letters, numbers and symbols. Fire TV gives apps no voice typing: for the remote's microphone, keep the TV keyboard":
       "Lettere, numeri e simboli. Fire TV non dà la dettatura alle app: per il microfono del telecomando, tieni la tastiera della TV",
+  // Frost theme (2026-12-14).
+  "Frost theme": "Tema smerigliato",
+  "Frosted glass panels over a soft glow in your theme colours, or over your Home wallpaper. Just for this profile.":
+      "Pannelli in vetro smerigliato su un bagliore morbido nei colori del tuo tema, o sul tuo sfondo della Home. Solo per questo profilo.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

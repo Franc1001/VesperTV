@@ -4,8 +4,10 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import '../services/app_preferences.dart';
 import '../utils/desktop_platform.dart';
+import '../utils/frost_look.dart';
 import '../utils/oled_black.dart';
 import '../utils/refined_finish.dart';
+import 'frost_glass.dart';
 
 /// Settings > Appearance > Look > Frosted tab bar (owner, 2026-12-03, a
 /// photo of a music app on an iPhone: "I like how this app's home bar is
@@ -200,6 +202,15 @@ class PhonePillShell extends StatelessWidget {
             ),
           ),
         ),
+      );
+    }
+    // Frost theme (the TV home's top pill): the baked glass panel.
+    if (FrostScope.of(context)) {
+      return FrostGlass(
+        kind: FrostKind.panel,
+        radius: radius,
+        child: ClipRRect(
+            borderRadius: BorderRadius.circular(radius - 1), child: child),
       );
     }
     // OLED black (the TV home's top pill): black with its light edge, no
