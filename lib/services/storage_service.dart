@@ -1155,6 +1155,10 @@ class StorageService {
       ? _prefs.remove(AppConstants.keyPlayOnTvAllowed)
       : _prefs.setString(AppConstants.keyPlayOnTvAllowed, json);
 
+  String? getRemoteTv() => _prefs.getString(AppConstants.keyRemoteTv);
+  Future<void> setRemoteTv(String id) =>
+      _prefs.setString(AppConstants.keyRemoteTv, id);
+
   /// See [AppConstants.keyAiEditorUndo].
   String? getAiEditorUndo() =>
       _prefs.getString(_vk(AppConstants.keyAiEditorUndo));

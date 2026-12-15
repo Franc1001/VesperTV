@@ -6201,4 +6201,8 @@ const Map<String, String> kUkStreams = {
       "V-Musik — вкладка з музикою. Під'єднайте свій обліковий запис YouTube Music, щоб перенести швидкі добірки, плейлисти, вподобане та бібліотеку, або імпортуйте свої плейлисти зі Spotify. Обидва кроки необов'язкові й залишаються в налаштуваннях V-Musik.",
   "Connect YouTube Music":
       "Під'єднати YouTube Music",
+  "Remote: {phone}":
+      "Пульт: {phone}",
+  "Allow {phone} to control VesperTV on this TV?":
+      "Дозволити {phone} керувати VesperTV на цьому телевізорі?",
 };

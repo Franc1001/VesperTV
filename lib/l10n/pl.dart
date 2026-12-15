@@ -6215,4 +6215,8 @@ const Map<String, String> kPlStreams = {
       "V-Musik to karta z muzyką. Połącz swoje konto YouTube Music, by przenieść szybkie wybory, playlisty, polubione utwory i bibliotekę, albo zaimportuj swoje playlisty ze Spotify. Obie rzeczy są opcjonalne i zostają w ustawieniach V-Musik.",
   "Connect YouTube Music":
       "Połącz YouTube Music",
+  "Remote: {phone}":
+      "Pilot: {phone}",
+  "Allow {phone} to control VesperTV on this TV?":
+      "Pozwolić urządzeniu {phone} sterować VesperTV na tym telewizorze?",
 };

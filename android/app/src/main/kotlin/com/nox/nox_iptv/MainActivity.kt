@@ -36,6 +36,7 @@ import java.io.File
  * AndroidManifest.xml/res/xml/file_paths.xml.
  */
 class MainActivity : FlutterActivity() {
+    private var assistBridge: RemoteAssistBridge? = null
     companion object {
         // Activity recreation must not delete an APK downloaded in this
         // process while the system installer may still be reading it.
@@ -244,6 +245,7 @@ class MainActivity : FlutterActivity() {
         // waiting for a connection it no longer holds (a full exit while
         // a one-connection account was playing).
         DownloadPolicy.clearStreams()
+        assistBridge?.release()
         localImportStore.close()
         externalPlayer.close()
         voiceBridge.dispose()
@@ -376,7 +378,9 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result -> SportsHelperLink.handle(this, call, result) }
 
         // Settings > Help > Remote assistance: a helper's presses + screen frames (RemoteAssistBridge.kt).
+        // Vesper Remote's keys (keyDown / keyUp) and its low-latency Wi-Fi go through it too.
         val remoteAssist = RemoteAssistBridge(this)
+        assistBridge = remoteAssist
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vespertv/assist")
             .setMethodCallHandler(remoteAssist::handle)
 

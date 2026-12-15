@@ -6393,4 +6393,8 @@ const Map<String, String> kFrStreams = {
       "V-Musik est l'onglet musique. Connectez votre compte YouTube Music pour retrouver vos sélections rapides, playlists, titres aimés et bibliothèque, ou importez vos playlists Spotify. Les deux sont facultatifs et restent dans les réglages de V-Musik.",
   "Connect YouTube Music":
       "Connecter YouTube Music",
+  "Remote: {phone}":
+      "Télécommande : {phone}",
+  "Allow {phone} to control VesperTV on this TV?":
+      "Autoriser {phone} à contrôler VesperTV sur ce téléviseur ?",
 };

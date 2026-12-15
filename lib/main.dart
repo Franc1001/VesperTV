@@ -159,6 +159,7 @@ import 'services/subtitle_delay.dart';
 import 'services/vesper_ai/mcp_bridge.dart';
 import 'services/play_on_tv/play_on_tv.dart';
 import 'screens/play_on_tv/play_on_tv_host.dart';
+import 'screens/vesper_remote/remote_tv_host.dart';
 import 'services/hub_remote.dart';
 import 'services/vesper_ai/vesper_ai.dart';
 import 'services/vesper_ai/vesper_tools.dart';
@@ -1781,6 +1782,17 @@ class _NoxIptvAppState extends State<NoxIptvApp>
       PlayOnTv.instance
         ..handler = playOnTvHost.handle
         ..askAllow = playOnTvHost.askAllow
+        // Vesper Remote (dev-notes/vesper-remote.md): a phone's remote
+        // drives this TV through the same server and allowed phones.
+        ..askRemote = playOnTvHost.askAllowRemote
+        ..remoteHost = PlayOnTv.remoteHere
+            ? AppRemoteTvHost(
+                navigatorKey: _navigatorKey,
+                playback: _playbackService,
+                prefs: _preferences,
+                epg: _epgService,
+                profileName: () => _viewerProfileService.active.name)
+            : null
         // The splash, Who's watching? and a locked profile's PIN: no
         // question and nothing played until a profile is in.
         ..ready = (() =>

@@ -6346,4 +6346,8 @@ const Map<String, String> kElStreams = {
       "Το V-Musik είναι η καρτέλα μουσικής. Συνδέστε τον λογαριασμό σας στο YouTube Music για να φέρετε τις γρήγορες επιλογές, τις λίστες, τα αγαπημένα και τη βιβλιοθήκη σας, ή εισαγάγετε τις λίστες σας από το Spotify. Και τα δύο είναι προαιρετικά και μένουν στις ρυθμίσεις του V-Musik.",
   "Connect YouTube Music":
       "Σύνδεση YouTube Music",
+  "Remote: {phone}":
+      "Τηλεχειριστήριο: {phone}",
+  "Allow {phone} to control VesperTV on this TV?":
+      "Να επιτραπεί στο {phone} να χειρίζεται το VesperTV σε αυτή την τηλεόραση;",
 };

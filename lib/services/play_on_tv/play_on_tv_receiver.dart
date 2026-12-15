@@ -9,6 +9,8 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../vesper_remote/remote_protocol.dart';
+import '../vesper_remote/remote_server.dart';
 import 'play_on_tv_protocol.dart';
 
 /// Plays what a message asks for (resolves it in this TV's playlists, the
@@ -48,6 +50,7 @@ class PlayOnTvReceiver {
     required this.syncAccess,
     required this.handler,
     required this.askAllow,
+    this.askRemote,
     this.ready = _always,
     this.onNotReady,
     this.askTimeout = const Duration(seconds: 75),
@@ -74,6 +77,15 @@ class PlayOnTvReceiver {
   final Future<PlayOnTvSyncAccess?> Function() syncAccess;
   final PlayOnTvHandler handler;
   final PlayOnTvAsk askAllow;
+
+  /// The same question for a Vesper Remote ("Allow <phone> to control
+  /// VesperTV on this TV?"); null = [askAllow]'s. The answer goes in the
+  /// same allowed list: one permission for both.
+  final PlayOnTvAsk? askRemote;
+
+  /// Vesper Remote's sessions on this server ([kRemotePath]); null = no
+  /// remote here (set by the app before [start]).
+  VesperRemoteServer? remote;
 
   /// Whether VesperTV can play now: past the splash, a profile chosen.
   final bool Function() ready;
@@ -169,6 +181,7 @@ class PlayOnTvReceiver {
     _udp = null;
     final server = _http;
     _http = null;
+    await remote?.closeAll();
     await server?.close(force: true);
     log('PlayOnTv: stopped listening');
   }
@@ -246,6 +259,12 @@ class PlayOnTvReceiver {
         return await _reply(res, 403, null);
       }
       if (!_count(from.address)) return await _reply(res, 429, null);
+      if (req.uri.path == kRemotePath) {
+        final remote = this.remote;
+        if (remote == null) return await _reply(res, 404, null);
+        // A socket from here on: the server answers it (or the upgrade).
+        return await remote.accept(req);
+      }
       if (req.method == 'GET' && req.uri.path == '/vtv-play/hello') {
         return await _reply(res, 200, await _hello());
       }
@@ -368,8 +387,24 @@ class PlayOnTvReceiver {
     return _handle(message, via: 'wifi', trust: 'allowed');
   }
 
+  /// Vesper Remote's join: null = [key]'s phone is allowed (asked now when
+  /// it wasn't: [asking] runs first), else why not.
+  Future<RemoteJoinResult?> allowRemote(
+      String key, String phoneName, void Function() asking) async {
+    if (trust.load().any((a) => a.key == key)) return null;
+    asking();
+    final verdict = await _askFor(key, phoneName, remote: true);
+    return switch (verdict?.result) {
+      null => null,
+      PlayOnTvResult.busy => RemoteJoinResult.busy,
+      PlayOnTvResult.notready => RemoteJoinResult.notready,
+      _ => RemoteJoinResult.refused,
+    };
+  }
+
   /// Asks the viewer about a phone not allowed yet. Null = allowed now.
-  Future<PlayOnTvAnswer?> _askFor(String key, String phoneName) async {
+  Future<PlayOnTvAnswer?> _askFor(String key, String phoneName,
+      {bool remote = false}) async {
     final now = DateTime.now();
     final until = _blocked[key];
     if (until != null && now.isBefore(until)) {
@@ -389,8 +424,9 @@ class PlayOnTvReceiver {
       log('PlayOnTv: asking the viewer about a new phone');
       // Its own future: [askAllow]'s may be a Future<bool>, whose timeout
       // can't give null.
+      final ask = (remote ? askRemote : null) ?? askAllow;
       Future<bool?> question() async =>
-          await askAllow(phoneName.isEmpty ? 'Phone' : phoneName);
+          await ask(phoneName.isEmpty ? 'Phone' : phoneName);
       ok = await question().timeout(askTimeout, onTimeout: () => null);
     } catch (_) {
       ok = null;

@@ -298,6 +298,11 @@ class _TvHomeScreenState extends State<TvHomeScreen>
   @override
   bool openSection(String section, {String? query}) {
     if (!mounted) return false;
+    _remoteDest = switch (section) {
+      'home' => 'Home',
+      'hub' || 'sports' || 'music' || 'search' => section,
+      _ => _remoteDest,
+    };
     final prefs = context.read<AppPreferences>();
     switch (section) {
       case 'tv' || 'guide':
@@ -5955,8 +5960,29 @@ class _TvHomeScreenState extends State<TvHomeScreen>
         _ => false,
       };
 
+  /// The last main tab opened over this home (Vesper Remote's section).
+  String? _remoteDest;
+
+  @override
+  bool openMainTab(String id) {
+    if (!mounted || _destSpec(id) == null) return false;
+    _openDest(id);
+    return true;
+  }
+
+  @override
+  String remoteSection({required bool isTop}) {
+    if (!mounted) return '';
+    if (isTop) {
+      if (_tab == 'Home') return 'Home';
+      return _isOnDemandTab(_tab) ? 'ondemand' : 'TV';
+    }
+    return _remoteDest ?? '';
+  }
+
   /// Opens main tab [id] (from Home's pill: Home closes first).
   void _openDest(String id, {BuildContext? home}) {
+    if (id != 'TV' && id != 'ondemand') _remoteDest = id;
     void go(VoidCallback action) => _pillGo(home, action);
     void openTab(String tab) {
       _onTabChanged(tab);

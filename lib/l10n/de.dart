@@ -6277,4 +6277,8 @@ const Map<String, String> kDeStreams = {
       "V-Musik ist der Musik-Tab. Verbinde dein YouTube Music-Konto, um deine Schnellauswahlen, Playlists, Likes und Bibliothek mitzunehmen, oder importiere deine Spotify-Playlists. Beides ist optional und bleibt in den V-Musik-Einstellungen.",
   "Connect YouTube Music":
       "YouTube Music verbinden",
+  "Remote: {phone}":
+      "Fernbedienung: {phone}",
+  "Allow {phone} to control VesperTV on this TV?":
+      "{phone} erlauben, VesperTV auf diesem Fernseher zu steuern?",
 };

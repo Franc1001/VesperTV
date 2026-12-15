@@ -6383,4 +6383,8 @@ const Map<String, String> kPtStreams = {
       "O V-Musik é o separador de música. Ligue a sua conta do YouTube Music para trazer as suas escolhas rápidas, listas, gostos e biblioteca, ou importe as suas listas do Spotify. Ambos são opcionais e ficam nas definições do V-Musik.",
   "Connect YouTube Music":
       "Ligar o YouTube Music",
+  "Remote: {phone}":
+      "Comando: {phone}",
+  "Allow {phone} to control VesperTV on this TV?":
+      "Permitir que {phone} controle o VesperTV nesta televisão?",
 };

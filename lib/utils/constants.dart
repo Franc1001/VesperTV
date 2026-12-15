@@ -663,6 +663,10 @@ class AppConstants {
   /// The phones the viewer allowed on this TV (PlayOnTvAllowed list).
   static const String keyPlayOnTvAllowed = 'play_on_tv_dev_allowed';
 
+  /// Vesper Remote (a phone): the TV it drove last (its Play on TV id).
+  /// Device-only like every `play_on_tv_dev_` key.
+  static const String keyRemoteTv = 'play_on_tv_dev_remote_tv';
+
   /// What AI apps / Vesper changed in the playlist editor, for undo
   /// (`AiEditLog`, per viewer). Device-only: the edits themselves sync.
   static const String keyAiEditorUndo = 'vesper_ai_dev_editor_undo';

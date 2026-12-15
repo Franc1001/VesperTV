@@ -6382,4 +6382,8 @@ const Map<String, String> kItStreams = {
       "V-Musik è la scheda musica. Collega il tuo account YouTube Music per portare qui i tuoi suggerimenti rapidi, playlist, brani che ti piacciono e libreria, oppure importa le tue playlist Spotify. Entrambe sono facoltative e restano nelle impostazioni di V-Musik.",
   "Connect YouTube Music":
       "Collega YouTube Music",
+  "Remote: {phone}":
+      "Telecomando: {phone}",
+  "Allow {phone} to control VesperTV on this TV?":
+      "Consentire a {phone} di controllare VesperTV su questa TV?",
 };
