@@ -615,6 +615,86 @@ void main() {
     expect(find.textContaining('La Presse · Québec'), findsWidgets);
   });
 
+  for (final size in const [Size(960, 540), Size(1920, 1080)]) {
+    testWidgets(
+        'chip rows keep the focused chip whole, page inside the screen '
+        '(${size.width.toInt()}x${size.height.toInt()})', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final storage = StorageService();
+      await storage.init();
+      final prefs = AppPreferences(storage);
+      await prefs.init();
+      final news = NewsService(storage)
+        ..debugSetBank(NewsBank.parse(_bankJson)!);
+      await news.setPrefs(
+          const NewsPrefs(country: 'CA', regions: ['CA:QC', 'CA:ON']));
+      news.debugFetch = (url) async => _rss;
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(ChangeNotifierProvider.value(
+          value: prefs, child: MaterialApp(home: NewsScreen(service: news))));
+      await tester.pumpAndSettle();
+      final screen = Offset.zero & size;
+      void checkFocusedChipWhole() {
+        final rows = find.byType(SingleChildScrollView).evaluate().toList();
+        for (final e in rows) {
+          final box = e.renderObject! as RenderBox;
+          final rowRect = box.localToGlobal(Offset.zero) & box.size;
+          expect(screen.contains(rowRect.topLeft), isTrue);
+          expect(rowRect.right, lessThanOrEqualTo(size.width));
+        }
+        expect(tester.takeException(), isNull);
+        // The focused chip sits whole inside its row (never cut at an edge).
+        final focused = find.byWidgetPredicate((w) =>
+            w.runtimeType.toString() == '_Chip' && (w as dynamic).focused);
+        for (final e in focused.evaluate()) {
+          final chip = e.renderObject! as RenderBox;
+          final chipRect = chip.localToGlobal(Offset.zero) & chip.size;
+          final row = find
+              .ancestor(
+                  of: find.byWidget(e.widget),
+                  matching: find.byType(SingleChildScrollView))
+              .evaluate()
+              .toList();
+          if (row.isEmpty) continue;
+          final rb = row.first.renderObject! as RenderBox;
+          final rowRect = rb.localToGlobal(Offset.zero) & rb.size;
+          expect(chipRect.left, greaterThanOrEqualTo(rowRect.left - 0.5));
+          expect(chipRect.right, lessThanOrEqualTo(rowRect.right + 0.5));
+        }
+      }
+
+      Rect? chipRect(String label) {
+        final f = find.text(label);
+        if (f.evaluate().isEmpty) return null;
+        return tester.getRect(f.first);
+      }
+
+      // Walk the outlet row right to its end, then back to its start.
+      checkFocusedChipWhole();
+      for (var i = 0; i < 12; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pump();
+        await tester.pump();
+        checkFocusedChipWhole();
+      }
+      for (var i = 0; i < 12; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+        await tester.pump();
+        await tester.pump();
+        checkFocusedChipWhole();
+      }
+      // Back at the first chip: the row rests at its start, nothing cut.
+      final all = chipRect('All');
+      expect(all, isNotNull);
+      expect(all!.left, greaterThanOrEqualTo(0));
+      final label = chipRect('La Presse');
+      if (label != null) {
+        expect(label.right, lessThanOrEqualTo(size.width));
+      }
+    });
+  }
+
   testWidgets(
       '60k channels: the story page shows in its first frame, '
       'Watch live fills in later and is kept for the story', (tester) async {

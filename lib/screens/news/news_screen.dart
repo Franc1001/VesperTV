@@ -208,12 +208,40 @@ class _NewsScreenState extends State<NewsScreen> {
     }
   }
 
+  /// Chip keys per row, so a row can find where its focused chip sits.
+  final Map<ScrollController, List<GlobalKey>> _chipKeys = {};
+
+  /// Keeps the focused chip whole inside the row, [chipMargin] from its edges
+  /// (the first chip rests at the row's start, the last at its end). Jumps.
+  static const chipMargin = 48.0;
+
   void _revealChip(ScrollController c, int index, int count) {
     if (!c.hasClients || count == 0) return;
     final pos = c.position;
-    final target =
-        (pos.maxScrollExtent * index / (count - 1 == 0 ? 1 : count - 1));
-    c.jumpTo(target.clamp(0, pos.maxScrollExtent));
+    if (index <= 0) {
+      c.jumpTo(0);
+      return;
+    }
+    if (index >= count - 1) {
+      c.jumpTo(pos.maxScrollExtent);
+      return;
+    }
+    final keys = _chipKeys[c];
+    final chip = keys != null && index < keys.length
+        ? keys[index].currentContext?.findRenderObject()
+        : null;
+    final viewport = c.position.context.notificationContext?.findRenderObject();
+    if (chip is! RenderBox || viewport is! RenderBox || !chip.attached) return;
+    final left = chip.localToGlobal(Offset.zero, ancestor: viewport).dx;
+    final right = left + chip.size.width;
+    final width = viewport.size.width;
+    double? target;
+    if (left < chipMargin) {
+      target = pos.pixels + left - chipMargin;
+    } else if (right > width - chipMargin) {
+      target = pos.pixels + right - (width - chipMargin);
+    }
+    if (target != null) c.jumpTo(target.clamp(0.0, pos.maxScrollExtent));
   }
 
   // ---- keys -------------------------------------------------------------
@@ -297,6 +325,10 @@ class _NewsScreenState extends State<NewsScreen> {
     return KeyEventResult.ignored;
   }
 
+  /// Side margin: inside the screen with room for a TV's overscan.
+  static double _pageMargin(BuildContext context) =>
+      (MediaQuery.sizeOf(context).width * 0.04).clamp(24.0, 64.0);
+
   @override
   Widget build(BuildContext context) {
     return withTvThemeIfNeeded(context, (context) {
@@ -321,7 +353,8 @@ class _NewsScreenState extends State<NewsScreen> {
           const SettingsBackdrop(),
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
+              padding: EdgeInsets.fromLTRB(
+                  _pageMargin(context), 12, _pageMargin(context), 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -513,6 +546,10 @@ class _NewsScreenState extends State<NewsScreen> {
     bool autofocus = false,
   }) {
     final focused = node.hasFocus;
+    final keys = _chipKeys.putIfAbsent(controller, () => []);
+    while (keys.length < labels.length) {
+      keys.add(GlobalKey());
+    }
     return SizedBox(
       height: 40,
       child: Focus(
@@ -535,22 +572,27 @@ class _NewsScreenState extends State<NewsScreen> {
           });
           return result;
         },
-        child: ListView.separated(
+        child: SingleChildScrollView(
           controller: controller,
           scrollDirection: Axis.horizontal,
-          itemCount: labels.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 8),
-          itemBuilder: (_, i) => Center(
-            child: _Chip(
-              label: labels[i],
-              focused: focused && i == index,
-              selected: i == index,
-              onTap: () {
-                node.requestFocus();
-                if (i != index) onMove(i);
-              },
-            ),
-          ),
+          physics: const NeverScrollableScrollPhysics(),
+          child: Row(children: [
+            for (var i = 0; i < labels.length; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Center(
+                key: keys[i],
+                child: _Chip(
+                  label: labels[i],
+                  focused: focused && i == index,
+                  selected: i == index,
+                  onTap: () {
+                    node.requestFocus();
+                    if (i != index) onMove(i);
+                  },
+                ),
+              ),
+            ],
+          ]),
         ),
       ),
     );
