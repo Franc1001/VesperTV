@@ -6207,6 +6207,60 @@ const Map<String, String> kPt = {
   "Frost theme": "Tema gelo",
   "Frosted glass panels over a soft glow in your theme colours, or over your Home wallpaper. Just for this profile.":
       "Painéis de vidro fosco sobre um brilho suave nas cores do seu tema, ou sobre o seu fundo do Início. Apenas para este perfil.",
+  "Remote: {phone}":
+      "Comando: {phone}",
+  "Allow {phone} to control VesperTV on this TV?":
+      "Permitir que {phone} controle o VesperTV nesta televisão?",
+  "Connecting to {tv}…":
+      "A ligar a {tv}…",
+  "{tv} didn't allow this phone":
+      "{tv} não permitiu este telemóvel",
+  "{tv} is asking about another phone. Try again.":
+      "{tv} está a perguntar por outro telemóvel. Tente novamente.",
+  "Pick a profile on {tv} first":
+      "Escolha primeiro um perfil em {tv}",
+  "Turn on Play on TV on {tv}":
+      "Ative «Reproduzir na TV» em {tv}",
+  "Not on the same Wi-Fi as {tv}":
+      "Não está na mesma Wi-Fi que {tv}",
+  "Add to Home screen":
+      "Adicionar ao ecrã principal",
+  "This phone's home screen doesn't take shortcuts":
+      "O ecrã principal deste telemóvel não aceita atalhos",
+  "Choose a TV":
+      "Escolher uma TV",
+  "No TV found on this Wi-Fi. Open VesperTV on your TV.":
+      "Nenhuma TV encontrada nesta Wi-Fi. Abra o VesperTV na sua TV.",
+  "Sections":
+      "Secções",
+  "Edit order":
+      "Editar a ordem",
+  "Options":
+      "Opções",
+  "Recall":
+      "Recentes",
+  "Round trip":
+      "Ida e volta",
+  "Press to TV":
+      "Toque → TV",
+  "Keep at least two tabs":
+      "Mantenha pelo menos dois separadores",
+  "The same order as the tabs on the TV. Drag a tab under \"In More\" to put it in More.":
+      "A mesma ordem dos separadores na TV. Arraste um separador para baixo de «Em Mais» para o pôr em Mais.",
+  "In More":
+      "Em Mais",
+  "Nothing is playing on the TV":
+      "Nada está a ser reproduzido na TV",
+  "Arrows and OK":
+      "Setas e OK",
+  "Type for the TV":
+      "Escreva para a TV",
+  "Typing on the TV":
+      "A escrever na TV",
+  "Drive VesperTV on your TV from this phone":
+      "Controle o VesperTV na sua TV a partir deste telemóvel",
+  "Enter the TV's address":
+      "Introduzir o endereço da TV",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

@@ -13,6 +13,9 @@ import '../device_memory_service.dart' show DeviceTypeService;
 import '../music/music_catalog.dart' show MusicCatalog;
 import '../phone_pairing_service.dart' show kRelayAppHeaders;
 import '../storage_service.dart';
+import '../vesper_remote/remote_client.dart';
+import '../vesper_remote/remote_protocol.dart';
+import '../vesper_remote/remote_server.dart';
 import 'play_on_tv_protocol.dart';
 import 'play_on_tv_receiver.dart';
 import 'play_on_tv_sender.dart';
@@ -42,6 +45,25 @@ class PlayOnTv extends ChangeNotifier {
 
   /// "Allow <phone> to play on this TV?" (play_on_tv_host.dart).
   PlayOnTvAsk? askAllow;
+
+  /// Vesper Remote's question ("Allow <phone> to control VesperTV on this
+  /// TV?"), answered into the same allowed phones.
+  PlayOnTvAsk? askRemote;
+
+  /// What a Vesper Remote drives on this TV (remote_tv_host.dart, set by
+  /// the app); null = no remote yet (the TV doesn't list the feature).
+  RemoteTvHost? remoteHost;
+
+  /// Takes a remote: an Android TV box (Fire TV, Google TV). Apple TV and
+  /// computers have no way to press keys in the app yet (phase 4).
+  static bool get remoteHere =>
+      DeviceTypeService.television && !isAppleTv && Platform.isAndroid;
+
+  /// Remotes connected to this TV now.
+  int get remoteSessions => _receiver?.remote?.sessions ?? 0;
+
+  /// The TV's state changed: the remotes hear of it soon.
+  void remoteChanged() => _receiver?.remote?.changed();
 
   /// Whether VesperTV can play now (past the splash, a profile chosen), and
   /// what to do when a phone asks while it can't. Set by the app.
@@ -123,10 +145,23 @@ class PlayOnTv extends ChangeNotifier {
         return h(message, via: via);
       },
       askAllow: (phone) async => await askAllow?.call(phone),
+      askRemote: (phone) async =>
+          await (askRemote ?? askAllow)?.call(phone),
       ready: () => ready?.call() ?? true,
       onNotReady: (phone) => onNotReady?.call(phone),
       appHeaders: kRelayAppHeaders,
     );
+    if (remoteHere && receiver.remote == null) {
+      receiver.remote = VesperRemoteServer(
+        identity: _identity,
+        name: () => _name.isEmpty ? 'TV' : _name,
+        syncAccess: _access,
+        allow: receiver.allowRemote,
+        host: () => remoteHost ?? const _NoRemoteHost(),
+        ready: () => remoteHost != null && (ready?.call() ?? true),
+        log: debugPrint,
+      );
+    }
     if (_name.isEmpty) _name = await _sync?.deviceName() ?? '';
     _lanHost = await _localAddress();
     await _identity();
@@ -143,7 +178,8 @@ class PlayOnTv extends ChangeNotifier {
   /// Music only where V-Musik is, and only while its tab is shown.
   List<String> _features() => [
         if (playOnTvMusicHere(hidden: _storage?.getHideMusic() ?? false))
-          kPlayOnTvMusicFeature
+          kPlayOnTvMusicFeature,
+        if (remoteHere && remoteHost != null) kRemoteFeature,
       ];
 
   ({String id, String? host, int? port, List<String> features})? _label() {
@@ -176,6 +212,43 @@ class PlayOnTv extends ChangeNotifier {
         _identityId = id;
         return PlayOnTvIdentity.fromSeed(id, seed);
       }();
+
+  /// Vesper Remote on a phone: a client for one remote page.
+  VesperRemoteClient newRemoteClient() => VesperRemoteClient(
+        identity: _identity,
+        name: () => _name.isEmpty ? 'Phone' : _name,
+        syncAccess: _access,
+      );
+
+  /// The TV a phone's remote drove last, and where it answered: the page
+  /// connects there at once while it looks for TVs (about 1 s to a usable
+  /// pad, not the probe's 1.5 s first).
+  PlayOnTvTv? get lastRemoteTv {
+    try {
+      final m = jsonDecode(_storage?.getRemoteTv() ?? '');
+      if (m is! Map || m['id'] is! String) return null;
+      final host = m['h'] is String ? InternetAddress.tryParse(m['h']) : null;
+      return PlayOnTvTv(
+          name: m['n'] is String ? m['n'] as String : 'TV',
+          id: m['id'] as String,
+          address: host,
+          port: m['p'] is num ? (m['p'] as num).toInt() : null,
+          features: const [kRemoteFeature]);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> setLastRemoteTv(PlayOnTvTv tv) async {
+    final id = tv.id;
+    if (id == null) return;
+    await _storage?.setRemoteTv(jsonEncode({
+      'id': id,
+      'n': tv.name,
+      if (tv.address != null) 'h': tv.address!.address,
+      if (tv.port != null) 'p': tv.port,
+    }));
+  }
 
   /// The phone side, built on first use.
   PlayOnTvSender get sender => _sender ??= PlayOnTvSender(
@@ -225,6 +298,29 @@ class PlayOnTv extends ChangeNotifier {
     } catch (_) {}
     return null;
   }
+}
+
+/// Before the app set its [PlayOnTv.remoteHost]: nothing to drive.
+class _NoRemoteHost implements RemoteTvHost {
+  const _NoRemoteHost();
+  @override
+  Future<void> key(int code, RemoteKeyAction action) async {}
+  @override
+  Future<void> releaseKeys() async {}
+  @override
+  Future<void> action(String id) async {}
+  @override
+  Future<bool> open(String tab) async => false;
+  @override
+  Future<bool> text(String field, String value,
+          {required bool submit}) async =>
+      false;
+  @override
+  Future<void> reorder(List<String> tabs, List<String> more) async {}
+  @override
+  RemoteState state() => const RemoteState(ready: false);
+  @override
+  void sessionsChanged(int open, {String? phone}) {}
 }
 
 class _Trust implements PlayOnTvTrust {

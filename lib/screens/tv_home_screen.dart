@@ -143,6 +143,7 @@ import '../widgets/tv_canvas.dart';
 import '../widgets/plane_video.dart';
 import '../widgets/connection_badge.dart';
 import '../utils/alpha_build.dart';
+import 'vesper_remote/vesper_remote_screen.dart';
 
 /// Directional D-pad focus movement between widgets (arrow keys via the
 /// default `FocusTraversalPolicy`) does *not* automatically scroll a newly
@@ -305,6 +306,11 @@ class _TvHomeScreenState extends State<TvHomeScreen>
   @override
   bool openSection(String section, {String? query}) {
     if (!mounted) return false;
+    _remoteDest = switch (section) {
+      'home' => 'Home',
+      'hub' || 'sports' || 'music' || 'search' => section,
+      _ => _remoteDest,
+    };
     final prefs = context.read<AppPreferences>();
     switch (section) {
       case 'tv' || 'guide':
@@ -6144,8 +6150,29 @@ class _TvHomeScreenState extends State<TvHomeScreen>
         _ => false,
       };
 
+  /// The last main tab opened over this home (Vesper Remote's section).
+  String? _remoteDest;
+
+  @override
+  bool openMainTab(String id) {
+    if (!mounted || _destSpec(id) == null) return false;
+    _openDest(id);
+    return true;
+  }
+
+  @override
+  String remoteSection({required bool isTop}) {
+    if (!mounted) return '';
+    if (isTop) {
+      if (_tab == 'Home') return 'Home';
+      return _isOnDemandTab(_tab) ? 'ondemand' : 'TV';
+    }
+    return _remoteDest ?? '';
+  }
+
   /// Opens main tab [id] (from Home's pill: Home closes first).
   void _openDest(String id, {BuildContext? home}) {
+    if (id != 'TV' && id != 'ondemand') _remoteDest = id;
     void go(VoidCallback action) => _pillGo(home, action);
     void openTab(String tab) {
       _onTabChanged(tab);
@@ -8761,6 +8788,16 @@ class _TvHomeScreenState extends State<TvHomeScreen>
             visualDensity: VisualDensity.compact,
             onPressed: _openSearch,
           ),
+          // Vesper Remote: drive VesperTV on the TV from this phone.
+          if (VesperRemoteScreen.available)
+            IconButton(
+              icon: const Icon(Icons.settings_remote_outlined,
+                  color: Colors.white),
+              // A name, not translated.
+              tooltip: 'Vesper Remote',
+              visualDensity: VisualDensity.compact,
+              onPressed: () => unawaited(VesperRemoteScreen.open(context)),
+            ),
           const SizedBox(width: 4),
           _phoneGear(),
         ],
@@ -9049,6 +9086,11 @@ class _TvHomeScreenState extends State<TvHomeScreen>
         if (_destSpec('recordings') case final spec?)
           RollDownMenuItem(
               value: 'recordings', icon: spec.icon, label: spec.label),
+        if (VesperRemoteScreen.available)
+          const RollDownMenuItem(
+              value: 'remote',
+              icon: Icons.settings_remote_outlined,
+              label: 'Vesper Remote'),
         RollDownMenuItem(
             value: 'update',
             icon: Icons.playlist_add_check,
@@ -9074,6 +9116,8 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       case 'recordings':
         unawaited(Navigator.of(context)
             .push(MaterialPageRoute(builder: (_) => const RecordingsScreen())));
+      case 'remote':
+        unawaited(VesperRemoteScreen.open(context));
       case 'update':
         unawaited(_refreshPlaylist(context));
       case 'exit':

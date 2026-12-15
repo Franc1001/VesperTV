@@ -6025,6 +6025,60 @@ const Map<String, String> kUk = {
   "Frost theme": "Тема «Іній»",
   "Frosted glass panels over a soft glow in your theme colours, or over your Home wallpaper. Just for this profile.":
       "Панелі з матового скла на м’якому сяйві в кольорах вашої теми або на шпалерах головної. Лише для цього профілю.",
+  "Remote: {phone}":
+      "Пульт: {phone}",
+  "Allow {phone} to control VesperTV on this TV?":
+      "Дозволити {phone} керувати VesperTV на цьому телевізорі?",
+  "Connecting to {tv}…":
+      "Підключення до {tv}…",
+  "{tv} didn't allow this phone":
+      "{tv} не дозволив цей телефон",
+  "{tv} is asking about another phone. Try again.":
+      "{tv} уже питає про інший телефон. Спробуйте ще раз.",
+  "Pick a profile on {tv} first":
+      "Спершу виберіть профіль на {tv}",
+  "Turn on Play on TV on {tv}":
+      "Увімкніть «Відтворити на телевізорі» на {tv}",
+  "Not on the same Wi-Fi as {tv}":
+      "Не в тій самій мережі Wi-Fi, що й {tv}",
+  "Add to Home screen":
+      "Додати на головний екран",
+  "This phone's home screen doesn't take shortcuts":
+      "Головний екран цього телефона не приймає ярлики",
+  "Choose a TV":
+      "Виберіть телевізор",
+  "No TV found on this Wi-Fi. Open VesperTV on your TV.":
+      "У цій мережі Wi-Fi телевізор не знайдено. Відкрийте VesperTV на телевізорі.",
+  "Sections":
+      "Розділи",
+  "Edit order":
+      "Змінити порядок",
+  "Options":
+      "Параметри",
+  "Recall":
+      "Недавні",
+  "Round trip":
+      "Туди й назад",
+  "Press to TV":
+      "Натискання → ТБ",
+  "Keep at least two tabs":
+      "Залиште щонайменше дві вкладки",
+  "The same order as the tabs on the TV. Drag a tab under \"In More\" to put it in More.":
+      "Той самий порядок, що й вкладки на телевізорі. Перетягніть вкладку під «У Більше», щоб перенести її в Більше.",
+  "In More":
+      "У Більше",
+  "Nothing is playing on the TV":
+      "На телевізорі нічого не відтворюється",
+  "Arrows and OK":
+      "Стрілки та OK",
+  "Type for the TV":
+      "Введіть для телевізора",
+  "Typing on the TV":
+      "Введення на телевізорі",
+  "Drive VesperTV on your TV from this phone":
+      "Керуйте VesperTV на телевізорі з цього телефона",
+  "Enter the TV's address":
+      "Введіть адресу телевізора",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
