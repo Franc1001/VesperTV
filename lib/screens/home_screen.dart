@@ -1,9 +1,11 @@
 import 'music/music_screen.dart' show openMusic;
+import '../widgets/frost_glass.dart';
 import '../widgets/baked_backdrop.dart';
 import '../widgets/native_video_hole.dart';
 import '../widgets/glass_menu.dart';
 import '../widgets/tv_top_pill.dart';
 import '../widgets/phone_pill_bar.dart';
+import '../utils/frost_look.dart';
 import '../utils/hub_title_order.dart';
 import '../utils/poster_look.dart';
 import '../utils/refined_finish.dart';
@@ -2423,9 +2425,15 @@ class _HomeScreenState extends State<HomeScreen> {
     // (owner's 1085 photo: "needs to be bigger and take over the score
     // behind it").
     final spotHeight = (size.height * 0.58).clamp(240.0, 620.0);
+    // Frost theme (utils/frost_look.dart): the glow or the wallpaper behind
+    // the glass, never the focused card's colours; not on a phone or with
+    // OLED black.
+    final frost = prefs.frostTheme && !prefs.oledBlack && !phone;
     return Scaffold(
       backgroundColor: Colors.black,
-      body: Focus(
+      body: FrostScope(
+        on: frost,
+        child: Focus(
         focusNode: _emptyFocus,
         canRequestFocus: hideProfiles && _rows.isEmpty,
         skipTraversal: true,
@@ -2434,6 +2442,13 @@ class _HomeScreenState extends State<HomeScreen> {
           fit: StackFit.expand,
           children: [
             // Its own layer: a live card's glow animates 600 ms per step.
+            if (frost)
+              RepaintBoundary(
+                child: FrostBackdrop(
+                    primary: prefs.palette.primary,
+                    secondary: prefs.palette.secondary),
+              )
+            else
             RepaintBoundary(
               child: ListenableBuilder(
                 listenable: Listenable.merge([_focusTick, _spotUp]),
@@ -2727,6 +2742,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

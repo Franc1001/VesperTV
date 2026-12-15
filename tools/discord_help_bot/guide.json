@@ -264,6 +264,14 @@
     "url": "https://vespertv.app/remote.html#Live%20TV"
   },
   {
+    "id": "355b12455a4cbf02",
+    "category": "Live TV",
+    "title": "Frosted glass instead of plain black",
+    "answer": "The TV home and Home sit on a soft glow in your theme colours, or on your Home wallpaper, softly blurred. The tabs, the groups and the guide are frosted glass panels, the row the remote is on turns solid white, and the guide becomes flat light blocks. With Refined finish also on, the focused items and the guide's blocks become glass bubbles with a soft shadow. Cards and posters keep their gold ring. Not with OLED black; on a phone only the TV home turned sideways gets it. Off by default, just for this profile.",
+    "controls": "Settings → Appearance → Look → Frost theme",
+    "url": "https://vespertv.app/remote.html#Live%20TV"
+  },
+  {
     "id": "c251932bd4adae38",
     "category": "Live TV",
     "title": "A quieter look: less glow and flash",

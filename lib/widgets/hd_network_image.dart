@@ -66,6 +66,31 @@ class HdNetworkImage extends StatelessWidget {
     return px.clamp(1, Platform.isAndroid ? 1920 : 3840);
   }
 
+  /// Tests: told of every [precache] (url, kind, decode width).
+  @visibleForTesting
+  static void Function(String url, ImageKind kind, int decodeWidth)?
+      debugPrecache;
+
+  /// The provider whose memory-cache entry a [HdNetworkImage] with these
+  /// arguments fills: OctoImage wraps the plain provider in a ResizeImage
+  /// (width only); a provider `maxWidth` would be a different key.
+  @visibleForTesting
+  static ImageProvider precacheProvider(
+          String url, ImageKind kind, int decodeWidth) =>
+      ResizeImage.resizeIfNeeded(decodeWidth, null,
+          CachedNetworkImageProvider(hdImageUrl(url, kind, decodeWidth)));
+
+  /// Loads [url] into the image cache the way a [HdNetworkImage] with this
+  /// [kind] / [decodeWidth] asks for it (same address, same decode cap), so
+  /// it later shows at once. Failures are ignored.
+  static Future<void> precache(
+      BuildContext context, String url, ImageKind kind, int decodeWidth) async {
+    debugPrecache?.call(url, kind, decodeWidth);
+    try {
+      await precacheImage(precacheProvider(url, kind, decodeWidth), context);
+    } catch (_) {}
+  }
+
   @override
   Widget build(BuildContext context) {
     final hd = hdImageUrl(url, kind, decodeWidth);

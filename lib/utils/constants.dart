@@ -1090,6 +1090,11 @@ class AppConstants {
   /// 2026-12-09, a photo of the TV home's rows on dark-blue boxes): the TV
   /// home on pure black, rows without a box until the remote is on them.
   static const String keyOledBlack = 'vesper_oled_black';
+
+  /// Settings > Appearance > Look > Frost theme (utils/frost_look.dart):
+  /// frosted glass panels over a soft glow or the Home wallpaper. Per
+  /// viewer, off.
+  static const String keyFrostTheme = 'vesper_frost_theme';
   /// Settings > Appearance > Guide text (per viewer): the Timeline guide's
   /// programme titles and channel names. '' = white, 'accent' = the
   /// palette colour, or a `GroupColor` id (`guideTextColorOf`).

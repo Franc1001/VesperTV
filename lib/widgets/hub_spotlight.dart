@@ -304,6 +304,40 @@ class _HubSpotlightState extends State<HubSpotlight> {
     return KeyEventResult.ignored;
   }
 
+  /// The next slide's pictures are loaded while this one shows, at the decode
+  /// widths the slide itself uses (the same image-cache entry), so it shows at
+  /// once, without the picture fade (OctoImage fades only a picture that wasn't
+  /// in memory). Without it a picture arriving late would fade in over the
+  /// switcher's crossfade.
+  String? _precachedFor;
+
+  void _precacheNext(BuildContext context, double scale) {
+    final slides = _slides;
+    if (slides.length < 2) return;
+    final next = slides[(_index + 1) % slides.length];
+    if (_precachedFor == next.id) return;
+    _precachedFor = next.id;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final width = (context.findRenderObject() as RenderBox?)?.size.width ??
+          MediaQuery.sizeOf(context).width;
+      final back = next.backgroundUrl ?? next.posterUrl;
+      final logo = next.logoUrl;
+      final backWidth = HdNetworkImage.screenDecodeWidth(context, width);
+      final textWidth = width * (width < 600 ? 0.9 : 0.55);
+      final logoWidth = (textWidth * 0.75).clamp(120.0, 460.0 * scale);
+      final logoDecode = HdNetworkImage.cardDecodeWidth(context, logoWidth);
+      if (back != null) {
+        unawaited(HdNetworkImage.precache(
+            context, back, ImageKind.backdrop, backWidth));
+      }
+      if (logo != null) {
+        unawaited(HdNetworkImage.precache(
+            context, logo, ImageKind.poster, logoDecode));
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final slides = _slides;
@@ -314,6 +348,7 @@ class _HubSpotlightState extends State<HubSpotlight> {
     // Sized to the slide: a TV box is 540 points tall (1080p at 2x).
     final scale =
         (widget.height / 380).clamp(0.6, 1.15) * (widget.compact ? 0.85 : 1);
+    _precacheNext(context, scale);
     return RepaintBoundary(
       child: SizedBox(
         height: widget.height,

@@ -6165,6 +6165,10 @@ const Map<String, String> kEl = {
       "Γράμματα, αριθμοί, σύμβολα και πλήκτρο μικροφώνου, αν η συσκευή υποστηρίζει φωνητική πληκτρολόγηση",
   "Letters, numbers and symbols. Fire TV gives apps no voice typing: for the remote's microphone, keep the TV keyboard":
       "Γράμματα, αριθμοί και σύμβολα. Το Fire TV δεν δίνει φωνητική πληκτρολόγηση στις εφαρμογές: για το μικρόφωνο του τηλεχειριστηρίου, κρατήστε το πληκτρολόγιο της τηλεόρασης",
+  // Frost theme (2026-12-14).
+  "Frost theme": "Θέμα παγωμένου γυαλιού",
+  "Frosted glass panels over a soft glow in your theme colours, or over your Home wallpaper. Just for this profile.":
+      "Πάνελ από θαμπό γυαλί πάνω σε μια απαλή λάμψη στα χρώματα του θέματός σας ή πάνω στην ταπετσαρία της αρχικής. Μόνο για αυτό το προφίλ.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

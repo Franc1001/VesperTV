@@ -12,6 +12,9 @@ import '../widgets/programme_art_view.dart';
 import '../widgets/glass_menu.dart';
 import '../widgets/group_multi_pick.dart';
 import '../utils/focus_look.dart';
+import '../utils/frost_look.dart';
+import '../widgets/frost_bake.dart';
+import '../widgets/frost_glass.dart';
 import '../utils/oled_black.dart';
 import '../utils/name_order.dart';
 import '../utils/refined_finish.dart';
@@ -398,6 +401,14 @@ class _TvHomeScreenState extends State<TvHomeScreen>
   /// one is shown at a time (tabs -> groups -> content), [_phonePage]
   /// picks which, and Back walks back through them. Refreshed every build.
   bool _compact = false;
+
+  /// Frost theme on for this screen (set in [build], see [FrostScope]).
+  bool _frost = false;
+  bool _frostWarmed = false;
+
+  /// Frost: the backdrop and the panels lying still on it as one picture
+  /// (widgets/frost_bake.dart).
+  final FrostBake _frostBake = FrostBake();
   int _phonePage = 2;
 
   /// [_compact] with Settings > Appearance > Look > Frosted tab bar on
@@ -4501,6 +4512,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
 
   @override
   void dispose() {
+    _frostBake.dispose();
     if (identical(_current, this)) _current = null;
     TvPip.instance.floating.removeListener(_onPipChanged);
     AppleTvMenu.setAtRoot(false);
@@ -7953,11 +7965,27 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     // OLED black (utils/oled_black.dart): pure black page, rows without a
     // box until the remote is on them. Always mounted: the flag only
     // notifies the rows, nothing moves.
+    final prefs = context.watch<AppPreferences>();
+    final screen = MediaQuery.sizeOf(context);
+    // Frost theme (utils/frost_look.dart): the TV layout only, never a
+    // portrait phone (_compact) or OLED black (pure black wins).
+    _frost = prefs.frostTheme &&
+        !prefs.oledBlack &&
+        !(screen.width < 600 && screen.height > screen.width);
+    // The glass images made now, the first frame, not on a remote press.
+    if (_frost && !_frostWarmed) {
+      _frostWarmed = true;
+      FrostGlass.warm(context);
+    }
     final built = TimedSubtree('home',
         child: OledBlack(
-            on: context.watch<AppPreferences>().oledBlack,
-            child: PerfDiagnostics.timedSync(
-                'homeBuild', () => _build(context))));
+            on: prefs.oledBlack,
+            child: FrostScope(
+                on: _frost,
+                child: FrostBakeScope(
+                    bake: _frostBake,
+                    child: PerfDiagnostics.timedSync(
+                        'homeBuild', () => _build(context))))));
     PerfDiagnostics.part('homeMake', sw.elapsedMicroseconds);
     _lastBuilt = built;
     if (isAppleTv) {
@@ -8068,6 +8096,29 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     if (_showWhatsNew && prefs.hideWhatsNew) _showWhatsNew = false;
     if (_showHistory && prefs.hideBrowseHistory) _showHistory = false;
     _fullArt = isBrowseTab && _showWhatsNew && !_compact;
+    // Frost: the backdrop + the still panels baked into one picture, made
+    // again whenever one of these moves them (or the look changes); over
+    // video or the What's New art nothing is baked, things move behind.
+    _frostBake.update(
+      enabled: _frost && !_fullVideo && !_fullArt && !_compact,
+      signature: (
+        screen,
+        MediaQuery.devicePixelRatioOf(context),
+        _tab,
+        _focusDepth,
+        groupsHeld,
+        _topPill,
+        prefs.topPillSlides,
+        showTimelineGuide,
+        _timelineFilterActive,
+        _compactUi,
+        _largeUi,
+        _shortScreen,
+        prefs.palette,
+        prefs.refinedFinish,
+        prefs.storage.getActiveViewerId(),
+      ),
+    );
 
     return Theme(
       data: RefinedFinish.apply(
@@ -8095,8 +8146,19 @@ class _TvHomeScreenState extends State<TvHomeScreen>
               // Settings redesign. Reusing the shared widget instead of a
               // second copy of the same gradient math keeps both screens in
               // sync automatically if the recipe ever changes again.
-              const Positioned.fill(
-                  child: RepaintBoundary(child: SettingsGradientBackground())),
+              Positioned.fill(
+                  child: RepaintBoundary(
+                      // Frost over full-screen video: nothing, the video's
+                      // black box covers the whole screen (the glow was a
+                      // full-screen picture drawn every frame for nothing).
+                      child: _frost
+                          ? (_fullVideo
+                              ? const SizedBox.expand()
+                              : FrostBakedBackdrop(
+                                  bake: _frostBake,
+                                  primary: prefs.palette.primary,
+                                  secondary: prefs.palette.secondary))
+                          : const SettingsGradientBackground())),
               if (_fullVideo)
                 Positioned.fill(
                   child: ColoredBox(
@@ -8420,11 +8482,11 @@ class _TvHomeScreenState extends State<TvHomeScreen>
                                           // along: the guide starts at the
                                           // screen's edge in full video.
                                           VerticalDivider(
-                                              width: _hidesPassedColumns &&
+                                              width: _frost || _hidesPassedColumns &&
                                                       _focusDepth > 0
                                                   ? 0
                                                   : 1,
-                                              color: (_hidesPassedColumns ||
+                                              color: _frost || (_hidesPassedColumns ||
                                                           _fullArt) &&
                                                       _focusDepth > 0
                                                   ? Colors.transparent
@@ -8443,12 +8505,12 @@ class _TvHomeScreenState extends State<TvHomeScreen>
                                                     !groupsHeld)),
                                           ),
                                           VerticalDivider(
-                                              width: _hidesPassedColumns &&
+                                              width: _frost || _hidesPassedColumns &&
                                                       _focusDepth > 1 &&
                                                       !groupsHeld
                                                   ? 0
                                                   : 1,
-                                              color: (_hidesPassedColumns ||
+                                              color: _frost || (_hidesPassedColumns ||
                                                           _fullArt) &&
                                                       _focusDepth > 1 &&
                                                       !groupsHeld
@@ -8464,7 +8526,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
                                                           ? 0
                                                           : _columnWidth(0,
                                                                   _tabsWidth) +
-                                                              (_hidesPassedColumns &&
+                                                              (_frost || _hidesPassedColumns &&
                                                                       _focusDepth >
                                                                           0
                                                                   ? 0
@@ -8472,7 +8534,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
                                                       _columnWidth(
                                                           1, _groupsWidth,
                                                           held: groupsHeld) +
-                                                      (_hidesPassedColumns &&
+                                                      (_frost || _hidesPassedColumns &&
                                                               _focusDepth > 1 &&
                                                               !groupsHeld
                                                           ? 0
@@ -8514,13 +8576,26 @@ class _TvHomeScreenState extends State<TvHomeScreen>
 
   /// Full-video mode's description card, pinned in the screen's top-right
   /// corner (above the top bar's row — owner wanted it up in the corner).
-  Widget _buildFullVideoNowCard(Channel? channel, EpgService epg) => Container(
+  Widget _buildFullVideoNowCard(Channel? channel, EpgService epg) =>
+      _frost
+          ? FrostGlass(
+              kind: FrostKind.smoked,
+              radius: 16,
+              child: _fullVideoNowCard(channel, epg, null))
+          : _fullVideoNowCard(
+              channel,
+              epg,
+              BoxDecoration(
+                color: Colors.black.withValues(
+                    alpha: context.read<AppPreferences>().guideOverlayOpacity),
+                borderRadius: BorderRadius.circular(12),
+              ));
+
+  Widget _fullVideoNowCard(
+          Channel? channel, EpgService epg, Decoration? decoration) =>
+      Container(
         constraints: const BoxConstraints(maxWidth: 420),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(
-              alpha: context.read<AppPreferences>().guideOverlayOpacity),
-          borderRadius: BorderRadius.circular(12),
-        ),
+        decoration: decoration,
         child: ValueListenableBuilder<(Channel?, EpgProgram?)>(
           valueListenable: _guideFocus,
           builder: (context, focus, _) => _GuideNowPanel(
@@ -8537,7 +8612,30 @@ class _TvHomeScreenState extends State<TvHomeScreen>
   /// video behind the whole screen; transparent otherwise. Always the same
   /// wrapper (only the color changes) so flipping the mode never remounts
   /// the column and loses its focus or scroll position.
-  Widget _fullVideoScrim(Widget child) => DecoratedBox(
+  Widget _fullVideoScrim(Widget child, {bool frostPanel = true}) {
+    if (_frost) {
+      if (!frostPanel) return child;
+      return _frostPanel(child,
+          smoked: _fullVideo || _fullArt, inner: const EdgeInsets.only(top: 6));
+    }
+    return _plainScrim(child);
+  }
+
+  /// Frost theme: [child] on a glass panel (smoked over moving pictures),
+  /// 5 px clear of its neighbours.
+  Widget _frostPanel(Widget child,
+          {bool smoked = false, EdgeInsets inner = EdgeInsets.zero}) =>
+      Padding(
+        padding: const EdgeInsets.all(5),
+        child: FrostGlass(
+          kind: smoked ? FrostKind.smoked : FrostKind.panel,
+          radius: 18,
+          bake: true,
+          child: Padding(padding: inner, child: child),
+        ),
+      );
+
+  Widget _plainScrim(Widget child) => DecoratedBox(
         decoration: BoxDecoration(
             color: (_fullVideo || _fullArt)
                 ? Colors.black.withValues(
@@ -11149,7 +11247,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
         return _fullVideoScrim(guide);
       }
 
-      return Column(
+      final column = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         // The collapse to a taller keyboard-sized panel only applies on
         // real TV/remote devices — that's the one case using
@@ -11170,7 +11268,9 @@ class _TvHomeScreenState extends State<TvHomeScreen>
             ? [
                 if (_timelineFilterActive) ...[
                   SizedBox(height: 64, child: previewRow),
-                  Divider(height: 12, color: _columnLineColor),
+                  _frost
+                      ? const SizedBox(height: 12)
+                      : Divider(height: 12, color: _columnLineColor),
                 ],
                 Expanded(child: guide),
               ]
@@ -11178,8 +11278,10 @@ class _TvHomeScreenState extends State<TvHomeScreen>
                     context.read<AppPreferences>().isTelevision
                 ? [
                     SizedBox(height: 200, child: previewRow),
-                    Divider(height: 12, color: _columnLineColor),
-                    Expanded(child: _fullVideoScrim(guide)),
+                    _frost
+                      ? const SizedBox(height: 12)
+                      : Divider(height: 12, color: _columnLineColor),
+                    Expanded(child: _fullVideoScrim(guide, frostPanel: _fullVideo)),
                   ]
                 // Target platform, like the preview row's width above.
                 : isDesktopTarget
@@ -11198,7 +11300,9 @@ class _TvHomeScreenState extends State<TvHomeScreen>
                         // directly as still too small even after the preview
                         // itself got real video in it.
                         Expanded(flex: 1, child: previewRow),
-                        Divider(height: 12, color: _columnLineColor),
+                        _frost
+                      ? const SizedBox(height: 12)
+                      : Divider(height: 12, color: _columnLineColor),
                         Expanded(flex: 1, child: guide),
                       ]
                     : _fullVideo
@@ -11240,7 +11344,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
                                           SizedBox(
                                               height: height + grow,
                                               child: child),
-                                      child: _fullVideoScrim(guide),
+                                      child: _fullVideoScrim(guide, frostPanel: _fullVideo),
                                     ),
                                   ],
                                 );
@@ -11251,10 +11355,17 @@ class _TvHomeScreenState extends State<TvHomeScreen>
                             SizedBox(
                                 height: _shortScreen ? 100 : 160,
                                 child: previewRow),
-                            Divider(height: 12, color: _columnLineColor),
-                            Expanded(child: _fullVideoScrim(guide)),
+                            _frost
+                      ? const SizedBox(height: 12)
+                      : Divider(height: 12, color: _columnLineColor),
+                            Expanded(child: _fullVideoScrim(guide, frostPanel: _fullVideo)),
                           ],
       );
+      // Frost theme: the preview and the guide on one glass panel (full
+      // video: the guide's own smoked panel).
+      return _frost && !_fullVideo && !_compact
+          ? _frostPanel(column, inner: const EdgeInsets.all(10))
+          : column;
     }
 
     // A thin rounded frame around the whole pane — same "frosted glass"
@@ -12797,19 +12908,26 @@ class _SelectableRowState extends State<_SelectableRow> {
     // Focus style Quiet (FocusLook): tint + off-white outline + white text
     // on focus, the selected / playing row's mark is a side bar.
     final quiet = FocusLook.of(context);
-    final focusedForeground = FocusLook.focusedText(context, scheme.primary);
+    // Frost theme (FrostScope): the focused row is a white tile, the
+    // selected one a lighter glass tile; Quiet keeps its own focus look.
+    final frost = FrostScope.of(context) && !quiet;
+    final focusedForeground = frost
+        ? Frost.onFocus
+        : FocusLook.focusedText(context, scheme.primary);
     final foregroundColor = _focused
         ? focusedForeground
-        : (isPlaying && !quiet ? scheme.primary : Colors.white);
+        : (isPlaying && !quiet && !frost ? scheme.primary : Colors.white);
     // `scheme.tertiary` — a dedicated icon/symbol-glyph accent, separate
     // from the text/border/gradient accent (`scheme.primary`) — see
     // `buildPaletteColorScheme`'s own doc comment for why (Habs: white
     // contour/text, blue icons).
     final iconColor = quiet
         ? (_focused || isPlaying ? Colors.white : Colors.white70)
-        : (_focused || isPlaying)
-            ? scheme.tertiary
-            : Colors.white70;
+        : frost && _focused
+            ? Frost.ink(scheme.primary)
+            : (_focused || isPlaying)
+                ? scheme.tertiary
+                : Colors.white70;
     final leadingWidget = widget.leading ??
         Icon(widget.icon, color: iconColor, size: _rowIconSize);
     // Compact UI: one size smaller than the row's own (14 = body text).
@@ -12823,7 +12941,9 @@ class _SelectableRowState extends State<_SelectableRow> {
         // below has the full story on why changing a focus widget's
         // ancestor shape between builds corrupts its FocusNode on real
         // hardware; the same rule applies one level up, here.
-        decoration: quiet
+        decoration: frost
+            ? const BoxDecoration()
+            : quiet
             ? (_focused
                 ? BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
@@ -12872,11 +12992,18 @@ class _SelectableRowState extends State<_SelectableRow> {
             focused: _focused),
         // The stable wrapper adds focus blur only for the opt-in glass finish.
         // Its interactive child keeps the same slot when the finish changes.
-        child: MinimalGlassFocus(
+        child: _FrostOrGlassFocus(
+          // Frost: the glass tile is painted from its baked image.
+          frost: frost
+              ? (_focused
+                  ? FrostKind.focus
+                  : widget.selected
+                      ? FrostKind.selected
+                      : FrostKind.none)
+              : null,
           active: RefinedFinish.of(context) && _focused,
-          borderRadius: 8,
           child: Material(
-            color: _focused ? Colors.transparent : unfocusedColor,
+            color: _focused || frost ? Colors.transparent : unfocusedColor,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
               // A persistent marker for "this is actually the active tab /
@@ -12891,7 +13018,9 @@ class _SelectableRowState extends State<_SelectableRow> {
               // changes, unlike the fill — and now also shows it for the
               // live focus state itself, since that state no longer has a
               // solid fill of its own to lean on.
-              side: _focused
+              side: frost
+                  ? BorderSide.none
+                  : _focused
                   ? (quiet
                       ? const BorderSide(
                           color: FocusLook.outline,
@@ -12904,7 +13033,7 @@ class _SelectableRowState extends State<_SelectableRow> {
             child: InkWell(
               focusNode: widget.focusNode,
               borderRadius: BorderRadius.circular(8),
-              focusColor: quiet ? Colors.transparent : null,
+              focusColor: quiet || frost ? Colors.transparent : null,
               onTap: widget.onTap,
               onLongPress: widget.onLongPress,
               onFocusChange: (f) {
@@ -12973,11 +13102,16 @@ class _SelectableRowState extends State<_SelectableRow> {
                                               // behind it is. Harmless on the solid
                                               // backgrounds this row is also used
                                               // on (tabs, groups).
-                                              shadows: GlassBlur.shadows(const [
-                                                Shadow(
-                                                    color: Colors.black,
-                                                    blurRadius: 4)
-                                              ]),
+                                              // Frost: none on the white tile.
+                                              shadows: GlassBlur.shadows(
+                                                  frost && _focused
+                                                      ? null
+                                                      : const [
+                                                          Shadow(
+                                                              color:
+                                                                  Colors.black,
+                                                              blurRadius: 4)
+                                                        ]),
                                             ),
                                           ),
                                         ),
@@ -12987,8 +13121,10 @@ class _SelectableRowState extends State<_SelectableRow> {
                                       DefaultTextStyle.merge(
                                         style: TextStyle(
                                           color: _focused
-                                              ? focusedForeground.withValues(
-                                                  alpha: 0.85)
+                                              ? frost
+                                                  ? Frost.onFocusDim
+                                                  : focusedForeground
+                                                      .withValues(alpha: 0.85)
                                               : Colors.white54,
                                         ),
                                         child: widget.subtitle!,
@@ -13005,6 +13141,27 @@ class _SelectableRowState extends State<_SelectableRow> {
         ),
       ),
     );
+  }
+}
+
+/// A row's focus surface: the Frost theme's baked glass tile ([frost] set:
+/// none / selected / focus), else Refined finish's [MinimalGlassFocus].
+/// Both looks keep the row's focus subtree in one shape while focus moves.
+class _FrostOrGlassFocus extends StatelessWidget {
+  const _FrostOrGlassFocus(
+      {required this.frost, required this.active, required this.child});
+
+  final FrostKind? frost;
+  final bool active;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final kind = frost;
+    if (kind != null) {
+      return FrostGlass(kind: kind, radius: 8, child: child);
+    }
+    return MinimalGlassFocus(active: active, borderRadius: 8, child: child);
   }
 }
 
@@ -13294,7 +13451,11 @@ class _GroupRowState extends State<_GroupRow> {
     // through here instead).
     // Focus style Quiet (FocusLook): see _SelectableRow.
     final quiet = FocusLook.of(context);
-    final focusedForeground = FocusLook.focusedText(context, scheme.primary);
+    // Frost theme: white tile on focus, lighter glass when open.
+    final frost = FrostScope.of(context) && !quiet && !widget.moving;
+    final focusedForeground = frost
+        ? (_focused ? Frost.onFocus : Colors.white)
+        : FocusLook.focusedText(context, scheme.primary);
     // Focused or merely selected, both are border-only now (see `side:`
     // below) rather than a filled block — see `_SelectableRow`'s doc
     // comment for the full story.
@@ -13302,7 +13463,7 @@ class _GroupRowState extends State<_GroupRow> {
     // grey slabs; owner's photo, 2026-11-30).
     // OLED black: none behind a row the remote isn't on either.
     final backgroundColor =
-        (_focused || widget.selected || OledBlack.of(context))
+        (_focused || widget.selected || OledBlack.of(context) || frost)
             ? Colors.transparent
             : Colors.white
                 .withValues(alpha: GlassBlur.cheapShadows ? 0.02 : 0.04);
@@ -13315,9 +13476,11 @@ class _GroupRowState extends State<_GroupRow> {
     // from the text/border/gradient accent (`focusedForeground`) — see
     // `buildPaletteColorScheme`'s own doc comment for why (Habs: white
     // contour/text, blue icons).
-    final iconColor = highlighted
-        ? (quiet ? Colors.white : scheme.tertiary)
-        : Colors.white70;
+    final iconColor = frost && _focused
+        ? Frost.ink(scheme.primary)
+        : highlighted
+            ? (quiet ? Colors.white : scheme.tertiary)
+            : Colors.white70;
 
     // Compact UI: one size smaller (see _SelectableRow).
     final fontSize = _compactUi ? (widget.fontSize ?? 14) - 1 : widget.fontSize;
@@ -13360,7 +13523,9 @@ class _GroupRowState extends State<_GroupRow> {
               // comment just below has the full story on why changing a
               // focus widget's ancestor shape between builds corrupts its
               // FocusNode on real hardware.
-              decoration: quiet && !widget.moving
+              decoration: frost
+                  ? const BoxDecoration()
+                  : quiet && !widget.moving
                   ? (_focused
                       ? BoxDecoration(
                           borderRadius: BorderRadius.circular(8),
@@ -13402,9 +13567,15 @@ class _GroupRowState extends State<_GroupRow> {
                   focused: _focused),
               // The stable wrapper adds focus blur only for the opt-in glass finish.
               // Its interactive child keeps the same slot when the finish changes.
-              child: MinimalGlassFocus(
+              child: _FrostOrGlassFocus(
+                frost: frost
+                    ? (_focused
+                        ? FrostKind.focus
+                        : widget.selected
+                            ? FrostKind.selected
+                            : FrostKind.none)
+                    : null,
                 active: RefinedFinish.of(context) && _focused,
-                borderRadius: 8,
                 child: Material(
                   color: backgroundColor,
                   shape: RoundedRectangleBorder(
@@ -13413,6 +13584,8 @@ class _GroupRowState extends State<_GroupRow> {
                     // own `side:` — see its doc comment.
                     side: widget.moving
                         ? BorderSide(color: scheme.tertiary, width: 3)
+                        : frost
+                        ? BorderSide.none
                         : _focused
                             ? (quiet
                                 ? const BorderSide(
@@ -13477,9 +13650,11 @@ class _GroupRowState extends State<_GroupRow> {
                                   Text(
                                     NumberFormat.decimalPattern().format(n),
                                     style: TextStyle(
-                                      color: highlighted
-                                          ? foregroundColor
-                                          : Colors.white54,
+                                      color: frost && _focused
+                                          ? Frost.onFocusDim
+                                          : highlighted
+                                              ? foregroundColor
+                                              : Colors.white54,
                                       fontSize: (fontSize ?? 14) * 0.85,
                                     ),
                                   ),
@@ -15376,6 +15551,14 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
   /// the *next* keystroke's check true all over again.
   final FocusScopeNode _gridFocusScope =
       FocusScopeNode(debugLabel: 'timeline-grid');
+
+  /// Frost theme: the row the remote is on in the grid (null = elsewhere),
+  /// for [_FrostRowBand].
+  final ValueNotifier<int?> _frostRow = ValueNotifier(null);
+
+  void _frostRowFocus() {
+    if (!_gridFocusScope.hasFocus) _frostRow.value = null;
+  }
   Timer? _nowTimer;
 
   // [GuideTagCheck]: one line 2 s after the playing channel changed, or
@@ -15405,6 +15588,7 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
   void initState() {
     super.initState();
     HardwareKeyboard.instance.addHandler(_noteDownRelease);
+    _gridFocusScope.addListener(_frostRowFocus);
     final now = DateTime.now();
     final anchor = widget.anchor;
     if (anchor == null) {
@@ -15880,6 +16064,8 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_noteDownRelease);
+    _gridFocusScope.removeListener(_frostRowFocus);
+    _frostRow.dispose();
     appRouteObserver.unsubscribe(this);
     _nowTimer?.cancel();
     _tagTimer?.cancel();
@@ -16096,6 +16282,7 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
   void _trackFocus(int rowIndex, EpgProgram? program) {
     if (rowIndex != _wrapArmedRow) _wrapArmedRow = null;
     _focusedRowIndex = rowIndex;
+    _frostRow.value = rowIndex;
     _focusedProgram = program;
     _scheduleDetails(rowIndex, program);
     if (_guideDrivenFocus) {
@@ -16663,7 +16850,7 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
                   focusNode: widget.filterFocusNode,
                   onPressed: widget.onFilterToggle,
                 ),
-              VerticalDivider(width: 1, color: _columnLineColor),
+              VerticalDivider(width: 1, color: _guideLine(context)),
               Expanded(
                 child: Stack(
                   children: [
@@ -16713,13 +16900,29 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
             ],
           ),
         ),
-        Divider(height: 1, color: _columnLineColor),
+        Divider(height: 1, color: _guideLine(context)),
         Expanded(
           // Always a Stack (the rows keep their place in the tree): the
           // open details card sits over the gap.
           child: Stack(
             fit: StackFit.expand,
             children: [
+              // Frost theme: the focused channel's whole row a touch
+              // lighter. Its own layer: a press repaints this band only.
+              if (FrostScope.of(context))
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: RepaintBoundary(
+                      child: _FrostRowBand(
+                        row: _frostRow,
+                        scroll: _gridVScroll,
+                        rowHeight: _rowHeight,
+                        gapRow: gapRow,
+                        gap: gap,
+                      ),
+                    ),
+                  ),
+                ),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -16780,7 +16983,7 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
                       ),
                     ),
                   ),
-                  VerticalDivider(width: 1, color: _columnLineColor),
+                  VerticalDivider(width: 1, color: _guideLine(context)),
                   Expanded(
                     child: FocusScope(
                       node: _gridFocusScope,
@@ -16927,6 +17130,51 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
 /// Hour/half-hour tick labels across the guide's fixed time window —
 /// visually paired with the grid via [_TimelineGuideState._mirrorRuler],
 /// not an independently-scrolled view of its own.
+/// The guide's own lines (under the ruler, beside the names): the Column
+/// lines colour, or under the Frost theme a soft one when none is chosen.
+Color? _guideLine(BuildContext context) =>
+    _columnLineColor ?? (FrostScope.of(context) ? Frost.line : null);
+
+/// Frost theme: a light band behind the guide row the remote is on ([row];
+/// null = the remote is elsewhere), following the rows' scroll.
+class _FrostRowBand extends StatelessWidget {
+  const _FrostRowBand({
+    required this.row,
+    required this.scroll,
+    required this.rowHeight,
+    required this.gapRow,
+    required this.gap,
+  });
+
+  final ValueListenable<int?> row;
+  final ScrollController scroll;
+  final double rowHeight;
+  final int? gapRow;
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: Listenable.merge([row, scroll]),
+        builder: (context, _) {
+          final at = row.value;
+          if (at == null) return const SizedBox.shrink();
+          final gapRow = this.gapRow;
+          final top = at * rowHeight +
+              (gapRow != null && at > gapRow ? gap : 0) -
+              (scroll.hasClients ? scroll.offset : 0.0);
+          return Stack(children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              top: top,
+              height: rowHeight,
+              child: const ColoredBox(color: Frost.focusedRow),
+            ),
+          ]);
+        },
+      );
+}
+
 class _TimeRuler extends StatelessWidget {
   const _TimeRuler(
       {required this.windowStart,
@@ -18072,6 +18320,11 @@ class _TimelineRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Frost theme: TiviMate's blocks, 2 px apart; with Refined finish the
+    // glass bubbles, 6 px apart (else 8).
+    final inset = FrostScope.of(context)
+        ? (RefinedFinish.of(context) ? 3.0 : 1.0)
+        : 4.0;
     final now = DateTime.now();
     // Deduped by (start, stop) — a provider/merged-EPG duplicate entry
     // (two programmes with identical start/stop for the same channel) used
@@ -18106,8 +18359,8 @@ class _TimelineRow extends StatelessWidget {
       return SizedBox(
         height: _TimelineGuideState._rowHeight,
         child: Stack(children: [
-          for (final g in gaps) _gapBlock(g),
-          _liveRestBlock(gaps.last.end),
+          for (final g in gaps) _gapBlock(g, inset),
+          _liveRestBlock(gaps.last.end, inset),
         ]),
       );
     }
@@ -18123,7 +18376,7 @@ class _TimelineRow extends StatelessWidget {
       return SizedBox(
         height: _TimelineGuideState._rowHeight,
         child: Padding(
-          padding: const EdgeInsets.only(top: 4, bottom: 4),
+          padding: EdgeInsets.only(top: inset, bottom: inset),
           child: _ProgramBlock(
             program: null,
             placeholderLabel: noGuideDataLabel(epgLoading),
@@ -18171,8 +18424,8 @@ class _TimelineRow extends StatelessWidget {
                   '${program.start.millisecondsSinceEpoch}-${program.stop.millisecondsSinceEpoch}'),
               left: leftFor(program),
               width: widthFor(program),
-              top: 4,
-              bottom: 4,
+              top: inset,
+              bottom: inset,
               child: _ProgramBlock(
                 program: program,
                 channel: channel,
@@ -18200,7 +18453,7 @@ class _TimelineRow extends StatelessWidget {
                 },
               ),
             ),
-          for (final g in gaps) _gapBlock(g),
+          for (final g in gaps) _gapBlock(g, inset),
           // The window's stretches no programme covers: a part-time
           // channel's guide lists only its events (ESPN 4K: a game at
           // 9:00), and the rest of its row was empty, nothing to see or
@@ -18211,9 +18464,9 @@ class _TimelineRow extends StatelessWidget {
             if (catchupFrom != null &&
                 !h.end.isAfter(now) &&
                 !h.start.isBefore(catchupFrom))
-              _gapBlock(h)
+              _gapBlock(h, inset)
             else
-              _holeBlock(h),
+              _holeBlock(h, inset),
         ],
       ),
     );
@@ -18268,15 +18521,15 @@ class _TimelineRow extends StatelessWidget {
 
   /// "No program data available" over [h] ("Loading guide…" while the
   /// guide updates): OK plays the channel live.
-  Widget _holeBlock(({DateTime start, DateTime end}) h) {
+  Widget _holeBlock(({DateTime start, DateTime end}) h, double inset) {
     final left = _leftOf(h.start);
     final width = h.end.difference(h.start).inMinutes * pixelsPerMinute;
     return Positioned(
       key: ValueKey('hole-${h.start.millisecondsSinceEpoch}'),
       left: left,
       width: width,
-      top: 4,
-      bottom: 4,
+      top: inset,
+      bottom: inset,
       child: _ProgramBlock(
         program: null,
         placeholderLabel: noGuideDataLabel(epgLoading),
@@ -18330,15 +18583,15 @@ class _TimelineRow extends StatelessWidget {
   }
 
   /// An hour of catch-up with no listing: "Catch-up 14:00", OK plays it.
-  Widget _gapBlock(({DateTime start, DateTime end}) g) {
+  Widget _gapBlock(({DateTime start, DateTime end}) g, double inset) {
     final left = _leftOf(g.start);
     final width = g.end.difference(g.start).inMinutes * pixelsPerMinute;
     return Positioned(
       key: ValueKey('gap-${g.start.millisecondsSinceEpoch}'),
       left: left,
       width: width,
-      top: 4,
-      bottom: 4,
+      top: inset,
+      bottom: inset,
       child: _ProgramBlock(
         program: null,
         placeholderLabel: tr('Catch-up {time}',
@@ -18367,15 +18620,15 @@ class _TimelineRow extends StatelessWidget {
 
   /// A catch-up row with no listing at all: from [from] to the window's
   /// end, the live channel (OK plays it, like the plain placeholder).
-  Widget _liveRestBlock(DateTime from) {
+  Widget _liveRestBlock(DateTime from, double inset) {
     final left = _leftOf(from);
     final width = windowEnd.difference(from).inMinutes * pixelsPerMinute;
     return Positioned(
       key: const ValueKey('live-rest'),
       left: left,
       width: width,
-      top: 4,
-      bottom: 4,
+      top: inset,
+      bottom: inset,
       child: _ProgramBlock(
         program: null,
         placeholderLabel: noGuideDataLabel(epgLoading),
@@ -18591,7 +18844,11 @@ class _ProgramBlockState extends State<_ProgramBlock> {
     // Focus style Quiet (FocusLook): the focused cell gets the tint, the
     // off-white outline and white text; no sheen, no glow.
     final quiet = FocusLook.of(context);
-    final focusText = FocusLook.focusedText(context, accent);
+    // Frost theme: the block's baked glass (rounded TiviMate), white when
+    // focused; Quiet keeps its own focus look.
+    final frost = FrostScope.of(context) && !quiet;
+    final focusText =
+        frost ? Frost.onFocus : FocusLook.focusedText(context, accent);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 1),
       // Same HoldToActivate-over-InkWell shape as the plain live list's
@@ -18682,9 +18939,12 @@ class _ProgramBlockState extends State<_ProgramBlock> {
                             ? FontStyle.italic
                             : FontStyle.normal,
                         // Readable over the video in full-video mode.
-                        shadows: GlassBlur.shadows(widget.translucent
-                            ? const [Shadow(color: Colors.black, blurRadius: 4)]
-                            : null)),
+                        shadows: GlassBlur.shadows(
+                            widget.translucent && !(frost && _focused)
+                                ? const [
+                                    Shadow(color: Colors.black, blurRadius: 4)
+                                  ]
+                                : null)),
                   );
                   // The marks only where they fit beside some title (a
                   // few-minute block at the window's edge is narrow).
@@ -18697,9 +18957,9 @@ class _ProgramBlockState extends State<_ProgramBlock> {
                       widget.program != null;
                   return Padding(
                     padding: EdgeInsets.only(left: inset),
-                    child: _withPlaceLine(Container(
-                      clipBehavior: Clip.antiAlias,
-                      decoration: RefinedFinish.decorate(
+                    child: _withPlaceLine(_frostBlock(frost, Container(
+                      clipBehavior: frost ? Clip.none : Clip.antiAlias,
+                      decoration: frost ? null : RefinedFinish.decorate(
                           context,
                           BoxDecoration(
                             color: _focused
@@ -18776,7 +19036,7 @@ class _ProgramBlockState extends State<_ProgramBlock> {
                                   Expanded(child: title),
                                 ])
                               : title),
-                    )),
+                    ))),
                   );
                 },
               ),
@@ -18791,6 +19051,26 @@ class _ProgramBlockState extends State<_ProgramBlock> {
   /// line along its bottom up to where it was left (OK carries on there).
   /// Not gold: gold is the theme's focus and the replay mark (owner,
   /// 2026-11-30: "Another progress line colour maybe ?").
+  /// Frost theme: [box] on the block's baked glass (white when focused):
+  /// TiviMate's rounded blocks, or with Refined finish on the glass
+  /// bubbles (owner, 2026-12-14: the bubbles only in the guide).
+  Widget _frostBlock(bool frost, Widget box) {
+    if (!frost) return box;
+    final bubbles = RefinedFinish.of(context);
+    return FrostGlass(
+        kind: _focused
+            ? (bubbles ? FrostKind.bubbleFocus : FrostKind.focusFlat)
+            : bubbles
+                ? (widget.translucent
+                    ? FrostKind.bubbleOnVideo
+                    : FrostKind.bubble)
+                : widget.translucent
+                    ? FrostKind.blockOnVideo
+                    : FrostKind.block,
+        radius: bubbles ? 9 : 5,
+        child: box);
+  }
+
   Widget _withPlaceLine(Widget box) {
     final p = widget.program;
     final ch = widget.channel;

@@ -95,6 +95,16 @@ class AppPreferences extends ChangeNotifier {
   /// The TV home on pure black, its rows without a box until the remote is
   /// on them (per viewer, off; `OledBlack`). Off until loaded.
   bool oledBlack = false;
+
+  /// Settings > Appearance > Look > Frost theme (`FrostScope`). Per viewer,
+  /// off until loaded.
+  bool frostTheme = false;
+
+  void setFrostTheme(bool value) {
+    frostTheme = value;
+    _storage.setFrostTheme(value);
+    notifyListeners();
+  }
   /// The Timeline guide's programme titles and channel names (per viewer):
   /// '' = white, else `guideTextColorOf`'s ids.
   late String guideTextColor;
@@ -837,6 +847,7 @@ class AppPreferences extends ChangeNotifier {
     mainTabs = _storage.getMainTabs();
     columnLines = _storage.getColumnLines();
     oledBlack = _storage.getOledBlack();
+    frostTheme = _storage.getFrostTheme();
     guideTextColor = _storage.getGuideTextColor();
     nowPlayingTagColor = _storage.getNowPlayingTagColor();
     frostedTabBar = _storage.getFrostedTabBar();
@@ -936,6 +947,7 @@ class AppPreferences extends ChangeNotifier {
     mainTabs = _storage.getMainTabs();
     columnLines = _storage.getColumnLines();
     oledBlack = _storage.getOledBlack();
+    frostTheme = _storage.getFrostTheme();
     guideTextColor = _storage.getGuideTextColor();
     nowPlayingTagColor = _storage.getNowPlayingTagColor();
     frostedTabBar = _storage.getFrostedTabBar();

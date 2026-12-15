@@ -2067,6 +2067,12 @@ class StorageService {
   Future<void> setOledBlack(bool value) =>
       _prefs.setBool(_vk(AppConstants.keyOledBlack), value);
 
+  /// See [AppConstants.keyFrostTheme].
+  bool getFrostTheme() =>
+      _prefs.getBool(_vk(AppConstants.keyFrostTheme)) ?? false;
+  Future<void> setFrostTheme(bool value) =>
+      _prefs.setBool(_vk(AppConstants.keyFrostTheme), value);
+
   bool getFrostedTabBar() =>
       _prefs.getBool(_vk(AppConstants.keyFrostedTabBar)) ?? false;
   Future<void> setFrostedTabBar(bool value) =>

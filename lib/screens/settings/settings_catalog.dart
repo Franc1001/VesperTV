@@ -611,6 +611,16 @@ class SettingsCatalog {
               ],
               selected: prefs.quietFocus ? 'quiet' : 'standard',
               onPick: (v) => prefs.setQuietFocus(v == 'quiet')),
+          // Owner, 2026-12-14 (FrostScope): users find the app "not very
+          // modern"; frosted glass beside plain black.
+          SettingsToggle(
+              id: 'frost_theme',
+              icon: Icons.blur_on,
+              title: tr('Frost theme'),
+              help: tr(
+                  'Frosted glass panels over a soft glow in your theme colours, or over your Home wallpaper. Just for this profile.'),
+              value: prefs.frostTheme,
+              onChanged: prefs.setFrostTheme),
           SettingsToggle(
               id: 'minimalist',
               icon: Icons.crop_square,
