@@ -667,7 +667,7 @@
     "id": "de81a069e57db471",
     "category": "Full screen",
     "title": "Change how the picture fills the screen",
-    "answer": "Each press of the picture button (it shows the current mode, Fit at first) moves to the next one and names it at the top of the screen: Fit (black bars), Stretched (fills the screen, shapes change), Crop (fills the screen, edges cut), Fit height, Fit width, Slight zoom (loses thin borders) and Cinema zoom (a wide film shown with black bars inside the picture fills the screen). After Cinema zoom it returns to Fit. The choice is remembered on this device for every channel, movie and episode. On a phone it is the top bar's button; anything but Fit also hides the phone's status bars.",
+    "answer": "Each press of the picture button (it shows the current mode, Fit at first) moves to the next one and names it at the top of the screen: Fit (black bars), Stretched (fills the screen, shapes change), Crop (fills the screen, edges cut), Fit height, Fit width, Slight zoom (loses thin borders) and Cinema zoom (a wide film shown with black bars inside the picture fills the screen). After Cinema zoom it returns to Fit. The choice is remembered on this device for every channel, movie and episode. On a phone it is the top bar's button; anything but Fit also hides the phone's status bars. On a computer it is the player bar's picture button, or the Z key.",
     "controls": "Options row → Picture (Fit)",
     "url": "https://vespertv.app/remote.html#Full%20screen"
   },
