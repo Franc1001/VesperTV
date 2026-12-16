@@ -59,27 +59,18 @@ SettingsCategory newsSettingsCategory(
             value: p.breaking,
             onChanged: (v) => unawaited(save(p.copyWith(breaking: v)))),
       ]),
-      SettingsSection(title: tr('Where'), [
-        SettingsChoice(
-            id: 'news_country',
-            icon: Icons.public,
-            title: tr('Country'),
-            options: [
-              SettingsOption('', tr('This device\'s country')),
-              for (final c in countries) SettingsOption(c.code, c.name),
-            ],
-            selected: p.country ?? '',
-            valueText: p.country == null
-                ? '${tr('This device\'s country')} (${country?.name ?? '?'})'
-                : null,
-            // The picked regions keep their own country when the main
-            // one changes (written out as CC:RR).
-            onPick: (code) {
-              final kept = [for (final r in news.pickedRegions()) r.key];
-              unawaited(save(code.isEmpty
-                  ? p.copyWith(clearCountry: true, regions: kept)
-                  : p.copyWith(country: code, regions: kept)));
-            }),
+      // Several at once: each brings its national outlets and topic feeds.
+      SettingsSection(title: tr('Countries'), [
+        for (final c in countries)
+          SettingsToggle(
+              id: 'news_country_${c.code}',
+              icon: Icons.public,
+              title: c.name,
+              help: tr(
+                  'Adds this country\'s national outlets and topic feeds. Pick as many as you like; none picked = this device\'s country.'),
+              value: news.isCountryPicked(c),
+              onChanged: (v) =>
+                  unawaited(news.pickCountry(c, v).then((_) => refresh()))),
       ]),
       // Several at once (owner, 2026-12-15: "I live in Quebec but work in
       // Ontario, I'd like to see both").

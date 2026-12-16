@@ -120,12 +120,9 @@ class _NewsScreenState extends State<NewsScreen> {
     if (mounted) setState(() {});
   }
 
-  /// The region chips ("All · Québec · Ontario"): only with 2+ picked.
-  List<({String key, String name})> get _regions {
-    final picked = _news.pickedRegions();
-    if (picked.length < 2) return const [];
-    return [for (final p in picked) (key: p.key, name: p.region.name)];
-  }
+  /// The place chips ("All · Canada · United States · Québec"): only with 2+
+  /// countries and regions picked in all.
+  List<({String key, String name})> get _regions => _news.chips();
 
   String? get _regionKey {
     final r = _regions;
@@ -338,11 +335,10 @@ class _NewsScreenState extends State<NewsScreen> {
       final stories = _stories;
       final loading = _news.loading(_outletId, _topicId, region: _regionKey) &&
           _news.stories(_outletId, _topicId, region: _regionKey) == null;
-      final country = _news.country;
       final regions = _regions;
       final place = [
         for (final p in _news.pickedRegions()) p.region.name,
-        if (country != null) country.name,
+        for (final c in _news.countries) c.name,
       ].join(', ');
       final firstRow = regions.isEmpty ? _outletRow : _regionRow;
       final current =
