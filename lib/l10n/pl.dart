@@ -6368,6 +6368,12 @@ const Map<String, String> kPl = {
       "Okno VesperTV",
   "Android's picture in picture":
       "Obraz w obrazie Androida",
+  "This box doesn't offer it":
+      "To urządzenie tego nie oferuje",
+  "On this box: {style}.":
+      "Na tym urządzeniu: {style}.",
+  "No PiP":
+      "Brak PiP",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

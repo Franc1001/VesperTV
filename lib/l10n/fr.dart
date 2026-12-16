@@ -6546,6 +6546,12 @@ const Map<String, String> kFr = {
       "La fenêtre de VesperTV",
   "Android's picture in picture":
       "Le picture-in-picture d'Android",
+  "This box doesn't offer it":
+      "Ce boîtier ne le propose pas",
+  "On this box: {style}.":
+      "Sur ce boîtier : {style}.",
+  "No PiP":
+      "Pas de PiP",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

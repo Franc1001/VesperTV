@@ -6534,6 +6534,12 @@ const Map<String, String> kIt = {
       "La finestra di VesperTV",
   "Android's picture in picture":
       "Il picture-in-picture di Android",
+  "This box doesn't offer it":
+      "Questo dispositivo non lo offre",
+  "On this box: {style}.":
+      "Su questo dispositivo: {style}.",
+  "No PiP":
+      "Nessun PiP",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

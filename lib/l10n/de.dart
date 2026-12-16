@@ -6430,6 +6430,12 @@ const Map<String, String> kDe = {
       "Das Fenster von VesperTV",
   "Android's picture in picture":
       "Androids Bild-im-Bild",
+  "This box doesn't offer it":
+      "Diese Box bietet es nicht an",
+  "On this box: {style}.":
+      "Auf dieser Box: {style}.",
+  "No PiP":
+      "Kein PiP",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

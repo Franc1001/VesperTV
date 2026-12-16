@@ -6498,6 +6498,12 @@ const Map<String, String> kEl = {
       "Το παράθυρο του VesperTV",
   "Android's picture in picture":
       "Το picture-in-picture του Android",
+  "This box doesn't offer it":
+      "Αυτή η συσκευή δεν το προσφέρει",
+  "On this box: {style}.":
+      "Σε αυτή τη συσκευή: {style}.",
+  "No PiP":
+      "Χωρίς PiP",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

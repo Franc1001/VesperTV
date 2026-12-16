@@ -6354,6 +6354,12 @@ const Map<String, String> kUk = {
       "Вікно VesperTV",
   "Android's picture in picture":
       "Картинка в картинці Android",
+  "This box doesn't offer it":
+      "Цей пристрій цього не пропонує",
+  "On this box: {style}.":
+      "На цьому пристрої: {style}.",
+  "No PiP":
+      "Без PiP",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
