@@ -120,6 +120,25 @@ bool isEventChannelName(String name) {
   return isIdleEventChannelName(n);
 }
 
+/// A numbered event slot (`TSN+ 05`, `ESPN+ 123: Leafs @ Habs …`, `NBA 01:`,
+/// an announced event, `TSN+ 07: NO EVENT`): Search lists these after the
+/// real networks a query matches (owner, 2026-12-16: "TSN" gave hundreds of
+/// TSN+ slots before TSN 1-5), unless the query names a slot
+/// ([queryNamesEventSlot]).
+bool isEventSlotName(String name) {
+  final n = name.trim();
+  if (_plusNumber.hasMatch(n) || _numberedPrefix.hasMatch(n)) return true;
+  return n.contains('@') && parseChannelNameEvent(n) != null;
+}
+
+/// `TSN+ 05`, `ESPN+123`, `Paramount+ 2`.
+final _plusNumber = RegExp(r'\+\s*\d{1,4}(?!\d)');
+
+/// A query that asks for a slot itself (`TSN+`, `tsn+ 05`, `espn 123`):
+/// nothing is put last.
+bool queryNamesEventSlot(String query) =>
+    query.contains('+') || query.contains(RegExp(r'\d'));
+
 /// A numbered event slot with nothing on: `TSN+ 07: NO EVENT`,
 /// `CA - TSN+ 07 : `. Its guide row says "No game at this time" when the
 /// provider lists nothing ([noGameRow]; owner, 2026-11-09).

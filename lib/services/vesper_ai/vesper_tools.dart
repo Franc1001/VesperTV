@@ -337,9 +337,13 @@ class VesperToolbox {
   /// then names starting with it, then the rest.
   Future<List<Channel>> findLive(String query, {int limit = 20}) async {
     await playlist.ensureLiveChannelsLoaded();
+    // Event slots (TSN+ 05, ESPN+ 123: …) after the real networks, unless
+    // the query names a slot (Search does the same).
+    final slotsLast = !queryNamesEventSlot(query);
     return rankByName(
         playlist.visibleChannels(category: 'tv'), query, (c) => c.name,
-        limit: limit);
+        limit: limit,
+        last: slotsLast ? (c) => isEventSlotName(c.name) : null);
   }
 
   Future<List<Channel>> findMovies(String query, {int limit = 20}) async {
@@ -453,7 +457,7 @@ const _groupSynonyms = {
 /// holds "tsn"). Within a tier, shorter names first. Matches on a piece
 /// of a word only are dropped when anything matches better.
 List<T> rankByName<T>(Iterable<T> items, String query, String Function(T) name,
-    {int limit = 20}) {
+    {int limit = 20, bool Function(T)? last}) {
   final q = spokenTokens(query);
   if (q.isEmpty) return const [];
   // A cheap pass first (cached folds): the longest real word must be in
@@ -464,20 +468,29 @@ List<T> rankByName<T>(Iterable<T> items, String query, String Function(T) name,
   final loose = TitleSearch(query);
   final spoken = TitleSearch(q.join(' '));
   final scored = <(int, int, T)>[];
+  final lastOnes = <(int, int, T)>[];
   for (final item in items) {
     final n = name(item);
     if (gate != null && !gate.matches(n)) continue;
     final score = _spokenScore(q, spokenTokens(n.replaceFirst(_tag, ''))) ??
         (loose.matches(n) || spoken.matches(n) ? 5 : null);
     if (score == null) continue;
-    scored.add((score, n.length, item));
+    (last != null && last(item) ? lastOnes : scored)
+        .add((score, n.length, item));
   }
-  if (scored.any((s) => s.$1 < 5)) scored.removeWhere((s) => s.$1 == 5);
-  scored.sort((a, b) {
+  if (scored.any((s) => s.$1 < 5) || lastOnes.any((s) => s.$1 < 5)) {
+    scored.removeWhere((s) => s.$1 == 5);
+    lastOnes.removeWhere((s) => s.$1 == 5);
+  }
+  int byScore((int, int, T) a, (int, int, T) b) {
     final s = a.$1.compareTo(b.$1);
     return s != 0 ? s : a.$2.compareTo(b.$2);
-  });
-  return [for (final s in scored.take(limit)) s.$3];
+  }
+
+  scored.sort(byScore);
+  lastOnes.sort(byScore);
+  // [last] ones after every other match ([findLive]: event slots).
+  return [for (final s in [...scored, ...lastOnes].take(limit)) s.$3];
 }
 
 /// How well [name] matches [query] as [rankByName] scores it (0 best, 5 a

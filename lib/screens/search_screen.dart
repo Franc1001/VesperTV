@@ -55,6 +55,7 @@ import '../l10n/l10n.dart';
 import '../services/vesper_ai/vesper_ai.dart';
 import '../utils/desktop_platform.dart';
 import '../utils/hub_title_order.dart';
+import '../services/channel_name_events.dart';
 
 /// Full-screen search — a search bar plus every matching result grouped
 /// into its own horizontally-scrolling poster row (Live TV, Movies, TV
@@ -618,16 +619,22 @@ class _SearchScreenState extends State<SearchScreen> {
   /// visible list keeps the same channels. The name is kept beside it (an
   /// editor rename shows a new one). Gone with the page: 350k channels'
   /// names would be ~35 MB kept for nothing.
-  final _foldedNames = Expando<(String, FoldedTitle)>('search names');
+  final _foldedNames =
+      Expando<(String, FoldedTitle, bool)>('search names');
 
-  FoldedTitle _foldedName(Channel c) {
+  (String, FoldedTitle, bool) _named(Channel c) {
     final name = c.name;
     final hit = _foldedNames[c];
-    if (hit != null && identical(hit.$1, name)) return hit.$2;
-    final folded = TitleSearch.prepare(name);
-    _foldedNames[c] = (name, folded);
-    return folded;
+    if (hit != null && identical(hit.$1, name)) return hit;
+    // A live event slot (TSN+ 05, ESPN+ 123: …) goes after the real
+    // networks ([isEventSlotName]); read once with the fold.
+    final named =
+        (name, TitleSearch.prepare(name), c.isLive && isEventSlotName(name));
+    _foldedNames[c] = named;
+    return named;
   }
+
+  FoldedTitle _foldedName(Channel c) => _named(c).$2;
 
   /// Local matches of the last query per category, reused while neither the
   /// query nor the channel list changed (Media Hub replies rebuild the page).
@@ -636,10 +643,14 @@ class _SearchScreenState extends State<SearchScreen> {
     PlaylistManager playlist,
     String category,
     TitleSearch search,
+    String query,
   ) {
     final all = playlist.visibleChannels(category: category);
+    // Folding drops the '+': "tsn" and "tsn+" fold the same.
+    final slotsLast = !queryNamesEventSlot(query);
     final signature = (
       search.folded,
+      slotsLast,
       all.length,
       all.isEmpty ? 0 : identityHashCode(all.first),
       all.isEmpty ? 0 : identityHashCode(all.last),
@@ -649,11 +660,12 @@ class _SearchScreenState extends State<SearchScreen> {
     // Best matches first, playlist order within each: "TSN" lists the TSN
     // channels before "Sportsnet", which only holds the letters (Vesper
     // voice search report, 2026-11-06).
-    final ranked = <(int, int, Channel)>[
-      for (final (i, c) in all.indexed)
-        if (search.rankFolded(_foldedName(c)) case final r?) (r, i, c),
-    ]..sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : a.$2 - b.$2);
-    final found = [for (final r in ranked) r.$3];
+    // Event slots (TSN+ 01..45, ESPN+ 123: …) after every real channel the
+    // query matches, in their own order, unless the query names a slot
+    // ("TSN+ 05"): "TSN" lists TSN 1-5 first, not 300 slots (owner,
+    // 2026-12-16). The list cap then keeps the real ones.
+    final found = rankSearchChannels(all, search,
+        slotsLast: slotsLast, named: (c) => (_named(c).$2, _named(c).$3));
     _localMatches[category] = (signature, found);
     return found;
   }
@@ -1654,7 +1666,7 @@ class _SearchScreenState extends State<SearchScreen> {
     // hidden-group/hidden-channel filtering entirely, which would otherwise
     // let a restricted viewer search their way straight to a hidden
     // channel without ever un-hiding its group.
-    final channelMatches = _matching(playlist, 'tv', search);
+    final channelMatches = _matching(playlist, 'tv', search, q);
     if (channelMatches.isNotEmpty) {
       rows.add(_buildChannelRow(rows.length, tr('Live TV'), channelMatches));
     }
@@ -1667,7 +1679,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
     final vodFound = playlist.hasCatalogDb
         ? _dbVodResults
-        : _matching(playlist, 'vod', search);
+        : _matching(playlist, 'vod', search, q);
     final vodMatches = vodFound == null
         ? null
         : _refine('movies', vodFound,
@@ -1711,7 +1723,7 @@ class _SearchScreenState extends State<SearchScreen> {
       }
     } else {
       final seriesMatches = _refine(
-          'shows', _matching(playlist, 'series', search),
+          'shows', _matching(playlist, 'series', search, q),
           name: (c) => c.name,
           year: (c) => _yearOfName(c.name, c.knownYear),
           added: (c) => c.addedAt);
@@ -2595,4 +2607,24 @@ class _WarmupLine extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Search's channel order: best match first, the list's order within one;
+/// with [slotsLast], event slots ([named]'s flag) after every other match,
+/// in their own order.
+@visibleForTesting
+List<Channel> rankSearchChannels(List<Channel> all, TitleSearch search,
+    {required bool slotsLast,
+    required (FoldedTitle, bool) Function(Channel) named}) {
+  final ranked = <(int, int, int, Channel)>[
+    for (final (i, c) in all.indexed)
+      if (named(c) case (final f, final slot))
+        if (search.rankFolded(f) case final r?)
+          (slotsLast && slot ? 1 : 0, r, i, c),
+  ]..sort((a, b) => a.$1 != b.$1
+      ? a.$1 - b.$1
+      : a.$2 != b.$2
+          ? a.$2 - b.$2
+          : a.$3 - b.$3);
+  return [for (final r in ranked) r.$4];
 }
