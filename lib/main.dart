@@ -1909,7 +1909,13 @@ class _NoxIptvAppState extends State<NoxIptvApp>
                 // mpv's volume after Mute: the viewer's own.
                 restoreVolume: () => _storage.getDesktopMuted()
                     ? 0
-                    : _storage.getDesktopVolume())
+                    : _storage.getDesktopVolume(),
+                // The phone's Volume - / +: kept as the player's own
+                // (the bar's slider, remembered per device).
+                saveVolume: (v) {
+                  unawaited(_storage.setDesktopMuted(false));
+                  unawaited(_storage.setDesktopVolume(v));
+                })
             : null
         // The splash, Who's watching? and a locked profile's PIN: no
         // question and nothing played until a profile is in.

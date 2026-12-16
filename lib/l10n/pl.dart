@@ -6415,6 +6415,20 @@ const Map<String, String> kPl = {
       "Przeczytaj na głos",
   "Stop reading":
       "Zatrzymaj czytanie",
+  "Volume up":
+      "Głośniej",
+  "Volume down":
+      "Ciszej",
+  "Muted":
+      "Wyciszony",
+  "The box's volume":
+      "Głośność urządzenia",
+  "VesperTV's volume":
+      "Głośność VesperTV",
+  "VesperTV's volume: {n}%":
+      "Głośność VesperTV: {n}%",
+  "VesperTV's sound is off":
+      "Dźwięk VesperTV jest wyłączony",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

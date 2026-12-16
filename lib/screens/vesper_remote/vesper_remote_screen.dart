@@ -84,6 +84,7 @@ class _VesperRemoteScreenState extends State<VesperRemoteScreen> {
     VesperRemoteScreen._open++;
     _life;
     _client.addListener(_changed);
+    HardwareKeyboard.instance.addHandler(_volumeKeys);
     unawaited(_wake());
     unawaited(_start());
   }
@@ -119,6 +120,8 @@ class _VesperRemoteScreenState extends State<VesperRemoteScreen> {
   @override
   void dispose() {
     _life.dispose();
+    HardwareKeyboard.instance.removeHandler(_volumeKeys);
+    _volumeRepeat?.cancel();
     VesperRemoteScreen._open--;
     _client.removeListener(_changed);
     if (_client.latency.presses > 0) {
@@ -332,6 +335,87 @@ class _VesperRemoteScreenState extends State<VesperRemoteScreen> {
   }
 
   // -------------------------------------------------------------- keys
+
+  // ---------------------------------------------------------------- volume
+
+  /// The TV offers Volume keys ([RemoteState.volume]): an older one doesn't.
+  bool get _volumeOffered => (_client.state?.volume ?? '').isNotEmpty;
+
+  /// A held Volume key repeats: 400 ms, then every 150 ms.
+  Timer? _volumeRepeat;
+
+  void _volumeDown(String action) {
+    _volumeRepeat?.cancel();
+    _client.action(action);
+    if (action == RemoteActions.volumeMute) return;
+    _volumeRepeat = Timer(const Duration(milliseconds: 400), () {
+      _volumeRepeat = Timer.periodic(const Duration(milliseconds: 150),
+          (_) => _client.action(action));
+    });
+  }
+
+  void _volumeUp() {
+    _volumeRepeat?.cancel();
+    _volumeRepeat = null;
+  }
+
+  /// Android phones: the phone's own volume keys drive the TV's while this
+  /// page is open and the TV offers it (the phone's media volume stays as it
+  /// is meanwhile); the phone repeats a held key itself.
+  bool _volumeKeys(KeyEvent event) {
+    if (!Platform.isAndroid || !_volumeOffered || !_client.connected) {
+      return false;
+    }
+    final action = switch (event.logicalKey) {
+      LogicalKeyboardKey.audioVolumeUp => RemoteActions.volumeUp,
+      LogicalKeyboardKey.audioVolumeDown => RemoteActions.volumeDown,
+      LogicalKeyboardKey.audioVolumeMute => RemoteActions.volumeMute,
+      _ => null,
+    };
+    if (action == null) return false;
+    if (event is! KeyUpEvent) _client.action(action);
+    return true;
+  }
+
+  Widget _volumePill() {
+    final s = _client.state;
+    final muted = s?.volumeMuted ?? false;
+    final level = s?.volumeLevel;
+    final player = s?.volume == 'player';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        RemoteKeyPill(keys: [
+          RemotePillKey(
+              icon: Icons.volume_down_rounded,
+              label: tr('Volume down'),
+              onDown: () => _volumeDown(RemoteActions.volumeDown),
+              onUp: _volumeUp),
+          RemotePillKey(
+              icon: muted ? Icons.volume_off_rounded : Icons.volume_mute_rounded,
+              label: muted ? tr('Sound on') : tr('Mute'),
+              lit: muted,
+              onDown: () => _volumeDown(RemoteActions.volumeMute)),
+          RemotePillKey(
+              icon: Icons.volume_up_rounded,
+              label: tr('Volume up'),
+              onDown: () => _volumeDown(RemoteActions.volumeUp),
+              onUp: _volumeUp),
+        ]),
+        Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: Text(
+              [
+                // Apple TV / a computer: VesperTV's own volume, not the TV's.
+                player ? tr("VesperTV's volume") : tr("The box's volume"),
+                if (muted) tr('Muted') else if (level != null) '$level %',
+              ].join(' · '),
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 11, color: Colors.white54)),
+        ),
+      ],
+    );
+  }
 
   void _keyDown(int code) => _client.key(code, RemoteKeyAction.down);
   void _keyUp(int code) => _client.key(code, RemoteKeyAction.up);
@@ -660,11 +744,13 @@ class _VesperRemoteScreenState extends State<VesperRemoteScreen> {
           label: tr('Fast forward'),
           onDown: () => _keyDown(RemoteKeys.fastForward),
           onUp: () => _keyUp(RemoteKeys.fastForward)),
-      RemotePillKey(
-          icon: muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
-          label: muted ? tr('Sound on') : tr('Mute'),
-          lit: muted,
-          onDown: () => _client.action(RemoteActions.mute)),
+      // A TV with Volume keys has its own Mute there.
+      if (!_volumeOffered)
+        RemotePillKey(
+            icon: muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+            label: muted ? tr('Sound on') : tr('Mute'),
+            lit: muted,
+            onDown: () => _client.action(RemoteActions.mute)),
     ]);
   }
 
@@ -735,6 +821,11 @@ class _VesperRemoteScreenState extends State<VesperRemoteScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: _controls(child: _playPill()),
             ),
+            if (_volumeOffered)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
+                child: _controls(child: _volumePill()),
+              ),
             const SizedBox(height: 4),
             _latencyLine(),
           ],
@@ -761,6 +852,10 @@ class _VesperRemoteScreenState extends State<VesperRemoteScreen> {
                       _controls(child: _keysPill()),
                       const SizedBox(height: 8),
                       _controls(child: _playPill()),
+                      if (_volumeOffered) ...[
+                        const SizedBox(height: 8),
+                        _controls(child: _volumePill()),
+                      ],
                     ],
                   ),
                 ),

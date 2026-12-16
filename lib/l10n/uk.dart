@@ -6401,6 +6401,20 @@ const Map<String, String> kUk = {
       "Прочитати вголос",
   "Stop reading":
       "Зупинити читання",
+  "Volume up":
+      "Гучніше",
+  "Volume down":
+      "Тихіше",
+  "Muted":
+      "Без звуку",
+  "The box's volume":
+      "Гучність приставки",
+  "VesperTV's volume":
+      "Гучність VesperTV",
+  "VesperTV's volume: {n}%":
+      "Гучність VesperTV: {n}%",
+  "VesperTV's sound is off":
+      "Звук VesperTV вимкнено",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

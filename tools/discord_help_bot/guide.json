@@ -2496,6 +2496,14 @@
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
+    "id": "1b69702121c5ce93",
+    "category": "Sync",
+    "title": "Change the volume from your phone",
+    "answer": "Under the play keys, Volume − , Mute and Volume + (hold − or + to keep going). On an Android TV box or Fire TV they change the box's own volume, its volume bar shows, and on boxes that send it to the TV (HDMI-CEC) the TV follows. On an Apple TV or a computer they change VesperTV's own volume (tvOS lets no app change the TV's; a computer keeps it as the player's volume), with a small level at the top. On an Android phone, the phone's own volume buttons do the same while the remote is open. A TV on an older VesperTV shows only Mute.",
+    "controls": "Vesper Remote: Volume − / Mute / +",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
     "id": "64e150edfad0f0f7",
     "category": "Sync",
     "title": "Let phones play on this TV",

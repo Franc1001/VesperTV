@@ -109,3 +109,19 @@ player), with these differences:
   (`PlayOnTv.pickLocalAddress`).
 - Also fixed for both mpv TVs: V-Musik playing shows on the phone's now-on card.
 - Tests: test/vesper_remote_computer_test.dart. **Not tried on a real computer with a phone.**
+
+## Volume - / + / Mute (owner, 2026-12-16: "just wish we could volume up/down")
+
+- Protocol: actions `volume_up` / `volume_down` / `volume_mute` (RemoteActions); the TV's state says `vo` = `system` |
+  `player` (absent = an older TV: the phone shows only the old Mute key), `vl` level 0-100, `vm` muted.
+- Android TV / Fire TV: `RemoteAssistBridge.kt` `volume {dir}` = `AudioManager.adjustStreamVolume(STREAM_MUSIC,
+  RAISE / LOWER / TOGGLE_MUTE, FLAG_SHOW_UI)` (the system's bar; CEC passes it to the TV on boxes that do), `volumeLevel`
+  read when a phone connects. Never a KEYCODE_VOLUME_* into the activity (VesperTV only).
+- Apple TV + computers (mpv): the player's volume in steps of 5 (`AppRemoteTvHost._volume`), saved as the device's
+  player volume (`saveVolume` -> `setDesktopVolume`, unmutes), a TopNotice "VesperTV's volume: n%"; Mute = the existing
+  app mute. tvOS gives apps no system volume. AetherEngine: its PlatformPlayer `setVolume` (not checked on device).
+- Phone: a Volume pill under the play pill (held - / + repeat 400 ms then every 150 ms) with "The box's volume ·
+  55 %" / "VesperTV's volume"; Android phones: the volume buttons drive the TV while the remote page is open and
+  connected (HardwareKeyboard handler, the phone's media volume untouched meanwhile; iPhone: buttons only). The web
+  remote has the same row.
+- Send log `VesperRemote: volume up -> system (55 %)` / `-> player (60 %)`. Tests: test/vesper_remote_volume_test.dart.

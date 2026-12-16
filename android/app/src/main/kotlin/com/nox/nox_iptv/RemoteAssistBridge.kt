@@ -3,6 +3,8 @@
 package com.nox.nox_iptv
 
 import android.app.Activity
+import android.content.Context
+import android.media.AudioManager
 import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
@@ -87,8 +89,42 @@ class RemoteAssistBridge(private val activity: Activity) {
                 lowLatency(call.argument<Boolean>("on") ?: false)
                 result.success(null)
             }
+            // Vesper Remote's Volume - / + / Mute (owner, 2026-12-16): the box's own media volume (and,
+            // on boxes that pass it on, the TV's over HDMI-CEC), with the system's volume bar. A key
+            // dispatched to the activity would only reach VesperTV, never the system.
+            "volume" -> result.success(volume(call.argument<String>("dir") ?: ""))
+            "volumeLevel" -> result.success(volumeLevel())
             else -> result.notImplemented()
         }
+    }
+
+    private val audio: AudioManager?
+        get() = activity.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+
+    /** [dir] up / down / mute on STREAM_MUSIC; the level after it ([volumeLevel]). */
+    private fun volume(dir: String): Map<String, Any>? {
+        val am = audio ?: return null
+        val how = when (dir) {
+            "up" -> AudioManager.ADJUST_RAISE
+            "down" -> AudioManager.ADJUST_LOWER
+            "mute" -> AudioManager.ADJUST_TOGGLE_MUTE
+            else -> return volumeLevel()
+        }
+        try {
+            am.adjustStreamVolume(AudioManager.STREAM_MUSIC, how, AudioManager.FLAG_SHOW_UI)
+        } catch (_: SecurityException) {
+            // Do Not Disturb refuses a mute change on some systems.
+        }
+        return volumeLevel()
+    }
+
+    /** The media volume as 0-100 and whether it is muted. */
+    private fun volumeLevel(): Map<String, Any>? {
+        val am = audio ?: return null
+        val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+        val now = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+        val muted = am.isStreamMute(AudioManager.STREAM_MUSIC)
+        return mapOf("level" to (now * 100 / max), "muted" to muted)
     }
 
     /** A key held by a remote: its down time and its next repeat. */

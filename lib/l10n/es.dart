@@ -6570,6 +6570,20 @@ const Map<String, String> kEs = {
       "Leer en voz alta",
   "Stop reading":
       "Dejar de leer",
+  "Volume up":
+      "Subir volumen",
+  "Volume down":
+      "Bajar volumen",
+  "Muted":
+      "Silenciado",
+  "The box's volume":
+      "Volumen del dispositivo",
+  "VesperTV's volume":
+      "Volumen de VesperTV",
+  "VesperTV's volume: {n}%":
+      "Volumen de VesperTV: {n} %",
+  "VesperTV's sound is off":
+      "El sonido de VesperTV está apagado",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

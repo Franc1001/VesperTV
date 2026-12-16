@@ -504,6 +504,14 @@ class RemoteActions {
   /// The Settings tile: the TV's Settings, through its PIN as on the TV.
   static const settings = 'settings';
 
+  /// Volume - / + / Mute (owner, 2026-12-16): the box's own volume on an
+  /// Android TV box, the player's on Apple TV and computers
+  /// ([RemoteState.volume]). A TV that doesn't offer it never says so, and
+  /// the phone shows no volume keys; an older TV ignores the actions.
+  static const volumeUp = 'volume_up';
+  static const volumeDown = 'volume_down';
+  static const volumeMute = 'volume_mute';
+
   static const allowed = {
     home,
     recall,
@@ -514,6 +522,9 @@ class RemoteActions {
     lastChannel,
     fullScreen,
     settings,
+    volumeUp,
+    volumeDown,
+    volumeMute,
     'guide',
     'info',
     'play_pause',
@@ -879,9 +890,21 @@ class RemoteState {
     this.muted = false,
     this.profile = '',
     this.ready = true,
+    this.volume = '',
+    this.volumeLevel,
+    this.volumeMuted = false,
   });
 
   final RemoteNow? now;
+
+  /// Whose volume the phone's Volume keys change: 'system' (an Android TV
+  /// box's media volume), 'player' (VesperTV's player: Apple TV, computers)
+  /// or '' (no volume keys: an older TV).
+  final String volume;
+
+  /// That volume, 0-100, when known.
+  final int? volumeLevel;
+  final bool volumeMuted;
 
   /// The main tab on screen ('TV', 'sports', 'player'...; '' = unknown).
   final String section;
@@ -907,6 +930,9 @@ class RemoteState {
         if (muted) 'mu': true,
         if (profile.isNotEmpty) 'pr': profile,
         if (!ready) 'nr': true,
+        if (volume.isNotEmpty) 'vo': volume,
+        if (volumeLevel != null) 'vl': volumeLevel,
+        if (volumeMuted) 'vm': true,
       };
 
   static RemoteState fromJson(Map<String, Object?> json) {
@@ -923,6 +949,14 @@ class RemoteState {
       muted: json['mu'] == true,
       profile: json['pr'] is String ? json['pr'] as String : '',
       ready: json['nr'] != true,
+      volume: switch (json['vo']) {
+        'system' => 'system',
+        'player' => 'player',
+        _ => '',
+      },
+      volumeLevel:
+          json['vl'] is int ? (json['vl'] as int).clamp(0, 100) : null,
+      volumeMuted: json['vm'] == true,
     );
   }
 

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -57,6 +58,8 @@ class AppRemoteTvHost implements RemoteTvHost {
     bool? desktop,
     RemoteKeyInjector? keys,
     double Function()? restoreVolume,
+    void Function(double volume)? saveVolume,
+    bool? systemVolume,
     Future<void> Function()? toFront,
     Future<void> Function(bool on)? keepScreen,
   })  : _channel = channel ?? const MethodChannel('vespertv/assist'),
@@ -64,7 +67,9 @@ class AppRemoteTvHost implements RemoteTvHost {
         desktop = desktop ?? isDesktop,
         _toFront = toFront ?? DesktopWindow.raise,
         _keepScreen = keepScreen ?? DesktopTray.holdScreen,
-        _restoreVolume = restoreVolume ?? (() => 100) {
+        _restoreVolume = restoreVolume ?? (() => 100),
+        _saveVolume = saveVolume ?? ((_) {}),
+        systemVolume = systemVolume ?? Platform.isAndroid {
     _keys = keys ??
         (this.mpv
             ? RemoteKeyInjector(
@@ -107,6 +112,28 @@ class AppRemoteTvHost implements RemoteTvHost {
 
   bool _muted = false;
   bool _listening = false;
+
+  /// The phone's Volume keys change the box's own media volume (an Android
+  /// TV box: AudioManager, RemoteAssistBridge.kt `volume`); else the player's
+  /// ([mpv]).
+  final bool systemVolume;
+
+  /// mpv's volume kept (the viewer's own, the computer's remembered one).
+  final void Function(double volume) _saveVolume;
+
+  /// The box's media volume as last read, 0-100.
+  int? _sysLevel;
+  bool _sysMuted = false;
+
+  /// One step of the phone's Volume - / +.
+  static const volumeStep = 5;
+
+  /// Whose volume the phone's keys change ([RemoteState.volume]).
+  String get _volumeKind => mpv
+      ? 'player'
+      : systemVolume
+          ? 'system'
+          : '';
 
   // ------------------------------------------------------------------ keys
 
@@ -167,6 +194,11 @@ class AppRemoteTvHost implements RemoteTvHost {
     switch (id) {
       case RemoteActions.mute:
         _setMuted(!_muted);
+        return;
+      case RemoteActions.volumeUp:
+      case RemoteActions.volumeDown:
+      case RemoteActions.volumeMute:
+        await _volume(id);
         return;
       case RemoteActions.options:
         if (player != null) {
@@ -256,6 +288,76 @@ class AppRemoteTvHost implements RemoteTvHost {
     unawaited(playback.controller?.setVolume(on ? 0 : 1));
     debugPrint('VesperRemote: sound ${on ? 'off' : 'on'}');
     PlayOnTv.instance.remoteChanged();
+  }
+
+  Future<void> _readSystemLevel() async {
+    try {
+      _noteSystemLevel(
+          await _channel.invokeMapMethod<String, Object?>('volumeLevel'));
+      PlayOnTv.instance.remoteChanged();
+    } catch (_) {
+      // No such call here (tests, an older native side).
+    }
+  }
+
+  /// The phone's Volume - / + / Mute: the box's own volume on an Android TV
+  /// box (its volume bar shows, CEC passes it on where the box does), the
+  /// player's on Apple TV / computers (a small level at the top).
+  Future<void> _volume(String id) async {
+    final dir = switch (id) {
+      RemoteActions.volumeUp => 'up',
+      RemoteActions.volumeDown => 'down',
+      _ => 'mute',
+    };
+    if (_volumeKind == 'system') {
+      try {
+        final level = await _channel
+            .invokeMapMethod<String, Object?>('volume', {'dir': dir});
+        _noteSystemLevel(level);
+      } catch (e) {
+        debugPrint('VesperRemote: volume $dir failed ($e)');
+        return;
+      }
+      debugPrint('VesperRemote: volume $dir -> system '
+          '(${_sysMuted ? 'muted' : '${_sysLevel ?? '?'} %'})');
+      PlayOnTv.instance.remoteChanged();
+      return;
+    }
+    if (_volumeKind != 'player') return;
+    if (dir == 'mute') {
+      _setMuted(!_muted);
+    } else {
+      final before = _muted ? _restoreVolume() : _playerVolume();
+      final next = (before + (dir == 'up' ? volumeStep : -volumeStep))
+          .clamp(0.0, 100.0)
+          .roundToDouble();
+      _muted = false;
+      _saveVolume(next);
+      final player = _mpvPlaying()?.player;
+      if (player != null) unawaited(player.setVolume(next));
+      PlayOnTv.instance.remoteChanged();
+    }
+    final shown = _muted ? 0 : _playerVolume().round();
+    TopNotice.show(
+        _muted
+            ? tr("VesperTV's sound is off")
+            : tr("VesperTV's volume: {n}%", {'n': shown}),
+        duration: const Duration(milliseconds: 1500));
+    debugPrint('VesperRemote: volume $dir -> player '
+        '(${_muted ? 'muted' : '$shown %'})');
+  }
+
+  /// mpv's volume now: the playing player's, else the viewer's own.
+  double _playerVolume() {
+    final v = _mpvPlaying()?.player?.state.volume;
+    return v ?? _restoreVolume();
+  }
+
+  void _noteSystemLevel(Map<String, Object?>? level) {
+    if (level == null) return;
+    final l = level['level'];
+    if (l is int) _sysLevel = l.clamp(0, 100);
+    _sysMuted = level['muted'] == true;
   }
 
   /// A new channel while muted stays muted.
@@ -394,6 +496,13 @@ class AppRemoteTvHost implements RemoteTvHost {
       muted: _muted,
       profile: profileName(),
       ready: PlayOnTv.instance.ready?.call() ?? true,
+      volume: _volumeKind,
+      volumeLevel: switch (_volumeKind) {
+        'system' => _sysLevel,
+        'player' => _muted ? 0 : _playerVolume().round(),
+        _ => null,
+      },
+      volumeMuted: _volumeKind == 'system' ? _sysMuted : _muted,
     );
   }
 
@@ -492,6 +601,9 @@ class AppRemoteTvHost implements RemoteTvHost {
           duration: const Duration(seconds: 2));
     }
     unawaited(_lowLatency(open > 0));
+    // The box's volume as it is when a phone connects (its Volume keys
+    // show the level).
+    if (open > 0 && _volumeKind == 'system') unawaited(_readSystemLevel());
     if (open == 0) _raised = false;
     if (desktop && (open > 0) != _listening) {
       unawaited(_keepScreen(open > 0));
