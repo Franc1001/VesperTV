@@ -115,11 +115,17 @@ void main() {
             tester.view.devicePixelRatio *
             0.85));
     expect(focused(), 'home-spotlight-play');
-    expect(find.text('Film 1'), findsOneWidget, reason: 'a film first');
     final spot = tester.widget<HubSpotlight>(find.byType(HubSpotlight));
-    expect(
-        spot.items.map((m) => m.name), ['Film 1', 'Show 1', 'Film 2', 'Show 2'],
-        reason: 'films and shows take turns');
+    expect(find.text(spot.items.first.name), findsOneWidget);
+    expect(spot.items.map((m) => m.type), [
+      ArchiveType.movie,
+      ArchiveType.series,
+      ArchiveType.movie,
+      ArchiveType.series,
+    ], reason: 'films and shows take turns, a film first');
+    // Their order is today's shuffle.
+    expect(spot.items.map((m) => m.name),
+        unorderedEquals(['Film 1', 'Show 1', 'Film 2', 'Show 2']));
 
     // Down = the rows (the usual hero), Up = the slideshow again.
     await press(tester, LogicalKeyboardKey.arrowDown);
