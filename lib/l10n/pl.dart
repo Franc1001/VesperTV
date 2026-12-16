@@ -6360,6 +6360,30 @@ const Map<String, String> kPl = {
       "Tej wiadomości nie da się tu pokazać, zeskanuj, aby przeczytać ją na telefonie.",
   "Read on {outlet}":
       "Czytaj w {outlet}",
+  "Profiles on this device":
+      "Profile na tym urządzeniu",
+  "The profile in use stays on this device. Switch to another one first.":
+      "Używany profil zostaje na tym urządzeniu. Najpierw przełącz się na inny.",
+  "At least one profile stays on this device.":
+      "Co najmniej jeden profil zostaje na tym urządzeniu.",
+  "Choose the profiles this device offers in \"Who is watching?\" and on Home. The others stay in the sync: their favourites and watch history keep syncing, and they can be shown here again at any time. A profile made on another device shows here from the next start.":
+      "Wybierz profile, które to urządzenie pokazuje w „Kto ogląda?” i na ekranie głównym. Pozostałe zostają w synchronizacji: ich ulubione i historia dalej się synchronizują i w każdej chwili można je tu znowu pokazać. Profil utworzony na innym urządzeniu pojawi się tu przy następnym uruchomieniu.",
+  "Not on this device":
+      "Nie na tym urządzeniu",
+  "Show here":
+      "Pokaż tutaj",
+  "It is deleted on every device in sync, also where it is not shown.":
+      "Zostanie usunięty na wszystkich zsynchronizowanych urządzeniach, także tam, gdzie nie jest pokazywany.",
+  "Show \"{name}\" on this device?":
+      "Pokazać „{name}” na tym urządzeniu?",
+  "This profile is not on this device. Show it here to switch to it.":
+      "Tego profilu nie ma na tym urządzeniu. Pokaż go tutaj, aby się na niego przełączyć.",
+  "Show on this device":
+      "Pokaż na tym urządzeniu",
+  "The profile in use stays on this device.":
+      "Używany profil zostaje na tym urządzeniu.",
+  "Off: not in \"Who is watching?\" or on Home here. It keeps syncing.":
+      "Wyłączone: nie ma go w „Kto ogląda?” ani na ekranie głównym tutaj. Dalej się synchronizuje.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

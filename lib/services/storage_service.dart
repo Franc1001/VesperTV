@@ -3339,6 +3339,8 @@ class StorageService {
   /// whole 325 KB snapshot, and each upload froze the remote ~1 s (owner's
   /// Formuler, LOG-9CQQJ4).
   static const _transferSkipPrefixes = [
+    // Profiles on this device: each device picks its own.
+    AppConstants.keyProfilesHiddenHere,
     // News: the site's feed list (a cache) and the Breaking news already
     // shown on this device.
     AppConstants.keyNewsBank,
@@ -3871,6 +3873,74 @@ class StorageService {
     }
     await Future.wait(writes);
     await _followActiveViewer(before);
+    await _followHiddenHere(before);
+  }
+
+  /// The profiles this device doesn't offer ([AppConstants
+  /// .keyProfilesHiddenHere]); ids of profiles that no longer exist are
+  /// left in (harmless, and a join's rename follows them).
+  Set<String> getProfilesHiddenHere() =>
+      (_prefs.getStringList(AppConstants.keyProfilesHiddenHere) ?? const [])
+          .toSet();
+
+  Future<void> setProfilesHiddenHere(Set<String> ids) async {
+    if (ids.isEmpty) {
+      await _prefs.remove(AppConstants.keyProfilesHiddenHere);
+    } else {
+      await _prefs.setStringList(
+          AppConstants.keyProfilesHiddenHere, ids.toList()..sort());
+    }
+    // A hidden profile's game reminders / goal alerts stop here, a shown
+    // one's start again (planned from now on: none replayed).
+    onSportsNotificationsChanged?.call();
+  }
+
+  /// The profiles this device offers: every profile but the hidden ones, the
+  /// one in use always. Background alerts (Notify me, goals, game reminders)
+  /// run for these only.
+  List<ViewerProfile> getViewerProfilesHere() {
+    final hidden = getProfilesHiddenHere();
+    final all = getViewerProfiles();
+    final here = [
+      for (final p in all)
+        if (!hidden.contains(p.id) || p.id == _activeViewerId) p,
+    ];
+    return here.isEmpty ? all : here;
+  }
+
+  /// A join gave a hidden profile the synced id: the hidden list follows it
+  /// to the one new profile with its name (as [_followActiveViewer]).
+  Future<void> _followHiddenHere(List<ViewerProfile> before) async {
+    final hidden = getProfilesHiddenHere();
+    if (hidden.isEmpty) return;
+    final now = getViewerProfiles();
+    final nowIds = {for (final p in now) p.id};
+    final known = {for (final p in before) p.id};
+    var changed = false;
+    final next = <String>{};
+    for (final id in hidden) {
+      if (nowIds.contains(id)) {
+        next.add(id);
+        continue;
+      }
+      final old = before.where((p) => p.id == id).firstOrNull;
+      if (old == null) {
+        next.add(id);
+        continue;
+      }
+      final name = syncProfileNameKey(old.name);
+      final target = now
+          .where((p) =>
+              !known.contains(p.id) && syncProfileNameKey(p.name) == name)
+          .toList();
+      if (target.length == 1) {
+        next.add(target.single.id);
+        changed = true;
+      } else {
+        next.add(id);
+      }
+    }
+    if (changed) await setProfilesHiddenHere(next);
   }
 
   /// The current viewer is device-only, so a join that gave its profile the

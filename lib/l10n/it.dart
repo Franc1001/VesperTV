@@ -6526,6 +6526,30 @@ const Map<String, String> kIt = {
       "Questa notizia non si può mostrare qui, scansiona per leggerla sul telefono.",
   "Read on {outlet}":
       "Leggi su {outlet}",
+  "Profiles on this device":
+      "Profili su questo dispositivo",
+  "The profile in use stays on this device. Switch to another one first.":
+      "Il profilo in uso resta su questo dispositivo. Passa prima a un altro.",
+  "At least one profile stays on this device.":
+      "Almeno un profilo resta su questo dispositivo.",
+  "Choose the profiles this device offers in \"Who is watching?\" and on Home. The others stay in the sync: their favourites and watch history keep syncing, and they can be shown here again at any time. A profile made on another device shows here from the next start.":
+      "Scegli i profili che questo dispositivo offre in «Chi sta guardando?» e nella Home. Gli altri restano nella sincronizzazione: preferiti e cronologia continuano a sincronizzarsi e puoi mostrarli di nuovo qui quando vuoi. Un profilo creato su un altro dispositivo compare qui al prossimo avvio.",
+  "Not on this device":
+      "Non su questo dispositivo",
+  "Show here":
+      "Mostra qui",
+  "It is deleted on every device in sync, also where it is not shown.":
+      "Viene eliminato su tutti i dispositivi sincronizzati, anche dove non è mostrato.",
+  "Show \"{name}\" on this device?":
+      "Mostrare «{name}» su questo dispositivo?",
+  "This profile is not on this device. Show it here to switch to it.":
+      "Questo profilo non è su questo dispositivo. Mostralo qui per passare a esso.",
+  "Show on this device":
+      "Mostra su questo dispositivo",
+  "The profile in use stays on this device.":
+      "Il profilo in uso resta su questo dispositivo.",
+  "Off: not in \"Who is watching?\" or on Home here. It keeps syncing.":
+      "Disattivato: non compare in «Chi sta guardando?» né nella Home qui. Continua a sincronizzarsi.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

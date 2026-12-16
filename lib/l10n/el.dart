@@ -6490,6 +6490,30 @@ const Map<String, String> kEl = {
       "Αυτή η είδηση δεν μπορεί να εμφανιστεί εδώ, σαρώστε για να τη διαβάσετε στο τηλέφωνο.",
   "Read on {outlet}":
       "Διαβάστε στο {outlet}",
+  "Profiles on this device":
+      "Προφίλ σε αυτή τη συσκευή",
+  "The profile in use stays on this device. Switch to another one first.":
+      "Το προφίλ σε χρήση μένει σε αυτή τη συσκευή. Αλλάξτε πρώτα σε άλλο.",
+  "At least one profile stays on this device.":
+      "Τουλάχιστον ένα προφίλ μένει σε αυτή τη συσκευή.",
+  "Choose the profiles this device offers in \"Who is watching?\" and on Home. The others stay in the sync: their favourites and watch history keep syncing, and they can be shown here again at any time. A profile made on another device shows here from the next start.":
+      "Επιλέξτε τα προφίλ που προσφέρει αυτή η συσκευή στο «Ποιος βλέπει;» και στην Αρχική. Τα άλλα μένουν στον συγχρονισμό: τα αγαπημένα και το ιστορικό τους συνεχίζουν να συγχρονίζονται και μπορούν να εμφανιστούν ξανά εδώ οποτεδήποτε. Ένα προφίλ που δημιουργήθηκε σε άλλη συσκευή εμφανίζεται εδώ στην επόμενη εκκίνηση.",
+  "Not on this device":
+      "Όχι σε αυτή τη συσκευή",
+  "Show here":
+      "Εμφάνιση εδώ",
+  "It is deleted on every device in sync, also where it is not shown.":
+      "Διαγράφεται σε όλες τις συγχρονισμένες συσκευές, ακόμη κι όπου δεν εμφανίζεται.",
+  "Show \"{name}\" on this device?":
+      "Εμφάνιση του «{name}» σε αυτή τη συσκευή;",
+  "This profile is not on this device. Show it here to switch to it.":
+      "Αυτό το προφίλ δεν είναι σε αυτή τη συσκευή. Εμφανίστε το εδώ για να αλλάξετε σε αυτό.",
+  "Show on this device":
+      "Εμφάνιση σε αυτή τη συσκευή",
+  "The profile in use stays on this device.":
+      "Το προφίλ σε χρήση μένει σε αυτή τη συσκευή.",
+  "Off: not in \"Who is watching?\" or on Home here. It keeps syncing.":
+      "Ανενεργό: όχι στο «Ποιος βλέπει;» ούτε στην Αρχική εδώ. Συνεχίζει να συγχρονίζεται.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

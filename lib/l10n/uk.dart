@@ -6346,6 +6346,30 @@ const Map<String, String> kUk = {
       "Цю новину не можна показати тут, скануйте, щоб прочитати її на телефоні.",
   "Read on {outlet}":
       "Читати на {outlet}",
+  "Profiles on this device":
+      "Профілі на цьому пристрої",
+  "The profile in use stays on this device. Switch to another one first.":
+      "Профіль, що використовується, лишається на цьому пристрої. Спершу перейдіть на інший.",
+  "At least one profile stays on this device.":
+      "Принаймні один профіль лишається на цьому пристрої.",
+  "Choose the profiles this device offers in \"Who is watching?\" and on Home. The others stay in the sync: their favourites and watch history keep syncing, and they can be shown here again at any time. A profile made on another device shows here from the next start.":
+      "Виберіть профілі, які цей пристрій показує в «Хто дивиться?» і на головній. Інші лишаються в синхронізації: їхні вибрані та історія далі синхронізуються, і їх можна будь-коли знову показати тут. Профіль, створений на іншому пристрої, з’явиться тут під час наступного запуску.",
+  "Not on this device":
+      "Не на цьому пристрої",
+  "Show here":
+      "Показати тут",
+  "It is deleted on every device in sync, also where it is not shown.":
+      "Його буде видалено на всіх синхронізованих пристроях, навіть там, де він не показується.",
+  "Show \"{name}\" on this device?":
+      "Показати «{name}» на цьому пристрої?",
+  "This profile is not on this device. Show it here to switch to it.":
+      "Цього профілю немає на цьому пристрої. Покажіть його тут, щоб перейти на нього.",
+  "Show on this device":
+      "Показати на цьому пристрої",
+  "The profile in use stays on this device.":
+      "Профіль, що використовується, лишається на цьому пристрої.",
+  "Off: not in \"Who is watching?\" or on Home here. It keeps syncing.":
+      "Вимкнено: немає в «Хто дивиться?» і на головній тут. Далі синхронізується.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

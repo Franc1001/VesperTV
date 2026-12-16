@@ -19,6 +19,12 @@ import '../utils/app_store.dart';
 bool profileRelockDue(Duration away, int relockMinutes) =>
     relockMinutes <= 0 || away >= Duration(minutes: relockMinutes);
 
+/// Launch with profiles selector as a device applies it: with one profile
+/// shown here (Profiles on this device) there is nothing to choose. A locked
+/// profile asks on its own ([ViewerProfileService.lockActive]).
+bool profileSelectorApplies(bool setting, ViewerProfileService viewers) =>
+    setting && viewers.shownProfiles.length > 1;
+
 /// Owns viewer-profile CRUD and the switch sequence — see `ViewerProfile`'s
 /// doc comment for the feature. Depends on `PlaylistManager`/
 /// `PlaybackService` to apply a switch's effects on catalog/playback state;
@@ -35,9 +41,62 @@ class ViewerProfileService extends ChangeNotifier {
     // that doesn't match any stored profile (a prefs key half-written by a
     // killed process, say). Falling back to Main is the same safe default
     // `_activeViewerIsRestricted` in `PlaylistManager` uses.
+    _hiddenHere = _storage.getProfilesHiddenHere();
     if (!_profiles.any((p) => p.id == _activeId)) {
-      _activeId = ViewerProfile.mainId;
+      // Deleted on another device: the first profile this device offers,
+      // Main only when none is left. A locked one still asks its PIN at
+      // the launch (main.dart: lockActive).
+      final here =
+          _profiles.where((p) => !_hiddenHere.contains(p.id)).firstOrNull;
+      _activeId = here?.id ?? ViewerProfile.mainId;
+      if (_activeId != _storage.getActiveViewerId()) {
+        // Not awaited: the constructor; the in-memory copy is set at once.
+        _storage.setActiveViewerId(_activeId);
+      }
     }
+  }
+
+  /// Profiles this device doesn't offer ([shownProfiles]).
+  late Set<String> _hiddenHere;
+
+  /// The profiles a viewer can pick on this device (Who is watching?, Home's
+  /// profiles row, the switcher, Vesper AI): [profiles] minus the ones
+  /// hidden here, the one in use always, never empty. [profiles] stays for
+  /// data work (sync, deleting, Media Hub sources' profile picker).
+  List<ViewerProfile> get shownProfiles {
+    final shown = [
+      for (final p in _profiles)
+        if (!_hiddenHere.contains(p.id) || p.id == _activeId) p,
+    ];
+    return List.unmodifiable(shown.isEmpty ? [active] : shown);
+  }
+
+  /// [id] is hidden on this device (Settings > Profiles > Not on this
+  /// device). Never the profile in use.
+  bool isHiddenHere(String id) => id != _activeId && _hiddenHere.contains(id);
+
+  /// Why [id] can't be hidden here now, or null when it can: the profile in
+  /// use, or the last one shown.
+  String? whyNotHide(String id) {
+    if (id == _activeId) return 'active';
+    final others = shownProfiles.where((p) => p.id != id);
+    return others.isEmpty ? 'last' : null;
+  }
+
+  /// Shows or hides [id] on this device only (never synced). Hiding is
+  /// refused ([whyNotHide]): false then.
+  Future<bool> setShownHere(String id, bool shown) async {
+    if (shown) {
+      if (!_hiddenHere.contains(id)) return true;
+      _hiddenHere = {..._hiddenHere}..remove(id);
+    } else {
+      if (whyNotHide(id) != null) return false;
+      if (_hiddenHere.contains(id)) return true;
+      _hiddenHere = {..._hiddenHere, id};
+    }
+    await _storage.setProfilesHiddenHere(_hiddenHere);
+    notifyListeners();
+    return true;
   }
 
   /// main.dart reloads viewer-scoped appearance before the switch is announced.
@@ -181,6 +240,10 @@ class ViewerProfileService extends ChangeNotifier {
     _profiles = _profiles.where((p) => p.id != id).toList();
     await _persist();
     await _storage.deleteViewerData(id);
+    if (_hiddenHere.contains(id)) {
+      _hiddenHere = {..._hiddenHere}..remove(id);
+      await _storage.setProfilesHiddenHere(_hiddenHere);
+    }
     // Its YouTube Music sign-in lives in its own file (V-Musik settings).
     if (!kAppStoreBinary) await YtmAccounts.instance.forgetViewer(id);
     await _storage.deleteCacheFile('recently_played_vp_$id');

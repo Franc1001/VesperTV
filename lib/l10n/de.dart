@@ -6422,6 +6422,30 @@ const Map<String, String> kDe = {
       "Diese Meldung kann hier nicht angezeigt werden, scanne, um sie auf dem Handy zu lesen.",
   "Read on {outlet}":
       "Auf {outlet} lesen",
+  "Profiles on this device":
+      "Profile auf diesem Gerät",
+  "The profile in use stays on this device. Switch to another one first.":
+      "Das verwendete Profil bleibt auf diesem Gerät. Wechsle zuerst zu einem anderen.",
+  "At least one profile stays on this device.":
+      "Mindestens ein Profil bleibt auf diesem Gerät.",
+  "Choose the profiles this device offers in \"Who is watching?\" and on Home. The others stay in the sync: their favourites and watch history keep syncing, and they can be shown here again at any time. A profile made on another device shows here from the next start.":
+      "Wähle die Profile, die dieses Gerät unter „Wer schaut zu?“ und auf der Startseite anbietet. Die anderen bleiben in der Synchronisierung: ihre Favoriten und ihr Verlauf werden weiter synchronisiert, und sie lassen sich jederzeit wieder hier anzeigen. Ein auf einem anderen Gerät erstelltes Profil erscheint hier beim nächsten Start.",
+  "Not on this device":
+      "Nicht auf diesem Gerät",
+  "Show here":
+      "Hier anzeigen",
+  "It is deleted on every device in sync, also where it is not shown.":
+      "Es wird auf allen synchronisierten Geräten gelöscht, auch dort, wo es nicht angezeigt wird.",
+  "Show \"{name}\" on this device?":
+      "„{name}“ auf diesem Gerät anzeigen?",
+  "This profile is not on this device. Show it here to switch to it.":
+      "Dieses Profil ist nicht auf diesem Gerät. Zeige es hier an, um zu ihm zu wechseln.",
+  "Show on this device":
+      "Auf diesem Gerät anzeigen",
+  "The profile in use stays on this device.":
+      "Das verwendete Profil bleibt auf diesem Gerät.",
+  "Off: not in \"Who is watching?\" or on Home here. It keeps syncing.":
+      "Aus: nicht unter „Wer schaut zu?“ oder auf der Startseite hier. Es wird weiter synchronisiert.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

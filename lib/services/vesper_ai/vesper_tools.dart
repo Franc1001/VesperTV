@@ -125,7 +125,13 @@ abstract interface class VesperHost {
 /// (the app's is in vesper_host.dart). The PIN is only ever typed on the
 /// TV's own pad: nothing here takes or returns its digits.
 abstract interface class VesperProfileControl {
+  /// Every profile (the 12-profile cap counts them all).
   List<ViewerProfile> get profiles;
+
+  /// Not offered on this device (Settings > Profiles > Profiles on this
+  /// device): never listed or switched to, other actions refused.
+  bool isHiddenHere(String id);
+
   ViewerProfile get active;
   bool get pinSet;
 

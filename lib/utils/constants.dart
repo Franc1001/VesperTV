@@ -400,6 +400,13 @@ class AppConstants {
   static const String mainViewerId = 'main';
   static const String keyViewerProfiles = 'nox_viewer_profiles';
   static const String keyActiveViewerId = 'nox_active_viewer';
+
+  /// Device-only: the profiles this device doesn't offer (Settings > Profiles
+  /// > Profiles on this device, cillfog's per-device sync request). The
+  /// hidden ones, not the shown ones, so a profile made on another device
+  /// shows here by default. Their data keeps syncing through this device.
+  static const String keyProfilesHiddenHere =
+      'vesper_sync_profiles_hidden_here';
   static const String keyParentalPin = 'nox_parental_pin';
 
   /// Minutes away after which a locked profile asks its PIN again (0 =

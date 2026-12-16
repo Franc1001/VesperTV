@@ -6528,6 +6528,30 @@ const Map<String, String> kPt = {
       "Esta notícia não pode ser mostrada aqui, leia o código para a ler no telemóvel.",
   "Read on {outlet}":
       "Ler em {outlet}",
+  "Profiles on this device":
+      "Perfis neste dispositivo",
+  "The profile in use stays on this device. Switch to another one first.":
+      "O perfil em uso fica neste dispositivo. Mude primeiro para outro.",
+  "At least one profile stays on this device.":
+      "Pelo menos um perfil fica neste dispositivo.",
+  "Choose the profiles this device offers in \"Who is watching?\" and on Home. The others stay in the sync: their favourites and watch history keep syncing, and they can be shown here again at any time. A profile made on another device shows here from the next start.":
+      "Escolha os perfis que este dispositivo mostra em «Quem está a ver?» e no Início. Os outros continuam na sincronização: os favoritos e o histórico continuam a sincronizar e pode voltar a mostrá-los aqui a qualquer momento. Um perfil criado noutro dispositivo aparece aqui no próximo arranque.",
+  "Not on this device":
+      "Não está neste dispositivo",
+  "Show here":
+      "Mostrar aqui",
+  "It is deleted on every device in sync, also where it is not shown.":
+      "É eliminado em todos os dispositivos sincronizados, também onde não é mostrado.",
+  "Show \"{name}\" on this device?":
+      "Mostrar «{name}» neste dispositivo?",
+  "This profile is not on this device. Show it here to switch to it.":
+      "Este perfil não está neste dispositivo. Mostre-o aqui para mudar para ele.",
+  "Show on this device":
+      "Mostrar neste dispositivo",
+  "The profile in use stays on this device.":
+      "O perfil em uso fica neste dispositivo.",
+  "Off: not in \"Who is watching?\" or on Home here. It keeps syncing.":
+      "Desativado: não aparece em «Quem está a ver?» nem no Início aqui. Continua a sincronizar.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

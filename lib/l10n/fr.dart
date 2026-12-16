@@ -6538,6 +6538,30 @@ const Map<String, String> kFr = {
       "Cette nouvelle ne peut pas s'afficher ici, scannez pour la lire sur votre téléphone.",
   "Read on {outlet}":
       "Lire sur {outlet}",
+  "Profiles on this device":
+      "Profils sur cet appareil",
+  "The profile in use stays on this device. Switch to another one first.":
+      "Le profil utilisé reste sur cet appareil. Passez d'abord à un autre.",
+  "At least one profile stays on this device.":
+      "Au moins un profil reste sur cet appareil.",
+  "Choose the profiles this device offers in \"Who is watching?\" and on Home. The others stay in the sync: their favourites and watch history keep syncing, and they can be shown here again at any time. A profile made on another device shows here from the next start.":
+      "Choisissez les profils que cet appareil propose dans « Qui regarde? » et sur l'Accueil. Les autres restent dans la synchro : leurs favoris et leur historique continuent de se synchroniser, et ils peuvent revenir ici à tout moment. Un profil créé sur un autre appareil apparaît ici au prochain démarrage.",
+  "Not on this device":
+      "Pas sur cet appareil",
+  "Show here":
+      "Afficher ici",
+  "It is deleted on every device in sync, also where it is not shown.":
+      "Il est supprimé sur tous les appareils synchronisés, même là où il n'est pas affiché.",
+  "Show \"{name}\" on this device?":
+      "Afficher « {name} » sur cet appareil?",
+  "This profile is not on this device. Show it here to switch to it.":
+      "Ce profil n'est pas sur cet appareil. Affichez-le ici pour y passer.",
+  "Show on this device":
+      "Afficher sur cet appareil",
+  "The profile in use stays on this device.":
+      "Le profil utilisé reste sur cet appareil.",
+  "Off: not in \"Who is watching?\" or on Home here. It keeps syncing.":
+      "Désactivé : pas dans « Qui regarde? » ni sur l'Accueil ici. Il continue de se synchroniser.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
