@@ -6545,7 +6545,6 @@ const Map<String, String> kEl = {
       "Ανάγνωση φωναχτά",
   "Stop reading":
       "Διακοπή ανάγνωσης",
-<<<<<<< HEAD
   "Volume up":
       "Αύξηση έντασης",
   "Volume down":
@@ -6560,11 +6559,9 @@ const Map<String, String> kEl = {
       "Ένταση του VesperTV: {n}%",
   "VesperTV's sound is off":
       "Ο ήχος του VesperTV είναι κλειστός",
-=======
   'Show on its own row': 'Εμφάνιση σε δική της σειρά',
   'Its games of the next 7 days in {tab}, every competition':
       'Οι αγώνες της τις επόμενες 7 ημέρες στο {tab}, σε όλες τις διοργανώσεις',
->>>>>>> claude/team-rows
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
