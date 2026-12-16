@@ -17,15 +17,20 @@ import 'news_story.dart';
 @immutable
 class NewsPrefs {
   const NewsPrefs({
-    this.country,
+    this.countries = const [],
     this.regions = const [],
     this.hiddenOutlets = const {},
     this.topics = const [],
     this.breaking = false,
   });
 
-  /// null = the device's country.
-  final String? country;
+  /// The picked countries (owner, 2026-12-15: several at once); each brings
+  /// its national outlets and topic feeds. Empty = the device's country.
+  /// The first is the main one (a region written `:RR` belongs to it).
+  final List<String> countries;
+
+  /// The main country code, null = the device's.
+  String? get country => countries.isEmpty ? null : countries.first;
 
   /// Picked regions (states, provinces...), several at once and from any
   /// country (owner, 2026-12-15: "I live in Quebec but work in Ontario"):
@@ -47,15 +52,14 @@ class NewsPrefs {
         ];
 
   NewsPrefs copyWith({
-    String? country,
-    bool clearCountry = false,
+    List<String>? countries,
     List<String>? regions,
     Set<String>? hiddenOutlets,
     List<String>? topics,
     bool? breaking,
   }) =>
       NewsPrefs(
-        country: clearCountry ? null : country ?? this.country,
+        countries: countries ?? this.countries,
         regions: regions ?? this.regions,
         hiddenOutlets: hiddenOutlets ?? this.hiddenOutlets,
         topics: topics ?? this.topics,
@@ -68,7 +72,7 @@ class NewsPrefs {
       final j = jsonDecode(raw);
       if (j is! Map) return const NewsPrefs();
       return NewsPrefs(
-        country: j['country'] as String?,
+        countries: _countriesOf(j),
         regions: _regionsOf(j),
         hiddenOutlets: {
           if (j['hidden'] is List)
@@ -85,6 +89,20 @@ class NewsPrefs {
     } catch (_) {
       return const NewsPrefs();
     }
+  }
+
+  /// `countries`, or (before several countries) the one `country`.
+  static List<String> _countriesOf(Map j) {
+    final out = <String>[];
+    final list = j['countries'];
+    if (list is List) {
+      for (final c in list) {
+        if (c is String && c.isNotEmpty && !out.contains(c)) out.add(c);
+      }
+    } else if (j['country'] is String && (j['country'] as String).isNotEmpty) {
+      out.add(j['country'] as String);
+    }
+    return out;
   }
 
   static List<String> _regionsOf(Map j) {
@@ -104,7 +122,9 @@ class NewsPrefs {
   }
 
   String encode() => jsonEncode({
-        if (country != null) 'country': country,
+        // `country` stays for builds from before several countries.
+        if (countries.isNotEmpty) 'country': countries.first,
+        if (countries.isNotEmpty) 'countries': countries,
         if (regions.isNotEmpty) 'regions': regions,
         if (hiddenOutlets.isNotEmpty) 'hidden': hiddenOutlets.toList()..sort(),
         if (topics.isNotEmpty) 'topics': topics,
@@ -133,6 +153,8 @@ class NewsService extends ChangeNotifier {
 
   Future<void> setPrefs(NewsPrefs value) async {
     await _storage.setNewsPrefs(value.encode());
+    _chipOf.clear();
+    _tags.clear();
     _stories.clear();
     notifyListeners();
   }
@@ -178,7 +200,49 @@ class NewsService extends ChangeNotifier {
     notifyListeners();
   }
 
-  NewsCountry? get country => _bank.countryFor(prefs.country, deviceCountry);
+  /// The picked countries that exist in the bank, in the viewer's order (the
+  /// device's country when none is picked).
+  List<NewsCountry> get countries {
+    final out = <NewsCountry>[];
+    for (final code in prefs.countries) {
+      final c = _bank.countries[code];
+      if (c != null && !out.contains(c)) out.add(c);
+    }
+    if (out.isEmpty) {
+      final device = _bank.countryFor(null, deviceCountry);
+      if (device != null) out.add(device);
+    }
+    return out;
+  }
+
+  /// The main country (the first picked).
+  NewsCountry? get country => countries.firstOrNull;
+
+  bool isCountryPicked(NewsCountry c) =>
+      prefs.countries.isNotEmpty && countries.any((x) => x.code == c.code);
+
+  Future<void> pickCountry(NewsCountry c, bool on) {
+    // Regions written for the main country keep it when the main changes.
+    final regions = [for (final r in pickedRegions()) r.key];
+    final codes = [
+      for (final x in prefs.countries.isEmpty ? <NewsCountry>[] : countries)
+        if (x.code != c.code) x.code,
+      if (on) c.code,
+    ];
+    return setPrefs(prefs.copyWith(countries: codes, regions: regions));
+  }
+
+  /// The chips after All: every picked country, then every picked region
+  /// ("All · Canada · United States · Québec"); only with 2+ in total.
+  List<({String key, String name})> chips() {
+    final cs = countries;
+    final rs = pickedRegions();
+    if (cs.length + rs.length < 2) return const [];
+    return [
+      for (final c in cs) (key: c.code, name: c.name),
+      for (final r in rs) (key: r.key, name: r.region.name),
+    ];
+  }
 
   /// `CC:RR` for [region] of [country].
   static String regionKey(NewsCountry country, NewsRegion region) =>
@@ -214,47 +278,52 @@ class NewsService extends ChangeNotifier {
     return setPrefs(prefs.copyWith(regions: keys));
   }
 
-  /// Outlet id -> the picked region it is from (the stories' tag).
-  final Map<String, String> _regionNames = {};
-  final Map<String, String> _regionKeys = {};
+  /// Outlet id -> its chip key (a country code or `CC:RR`) and its tag.
+  final Map<String, String> _tags = {};
+  final Map<String, String> _chipOf = {};
 
-  /// The region name a story's outlet belongs to, or null (national).
+  /// The place tag on a story: its region, or its country when 2+ countries
+  /// are picked ("Québec, Canada"); null for a national outlet of one country.
   String? regionNameOf(String outletId) {
-    if (_regionNames.isEmpty) allOutlets();
-    return _regionNames[outletId];
+    if (_chipOf.isEmpty) allOutlets();
+    return _tags[outletId];
   }
 
-  /// Every outlet, hidden ones too: the main country's national outlets,
+  /// Every outlet, hidden ones too: each picked country's national outlets,
   /// then each picked region's (or Google News for that place when it has
-  /// none), then Google News for the main country. No outlet twice.
+  /// none), then Google News for each country. No outlet twice.
   List<NewsOutlet> allOutlets() {
-    final c = country;
-    if (c == null) return const [];
-    _regionNames.clear();
-    _regionKeys.clear();
+    final cs = countries;
+    if (cs.isEmpty) return const [];
+    final multi = cs.length > 1;
+    _tags.clear();
+    _chipOf.clear();
     final seen = <String>{};
     final out = <NewsOutlet>[];
-    void add(NewsOutlet o, [({String key, NewsRegion region})? from]) {
+    void add(NewsOutlet o, String key, String? tag) {
       if (!seen.add(o.id)) return;
       out.add(o);
-      if (from != null) {
-        _regionNames[o.id] = from.region.name;
-        _regionKeys[o.id] = from.key;
-      }
+      _chipOf[o.id] = key;
+      if (tag != null) _tags[o.id] = tag;
     }
 
-    for (final o in c.outlets) {
-      add(o);
+    for (final c in cs) {
+      for (final o in c.outlets) {
+        add(o, c.code, multi ? c.name : null);
+      }
     }
     for (final p in pickedRegions()) {
       final regional = p.region.outlets.isNotEmpty
           ? p.region.outlets
           : [if (p.country.googleRegion(p.region) case final g?) g];
       for (final o in regional) {
-        add(o, (key: p.key, region: p.region));
+        add(o, p.key,
+            multi ? '${p.region.name}, ${p.country.name}' : p.region.name);
       }
     }
-    if (c.googleOutlet case final g?) add(g);
+    for (final c in cs) {
+      if (c.googleOutlet case final g?) add(g, c.code, multi ? c.name : null);
+    }
     return out;
   }
 
@@ -264,7 +333,7 @@ class NewsService extends ChangeNotifier {
     if (region == null) return all;
     return [
       for (final o in all)
-        if (_regionKeys[o.id] == region) o
+        if (_chipOf[o.id] == region) o
     ];
   }
 
