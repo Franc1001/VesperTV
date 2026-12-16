@@ -3328,6 +3328,16 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
                 tooltip: tr('Next episode'),
                 onPressed: () => _switchTo(_nextEpisode!),
               ),
+            // Picture mode (Fit, Stretched, Crop, zooms): computers had none,
+            // only Apple TV's options row and the iPhone's top bar (r/VesperTV,
+            // 2026-12-16: bars on a 3:2 laptop after 1.0.74's stretch was fixed).
+            IconButton(
+              icon: Icon(context.watch<AppPreferences>().videoFit.icon,
+                  color: Colors.white),
+              tooltip: '${tr('Picture')}: '
+                  '${tr(context.watch<AppPreferences>().videoFit.label)} (Z)',
+              onPressed: _cycleFit,
+            ),
             if (context.watch<AppPreferences>().dataPool)
               IconButton(
                 icon: Icon(Icons.analytics_outlined,
@@ -4871,6 +4881,12 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
                 event.logicalKey == LogicalKeyboardKey.keyO &&
                 context.read<AppPreferences>().dataOverlay) {
               context.read<AppPreferences>().toggleDataOverlayShown();
+              return KeyEventResult.handled;
+            }
+            // Z = the next picture mode (the bar's picture button).
+            if (event is KeyDownEvent &&
+                event.logicalKey == LogicalKeyboardKey.keyZ) {
+              _cycleFit();
               return KeyEventResult.handled;
             }
             // M = mute / unmute, like most desktop players.
