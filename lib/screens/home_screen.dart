@@ -34,6 +34,7 @@ import '../services/epg_service.dart';
 import '../services/continue_watching_entries.dart';
 import '../services/episode_alerts.dart';
 import '../services/external_player.dart';
+import '../services/home_categories.dart';
 import '../services/home_rows.dart';
 import '../services/home_wallpaper.dart';
 import '../services/logo_colors.dart';
@@ -445,6 +446,9 @@ class _HomeScreenState extends State<HomeScreen> {
     RemoteButtons.instance.home = _onRemoteAction;
     _playback = context.read<PlaybackService>()..addListener(_historyChanged);
     _historyLoads = _playback.historyLoads;
+    _playlists = context.read<PlaylistManager>()
+      ..addListener(_playlistsChanged);
+    _categorySig = _playlists!.homeCategoriesSig();
     WatchList.instance.changes.addListener(_watchListChanged);
     HomeScreen.rootPill.addListener(_rootPillChanged);
     // The pill's PiP slot comes and goes with the window.
@@ -521,6 +525,7 @@ class _HomeScreenState extends State<HomeScreen> {
     StartupJobs.settled.removeListener(_launchSettled);
     _gameRest?.cancel();
     _hub?.removeListener(_hubChanged);
+    _playlists?.removeListener(_playlistsChanged);
     _hubProgressRefresh?.cancel();
     _pageScroll.dispose();
     for (final c in _rowScrolls.values) {
@@ -664,6 +669,84 @@ class _HomeScreenState extends State<HomeScreen> {
         }
       },
     );
+  }
+
+  /// Movies / TV Shows categories chosen for Home, one row each.
+  List<_HomeRow> _categoryRows = const [];
+  PlaylistManager? _playlists;
+  String _categorySig = '';
+  int _categoryLoadId = 0;
+
+  Future<void> _loadCategoryRows(PlaylistManager playlist) async {
+    final id = ++_categoryLoadId;
+    final rows = <_HomeRow>[];
+    for (final category in playlist.homeCategories) {
+      try {
+        final found = await playlist.homeCategoryTitles(category);
+        if (found != null) rows.add(_categoryRow(found));
+      } catch (e) {
+        debugPrint('HomeScreen: category row failed: $e');
+      }
+    }
+    if (!mounted || id != _categoryLoadId) return;
+    _categoryRows = [
+      for (final r in rows)
+        if (r.items.isNotEmpty) r
+    ];
+  }
+
+  _HomeRow _categoryRow(HomeCategoryTitles found) {
+    final rowId = 'cat|${found.category.encoded}';
+    return _HomeRow(
+      HomeRowKind.iptvRows,
+      _CardShape.poster,
+      [
+        for (final c in found.channels)
+          _HomeItem(
+            key: '$rowId:${c.id}',
+            title: c.name,
+            subtitle: c.rating,
+            imageUrl: c.posterUrl ?? c.logoUrl,
+            backdropUrl: c.anyBackdropUrl,
+            open: (ctx) => Navigator.of(ctx).push(MaterialPageRoute(
+                builder: (_) => MovieDetailScreen(channel: c))),
+          ),
+        for (final s in found.series)
+          _HomeItem(
+            key: '$rowId:${s.id}',
+            title: s.name,
+            subtitle: s.rating,
+            imageUrl: s.posterUrl ?? s.coverUrl,
+            backdropUrl: s.anyBackdropUrl,
+            open: (ctx) => Navigator.of(ctx).push(MaterialPageRoute(
+                builder: (_) => SeriesDetailScreen(series: s))),
+          ),
+      ],
+      id: rowId,
+      title: found.label,
+    );
+  }
+
+  /// A playlist's categories arrived (or one was hidden or locked): only
+  /// these rows are read again.
+  void _playlistsChanged() {
+    final playlist = _playlists;
+    if (!mounted ||
+        playlist == null ||
+        !_rowsConfig.visible.contains(HomeRowKind.iptvRows)) {
+      return;
+    }
+    final sig = playlist.homeCategoriesSig();
+    if (sig == _categorySig) return;
+    _categorySig = sig;
+    unawaited(_loadCategoryRows(playlist).then((_) {
+      if (!mounted) return;
+      _apply(
+          _loadId,
+          {for (final row in _rows) row.kind: row},
+          focusFirst: false,
+          done: !_loading);
+    }));
   }
 
   ArchiveService? _hub;
@@ -823,6 +906,9 @@ class _HomeScreenState extends State<HomeScreen> {
         _newMoviesRow(playlist).then((r) => arrived(HomeRowKind.newMovies, r)),
       if (visible.contains(HomeRowKind.newShows))
         _newShowsRow(playlist).then((r) => arrived(HomeRowKind.newShows, r)),
+      if (visible.contains(HomeRowKind.iptvRows))
+        _loadCategoryRows(playlist).then((_) =>
+            _apply(id, slow, focusFirst: focusFirst, done: false)),
     ].map((f) => f.catchError((Object e, StackTrace st) {
           // The first frames of the stack say which row and which call:
           // "RangeError (length) 0..5440: 40600" (LOG-NDQPJU) had no origin.
@@ -846,6 +932,8 @@ class _HomeScreenState extends State<HomeScreen> {
             ..._collectionRows()
           else if (k == HomeRowKind.hubRows)
             ..._hubHomeRows()
+          else if (k == HomeRowKind.iptvRows)
+            ..._categoryRows
           else if ((k == HomeRowKind.games
                   ? _lateGames ?? byKind[k]
                   : byKind[k])
@@ -861,7 +949,9 @@ class _HomeScreenState extends State<HomeScreen> {
           : _row.clamp(0, _rows.isEmpty ? 0 : _rows.length - 1);
       // A collection tile taken off Home leaves the hero.
       if (_focused?.key case final key?
-          when key.startsWith('col:') || key.startsWith('hub:')) {
+          when key.startsWith('col:') ||
+              key.startsWith('hub:') ||
+              key.startsWith('cat|')) {
         final key = _focused!.key;
         if (!_rows.any((r) => r.items.any((it) => it.key == key))) {
           _focused = null;
@@ -2135,7 +2225,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final stopMini =
         HomeScreen.showsMiniPlayer(context) && _miniChannelId() != null;
     final onHomeRow = homeRow != null &&
-        (kind == HomeRowKind.collections || kind == HomeRowKind.hubRows);
+        (kind == HomeRowKind.collections ||
+            kind == HomeRowKind.hubRows ||
+            kind == HomeRowKind.iptvRows);
     final recording = item?.recording;
     final firstFree = !stopMini &&
         recording == null &&
@@ -2285,12 +2377,24 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     if (choice == 'unhome') {
       final id = homeRow?.id ?? '';
-      final hub = context.read<ArchiveService>();
-      if (id.startsWith('collection|')) {
+      // A category's row needs no Media Hub.
+      final hub = context.read<ArchiveService?>();
+      if (id.startsWith('collection|') && hub != null) {
         await hub.setCollectionOnHome(
             id.substring('collection|'.length), false);
-      } else if (id.startsWith('hub|')) {
+      } else if (id.startsWith('hub|') && hub != null) {
         await hub.setRowOnHome(id.substring('hub|'.length), false);
+      } else if (id.startsWith('cat|')) {
+        final playlist = context.read<PlaylistManager>();
+        if (HomeCategory.decode(id.substring('cat|'.length))
+            case final category?) {
+          await playlist.setCategoryOnHome(category, false);
+        }
+        _categoryRows = [
+          for (final r in _categoryRows)
+            if (r.id != id) r
+        ];
+        _categorySig = playlist.homeCategoriesSig();
       }
       if (!mounted) return;
       _focused = null;

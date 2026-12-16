@@ -14,11 +14,13 @@ import '../models/xtream_series.dart';
 import '../utils/name_order.dart';
 import '../utils/adult_groups.dart';
 import '../utils/channel_name_matching.dart';
+import '../utils/catalog_sort.dart';
 import '../utils/constants.dart';
 import '../utils/favorite_live_sort.dart';
 import '../utils/group_colors.dart';
 import 'catalog_database.dart';
 import 'gone_series.dart';
+import 'home_categories.dart';
 import 'xtream_api_service.dart' show XtreamHttpError;
 import 'content_updates.dart';
 import 'm3u_refusal.dart';
@@ -1658,6 +1660,93 @@ class PlaylistManager extends ChangeNotifier {
   /// [title] of [playlistId] is locked and not opened in this run.
   bool isGroupLockedNow(String playlistId, String title) =>
       _sessionFor(playlistId)?.isGroupLockedNow(title) ?? false;
+
+  // --- Categories on Home -----------------------------------------------
+
+  /// The viewer's categories on Home, in the order they were added.
+  List<HomeCategory> get homeCategories => [
+        for (final raw in _storage.getHomeCategories())
+          if (HomeCategory.decode(raw) case final category?) category,
+      ];
+
+  bool categoryOnHome(String playlistId, String type, String title) => _storage
+      .getHomeCategories()
+      .contains(HomeCategory(playlistId, type, title).encoded);
+
+  Future<void> setCategoryOnHome(HomeCategory category, bool on) {
+    final values = [..._storage.getHomeCategories()];
+    final value = category.encoded;
+    if (!on) {
+      values.remove(value);
+    } else if (!values.contains(value)) {
+      values.add(value);
+    }
+    return _storage.setHomeCategories(values);
+  }
+
+  /// The row's title, or null when the viewer has no such row now: the
+  /// playlist is gone or off for them, the provider no longer lists the
+  /// category, or it is hidden or locked with the PIN.
+  String? _homeCategoryLabel(HomeCategory c) {
+    final s = _sessionFor(c.playlistId);
+    if (s == null ||
+        !_shown(s) ||
+        !s.listsCategory(c.type, c.title) ||
+        s.isHiddenIn(c.type, c.title) ||
+        s.isGroupLockedNow(c.title)) {
+      return null;
+    }
+    final label = s.edits.categoryLabel(c.type, c.title) ?? c.title;
+    return _sessions.where(_shown).length > 1
+        ? '$label · ${s.profile.name}'
+        : label;
+  }
+
+  /// What Home's category rows depend on, to reload only when it changes
+  /// (a playlist loading, a category hidden, renamed or locked).
+  String homeCategoriesSig() => [
+        for (final c in homeCategories)
+          '${c.encoded}=${_homeCategoryLabel(c) ?? '-'}'
+      ].join('|');
+
+  /// [category]'s newest [limit] titles (added by the provider, so new
+  /// episodes and recordings come first); null when it has no row. A list
+  /// with no dates (M3U) keeps the provider's order.
+  Future<HomeCategoryTitles?> homeCategoryTitles(HomeCategory category,
+      {int limit = 30}) async {
+    final label = _homeCategoryLabel(category);
+    final s = _sessionFor(category.playlistId);
+    if (label == null || s == null) return null;
+    final id = category.playlistId, title = category.title;
+    if (!s.catalogInDb) {
+      final all = s.visibleChannels(groupTitle: title, category: category.type);
+      return HomeCategoryTitles(category, label,
+          channels: sortCatalogChannels(all, CatalogSort.addedDate)
+              .take(limit)
+              .toList());
+    }
+    final orderBy = CatalogSort.addedDate.orderBy;
+    if (category.type == 'vod') {
+      Future<List<Channel>> read() => _catalogDb.getVodCategory(id, title,
+          limit: limit, orderBy: orderBy);
+      var movies = await read();
+      // Never fetched yet: the same load the Movies tab does.
+      if (movies.isEmpty) {
+        await s.ensureCategoryLoaded(title, 'vod');
+        movies = await read();
+      }
+      return HomeCategoryTitles(category, label, channels: movies);
+    }
+    Future<List<XtreamSeries>> read() => _catalogDb.getSeriesCategory(id, title,
+        limit: limit, orderBy: orderBy);
+    var series = await read();
+    if (series.isEmpty) {
+      await s.ensureCategoryLoaded(title, 'series');
+      series = await read();
+    }
+    return HomeCategoryTitles(category, label,
+        series: GoneSeries.without(series, (x) => x.id));
+  }
 
   /// Some playlist shown to the viewer has a group [title] locked now (the
   /// TV's groups column picks groups by title).

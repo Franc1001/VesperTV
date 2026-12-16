@@ -1152,6 +1152,14 @@
     "url": "https://vespertv.app/remote.html#Media%20Hub"
   },
   {
+    "id": "d8b07c99a5f92e9f",
+    "category": "Media Hub",
+    "title": "Put one of your categories on Home",
+    "answer": "Any category of your playlists can be a row on Home: a provider's Recordings series group, a new releases group, your kids' films. In the Movies or TV Shows tab, hold OK on the category and pick Show on Home. The row lists its titles newest first (by the date your provider added or updated them, 30 at most), so new episodes and recordings come first; a playlist without dates keeps its own order. OK on a card opens its page. Each profile chooses its own, and Sync carries the choice. To take one off, pick Remove from Home in the same place, or hold OK on its card on Home. Move or hide them all with Home's other rows (Your categories). A category your provider no longer lists, or one you hide or lock with the PIN, has no row.",
+    "controls": "Hold OK on a Movies / TV Shows group > Show on Home",
+    "url": "https://vespertv.app/remote.html#Media%20Hub"
+  },
+  {
     "id": "c529c45153b59203",
     "category": "Media Hub",
     "title": "Trailers on Media Hub cards",

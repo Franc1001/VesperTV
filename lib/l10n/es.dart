@@ -4604,6 +4604,7 @@ const Map<String, String> kEs = {
   "Cloudflare's speed test is pausing this connection after too many tests. Try again in {n} min.":
       "La prueba de velocidad de Cloudflare está pausando esta conexión tras demasiadas pruebas. Inténtalo de nuevo en {n} min.",
   "Media Hub rows": "Filas del Media Hub",
+  "Your categories": "Tus categorías",
   "No trailer found for this title.":
       "No se encontró ningún tráiler para este título.",
   "On digital {date}": "En digital desde el {date}",

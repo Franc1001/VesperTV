@@ -913,6 +913,10 @@ class AppConstants {
   /// Home page rows, per viewer: ordered row ids, a hidden row as `-id`
   /// (`HomeRows`). Null = never edited (the default order).
   static const String keyHomeRows = 'vesper_home_rows';
+
+  /// Movies / TV Shows categories shown on Home, one row each
+  /// (`HomeCategory.encoded`, in the order added). Per viewer, synced.
+  static const String keyHomeCategories = 'vesper_home_categories';
   static const String keyHideProfiles = 'vesper_hide_profiles';
 
   /// Home's mini player (top right), per viewer; null = on.
