@@ -1933,7 +1933,20 @@ issue, flutter#154924). Not reproducible on the Android TV emulator. Owner-appro
   the first one was 960 wide and the owner's Homatics 1260 said "takes up the whole screen"), keys 31 high, letters 16; its own line shows the field's text + cursor (dots for a password), so what it covers
   doesn't matter. Letters page: digits, qwerty, Backspace, Shift (once / caps lock / off), `. @`, bottom row ?123 / .com /
   http:// / https:// / space / ← / → / Done (labelled Next / Search / Go / Send / Done from the field's action). Symbols page:
-  `@ . - _ / : ? = & %`, `# ! + * $ , ; ( )`, `~ ' " [ ] { } < > |`. Latin only, no voice.
+  `@ . - _ / : ? = & %`, `# ! + * $ , ; ( )`, `~ ' " [ ] { } < > |`. Latin only.
+- **Voice typing (2026-12-14, a Fire Stick user via Evilmaggot: the remote's voice button searched Amazon):** where
+  `VoiceInput.available` (Android's speech recognizer: Google TV / Android TV with Google's app) the bottom row gets a
+  microphone key before space (`_Kind.voice`, `_letterRowsVoice` / `_symbolRowsVoice`; not for a password). OK on it =
+  `VoiceInput.listen` (the same bridge as Vesper AI, `VoiceBridge.kt`; RECORD_AUDIO asked the first time), the key turns
+  red, "Listening..." in the hint line, partial words greyed in the typed line at the cursor; the final words are typed at
+  the cursor (a space first after a word); OK on it again = stop (the words come), Back closes the keyboard and cancels.
+  Errors in the hint line with Vesper AI's own strings. **Fire TV: not possible** (Amazon's docs: Fire TV doesn't support
+  Android's speech recognizer; the remote's microphone is Alexa's, apps never get it): no key; the setting's subtitle says
+  to keep the TV keyboard for the remote's microphone (Amazon's keyboard types what's said). Apple TV: no recognizer on
+  tvOS. The offer names the microphone key where the box can listen. Send log `TextGate: VesperTV keyboard listening`,
+  `TextGate: voice typing: <code>`. Tests: vesper_keyboard_test "voice typing" (8, mocked `vespertv/voice` channels). Not
+  run against a real recognizer / remote microphone (does the remote's microphone open for an app's recognizer on Google
+  TV? Vesper AI's listening says yes).
 - **Skippy on the Homatics (1260):** the panel is drawn by Flutter in the page's frames (Gboard is its own window), so a
   page rebuilding on every letter froze it: presses queued and the highlight jumped. Settings search rebuilt every
   category's rows + all results per change, cursor-only included (1.36 s for the first letter on the box). Now
@@ -1946,7 +1959,13 @@ issue, flutter#154924). Not reproducible on the Android TV emulator. Owner-appro
 - **The offer** (`TvTextFieldGate._noteStuckKey`): setting off, typing with the TV keyboard, an arrow or OK reaching the
   field while the keyboard is up (an inset says so; else `keyboardShown`, null = nothing) twice within 10 s in one typing
   session = "The TV's keyboard isn't taking the remote." [Use VesperTV's keyboard] [Keep the TV keyboard]. Use = the setting
-  on + ours opens on that field; Keep or Back = not offered again this run. Never on Fire OS / Apple TV. Send log:
+  on + ours opens on that field. Never on Fire OS / Apple TV. **Since 2026-12-14 (Evilmaggot, onn 4K Pro: it opened during a
+  stuck Left with Gboard still up, remote dead, box unplugged; bugs-and-fixes):** only separate presses count (no repeats,
+  nothing within `burstGap` 300 ms of the same key's release, nothing in `openingGrace` 1.5 s after OK); the offer waits
+  `offerQuiet` 800 ms without a key and is dropped when one repeats; it ends typing, waits a frame, hides the keyboard again
+  until it's gone (no inset, `keyboardShown` not true; else no offer); swallows every key still down; Back closes it, it
+  closes itself after `offerTimeout` 30 s; any answer but Use and any keyboard picked in Settings is kept on the device
+  (`vesper_tv_keyboard_asked`, `AppPreferences.tvKeyboardAsked`, device-only). Send log:
   `TextGate: TV keyboard not taking the remote (N keys reached the app while it was up)`, `TextGate: offered VesperTV's
   keyboard: used|kept`, `TextGate: VesperTV keyboard opened` / `closed: Back`.
 - Tests: test/vesper_keyboard_test.dart (keys, formatters, password, holds, Back key / held Back / popRoute / root page,
@@ -2187,3 +2206,110 @@ shortcut to the global search".
   labels' text), the remote moves above and the row alignment (Normal / Large / Compact) with the pill and the left column, the field in place (no page), typing shows this tab's titles
   only, Down / Up, Back ends it onto the magnifier, TV Shows' own titles and the no-match line, a group picked ends it, a
   result's page returns to the results, not on the TV tab. Not run on a box.
+
+**Results in a grid** (2026-12-13, `claude/tab-search-grid`; owner: "Holding OK on the result show also show : show results
+in grid layout"). Hold OK / long press on a result > **Show results in a grid** / **Show results in rows**
+(`showTitleHoldMenu(searchGrid:)`, `TitleHoldAction.searchLayout`, only from the section's search). Per viewer, Movies and
+TV Shows apart: `StorageService.getTabSearchGrid(movies:)`, `vesper_tab_search_grid_movies` / `_shows`.
+- `_buildTabResultsGrid`: a lazy list of fixed-height lines, the rows' own cards (`_tabResultCard`: poster look, wide cards),
+  as many columns as fit; a phone shrinks them a little when that fits one more. No banner over it (one line was all that
+  fitted under it at 960 x 540), so a phone's tap opens a title at once there.
+- Keys are all explicit (`_onTabGridKey`): Up from the top line = the field, Left from the first column = the groups (a held
+  Left stops), Right from a line's end = the next line, CH+ / CH- = a screenful.
+- The cards share their focus nodes between both layouts (`_tabResultNode`): with another node for a row's first card, the
+  switch dropped the remote on the search field.
+- test/tab_search_test.dart, group "results in a grid". Not on a device yet.
+## Game cards in the teams' colours (2026-12-14, Claude, `claude/team-cards`)
+
+Owner's mockup of Home's Today's games ("more colorful with the teams colours", then "a premium feel"); from three
+rendered looks he picked **Glass with the ghost logos at 18 %**. Home's Today's games and every Sports Trak card (Live
+now, Later, Final, See all, the live list's grid) of a team game with both colours in the feed: the two teams' colours
+blurred behind smoky glass, each team's logo very large and faint behind the glass on its own side (ESPN's
+dark-background logo, 1.2 blur), the real logos about half the card's height with their codes, the time or the score
+in the dark middle (tabular figures, "7:00 PM" with a small PM, "97 – 101" with a light dash), the clock / FINAL small
+under it. Title, league, channel and every badge (LIVE, REC, reminder, WATCHING, odds, Hide scores, the Multiview
+check) stay where they were; Home's LIVE pill sits at the top middle (it covered the away logo).
+
+- **Colours** (`TeamCardColors`, lib/widgets/team_match_card.dart): ESPN `color` + `alternateColor` (now parsed into
+  `SportsTeam.altColor`). Two colours closer than 28 (CIE76 in Lab) read as one team: the pair that keeps the most
+  real colours (not grey / black / white) wins, then the fewest changes, the home team changing first: 76ers red
+  against Magic blue (not navy / grey), Heat red / Bulls black, Lightning white. White / light grey = silver, yellow
+  and other light colours a deep gold-like tone, black a charcoal (`tone`). No colours in the feed (fights, golf,
+  racing, TheSportsDB's leagues, CFL without them) = the old card.
+- **Highlight**: a thinner gold ring (1.5 px) with a soft outer glow, and the setup walkthrough's light
+  (`WalkthroughEdgeSweep`, now with optional width + glow) once round the edge, near-white, `TeamCardSweep.duration`
+  1600 ms (the walkthrough's is 900), 150 ms after the remote lands (a fast scroll never starts it), cut when it
+  leaves. Quiet focus style / reduced motion: no light, no glow (Quiet keeps its outline).
+- **Frame cost / memory**: the colours baked once per pair and size at a quarter size (~5 KB), the glass once per card
+  size for every card (~70-140 KB), at most 64 images (oldest go); ghosts decoded at 128 px; the focused card's light
+  repaints its own layer only, for 1.6 s; nothing repeats.
+- **Pictures**: `flutter test tool/team_cards_sheet_test.dart --dart-define=OUT=<folder> --dart-define=LOGOS=<logos>`
+  renders the real cards at 960x540. Tests: test/team_cards_test.dart (18).
+
+## News (2026-12-15, Claude, `claude/news`)
+
+Owner (with a reader app's photo): a News tab with outlet chips, topic chips, the list on the left and the story big on
+the right, "personalize it by country and even states/province/region", "out of app store for now". Android +
+computers; every call site is behind `kAppStoreBinary` (the compiler drops it on Apple: check_apple_path 0).
+
+- **Sources:** public RSS / Atom only, no keys, no scraping: the headline, summary, picture and time the feed gives
+  (`NewsFeedParser`: RSS 2.0 / RDF / Atom; picture = media:content (widest) / media:thumbnail / image enclosure /
+  itunes:image / the first `<img>` in the item's HTML, never the story's page). The feed bank is
+  `assets/news/news-feeds.json`, with `docs/news-feeds.json` (vespertv.app/news-feeds.json) fetched once a day and
+  merged over it (a country there replaces the bundled one), like device-defaults.json. Country → regions (state /
+  province...) → outlets → topic feeds; Google News is every country's extra outlet and the fallback for a region
+  with no outlet (`/rss/headlines/section/geo/<place>`). Verified 2026-12-15 (HTTP 200, 3+ items, newest item under
+  45 days, title checked): CA 72 outlets / 128 feeds (13 of 13 regions), US 129 / 201 (51 of 51), GB 21 / 62, FR
+  36 / 96, ES 27 / 78, IT 31 / 70, DE 25 / 67, PL 22 / 40, GR 16 / 23, BR 35 / 60, UA 12 / 21, PT 10 / 25. Not
+  found / blocked: AP, PBS, CNN (stale), ESPN, TSN, RDS, Le Soleil, Postmedia papers, Reach (UK locals), FAZ, BR24,
+  RTVE. Some (CalMatters, VTDigger, Halifax Examiner, Suspilne...) sit behind Cloudflare and may refuse a box.
+- **Choices** (`NewsPrefs`, per viewer `vesper_news`, synced): country (default the device's; national news), regions
+  (several, any country: `CC:RR`, an empty CC = the main country; owner: "I live in Quebec but work in Ontario"; the
+  old single `region` reads as one entry), hidden outlets, topics, Breaking news. The feed mixes every picked
+  region's outlets, newest first, no story twice; each regional story says its region (`regionNameOf`); 2+ regions =
+  a region chip row (All · Québec · Ontario) above the outlets, which then list that region's outlets
+  (`outletsOf`). Watch live and Breaking count every picked region's outlets. Settings > News (its own category) + Settings > Appearance > Tabs > News (per viewer
+  `vesper_show_news_tab`, off). Never on a Kids profile (`AppPreferences.newsTabHidden`).
+- **Tab** (`NewsScreen`, main tab id `news` after V-Musik, phone: ☰ menu): one focus node per row (header, outlets,
+  topics, stories), the stories list lazy with a fixed extent and an index (never focus on an unbuilt card);
+  pictures decoded at their box size. OK = `NewsStoryScreen` (summary, QR of the link, Watch live); hold OK = hide
+  the outlet. Refresh every 15 min only while the tab is open; feeds kept 10 min.
+- **Reader view** (owner: "a reader view for the full story, falling back to the QR"): the story page's first button
+  **Read the full story** = `NewsReaderScreen`. `NewsReader.read` fetches only the story opened (redirects, 8 s, 3 MB,
+  the news user agent, no cookies, nothing saved but pictures in the image cache), `extractArticle`
+  (news_reader_extract.dart, pure Dart on `compute`, package:html): drops script / nav / header / footer / aside /
+  forms and anything named comment, share, related, promo, cookie, consent, ad, sidebar, newsletter... (unless it holds
+  1500+ characters of paragraphs); the story = the `<article>` / articleBody / `<main>` with 600+ characters of
+  paragraphs, else the parent scoring most paragraph text; keeps paragraphs, subheads, quotes, lists, its photos
+  (data-src / srcset, no logos / icons / pixels) and captions; the publisher's scripts never run. Falls back to the
+  summary + QR ("This story can't be shown here...") on no answer / timeout / not HTML / too big / under 600
+  characters / a paywall, sign-in or cookie wall (`_wallPhrases`, 8 languages). Text follows Interface size; Up / Down
+  96 px (held 288), Page Up / Down a screen, jumpTo only; the outlet's favicon + name and a small QR at the top,
+  "Read on {outlet}" + QR at the end. Sample 2026-12-15 (`dart run tool/news_reader_sample.dart 20`, the newest story of
+  20 national outlets): 15 clean (CBC, NPR, BBC, franceinfo, ANSA, ERT, tagesschau, TVN24, Ukrainska Pravda, g1, CBS,
+  Guardian, El Mundo, Corriere, Spiegel); fallback: El País (403), CTV (wall), Le Monde + RTP (short), Kathimerini (no
+  link in its feed). Tests: test/news_reader_test.dart + test/fixtures/news/.
+- **Watch live** (`newsChannelsFor`): the viewer's visible live channels (hidden groups out): a channel whose NAME
+  names the story (event-style names like `NEWS 03: White House briefing @ 15 Dec 02:00 PM ET`, read with
+  `parseChannelNameEvent`, or 24/7 names with the programme in them) first, then a guide programme on now naming it,
+  then the outlet's own channel (`channels` aliases in the bank, else its name, whole words), then the country's
+  other news networks. Idle slots (`NO EVENT`) never. Same significant-word overlap as Breaking news.
+  Never blocks the page (owner's Homatics, box 1316: 4-5 s MainStall per story on ~8k guide channels + big playlists):
+  the story page shows first, Watch live fills in after with a spinner (`newsChannelsForAsync`); the names are folded
+  once per channel list (`NewsChannelIndex`, kept while `visibleChannels` returns the same list) and both the index
+  and the match run in slices of at most 6 ms; what's on now = `EpgService.getCurrentProgram` (the guide slice
+  already in memory, no database read); the answer is kept per story (`NewsService.watchLiveFor`, 50). Send log
+  `News: Watch live, N channel(s) of M in T ms`.
+- **Breaking news** (`BreakingNewsOverlay`, off by default, per viewer): while the app is open, every 10 min, each
+  shown outlet's top feed (Google News left out: it carries the others). Breaking = 3+ different outlets with the same
+  story (`sameStory`: folded significant words, 3 shared, 2 for short headlines, 30 % of the shorter) in their top 3,
+  all published within 30 min of each other, the newest in the last hour (`findBreaking`). Once per story
+  (`vesper_news_breaking_seen`, device-only). Top-left under the game reminders and the goal alert
+  (`GoalsAlertOverlay.occupiedHeight`, new). Focus never moves to it. Owner: "Play pause is a good idea and limit Dpad
+  navigation glitches": while it shows, Play / Pause opens it anywhere (the full-screen player too) instead of
+  pausing: an early key handler (`FocusManager.addEarlyKeyEventHandler`) registered only while it shows, the rest of
+  the press swallowed (`HeldKeySwallow`); a learned Play / Pause through `BreakingNewsOverlay.takePlayPause`
+  (RemoteButtonActions.run). A ⏯ hint on it. A tap / click opens it too. The story stays on top of the News tab
+  (All + Top stories) with a BREAKING tag for an hour (`NewsService.pinBreaking`, memory only).
+- Tests: test/news_test.dart (parser RSS / Atom / pictures, clustering, Watch live incl. an event-named channel with
+  no guide, region picker + Google fallback, the tab's focus, the bundled bank).

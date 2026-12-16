@@ -58,6 +58,8 @@ import '../utils/time_format.dart';
 import '../utils/route_observer.dart';
 import '../utils/tv_theme.dart';
 import '../widgets/video_tap_layer.dart';
+import '../widgets/team_match_card.dart';
+import '../utils/focus_look.dart';
 import '../widgets/hold_to_activate.dart';
 import '../widgets/roll_down_menu.dart';
 import '../widgets/live_resume_hint.dart';
@@ -6220,6 +6222,27 @@ class _HoldHint extends StatelessWidget {
   }
 }
 
+/// The render tool (tool/team_cards_sheet_test.dart): Sports Trak's own
+/// game card.
+@visibleForTesting
+Widget debugSportsGameCard(SportsGame game,
+        {required FocusNode focusNode,
+        ChannelMatch? match,
+        bool starred = false,
+        bool previewing = false}) =>
+    _GameCard(
+      focusNode: focusNode,
+      game: game,
+      match: match,
+      matching: false,
+      hideScores: false,
+      starred: starred,
+      previewing: previewing,
+      onFocus: () {},
+      onTap: () {},
+      onHold: () {},
+    );
+
 class _GameCard extends StatefulWidget {
   const _GameCard({
     super.key,
@@ -6279,6 +6302,10 @@ class _GameCard extends StatefulWidget {
 class _GameCardState extends State<_GameCard> {
   bool _focused = false;
 
+  /// The walkthrough's light round a focused colour card (TeamCardSweep).
+  Widget _withSweep(bool team, Widget card) =>
+      team ? TeamCardSweep(focused: _focused, radius: 16, child: card) : card;
+
   /// Game card size: the card is laid out at its original size and drawn
   /// smaller as one piece (text, logos, padding), so nothing inside can
   /// overflow, and its box is the scaled size the rows' math uses.
@@ -6313,6 +6340,18 @@ class _GameCardState extends State<_GameCard> {
       GameState.post =>
         g.statusText.isEmpty ? tr('Final') : trSports(g.statusText),
     };
+    // Both teams' colours fill the card when the feed has them
+    // (TeamCardColors): the time or score moves to the middle, between the
+    // logos; the status line keeps only LIVE.
+    final teams = TeamCardColors.of(g);
+    final effects = teams != null && TeamCardSweep.enabled(context);
+    final quiet = FocusLook.of(context);
+    final teamMiddle = g.state == GameState.pre
+        ? _timeLabel(g.start)
+        : showScore
+            ? '${g.first.score ?? ''} – ${g.second.score ?? ''}'
+            : status;
+    final teamSub = g.state != GameState.pre && showScore ? status : null;
 
     Widget teamLine(SportsTeam t, {required bool leading}) {
       final firstScore = int.tryParse(g.first.score ?? '');
@@ -6389,174 +6428,227 @@ class _GameCardState extends State<_GameCard> {
                   scale: _focused ? 1.05 : 1.0,
                   duration: const Duration(milliseconds: 140),
                   curve: Curves.easeOut,
-                  child: _scaled(Container(
-                    width: _GameCard.width,
-                    height: widget.cardHeight,
-                    padding: const EdgeInsets.fromLTRB(12, 9, 12, 8),
-                    decoration: RefinedFinish.decorate(
-                        context,
-                        BoxDecoration(
-                          // Watching: a light gold tint + thin frame (the
-                          // "WATCHING" pill is the main cue; a thick frame read
-                          // like the focused card, owner 2026-10-17).
-                          color: _focused
-                              ? null
-                              : widget.previewing
-                                  ? scheme.primary.withValues(alpha: 0.14)
-                                  : Colors.white.withValues(alpha: 0.07),
-                          gradient: _focused ? sportsFocusSheen(scheme) : null,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                              color: _focused
-                                  ? scheme.primary
+                  child: _scaled(_withSweep(
+                      teams != null,
+                      Container(
+                        width: _GameCard.width,
+                        height: widget.cardHeight,
+                        clipBehavior: Clip.antiAlias,
+                        decoration: RefinedFinish.decorate(
+                            context,
+                            BoxDecoration(
+                              // Watching: a light gold tint + thin frame (the
+                              // "WATCHING" pill is the main cue; a thick frame read
+                              // like the focused card, owner 2026-10-17). A colour
+                              // card keeps its colours and gets a thin light edge.
+                              color: teams != null || _focused
+                                  ? null
                                   : widget.previewing
-                                      ? scheme.primary.withValues(alpha: 0.6)
-                                      : Colors.white10,
-                              width: _focused
-                                  ? 2.5
-                                  : (widget.previewing ? 1.5 : 1)),
-                          boxShadow: GlassBlur.shadows(_focused
-                              ? [
-                                  BoxShadow(
-                                      color: scheme.primary
-                                          .withValues(alpha: 0.35),
-                                      blurRadius: 16)
-                                ]
-                              : null),
-                        ),
-                        focused: _focused),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            if (widget.starred)
-                              Padding(
-                                padding: const EdgeInsets.only(right: 4),
-                                child: Icon(Icons.star,
-                                    size: 13, color: scheme.primary),
-                              ),
-                            Text(g.league.shortName.toUpperCase(),
-                                style: const TextStyle(
-                                    fontSize: 11,
-                                    letterSpacing: 1,
-                                    color: Colors.white54)),
-                            const SizedBox(width: 6),
-                            // The game playing in the hero (it can be another
-                            // card's details the hero shows, see _heroPick).
-                            if (widget.previewing)
-                              Container(
-                                margin: const EdgeInsets.only(right: 6),
-                                padding: const EdgeInsets.fromLTRB(4, 2, 7, 2),
-                                decoration: BoxDecoration(
-                                  color: scheme.primary,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
+                                      ? scheme.primary.withValues(alpha: 0.14)
+                                      : Colors.white.withValues(alpha: 0.07),
+                              gradient: _focused && teams == null
+                                  ? sportsFocusSheen(scheme)
+                                  : null,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                  color: _focused
+                                      ? (teams != null && quiet
+                                          ? FocusLook.outline
+                                          : scheme.primary)
+                                      : widget.previewing
+                                          ? scheme.primary
+                                              .withValues(alpha: 0.6)
+                                          : teams != null
+                                              ? Colors.white
+                                                  .withValues(alpha: 0.14)
+                                              : Colors.white10,
+                                  // A colour card: a thin ring, a softer glow.
+                                  width: _focused
+                                      ? (teams != null ? 1.5 : 2.5)
+                                      : (widget.previewing ? 1.5 : 1)),
+                              boxShadow: GlassBlur.shadows(_focused &&
+                                      (teams == null || effects)
+                                  ? [
+                                      BoxShadow(
+                                          color: scheme.primary.withValues(
+                                              alpha:
+                                                  teams != null ? 0.45 : 0.35),
+                                          blurRadius: teams != null ? 22 : 16)
+                                    ]
+                                  : null),
+                            ),
+                            focused: _focused),
+                        child: Stack(children: [
+                          if (teams != null)
+                            Positioned.fill(
+                                child: TeamMatchBackground(
+                                    colors: teams, game: g, bands: true)),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(12, 9, 12, 8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
                                   children: [
-                                    Icon(Icons.play_arrow,
-                                        size: 13, color: scheme.onPrimary),
-                                    const SizedBox(width: 2),
-                                    Text(tr('Watching').toUpperCase(),
-                                        style: TextStyle(
-                                            fontSize: 9.5,
-                                            letterSpacing: 0.6,
-                                            fontWeight: FontWeight.w800,
-                                            color: scheme.onPrimary)),
+                                    if (widget.starred)
+                                      Padding(
+                                        padding:
+                                            const EdgeInsets.only(right: 4),
+                                        child: Icon(Icons.star,
+                                            size: 13, color: scheme.primary),
+                                      ),
+                                    Text(g.league.shortName.toUpperCase(),
+                                        style: const TextStyle(
+                                            fontSize: 11,
+                                            letterSpacing: 1,
+                                            color: Colors.white54)),
+                                    const SizedBox(width: 6),
+                                    // The game playing in the hero (it can be another
+                                    // card's details the hero shows, see _heroPick).
+                                    if (widget.previewing)
+                                      Container(
+                                        margin: const EdgeInsets.only(right: 6),
+                                        padding: const EdgeInsets.fromLTRB(
+                                            4, 2, 7, 2),
+                                        decoration: BoxDecoration(
+                                          color: scheme.primary,
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(Icons.play_arrow,
+                                                size: 13,
+                                                color: scheme.onPrimary),
+                                            const SizedBox(width: 2),
+                                            Text(tr('Watching').toUpperCase(),
+                                                style: TextStyle(
+                                                    fontSize: 9.5,
+                                                    letterSpacing: 0.6,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: scheme.onPrimary)),
+                                          ],
+                                        ),
+                                      ),
+                                    RecPill(game: g, small: true),
+                                    // Takes the rest of the row (status right-aligned)
+                                    // and shrinks a long status next to the pill.
+                                    Expanded(
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.end,
+                                        children: [
+                                          if (live)
+                                            Container(
+                                              width: 7,
+                                              height: 7,
+                                              margin: const EdgeInsets.only(
+                                                  right: 5),
+                                              decoration: const BoxDecoration(
+                                                  shape: BoxShape.circle,
+                                                  color: Colors.redAccent),
+                                            ),
+                                          // A colour card: the time / score / clock
+                                          // are in its middle; LIVE stays here.
+                                          if (teams == null || live)
+                                            Flexible(
+                                              child: Text(
+                                                  teams != null
+                                                      ? tr('LIVE')
+                                                      : status,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                      fontSize: 13,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      color: live
+                                                          ? Colors.redAccent
+                                                          : Colors.white)),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
                                   ],
                                 ),
-                              ),
-                            RecPill(game: g, small: true),
-                            // Takes the rest of the row (status right-aligned)
-                            // and shrinks a long status next to the pill.
-                            Expanded(
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  if (live)
-                                    Container(
-                                      width: 7,
-                                      height: 7,
-                                      margin: const EdgeInsets.only(right: 5),
-                                      decoration: const BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: Colors.redAccent),
+                                const SizedBox(height: 5),
+                                if (teams != null)
+                                  Expanded(
+                                    child: Center(
+                                      child: TeamCardFace(
+                                        game: g,
+                                        colors: teams,
+                                        middle: teamMiddle,
+                                        sub: teamSub,
+                                        logoSize: 50,
+                                        codeSize: 11,
+                                        middleSize: 23,
+                                      ),
                                     ),
-                                  Flexible(
-                                    child: Text(status,
+                                  )
+                                else if (g.isEventOnly)
+                                  _EventCardBody(
+                                      game: g, hideScores: widget.hideScores)
+                                else ...[
+                                  teamLine(g.first, leading: true),
+                                  const SizedBox(height: 4),
+                                  teamLine(g.second, leading: false),
+                                ],
+                                if (teams == null) const Spacer(),
+                                Row(
+                                  children: [
+                                    Icon(
+                                        widget.match != null
+                                            ? Icons.live_tv
+                                            : Icons.add_circle_outline,
+                                        size: 13,
+                                        color: widget.match != null
+                                            ? scheme.primary
+                                            : Colors.white38),
+                                    const SizedBox(width: 5),
+                                    Expanded(
+                                      child: Text(
+                                        widget.match?.channel.name ??
+                                            (widget.matching
+                                                ? tr('Looking…')
+                                                : SportsChannelMatcher
+                                                            .sharedWhyNoMatch(g)
+                                                        ?.card ??
+                                                    tr('Pick a channel')),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w700,
-                                            color: live
-                                                ? Colors.redAccent
-                                                : Colors.white)),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 5),
-                        if (g.isEventOnly)
-                          _EventCardBody(game: g, hideScores: widget.hideScores)
-                        else ...[
-                          teamLine(g.first, leading: true),
-                          const SizedBox(height: 4),
-                          teamLine(g.second, leading: false),
-                        ],
-                        const Spacer(),
-                        Row(
-                          children: [
-                            Icon(
-                                widget.match != null
-                                    ? Icons.live_tv
-                                    : Icons.add_circle_outline,
-                                size: 13,
-                                color: widget.match != null
-                                    ? scheme.primary
-                                    : Colors.white38),
-                            const SizedBox(width: 5),
-                            Expanded(
-                              child: Text(
-                                widget.match?.channel.name ??
-                                    (widget.matching
-                                        ? tr('Looking…')
-                                        : SportsChannelMatcher.sharedWhyNoMatch(
-                                                    g)
-                                                ?.card ??
-                                            tr('Pick a channel')),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                    fontSize: 12,
-                                    color: widget.match != null
-                                        ? scheme.primary
-                                        : Colors.white38),
-                              ),
-                            ),
-                            if (odds != null && odds.isNotEmpty)
-                              ConstrainedBox(
-                                constraints:
-                                    const BoxConstraints(maxWidth: 140),
-                                child: Padding(
-                                  padding: const EdgeInsets.only(left: 6),
-                                  child: Text(odds,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.w600,
-                                          color: Colors.white70)),
+                                            fontSize: 12,
+                                            color: widget.match != null
+                                                ? scheme.primary
+                                                : Colors.white38),
+                                      ),
+                                    ),
+                                    if (odds != null && odds.isNotEmpty)
+                                      ConstrainedBox(
+                                        constraints:
+                                            const BoxConstraints(maxWidth: 140),
+                                        child: Padding(
+                                          padding:
+                                              const EdgeInsets.only(left: 6),
+                                          child: Text(odds,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                  fontSize: 11.5,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: Colors.white70)),
+                                        ),
+                                      ),
+                                  ],
                                 ),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  )),
+                              ],
+                            ),
+                          ),
+                        ]),
+                      ))),
                 ),
                 // Choosing games for Multiview: a check in the corner.
                 if (widget.checked != null)

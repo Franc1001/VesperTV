@@ -1898,10 +1898,11 @@ const Map<String, String> kUk = {
   "Failed": "Помилка",
   "Live channel": "Канал в ефірі",
   "Start early: {min} min": "Почати раніше: {min} хв",
-  "Before the game's scheduled start": "До запланованого початку гри",
+  "Before a show's or game's scheduled start":
+      "До запланованого початку передачі або гри",
   "Keep recording: {min} min": "Продовжувати запис: {min} хв",
-  "After the scheduled end, for overtime and delays":
-      "Після запланованого кінця, на випадок овертайму та затримок",
+  "After a show's or game's scheduled end, for overtime and late programmes. Ends sooner when another recording needs the connection.":
+      "Після запланованого кінця передачі або гри, на овертайми та затримки. Закінчується раніше, якщо з'єднання потрібне іншому запису.",
   "Space for recordings: {gb} GB": "Місце для записів: {gb} ГБ",
   "{used} used. Recording stops when this is full or the storage has less than 1 GB left.":
       "Використано {used}. Запис зупиняється, коли місце заповнено або в сховищі залишилося менше 1 ГБ.",
@@ -5966,6 +5967,8 @@ const Map<String, String> kUk = {
   "Same episode":
       "Та сама серія",
   // Movies / TV Shows: their own search (2026-12-12).
+  'Show results in a grid': 'Показати результати сіткою',
+  'Show results in rows': 'Показати результати рядами',
   "Search Movies":
       "Пошук фільмів",
   "Search TV Shows":
@@ -6010,6 +6013,339 @@ const Map<String, String> kUk = {
       "На цьому пристрої немає сторінки, щоб дозволити показ поверх інших додатків, тож PiP на ньому не працюватиме.",
   "VesperTV PiP":
       "VesperTV PiP",
+  "Voice typing didn't work. Try again, or type.":
+      "Голосове введення не спрацювало. Спробуйте ще раз або введіть текст.",
+  "VesperTV's keyboard types with the remote: letters, numbers and symbols, and its microphone key types what you say. You can change it in Settings > Advanced > Device fixes.":
+      "Клавіатура VesperTV друкує пультом: літери, цифри та символи, а її клавіша мікрофона вводить те, що ви кажете. Змінити це можна в Налаштування > Додатково > Виправлення для пристроїв.",
+  "Letters, numbers, symbols, and a microphone key where the box can type by voice":
+      "Літери, цифри, символи та клавіша мікрофона, якщо пристрій підтримує голосове введення",
+  "Letters, numbers and symbols. Fire TV gives apps no voice typing: for the remote's microphone, keep the TV keyboard":
+      "Літери, цифри та символи. Fire TV не дає застосункам голосового введення: для мікрофона пульта залиште клавіатуру телевізора",
+  // Frost theme (2026-12-14).
+  "Frost theme": "Тема «Іній»",
+  "Frosted glass panels over a soft glow in your theme colours, or over your Home wallpaper. Just for this profile.":
+      "Панелі з матового скла на м’якому сяйві в кольорах вашої теми або на шпалерах головної. Лише для цього профілю.",
+  "Remote: {phone}":
+      "Пульт: {phone}",
+  "Allow {phone} to control VesperTV on this TV?":
+      "Дозволити {phone} керувати VesperTV на цьому телевізорі?",
+  "Connecting to {tv}…":
+      "Підключення до {tv}…",
+  "{tv} didn't allow this phone":
+      "{tv} не дозволив цей телефон",
+  "{tv} is asking about another phone. Try again.":
+      "{tv} уже питає про інший телефон. Спробуйте ще раз.",
+  "Pick a profile on {tv} first":
+      "Спершу виберіть профіль на {tv}",
+  "Turn on Play on TV on {tv}":
+      "Увімкніть «Відтворити на телевізорі» на {tv}",
+  "Not on the same Wi-Fi as {tv}":
+      "Не в тій самій мережі Wi-Fi, що й {tv}",
+  "Add to Home screen":
+      "Додати на головний екран",
+  "This phone's home screen doesn't take shortcuts":
+      "Головний екран цього телефона не приймає ярлики",
+  "Choose a TV":
+      "Виберіть телевізор",
+  "No TV found on this Wi-Fi. Open VesperTV on your TV.":
+      "У цій мережі Wi-Fi телевізор не знайдено. Відкрийте VesperTV на телевізорі.",
+  "Sections":
+      "Розділи",
+  "Edit order":
+      "Змінити порядок",
+  "Options":
+      "Параметри",
+  "Recall":
+      "Недавні",
+  "Round trip":
+      "Туди й назад",
+  "Press to TV":
+      "Натискання → ТБ",
+  "Keep at least two tabs":
+      "Залиште щонайменше дві вкладки",
+  "The same order as the tabs on the TV. Drag a tab under \"In More\" to put it in More.":
+      "Той самий порядок, що й вкладки на телевізорі. Перетягніть вкладку під «У Більше», щоб перенести її в Більше.",
+  "In More":
+      "У Більше",
+  "Nothing is playing on the TV":
+      "На телевізорі нічого не відтворюється",
+  "Arrows and OK":
+      "Стрілки та OK",
+  "Type for the TV":
+      "Введіть для телевізора",
+  "Typing on the TV":
+      "Введення на телевізорі",
+  "Drive VesperTV on your TV from this phone":
+      "Керуйте VesperTV на телевізорі з цього телефона",
+  "Enter the TV's address":
+      "Введіть адресу телевізора",
+  "Full screen on the TV":
+      "На весь екран на телевізорі",
+  "Add this page to your Home screen to keep the remote one tap away.":
+      "Додайте цю сторінку на головний екран, щоб пульт був під рукою.",
+  "Can't reach the TV. Is VesperTV open on it? If its address changed, scan its QR code again.":
+      "Не вдається з'єднатися з телевізором. Чи відкрито на ньому VesperTV? Якщо його адреса змінилася, знову відскануйте QR-код.",
+  "Scan the QR code on your TV: Settings > Backup & devices > Vesper Remote.":
+      "Відскануйте QR-код на телевізорі: Налаштування > Резервні копії та пристрої > Vesper Remote.",
+  "This TV no longer knows this phone. Scan the QR code on the TV again.":
+      "Цей телевізор більше не знає цей телефон. Знову відскануйте QR-код на телевізорі.",
+  "This is another TV. Scan the QR code on the TV you want to use.":
+      "Це інший телевізор. Відскануйте QR-код на телевізорі, яким хочете керувати.",
+  "Vesper Remote uses the Play on TV switch, which is off on this TV.":
+      "Vesper Remote використовує перемикач «Відтворити на телевізорі», який на цьому телевізорі вимкнено.",
+  "Turn on Play on TV":
+      "Увімкнути «Відтворити на телевізорі»",
+  "Connect this TV to Wi-Fi to use Vesper Remote.":
+      "Під'єднайте цей телевізор до Wi-Fi, щоб користуватися Vesper Remote.",
+  "Scan with your phone's camera: it becomes this TV's remote, no app needed.":
+      "Відскануйте камерою телефона: він стане пультом цього телевізора, без застосунку.",
+  "Your phone and this TV on the same Wi-Fi. Add the page to the phone's Home screen to keep it.":
+      "Телефон і цей телевізор в одній мережі Wi-Fi. Додайте сторінку на головний екран телефона, щоб зберегти її.",
+  "Each code is new: every phone keeps its own. Play on TV > Forget allowed phones removes them.":
+      "Кожен код новий: кожен телефон зберігає свій. «Відтворити на телевізорі» > «Забути дозволені телефони» їх видаляє.",
+  "Your phone as the remote: scan a code, no app needed":
+      "Телефон як пульт: відскануйте код, без застосунку",
+  // Setup through a phone (General).
+  "A PIN for the TV (4 digits): it keeps the kids profile closed":
+      "PIN-код для телевізора (4 цифри): він тримає дитячий профіль закритим",
+  "A child watches too: add a kids profile":
+      "Дивиться й дитина: додайте дитячий профіль",
+  "Add a playlist first.":
+      "Спершу додайте плейлист.",
+  "Add the playlist":
+      "Додати плейлист",
+  "All set!":
+      "Усе готово!",
+  "Basic or Advanced":
+      "Базовий чи розширений",
+  "Checking the playlist…":
+      "Перевірка плейлиста…",
+  "Checking with your provider…":
+      "Перевірка в провайдера…",
+  "Connect this TV to Wi-Fi first.":
+      "Спершу підключіть цей телевізор до Wi-Fi.",
+  "Done with groups":
+      "Групи готові",
+  "EPG (XMLTV) URL (optional)":
+      "URL EPG (XMLTV) (необов'язково)",
+  "Each choice shows on the TV at once.":
+      "Кожен вибір одразу з'являється на телевізорі.",
+  "Enjoy VesperTV. Everything is in Settings on the TV.":
+      "Приємного перегляду з VesperTV. Усе є в Налаштуваннях на телевізорі.",
+  "Finish":
+      "Готово",
+  "Finish closes the setup on the TV. Everything stays in Settings there.":
+      "Готово закриває налаштування на телевізорі. Усе залишається там у Налаштуваннях.",
+  "Hide the groups you never watch: a shorter guide, faster on small boxes. Nothing is deleted.":
+      "Сховайте групи, які ви ніколи не дивитеся: коротший гід, швидший на невеликих приставках. Нічого не видаляється.",
+  "It opens in a new tab. Come back to this one when you are done.":
+      "Відкривається в новій вкладці. Поверніться до цієї, коли закінчите.",
+  "M3U playlist URL":
+      "URL плейлиста M3U",
+  "Open the groups page":
+      "Відкрити сторінку груп",
+  "Pick at least one league.":
+      "Оберіть щонайменше одну лігу.",
+  "Scan the QR code on the TV: its setup walkthrough > Set up through my phone.":
+      "Відскануйте QR-код на телевізорі: його майстер налаштування > Налаштувати через мій телефон.",
+  "Scan with your phone's camera, on the same Wi-Fi. The whole setup is on the phone, and each step happens here at once.":
+      "Скануйте камерою телефона в тій самій мережі Wi-Fi. Усе налаштування відбувається на телефоні, а кожен крок одразу застосовується тут.",
+  "Set up through my phone":
+      "Налаштувати через мій телефон",
+  "Set up through your phone":
+      "Налаштувати через ваш телефон",
+  "Setup through your phone uses the Play on TV switch, which is off on this device.":
+      "Налаштування через телефон використовує перемикач Відтворити на телевізорі, який вимкнено на цьому пристрої.",
+  "Something went wrong. Try again.":
+      "Щось пішло не так. Спробуйте ще раз.",
+  "The PIN is 4 digits.":
+      "PIN-код складається з 4 цифр.",
+  "The TV and this page change at once.":
+      "Телевізор і ця сторінка змінюються одночасно.",
+  "The TV did not answer. Try again.":
+      "Телевізор не відповів. Спробуйте ще раз.",
+  "The TV's PIN":
+      "PIN-код телевізора",
+  "The child's name":
+      "Ім'я дитини",
+  "The leagues you follow: live scores and the channel for each game.":
+      "Ліги, за якими ви стежите: результати наживо та канал для кожного матчу.",
+  "The setup is closed on {tv}. Pick Set up through my phone on its first setup page to go on.":
+      "Налаштування закрито на {tv}. Щоб продовжити, оберіть Налаштувати через мій телефон на його першій сторінці налаштування.",
+  "Type a name.":
+      "Введіть ім'я.",
+  "Use the remote instead":
+      "Натомість скористатися пультом",
+  "What VesperTV shows when it starts.":
+      "Що VesperTV показує під час запуску.",
+  "What the kids profile can watch is picked on the TV: Settings > Profiles.":
+      "Що може дивитися дитячий профіль, обирається на телевізорі: Налаштування > Профілі.",
+  "What your provider gave you: an Xtream Codes login or an M3U link. VesperTV comes with no channels.":
+      "Те, що надав вам провайдер: логін Xtream Codes або посилання M3U. VesperTV не містить каналів.",
+  "Your name":
+      "Ваше ім'я",
+  "Your phone":
+      "Ваш телефон",
+  "skipped":
+      "пропущено",
+  "{phone} is setting up this TV. Each step shows here.":
+      "{phone} налаштовує цей телевізор. Кожен крок показано тут.",
+  // News (lib/services/news/).
+  "Adds a News tab: headlines from public news feeds for your country and region (Settings > News).":
+      "Додає вкладку Новини: заголовки з публічних стрічок новин вашої країни та регіону (Налаштування > Новини).",
+  "Adds a News tab: headlines, summaries and pictures from public news feeds (no full articles). OK on a story shows a code to read it on your phone and the live channels from your playlists that carry it.":
+      "Додає вкладку Новини: заголовки, короткий зміст і зображення з публічних стрічок (без повних статей). OK на новині показує код, щоб прочитати її на телефоні, і прямі канали з ваших плейлистів, що її показують.",
+  "Adds your state, province or region's local news. A region with no outlet of its own reads Google News for that place.":
+      "Додає місцеві новини вашого штату, провінції чи регіону. Регіон без власного медіа читає Google Новини для цього місця.",
+  "BREAKING":
+      "ТЕРМІНОВО",
+  "Breaking news":
+      "Термінові новини",
+  "Climate":
+      "Клімат",
+  "Economy":
+      "Економіка",
+  "Entertainment":
+      "Розваги",
+  "Gaming":
+      "Ігри",
+  "Headlines from public news feeds, by country and region.":
+      "Заголовки з публічних стрічок новин за країною та регіоном.",
+  "Health":
+      "Здоров'я",
+  "Play/Pause: read it or watch it live":
+      "Відтворення/Пауза: прочитати або дивитися наживо",
+  "National":
+      "Країна",
+  "News tab":
+      "Вкладка Новини",
+  "No channel for this story in your playlists.":
+      "Немає каналу для цієї новини у ваших плейлистах.",
+  "No stories here right now.":
+      "Наразі тут немає новин.",
+  "Not on a Kids profile":
+      "Не в дитячому профілі",
+  "OK: read the story · Hold OK: hide this outlet · Outlets and region: Settings > News":
+      "OK: читати · Утримуйте OK: приховати це медіа · Медіа й регіон: Налаштування > Новини",
+  "Outlets":
+      "Медіа",
+  "Politics":
+      "Політика",
+  "Region":
+      "Регіон",
+  "Scan to read the whole story on your phone":
+      "Скануйте, щоб прочитати всю новину на телефоні",
+  "Science":
+      "Наука",
+  "Tech":
+      "Технології",
+  "This device's country":
+      "Країна цього пристрою",
+  "Top stories":
+      "Головне",
+  "Topics":
+      "Теми",
+  "Where":
+      "Де",
+  "While VesperTV is open, a small pop-up at the top left when three or more of your outlets put the same story at the top within half an hour. It never takes the remote.":
+      "Поки VesperTV відкритий, невелике вікно вгорі ліворуч, коли три або більше ваших медіа ставлять ту саму новину нагору протягом пів години. Воно ніколи не забирає пульт.",
+  "Whole country":
+      "Уся країна",
+  "just now":
+      "щойно",
+  "{n} h ago":
+      "{n} год тому",
+  "{n} min ago":
+      "{n} хв тому",
+  "{outlet} hidden. Settings > News brings it back.":
+      "{outlet} приховано. Налаштування > Новини повертають його.",
+  // The App Store subscription (lib/services/app_purchase.dart).
+  "VesperTV subscription":
+      "Підписка VesperTV",
+  "Watch your own playlists, guide, Media Hub and Sports Trak on your iPhone, iPad and Apple TV.":
+      "Дивіться власні плейлисти, телепрограму, Media Hub і Sports Trak на iPhone, iPad і Apple TV.",
+  "Loading prices…":
+      "Завантаження цін…",
+  "The App Store didn't answer. Check the network and try again.":
+      "App Store не відповів. Перевірте мережу й спробуйте ще раз.",
+  "Start the free trial":
+      "Почати безкоштовний пробний період",
+  "{trial}, then {renewal}.":
+      "{trial}, потім {renewal}.",
+  "Subscribe for {renewal}":
+      "Підписатися за {renewal}",
+  "Lifetime for {price}":
+      "Назавжди за {price}",
+  "Lifetime: pay once, no renewals.":
+      "Назавжди: один платіж, без поновлень.",
+  "Restore Purchases":
+      "Відновити покупки",
+  "Manage subscription":
+      "Керувати підпискою",
+  "Terms of Use":
+      "Умови використання",
+  "Privacy Policy":
+      "Політика конфіденційності",
+  "Thank you! Enjoy VesperTV.":
+      "Дякуємо! Приємного перегляду з VesperTV.",
+  "Waiting for approval. VesperTV opens up once it is approved.":
+      "Очікує схвалення. VesperTV відкриється, щойно його схвалять.",
+  "Nothing to restore on this Apple Account.":
+      "На цьому обліковому записі Apple нічого відновлювати.",
+  "On Apple TV: Settings > Users and Accounts > your account > Subscriptions.":
+      "На Apple TV: Параметри > Користувачі й облікові записи > ваш обліковий запис > Підписки.",
+  "Scan to read it on your phone":
+      "Скануйте, щоб прочитати на телефоні",
+  "Payment is charged to your Apple Account. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the period. Manage or cancel it in your Apple Account settings.":
+      "Оплата стягується з вашого облікового запису Apple. Підписка поновлюється автоматично, якщо її не скасовано щонайменше за 24 години до кінця періоду. Керуйте нею або скасуйте її в параметрах облікового запису Apple.",
+  "{n}-day free trial":
+      "Безкоштовний пробний період: {n} дн.",
+  "{n}-week free trial":
+      "Безкоштовний пробний період: {n} тиж.",
+  "{n}-month free trial":
+      "Безкоштовний пробний період: {n} міс.",
+  "{n}-year free trial":
+      "Безкоштовний пробний період: {n} р.",
+  "{price} a year":
+      "{price} на рік",
+  "{price} a month":
+      "{price} на місяць",
+  "{price} a week":
+      "{price} на тиждень",
+  "Not subscribed":
+      "Без підписки",
+  "Lifetime: thank you!":
+      "Назавжди: дякуємо!",
+  "Subscribed":
+      "Підписку оформлено",
+  "Free trial until {date}":
+      "Пробний період до {date}",
+  "Subscribed until {date}":
+      "Підписка до {date}",
+  "Videos play with the VesperTV subscription. Start the free trial with Subscription below, or later from Settings > Help.":
+      "Відео відтворюються з підпискою VesperTV. Почніть безкоштовний пробний період кнопкою Підписка нижче або пізніше в Налаштування > Довідка.",
+  "Subscription":
+      "Підписка",
+  "Purchases are turned off on this device (Screen Time).":
+      "Покупки вимкнено на цьому пристрої (Екранний час).",
+  "Open Settings > your name > Subscriptions.":
+      "Відкрийте Параметри > ваше ім'я > Підписки.",
+  "Regions in {country}":
+      "Регіони: {country}",
+  "Adds this state, province or region's local news. Pick as many as you like. A region with no outlet of its own reads Google News for that place.":
+      "Додає місцеві новини цього штату, провінції чи регіону. Вибирайте скільки завгодно. Регіон без власного медіа читає Google Новини для цього місця.",
+  "Regions in other countries":
+      "Регіони інших країн",
+  "Add a region from another country":
+      "Додати регіон з іншої країни",
+  "For a region across a border: its local news joins your feed, your country stays the main one.":
+      "Для регіону за кордоном: його місцеві новини додаються, ваша країна лишається основною.",
+  "Read the full story":
+      "Читати всю новину",
+  "This story can't be shown here, scan to read it on your phone.":
+      "Цю новину не можна показати тут, скануйте, щоб прочитати її на телефоні.",
+  "Read on {outlet}":
+      "Читати на {outlet}",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

@@ -1075,10 +1075,20 @@ class PlaybackService extends ChangeNotifier {
     final savedPositionMs = isLive || channel.transientPlayback
         ? 0
         : _storage.getLastPosition(channel.id);
+    // A resume point in ms starts the player there; a fraction (length
+    // unknown until ready) keeps the seek below.
+    final startHintMs =
+        savedPositionMs > 0 && _storage.isResumeFraction(channel.id)
+            ? null
+            : savedPositionMs;
     final newController = createController(
       openUrl,
-      // The playlist's DNS (PlaylistDns) for the player (StreamDns.java).
-      httpHeaders: PlaylistDns.instance.streamHeaders(channel),
+      // The playlist's DNS (PlaylistDns) for the player (StreamDns.java); a
+      // movie / episode says so, and where it starts, before its first start
+      // (VodBuffering).
+      httpHeaders: VodBuffering.withOnDemandHint(
+          PlaylistDns.instance.streamHeaders(channel), channel,
+          startMs: startHintMs),
       closedCaptionFile: channel.subtitleUrl != null
           ? _loadCaptions(channel.subtitleUrl!)
           : null,
@@ -1108,7 +1118,12 @@ class PlaybackService extends ChangeNotifier {
               .round();
           await _storage.clearResumeFraction(channel.id);
         }
-        await newController.seekTo(Duration(milliseconds: seekMs));
+        // Already there when the player started at the saved place
+        // (startHintMs): a seek would load it all again.
+        final at = startHintMs == null ? null : await newController.position;
+        if (at == null || (at.inMilliseconds - seekMs).abs() > 2000) {
+          await newController.seekTo(Duration(milliseconds: seekMs));
+        }
       }
       // Surface first, then play. The video view (a platform view) is only
       // built once this controller reads as initialized; playing before

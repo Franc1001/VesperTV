@@ -62,6 +62,7 @@ const profileCopyKeys = <ProfileCopy, Set<String>>{
     AppConstants.keyUiSize,
     AppConstants.keyColumnLines,
     AppConstants.keyOledBlack,
+    AppConstants.keyFrostTheme,
     AppConstants.keyGuideTextColor,
     AppConstants.keyNowPlayingTagColor,
     AppConstants.keyWideCards,

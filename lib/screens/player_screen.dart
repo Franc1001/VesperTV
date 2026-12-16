@@ -1953,6 +1953,8 @@ class _PlayerScreenState extends State<PlayerScreen>
   @override
   void showInfo() => _toggleInfoCard();
   @override
+  void showOptions() => _openOptions();
+  @override
   void cycleFit() => unawaited(_cycleFit());
   @override
   void openMultiview() {

@@ -1943,11 +1943,11 @@ const Map<String, String> kEl = {
   "Failed": "Απέτυχε",
   "Live channel": "Ζωντανό κανάλι",
   "Start early: {min} min": "Έναρξη νωρίτερα: {min} λεπτά",
-  "Before the game's scheduled start":
-      "Πριν την προγραμματισμένη έναρξη του αγώνα",
+  "Before a show's or game's scheduled start":
+      "Πριν από την προγραμματισμένη έναρξη μιας εκπομπής ή ενός αγώνα",
   "Keep recording: {min} min": "Συνέχιση εγγραφής: {min} λεπτά",
-  "After the scheduled end, for overtime and delays":
-      "Μετά το προγραμματισμένο τέλος, για παράταση και καθυστερήσεις",
+  "After a show's or game's scheduled end, for overtime and late programmes. Ends sooner when another recording needs the connection.":
+      "Μετά την προγραμματισμένη λήξη μιας εκπομπής ή ενός αγώνα, για παρατάσεις και καθυστερήσεις. Τελειώνει νωρίτερα όταν μια άλλη εγγραφή χρειάζεται τη σύνδεση.",
   "Space for recordings: {gb} GB": "Χώρος για εγγραφές: {gb} GB",
   "{used} used. Recording stops when this is full or the storage has less than 1 GB left.":
       "{used} σε χρήση. Η εγγραφή σταματά όταν γεμίσει ή μείνει λιγότερο από 1 GB.",
@@ -6111,6 +6111,8 @@ const Map<String, String> kEl = {
   "Same episode":
       "Ίδιο επεισόδιο",
   // Movies / TV Shows: their own search (2026-12-12).
+  'Show results in a grid': 'Εμφάνιση αποτελεσμάτων σε πλέγμα',
+  'Show results in rows': 'Εμφάνιση αποτελεσμάτων σε σειρές',
   "Search Movies":
       "Αναζήτηση ταινιών",
   "Search TV Shows":
@@ -6155,6 +6157,339 @@ const Map<String, String> kEl = {
       "Αυτή η συσκευή δεν έχει σελίδα για να επιτρέψει την εμφάνιση πάνω από άλλες εφαρμογές, οπότε το PiP δεν μπορεί να λειτουργήσει.",
   "VesperTV PiP":
       "VesperTV PiP",
+  "Voice typing didn't work. Try again, or type.":
+      "Η φωνητική πληκτρολόγηση δεν λειτούργησε. Δοκιμάστε ξανά ή πληκτρολογήστε.",
+  "VesperTV's keyboard types with the remote: letters, numbers and symbols, and its microphone key types what you say. You can change it in Settings > Advanced > Device fixes.":
+      "Το πληκτρολόγιο του VesperTV γράφει με το τηλεχειριστήριο: γράμματα, αριθμούς και σύμβολα, και το πλήκτρο μικροφώνου του γράφει ό,τι λέτε. Μπορείτε να το αλλάξετε στις Ρυθμίσεις > Για προχωρημένους > Διορθώσεις συσκευής.",
+  "Letters, numbers, symbols, and a microphone key where the box can type by voice":
+      "Γράμματα, αριθμοί, σύμβολα και πλήκτρο μικροφώνου, αν η συσκευή υποστηρίζει φωνητική πληκτρολόγηση",
+  "Letters, numbers and symbols. Fire TV gives apps no voice typing: for the remote's microphone, keep the TV keyboard":
+      "Γράμματα, αριθμοί και σύμβολα. Το Fire TV δεν δίνει φωνητική πληκτρολόγηση στις εφαρμογές: για το μικρόφωνο του τηλεχειριστηρίου, κρατήστε το πληκτρολόγιο της τηλεόρασης",
+  // Frost theme (2026-12-14).
+  "Frost theme": "Θέμα παγωμένου γυαλιού",
+  "Frosted glass panels over a soft glow in your theme colours, or over your Home wallpaper. Just for this profile.":
+      "Πάνελ από θαμπό γυαλί πάνω σε μια απαλή λάμψη στα χρώματα του θέματός σας ή πάνω στην ταπετσαρία της αρχικής. Μόνο για αυτό το προφίλ.",
+  "Remote: {phone}":
+      "Τηλεχειριστήριο: {phone}",
+  "Allow {phone} to control VesperTV on this TV?":
+      "Να επιτραπεί στο {phone} να χειρίζεται το VesperTV σε αυτή την τηλεόραση;",
+  "Connecting to {tv}…":
+      "Σύνδεση με {tv}…",
+  "{tv} didn't allow this phone":
+      "Το {tv} δεν επέτρεψε αυτό το τηλέφωνο",
+  "{tv} is asking about another phone. Try again.":
+      "Το {tv} ρωτά ήδη για άλλο τηλέφωνο. Δοκιμάστε ξανά.",
+  "Pick a profile on {tv} first":
+      "Επιλέξτε πρώτα ένα προφίλ στο {tv}",
+  "Turn on Play on TV on {tv}":
+      "Ενεργοποιήστε την «Αναπαραγωγή στην τηλεόραση» στο {tv}",
+  "Not on the same Wi-Fi as {tv}":
+      "Δεν είναι στο ίδιο Wi-Fi με το {tv}",
+  "Add to Home screen":
+      "Προσθήκη στην αρχική οθόνη",
+  "This phone's home screen doesn't take shortcuts":
+      "Η αρχική οθόνη αυτού του τηλεφώνου δεν δέχεται συντομεύσεις",
+  "Choose a TV":
+      "Επιλογή τηλεόρασης",
+  "No TV found on this Wi-Fi. Open VesperTV on your TV.":
+      "Δεν βρέθηκε τηλεόραση σε αυτό το Wi-Fi. Ανοίξτε το VesperTV στην τηλεόρασή σας.",
+  "Sections":
+      "Ενότητες",
+  "Edit order":
+      "Αλλαγή σειράς",
+  "Options":
+      "Επιλογές",
+  "Recall":
+      "Πρόσφατα",
+  "Round trip":
+      "Μετ' επιστροφής",
+  "Press to TV":
+      "Πάτημα → TV",
+  "Keep at least two tabs":
+      "Κρατήστε τουλάχιστον δύο καρτέλες",
+  "The same order as the tabs on the TV. Drag a tab under \"In More\" to put it in More.":
+      "Η ίδια σειρά με τις καρτέλες της τηλεόρασης. Σύρετε μια καρτέλα κάτω από το «Στο Περισσότερα» για να μπει στο Περισσότερα.",
+  "In More":
+      "Στο Περισσότερα",
+  "Nothing is playing on the TV":
+      "Δεν παίζει τίποτα στην τηλεόραση",
+  "Arrows and OK":
+      "Βέλη και OK",
+  "Type for the TV":
+      "Πληκτρολόγηση για την τηλεόραση",
+  "Typing on the TV":
+      "Πληκτρολόγηση στην τηλεόραση",
+  "Drive VesperTV on your TV from this phone":
+      "Χειριστείτε το VesperTV στην τηλεόρασή σας από αυτό το τηλέφωνο",
+  "Enter the TV's address":
+      "Εισαγωγή διεύθυνσης τηλεόρασης",
+  "Full screen on the TV":
+      "Πλήρης οθόνη στην τηλεόραση",
+  "Add this page to your Home screen to keep the remote one tap away.":
+      "Προσθέστε αυτή τη σελίδα στην αρχική οθόνη για να έχετε το τηλεχειριστήριο με ένα άγγιγμα.",
+  "Can't reach the TV. Is VesperTV open on it? If its address changed, scan its QR code again.":
+      "Δεν είναι δυνατή η σύνδεση με την τηλεόραση. Είναι ανοιχτό το VesperTV; Αν άλλαξε η διεύθυνσή της, σαρώστε ξανά τον κωδικό QR.",
+  "Scan the QR code on your TV: Settings > Backup & devices > Vesper Remote.":
+      "Σαρώστε τον κωδικό QR στην τηλεόρασή σας: Ρυθμίσεις > Αντίγραφα και συσκευές > Vesper Remote.",
+  "This TV no longer knows this phone. Scan the QR code on the TV again.":
+      "Αυτή η τηλεόραση δεν αναγνωρίζει πια αυτό το τηλέφωνο. Σαρώστε ξανά τον κωδικό QR στην τηλεόραση.",
+  "This is another TV. Scan the QR code on the TV you want to use.":
+      "Αυτή είναι άλλη τηλεόραση. Σαρώστε τον κωδικό QR στην τηλεόραση που θέλετε να χρησιμοποιήσετε.",
+  "Vesper Remote uses the Play on TV switch, which is off on this TV.":
+      "Το Vesper Remote χρησιμοποιεί τον διακόπτη Αναπαραγωγή στην τηλεόραση, που είναι κλειστός σε αυτή την τηλεόραση.",
+  "Turn on Play on TV":
+      "Ενεργοποίηση: Αναπαραγωγή στην τηλεόραση",
+  "Connect this TV to Wi-Fi to use Vesper Remote.":
+      "Συνδέστε αυτή την τηλεόραση στο Wi-Fi για να χρησιμοποιήσετε το Vesper Remote.",
+  "Scan with your phone's camera: it becomes this TV's remote, no app needed.":
+      "Σαρώστε με την κάμερα του τηλεφώνου σας: γίνεται το τηλεχειριστήριο αυτής της τηλεόρασης, χωρίς εφαρμογή.",
+  "Your phone and this TV on the same Wi-Fi. Add the page to the phone's Home screen to keep it.":
+      "Το τηλέφωνο και αυτή η τηλεόραση στο ίδιο Wi-Fi. Προσθέστε τη σελίδα στην αρχική οθόνη του τηλεφώνου για να την κρατήσετε.",
+  "Each code is new: every phone keeps its own. Play on TV > Forget allowed phones removes them.":
+      "Κάθε κωδικός είναι νέος: κάθε τηλέφωνο κρατά τον δικό του. Αναπαραγωγή στην τηλεόραση > Ξεχάστε τα επιτρεπόμενα κινητά τους αφαιρεί.",
+  "Your phone as the remote: scan a code, no app needed":
+      "Το τηλέφωνό σας ως τηλεχειριστήριο: σαρώστε έναν κωδικό, χωρίς εφαρμογή",
+  // Setup through a phone (General).
+  "A PIN for the TV (4 digits): it keeps the kids profile closed":
+      "Ένας κωδικός PIN για την τηλεόραση (4 ψηφία): κρατά κλειστό το παιδικό προφίλ",
+  "A child watches too: add a kids profile":
+      "Βλέπει και ένα παιδί: προσθέστε παιδικό προφίλ",
+  "Add a playlist first.":
+      "Προσθέστε πρώτα μια λίστα.",
+  "Add the playlist":
+      "Προσθήκη της λίστας",
+  "All set!":
+      "Όλα έτοιμα!",
+  "Basic or Advanced":
+      "Βασική ή Προχωρημένη",
+  "Checking the playlist…":
+      "Έλεγχος της λίστας…",
+  "Checking with your provider…":
+      "Έλεγχος με τον πάροχό σας…",
+  "Connect this TV to Wi-Fi first.":
+      "Συνδέστε πρώτα αυτή την τηλεόραση στο Wi-Fi.",
+  "Done with groups":
+      "Τέλος με τις ομάδες",
+  "EPG (XMLTV) URL (optional)":
+      "URL EPG (XMLTV) (προαιρετικό)",
+  "Each choice shows on the TV at once.":
+      "Κάθε επιλογή εμφανίζεται αμέσως στην τηλεόραση.",
+  "Enjoy VesperTV. Everything is in Settings on the TV.":
+      "Καλή διασκέδαση με το VesperTV. Όλα βρίσκονται στις Ρυθμίσεις της τηλεόρασης.",
+  "Finish":
+      "Τέλος",
+  "Finish closes the setup on the TV. Everything stays in Settings there.":
+      "Το Τέλος κλείνει τη ρύθμιση στην τηλεόραση. Όλα μένουν στις Ρυθμίσεις.",
+  "Hide the groups you never watch: a shorter guide, faster on small boxes. Nothing is deleted.":
+      "Κρύψτε τις ομάδες που δεν βλέπετε ποτέ: πιο σύντομος οδηγός, πιο γρήγορος σε μικρά box. Δεν διαγράφεται τίποτα.",
+  "It opens in a new tab. Come back to this one when you are done.":
+      "Ανοίγει σε νέα καρτέλα. Επιστρέψτε σε αυτήν όταν τελειώσετε.",
+  "M3U playlist URL":
+      "URL λίστας M3U",
+  "Open the groups page":
+      "Άνοιγμα της σελίδας ομάδων",
+  "Pick at least one league.":
+      "Επιλέξτε τουλάχιστον ένα πρωτάθλημα.",
+  "Scan the QR code on the TV: its setup walkthrough > Set up through my phone.":
+      "Σαρώστε τον κωδικό QR στην τηλεόραση: ο οδηγός ρύθμισής της > Ρύθμιση μέσω του κινητού μου.",
+  "Scan with your phone's camera, on the same Wi-Fi. The whole setup is on the phone, and each step happens here at once.":
+      "Σαρώστε με την κάμερα του κινητού σας, στο ίδιο Wi-Fi. Όλη η ρύθμιση γίνεται στο κινητό και κάθε βήμα εφαρμόζεται εδώ αμέσως.",
+  "Set up through my phone":
+      "Ρύθμιση μέσω του κινητού μου",
+  "Set up through your phone":
+      "Ρύθμιση μέσω του κινητού σας",
+  "Setup through your phone uses the Play on TV switch, which is off on this device.":
+      "Η ρύθμιση μέσω του κινητού σας χρησιμοποιεί τον διακόπτη Αναπαραγωγή στην τηλεόραση, που είναι απενεργοποιημένος σε αυτή τη συσκευή.",
+  "Something went wrong. Try again.":
+      "Κάτι πήγε στραβά. Δοκιμάστε ξανά.",
+  "The PIN is 4 digits.":
+      "Το PIN είναι 4 ψηφία.",
+  "The TV and this page change at once.":
+      "Η τηλεόραση και αυτή η σελίδα αλλάζουν ταυτόχρονα.",
+  "The TV did not answer. Try again.":
+      "Η τηλεόραση δεν απάντησε. Δοκιμάστε ξανά.",
+  "The TV's PIN":
+      "Το PIN της τηλεόρασης",
+  "The child's name":
+      "Το όνομα του παιδιού",
+  "The leagues you follow: live scores and the channel for each game.":
+      "Τα πρωταθλήματα που ακολουθείτε: ζωντανά σκορ και το κανάλι για κάθε αγώνα.",
+  "The setup is closed on {tv}. Pick Set up through my phone on its first setup page to go on.":
+      "Η ρύθμιση έχει κλείσει στο {tv}. Επιλέξτε Ρύθμιση μέσω του κινητού μου στην πρώτη της σελίδα ρύθμισης για να συνεχίσετε.",
+  "Type a name.":
+      "Πληκτρολογήστε ένα όνομα.",
+  "Use the remote instead":
+      "Χρήση του τηλεχειριστηρίου",
+  "What VesperTV shows when it starts.":
+      "Τι δείχνει το VesperTV όταν ξεκινά.",
+  "What the kids profile can watch is picked on the TV: Settings > Profiles.":
+      "Τι μπορεί να δει το παιδικό προφίλ επιλέγεται στην τηλεόραση: Ρυθμίσεις > Προφίλ.",
+  "What your provider gave you: an Xtream Codes login or an M3U link. VesperTV comes with no channels.":
+      "Αυτό που σας έδωσε ο πάροχός σας: σύνδεση Xtream Codes ή σύνδεσμος M3U. Το VesperTV δεν περιλαμβάνει κανάλια.",
+  "Your name":
+      "Το όνομά σας",
+  "Your phone":
+      "Το κινητό σας",
+  "skipped":
+      "παραλείφθηκε",
+  "{phone} is setting up this TV. Each step shows here.":
+      "Το {phone} ρυθμίζει αυτή την τηλεόραση. Κάθε βήμα εμφανίζεται εδώ.",
+  // News (lib/services/news/).
+  "Adds a News tab: headlines from public news feeds for your country and region (Settings > News).":
+      "Προσθέτει καρτέλα Ειδήσεις: τίτλοι από δημόσιες ροές ειδήσεων της χώρας και της περιοχής σας (Ρυθμίσεις > Ειδήσεις).",
+  "Adds a News tab: headlines, summaries and pictures from public news feeds (no full articles). OK on a story shows a code to read it on your phone and the live channels from your playlists that carry it.":
+      "Προσθέτει καρτέλα Ειδήσεις: τίτλοι, περιλήψεις και εικόνες από δημόσιες ροές (όχι ολόκληρα άρθρα). Το OK σε μια είδηση δείχνει κωδικό για να τη διαβάσετε στο τηλέφωνο και τα ζωντανά κανάλια των λιστών σας που τη μεταδίδουν.",
+  "Adds your state, province or region's local news. A region with no outlet of its own reads Google News for that place.":
+      "Προσθέτει τις τοπικές ειδήσεις της πολιτείας, επαρχίας ή περιοχής σας. Μια περιοχή χωρίς δικό της μέσο διαβάζει το Google News για εκείνο το μέρος.",
+  "BREAKING":
+      "ΕΚΤΑΚΤΟ",
+  "Breaking news":
+      "Έκτακτες ειδήσεις",
+  "Climate":
+      "Κλίμα",
+  "Economy":
+      "Οικονομία",
+  "Entertainment":
+      "Ψυχαγωγία",
+  "Gaming":
+      "Βιντεοπαιχνίδια",
+  "Headlines from public news feeds, by country and region.":
+      "Τίτλοι από δημόσιες ροές ειδήσεων, ανά χώρα και περιοχή.",
+  "Health":
+      "Υγεία",
+  "Play/Pause: read it or watch it live":
+      "Αναπαραγωγή/Παύση: διαβάστε την ή δείτε τη ζωντανά",
+  "National":
+      "Εθνικά",
+  "News tab":
+      "Καρτέλα Ειδήσεις",
+  "No channel for this story in your playlists.":
+      "Κανένα κανάλι για αυτή την είδηση στις λίστες σας.",
+  "No stories here right now.":
+      "Καμία είδηση εδώ αυτή τη στιγμή.",
+  "Not on a Kids profile":
+      "Όχι σε προφίλ Παιδιών",
+  "OK: read the story · Hold OK: hide this outlet · Outlets and region: Settings > News":
+      "OK: διαβάστε την είδηση · Παρατεταμένο OK: απόκρυψη αυτού του μέσου · Μέσα και περιοχή: Ρυθμίσεις > Ειδήσεις",
+  "Outlets":
+      "Μέσα",
+  "Politics":
+      "Πολιτική",
+  "Region":
+      "Περιοχή",
+  "Scan to read the whole story on your phone":
+      "Σαρώστε για να διαβάσετε όλη την είδηση στο τηλέφωνο",
+  "Science":
+      "Επιστήμη",
+  "Tech":
+      "Τεχνολογία",
+  "This device's country":
+      "Η χώρα αυτής της συσκευής",
+  "Top stories":
+      "Κύριες ειδήσεις",
+  "Topics":
+      "Θέματα",
+  "Where":
+      "Πού",
+  "While VesperTV is open, a small pop-up at the top left when three or more of your outlets put the same story at the top within half an hour. It never takes the remote.":
+      "Όσο το VesperTV είναι ανοιχτό, ένα μικρό παράθυρο πάνω αριστερά όταν τρία ή περισσότερα από τα μέσα σας βάζουν την ίδια είδηση στην κορυφή μέσα σε μισή ώρα. Δεν παίρνει ποτέ το τηλεχειριστήριο.",
+  "Whole country":
+      "Όλη η χώρα",
+  "just now":
+      "μόλις τώρα",
+  "{n} h ago":
+      "πριν από {n} ώ",
+  "{n} min ago":
+      "πριν από {n} λεπ.",
+  "{outlet} hidden. Settings > News brings it back.":
+      "Το {outlet} κρύφτηκε. Ρυθμίσεις > Ειδήσεις το επαναφέρει.",
+  // The App Store subscription (lib/services/app_purchase.dart).
+  "VesperTV subscription":
+      "Συνδρομή VesperTV",
+  "Watch your own playlists, guide, Media Hub and Sports Trak on your iPhone, iPad and Apple TV.":
+      "Δείτε τις δικές σας λίστες, τον οδηγό, το Media Hub και το Sports Trak σε iPhone, iPad και Apple TV.",
+  "Loading prices…":
+      "Φόρτωση τιμών…",
+  "The App Store didn't answer. Check the network and try again.":
+      "Το App Store δεν απάντησε. Ελέγξτε το δίκτυο και δοκιμάστε ξανά.",
+  "Start the free trial":
+      "Έναρξη δωρεάν δοκιμής",
+  "{trial}, then {renewal}.":
+      "{trial}, μετά {renewal}.",
+  "Subscribe for {renewal}":
+      "Συνδρομή για {renewal}",
+  "Lifetime for {price}":
+      "Εφ' όρου ζωής για {price}",
+  "Lifetime: pay once, no renewals.":
+      "Εφ' όρου ζωής: μία πληρωμή, χωρίς ανανεώσεις.",
+  "Restore Purchases":
+      "Επαναφορά αγορών",
+  "Manage subscription":
+      "Διαχείριση συνδρομής",
+  "Terms of Use":
+      "Όροι χρήσης",
+  "Privacy Policy":
+      "Πολιτική απορρήτου",
+  "Thank you! Enjoy VesperTV.":
+      "Ευχαριστούμε! Απολαύστε το VesperTV.",
+  "Waiting for approval. VesperTV opens up once it is approved.":
+      "Αναμονή έγκρισης. Το VesperTV ανοίγει μόλις εγκριθεί.",
+  "Nothing to restore on this Apple Account.":
+      "Δεν υπάρχει τίποτα για επαναφορά σε αυτόν τον λογαριασμό Apple.",
+  "On Apple TV: Settings > Users and Accounts > your account > Subscriptions.":
+      "Στο Apple TV: Ρυθμίσεις > Χρήστες και λογαριασμοί > ο λογαριασμός σας > Συνδρομές.",
+  "Scan to read it on your phone":
+      "Σαρώστε για να το διαβάσετε στο τηλέφωνο",
+  "Payment is charged to your Apple Account. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the period. Manage or cancel it in your Apple Account settings.":
+      "Η πληρωμή χρεώνεται στον λογαριασμό Apple σας. Η συνδρομή ανανεώνεται αυτόματα εκτός αν ακυρωθεί τουλάχιστον 24 ώρες πριν από το τέλος της περιόδου. Διαχειριστείτε ή ακυρώστε τη στις ρυθμίσεις του λογαριασμού Apple σας.",
+  "{n}-day free trial":
+      "Δωρεάν δοκιμή {n} ημερών",
+  "{n}-week free trial":
+      "Δωρεάν δοκιμή {n} εβδομάδων",
+  "{n}-month free trial":
+      "Δωρεάν δοκιμή {n} μηνών",
+  "{n}-year free trial":
+      "Δωρεάν δοκιμή {n} ετών",
+  "{price} a year":
+      "{price} τον χρόνο",
+  "{price} a month":
+      "{price} τον μήνα",
+  "{price} a week":
+      "{price} την εβδομάδα",
+  "Not subscribed":
+      "Χωρίς συνδρομή",
+  "Lifetime: thank you!":
+      "Εφ' όρου ζωής: ευχαριστούμε!",
+  "Subscribed":
+      "Με συνδρομή",
+  "Free trial until {date}":
+      "Δωρεάν δοκιμή έως {date}",
+  "Subscribed until {date}":
+      "Συνδρομή έως {date}",
+  "Videos play with the VesperTV subscription. Start the free trial with Subscription below, or later from Settings > Help.":
+      "Τα βίντεο παίζουν με τη συνδρομή VesperTV. Ξεκινήστε τη δωρεάν δοκιμή με το Συνδρομή παρακάτω, ή αργότερα από Ρυθμίσεις > Βοήθεια.",
+  "Subscription":
+      "Συνδρομή",
+  "Purchases are turned off on this device (Screen Time).":
+      "Οι αγορές είναι απενεργοποιημένες σε αυτή τη συσκευή (Χρόνος επί οθόνης).",
+  "Open Settings > your name > Subscriptions.":
+      "Ανοίξτε Ρυθμίσεις > το όνομά σας > Συνδρομές.",
+  "Regions in {country}":
+      "Περιοχές: {country}",
+  "Adds this state, province or region's local news. Pick as many as you like. A region with no outlet of its own reads Google News for that place.":
+      "Προσθέτει τις τοπικές ειδήσεις αυτής της πολιτείας, επαρχίας ή περιοχής. Επιλέξτε όσες θέλετε. Μια περιοχή χωρίς δικό της μέσο διαβάζει το Google News για εκείνο το μέρος.",
+  "Regions in other countries":
+      "Περιοχές άλλων χωρών",
+  "Add a region from another country":
+      "Προσθήκη περιοχής άλλης χώρας",
+  "For a region across a border: its local news joins your feed, your country stays the main one.":
+      "Για μια περιοχή πέρα από τα σύνορα: οι τοπικές της ειδήσεις προστίθενται, η χώρα σας μένει η κύρια.",
+  "Read the full story":
+      "Διαβάστε όλη την είδηση",
+  "This story can't be shown here, scan to read it on your phone.":
+      "Αυτή η είδηση δεν μπορεί να εμφανιστεί εδώ, σαρώστε για να τη διαβάσετε στο τηλέφωνο.",
+  "Read on {outlet}":
+      "Διαβάστε στο {outlet}",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

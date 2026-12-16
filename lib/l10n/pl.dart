@@ -1900,10 +1900,11 @@ const Map<String, String> kPl = {
   "Failed": "Nie powiodło się",
   "Live channel": "Kanał na żywo",
   "Start early: {min} min": "Start wcześniej: {min} min",
-  "Before the game's scheduled start": "Przed planowanym początkiem meczu",
+  "Before a show's or game's scheduled start":
+      "Przed planowanym początkiem programu lub meczu",
   "Keep recording: {min} min": "Nagrywaj dalej: {min} min",
-  "After the scheduled end, for overtime and delays":
-      "Po planowanym końcu, na dogrywkę i opóźnienia",
+  "After a show's or game's scheduled end, for overtime and late programmes. Ends sooner when another recording needs the connection.":
+      "Po planowanym końcu programu lub meczu, na dogrywki i opóźnienia. Kończy się wcześniej, gdy inne nagranie potrzebuje połączenia.",
   "Space for recordings: {gb} GB": "Miejsce na nagrania: {gb} GB",
   "{used} used. Recording stops when this is full or the storage has less than 1 GB left.":
       "Użyto {used}. Nagrywanie zatrzymuje się, gdy limit zostanie wypełniony lub w pamięci zostanie mniej niż 1 GB.",
@@ -5980,6 +5981,8 @@ const Map<String, String> kPl = {
   "Same episode":
       "Ten sam odcinek",
   // Movies / TV Shows: their own search (2026-12-12).
+  'Show results in a grid': 'Pokaż wyniki w siatce',
+  'Show results in rows': 'Pokaż wyniki w rzędach',
   "Search Movies":
       "Szukaj filmów",
   "Search TV Shows":
@@ -6024,6 +6027,339 @@ const Map<String, String> kPl = {
       "To urządzenie nie ma strony, na której można zezwolić na wyświetlanie nad innymi aplikacjami, więc PiP nie może na nim działać.",
   "VesperTV PiP":
       "VesperTV PiP",
+  "Voice typing didn't work. Try again, or type.":
+      "Pisanie głosem nie zadziałało. Spróbuj ponownie albo wpisz.",
+  "VesperTV's keyboard types with the remote: letters, numbers and symbols, and its microphone key types what you say. You can change it in Settings > Advanced > Device fixes.":
+      "Klawiatura VesperTV pisze pilotem: litery, cyfry i symbole, a jej klawisz mikrofonu wpisuje to, co mówisz. Możesz to zmienić w Ustawienia > Zaawansowane > Poprawki dla urządzeń.",
+  "Letters, numbers, symbols, and a microphone key where the box can type by voice":
+      "Litery, cyfry, symbole i klawisz mikrofonu, jeśli urządzenie obsługuje pisanie głosem",
+  "Letters, numbers and symbols. Fire TV gives apps no voice typing: for the remote's microphone, keep the TV keyboard":
+      "Litery, cyfry i symbole. Fire TV nie daje aplikacjom pisania głosem: do mikrofonu pilota zostaw klawiaturę telewizora",
+  // Frost theme (2026-12-14).
+  "Frost theme": "Motyw szronu",
+  "Frosted glass panels over a soft glow in your theme colours, or over your Home wallpaper. Just for this profile.":
+      "Panele z matowego szkła na łagodnej poświacie w kolorach motywu albo na tapecie ekranu Start. Tylko dla tego profilu.",
+  "Remote: {phone}":
+      "Pilot: {phone}",
+  "Allow {phone} to control VesperTV on this TV?":
+      "Pozwolić urządzeniu {phone} sterować VesperTV na tym telewizorze?",
+  "Connecting to {tv}…":
+      "Łączenie z {tv}…",
+  "{tv} didn't allow this phone":
+      "{tv} nie zezwolił na ten telefon",
+  "{tv} is asking about another phone. Try again.":
+      "{tv} pyta już o inny telefon. Spróbuj ponownie.",
+  "Pick a profile on {tv} first":
+      "Najpierw wybierz profil na {tv}",
+  "Turn on Play on TV on {tv}":
+      "Włącz „Odtwórz na telewizorze” na {tv}",
+  "Not on the same Wi-Fi as {tv}":
+      "Nie w tej samej sieci Wi-Fi co {tv}",
+  "Add to Home screen":
+      "Dodaj do ekranu głównego",
+  "This phone's home screen doesn't take shortcuts":
+      "Ekran główny tego telefonu nie przyjmuje skrótów",
+  "Choose a TV":
+      "Wybierz telewizor",
+  "No TV found on this Wi-Fi. Open VesperTV on your TV.":
+      "Nie znaleziono telewizora w tej sieci Wi-Fi. Otwórz VesperTV na telewizorze.",
+  "Sections":
+      "Sekcje",
+  "Edit order":
+      "Zmień kolejność",
+  "Options":
+      "Opcje",
+  "Recall":
+      "Ostatnie",
+  "Round trip":
+      "W obie strony",
+  "Press to TV":
+      "Naciśnięcie → TV",
+  "Keep at least two tabs":
+      "Zostaw co najmniej dwie karty",
+  "The same order as the tabs on the TV. Drag a tab under \"In More\" to put it in More.":
+      "Ta sama kolejność co karty na telewizorze. Przeciągnij kartę pod „W Więcej”, aby przenieść ją do Więcej.",
+  "In More":
+      "W Więcej",
+  "Nothing is playing on the TV":
+      "Na telewizorze nic nie jest odtwarzane",
+  "Arrows and OK":
+      "Strzałki i OK",
+  "Type for the TV":
+      "Pisz dla telewizora",
+  "Typing on the TV":
+      "Pisanie na telewizorze",
+  "Drive VesperTV on your TV from this phone":
+      "Steruj VesperTV na telewizorze z tego telefonu",
+  "Enter the TV's address":
+      "Wpisz adres telewizora",
+  "Full screen on the TV":
+      "Pełny ekran na telewizorze",
+  "Add this page to your Home screen to keep the remote one tap away.":
+      "Dodaj tę stronę do ekranu głównego, aby mieć pilota pod ręką.",
+  "Can't reach the TV. Is VesperTV open on it? If its address changed, scan its QR code again.":
+      "Nie można połączyć się z telewizorem. Czy VesperTV jest na nim otwarty? Jeśli jego adres się zmienił, zeskanuj ponownie jego kod QR.",
+  "Scan the QR code on your TV: Settings > Backup & devices > Vesper Remote.":
+      "Zeskanuj kod QR na telewizorze: Ustawienia > Kopia zapasowa i urządzenia > Vesper Remote.",
+  "This TV no longer knows this phone. Scan the QR code on the TV again.":
+      "Ten telewizor nie rozpoznaje już tego telefonu. Zeskanuj ponownie kod QR na telewizorze.",
+  "This is another TV. Scan the QR code on the TV you want to use.":
+      "To inny telewizor. Zeskanuj kod QR na telewizorze, którego chcesz używać.",
+  "Vesper Remote uses the Play on TV switch, which is off on this TV.":
+      "Vesper Remote używa przełącznika Odtwórz na telewizorze, który jest wyłączony na tym telewizorze.",
+  "Turn on Play on TV":
+      "Włącz Odtwórz na telewizorze",
+  "Connect this TV to Wi-Fi to use Vesper Remote.":
+      "Połącz ten telewizor z Wi-Fi, aby używać Vesper Remote.",
+  "Scan with your phone's camera: it becomes this TV's remote, no app needed.":
+      "Zeskanuj aparatem telefonu: stanie się pilotem tego telewizora, bez aplikacji.",
+  "Your phone and this TV on the same Wi-Fi. Add the page to the phone's Home screen to keep it.":
+      "Telefon i ten telewizor w tej samej sieci Wi-Fi. Dodaj stronę do ekranu głównego telefonu, aby ją zachować.",
+  "Each code is new: every phone keeps its own. Play on TV > Forget allowed phones removes them.":
+      "Każdy kod jest nowy: każdy telefon zachowuje własny. Odtwórz na telewizorze > Zapomnij dozwolone telefony je usuwa.",
+  "Your phone as the remote: scan a code, no app needed":
+      "Telefon jako pilot: zeskanuj kod, bez aplikacji",
+  // Setup through a phone (General).
+  "A PIN for the TV (4 digits): it keeps the kids profile closed":
+      "PIN do telewizora (4 cyfry): zamyka profil dziecka",
+  "A child watches too: add a kids profile":
+      "Telewizję ogląda też dziecko: dodaj profil dziecka",
+  "Add a playlist first.":
+      "Najpierw dodaj playlistę.",
+  "Add the playlist":
+      "Dodaj playlistę",
+  "All set!":
+      "Gotowe!",
+  "Basic or Advanced":
+      "Podstawowy czy zaawansowany",
+  "Checking the playlist…":
+      "Sprawdzanie playlisty…",
+  "Checking with your provider…":
+      "Sprawdzanie u dostawcy…",
+  "Connect this TV to Wi-Fi first.":
+      "Najpierw połącz ten telewizor z Wi-Fi.",
+  "Done with groups":
+      "Grupy gotowe",
+  "EPG (XMLTV) URL (optional)":
+      "Adres URL EPG (XMLTV) (opcjonalnie)",
+  "Each choice shows on the TV at once.":
+      "Każdy wybór od razu pojawia się na telewizorze.",
+  "Enjoy VesperTV. Everything is in Settings on the TV.":
+      "Miłego oglądania z VesperTV. Wszystko jest w Ustawieniach na telewizorze.",
+  "Finish":
+      "Zakończ",
+  "Finish closes the setup on the TV. Everything stays in Settings there.":
+      "Zakończ zamyka konfigurację na telewizorze. Wszystko zostaje tam w Ustawieniach.",
+  "Hide the groups you never watch: a shorter guide, faster on small boxes. Nothing is deleted.":
+      "Ukryj grupy, których nigdy nie oglądasz: krótszy przewodnik, szybszy na małych dekoderach. Nic nie jest usuwane.",
+  "It opens in a new tab. Come back to this one when you are done.":
+      "Otwiera się w nowej karcie. Wróć do tej, gdy skończysz.",
+  "M3U playlist URL":
+      "Adres URL playlisty M3U",
+  "Open the groups page":
+      "Otwórz stronę grup",
+  "Pick at least one league.":
+      "Wybierz co najmniej jedną ligę.",
+  "Scan the QR code on the TV: its setup walkthrough > Set up through my phone.":
+      "Zeskanuj kod QR na telewizorze: jego kreator konfiguracji > Skonfiguruj przez mój telefon.",
+  "Scan with your phone's camera, on the same Wi-Fi. The whole setup is on the phone, and each step happens here at once.":
+      "Zeskanuj aparatem telefonu, w tej samej sieci Wi-Fi. Cała konfiguracja odbywa się na telefonie, a każdy krok od razu działa tutaj.",
+  "Set up through my phone":
+      "Skonfiguruj przez mój telefon",
+  "Set up through your phone":
+      "Skonfiguruj przez swój telefon",
+  "Setup through your phone uses the Play on TV switch, which is off on this device.":
+      "Konfiguracja przez telefon korzysta z przełącznika Odtwórz na telewizorze, który jest wyłączony na tym urządzeniu.",
+  "Something went wrong. Try again.":
+      "Coś poszło nie tak. Spróbuj ponownie.",
+  "The PIN is 4 digits.":
+      "PIN ma 4 cyfry.",
+  "The TV and this page change at once.":
+      "Telewizor i ta strona zmieniają się jednocześnie.",
+  "The TV did not answer. Try again.":
+      "Telewizor nie odpowiedział. Spróbuj ponownie.",
+  "The TV's PIN":
+      "PIN telewizora",
+  "The child's name":
+      "Imię dziecka",
+  "The leagues you follow: live scores and the channel for each game.":
+      "Ligi, które śledzisz: wyniki na żywo i kanał dla każdego meczu.",
+  "The setup is closed on {tv}. Pick Set up through my phone on its first setup page to go on.":
+      "Konfiguracja jest zamknięta na {tv}. Wybierz Skonfiguruj przez mój telefon na jej pierwszej stronie konfiguracji, aby kontynuować.",
+  "Type a name.":
+      "Wpisz imię.",
+  "Use the remote instead":
+      "Użyj zamiast tego pilota",
+  "What VesperTV shows when it starts.":
+      "Co VesperTV pokazuje po uruchomieniu.",
+  "What the kids profile can watch is picked on the TV: Settings > Profiles.":
+      "To, co może oglądać profil dziecka, wybiera się na telewizorze: Ustawienia > Profile.",
+  "What your provider gave you: an Xtream Codes login or an M3U link. VesperTV comes with no channels.":
+      "To, co dał Ci dostawca: dane logowania Xtream Codes lub link M3U. VesperTV nie zawiera kanałów.",
+  "Your name":
+      "Twoje imię",
+  "Your phone":
+      "Twój telefon",
+  "skipped":
+      "pominięto",
+  "{phone} is setting up this TV. Each step shows here.":
+      "{phone} konfiguruje ten telewizor. Każdy krok pojawia się tutaj.",
+  // News (lib/services/news/).
+  "Adds a News tab: headlines from public news feeds for your country and region (Settings > News).":
+      "Dodaje kartę Wiadomości: nagłówki z publicznych kanałów wiadomości Twojego kraju i regionu (Ustawienia > Wiadomości).",
+  "Adds a News tab: headlines, summaries and pictures from public news feeds (no full articles). OK on a story shows a code to read it on your phone and the live channels from your playlists that carry it.":
+      "Dodaje kartę Wiadomości: nagłówki, streszczenia i zdjęcia z publicznych kanałów (bez całych artykułów). OK na wiadomości pokazuje kod do czytania na telefonie i kanały na żywo z Twoich playlist, które o niej mówią.",
+  "Adds your state, province or region's local news. A region with no outlet of its own reads Google News for that place.":
+      "Dodaje lokalne wiadomości Twojego stanu, prowincji lub regionu. Region bez własnego medium czyta Google News dla tego miejsca.",
+  "BREAKING":
+      "PILNE",
+  "Breaking news":
+      "Pilne wiadomości",
+  "Climate":
+      "Klimat",
+  "Economy":
+      "Gospodarka",
+  "Entertainment":
+      "Rozrywka",
+  "Gaming":
+      "Gry",
+  "Headlines from public news feeds, by country and region.":
+      "Nagłówki z publicznych kanałów wiadomości, według kraju i regionu.",
+  "Health":
+      "Zdrowie",
+  "Play/Pause: read it or watch it live":
+      "Odtwórz/Pauza: przeczytaj lub oglądaj na żywo",
+  "National":
+      "Kraj",
+  "News tab":
+      "Karta Wiadomości",
+  "No channel for this story in your playlists.":
+      "Brak kanału dla tej wiadomości w Twoich playlistach.",
+  "No stories here right now.":
+      "Na razie brak wiadomości.",
+  "Not on a Kids profile":
+      "Nie w profilu Dziecka",
+  "OK: read the story · Hold OK: hide this outlet · Outlets and region: Settings > News":
+      "OK: czytaj · Przytrzymaj OK: ukryj to medium · Media i region: Ustawienia > Wiadomości",
+  "Outlets":
+      "Media",
+  "Politics":
+      "Polityka",
+  "Region":
+      "Region",
+  "Scan to read the whole story on your phone":
+      "Zeskanuj, aby przeczytać całą wiadomość na telefonie",
+  "Science":
+      "Nauka",
+  "Tech":
+      "Technologia",
+  "This device's country":
+      "Kraj tego urządzenia",
+  "Top stories":
+      "Najważniejsze",
+  "Topics":
+      "Tematy",
+  "Where":
+      "Gdzie",
+  "While VesperTV is open, a small pop-up at the top left when three or more of your outlets put the same story at the top within half an hour. It never takes the remote.":
+      "Gdy VesperTV jest otwarty, małe okienko w lewym górnym rogu, gdy trzy lub więcej Twoich mediów umieści tę samą wiadomość na górze w ciągu pół godziny. Nigdy nie przejmuje pilota.",
+  "Whole country":
+      "Cały kraj",
+  "just now":
+      "przed chwilą",
+  "{n} h ago":
+      "{n} godz. temu",
+  "{n} min ago":
+      "{n} min temu",
+  "{outlet} hidden. Settings > News brings it back.":
+      "Ukryto {outlet}. Ustawienia > Wiadomości przywracają.",
+  // The App Store subscription (lib/services/app_purchase.dart).
+  "VesperTV subscription":
+      "Subskrypcja VesperTV",
+  "Watch your own playlists, guide, Media Hub and Sports Trak on your iPhone, iPad and Apple TV.":
+      "Oglądaj własne playlisty, przewodnik, Media Hub i Sports Trak na iPhonie, iPadzie i Apple TV.",
+  "Loading prices…":
+      "Wczytywanie cen…",
+  "The App Store didn't answer. Check the network and try again.":
+      "App Store nie odpowiedział. Sprawdź sieć i spróbuj ponownie.",
+  "Start the free trial":
+      "Rozpocznij bezpłatny okres próbny",
+  "{trial}, then {renewal}.":
+      "{trial}, potem {renewal}.",
+  "Subscribe for {renewal}":
+      "Subskrybuj za {renewal}",
+  "Lifetime for {price}":
+      "Dożywotnio za {price}",
+  "Lifetime: pay once, no renewals.":
+      "Dożywotnio: jedna płatność, bez odnowień.",
+  "Restore Purchases":
+      "Przywróć zakupy",
+  "Manage subscription":
+      "Zarządzaj subskrypcją",
+  "Terms of Use":
+      "Warunki korzystania",
+  "Privacy Policy":
+      "Polityka prywatności",
+  "Thank you! Enjoy VesperTV.":
+      "Dziękujemy! Miłego oglądania z VesperTV.",
+  "Waiting for approval. VesperTV opens up once it is approved.":
+      "Czeka na zatwierdzenie. VesperTV otworzy się po zatwierdzeniu.",
+  "Nothing to restore on this Apple Account.":
+      "Na tym koncie Apple nie ma nic do przywrócenia.",
+  "On Apple TV: Settings > Users and Accounts > your account > Subscriptions.":
+      "Na Apple TV: Ustawienia > Użytkownicy i konta > Twoje konto > Subskrypcje.",
+  "Scan to read it on your phone":
+      "Zeskanuj, aby przeczytać na telefonie",
+  "Payment is charged to your Apple Account. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the period. Manage or cancel it in your Apple Account settings.":
+      "Płatność jest pobierana z konta Apple. Subskrypcja odnawia się automatycznie, jeśli nie zostanie anulowana co najmniej 24 godziny przed końcem okresu. Zarządzaj nią lub anuluj ją w ustawieniach konta Apple.",
+  "{n}-day free trial":
+      "Bezpłatny okres próbny: {n} dni",
+  "{n}-week free trial":
+      "Bezpłatny okres próbny: {n} tyg.",
+  "{n}-month free trial":
+      "Bezpłatny okres próbny: {n} mies.",
+  "{n}-year free trial":
+      "Bezpłatny okres próbny: {n} lat",
+  "{price} a year":
+      "{price} rocznie",
+  "{price} a month":
+      "{price} miesięcznie",
+  "{price} a week":
+      "{price} tygodniowo",
+  "Not subscribed":
+      "Brak subskrypcji",
+  "Lifetime: thank you!":
+      "Dożywotnio: dziękujemy!",
+  "Subscribed":
+      "Subskrypcja aktywna",
+  "Free trial until {date}":
+      "Okres próbny do {date}",
+  "Subscribed until {date}":
+      "Subskrypcja do {date}",
+  "Videos play with the VesperTV subscription. Start the free trial with Subscription below, or later from Settings > Help.":
+      "Filmy odtwarzają się z subskrypcją VesperTV. Rozpocznij bezpłatny okres próbny przyciskiem Subskrypcja poniżej lub później w Ustawienia > Pomoc.",
+  "Subscription":
+      "Subskrypcja",
+  "Purchases are turned off on this device (Screen Time).":
+      "Zakupy są wyłączone na tym urządzeniu (Czas przed ekranem).",
+  "Open Settings > your name > Subscriptions.":
+      "Otwórz Ustawienia > Twoje imię i nazwisko > Subskrypcje.",
+  "Regions in {country}":
+      "Regiony: {country}",
+  "Adds this state, province or region's local news. Pick as many as you like. A region with no outlet of its own reads Google News for that place.":
+      "Dodaje lokalne wiadomości tego stanu, prowincji lub regionu. Wybierz dowolnie wiele. Region bez własnego medium czyta Google News dla tego miejsca.",
+  "Regions in other countries":
+      "Regiony w innych krajach",
+  "Add a region from another country":
+      "Dodaj region z innego kraju",
+  "For a region across a border: its local news joins your feed, your country stays the main one.":
+      "Dla regionu za granicą: jego lokalne wiadomości dołączają, Twój kraj pozostaje główny.",
+  "Read the full story":
+      "Czytaj całą wiadomość",
+  "This story can't be shown here, scan to read it on your phone.":
+      "Tej wiadomości nie da się tu pokazać, zeskanuj, aby przeczytać ją na telefonie.",
+  "Read on {outlet}":
+      "Czytaj w {outlet}",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

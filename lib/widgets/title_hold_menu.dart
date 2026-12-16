@@ -36,7 +36,8 @@ enum TitleHoldAction {
   external,
   playOnTv,
   details,
-  removeFromHistory
+  removeFromHistory,
+  searchLayout
 }
 
 /// [watched] is the movie's state; null for a show, which offers both
@@ -48,6 +49,9 @@ enum TitleHoldAction {
 /// (Kal-el23, Discord: change the source or the player instead of resuming).
 /// [removeFromHistory]: a watch-history card's first entry, Remove from
 /// watch history ([TitleHoldAction.removeFromHistory]).
+/// [searchGrid]: a result of Movies' / TV Shows' own search, shown in a grid
+/// (true) or in rows (false): offers the other one
+/// ([TitleHoldAction.searchLayout]).
 Future<TitleHoldAction?> showTitleHoldMenu(
   BuildContext context, {
   required String title,
@@ -57,6 +61,7 @@ Future<TitleHoldAction?> showTitleHoldMenu(
   PlayOnTvItem? playOnTv,
   bool details = false,
   bool removeFromHistory = false,
+  bool? searchGrid,
 }) async {
   final show = watched == null;
   final action = await showGlassMenu<TitleHoldAction>(
@@ -106,6 +111,13 @@ Future<TitleHoldAction?> showTitleHoldMenu(
             ),
           if (external)
             ...externalPlayerRows(ctx, TitleHoldAction.external),
+          if (searchGrid != null)
+            TvDialogOption(
+              onPressed: () => Navigator.pop(ctx, TitleHoldAction.searchLayout),
+              child: Text(searchGrid
+                  ? tr('Show results in rows')
+                  : tr('Show results in a grid')),
+            ),
           TvDialogOption(
             onPressed: () => Navigator.pop(ctx),
             child: Text(tr('Cancel')),

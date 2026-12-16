@@ -95,6 +95,12 @@ import 'trackers_screen.dart';
 import 'transfer_screen.dart';
 import 'vesper_ai_settings_screen.dart';
 import '../walkthrough/walkthrough_screen.dart';
+import '../vesper_remote/vesper_remote_screen.dart';
+import '../vesper_remote/web_remote_qr_screen.dart';
+import '../../services/news/news_service.dart';
+import '../news/news_settings_category.dart';
+import '../../services/app_purchase.dart';
+import '../purchase/paywall_screen.dart';
 
 /// One row of a Settings category. [title] stays short, [subtitle] is one
 /// line at most, and [help] (the full explanation) shows under the list
@@ -466,6 +472,9 @@ class SettingsCatalog {
       _appearance(prefs),
       _playback(prefs),
       _sports(prefs),
+      // News (Android + computers; never in an App Store build).
+      if (!kAppStoreBinary && NewsService.instance != null)
+        newsSettingsCategory(prefs, NewsService.instance!, refresh),
       _profiles(prefs),
       if (RecordingService.downloadsSupported)
         _recordings()
@@ -611,6 +620,16 @@ class SettingsCatalog {
               ],
               selected: prefs.quietFocus ? 'quiet' : 'standard',
               onPick: (v) => prefs.setQuietFocus(v == 'quiet')),
+          // Owner, 2026-12-14 (FrostScope): users find the app "not very
+          // modern"; frosted glass beside plain black.
+          SettingsToggle(
+              id: 'frost_theme',
+              icon: Icons.blur_on,
+              title: tr('Frost theme'),
+              help: tr(
+                  'Frosted glass panels over a soft glow in your theme colours, or over your Home wallpaper. Just for this profile.'),
+              value: prefs.frostTheme,
+              onChanged: prefs.setFrostTheme),
           SettingsToggle(
               id: 'minimalist',
               icon: Icons.crop_square,
@@ -911,6 +930,14 @@ class SettingsCatalog {
                 tr('Adds a tab with your favourite movies and shows.'),
                 prefs.showFavouritesTab,
                 prefs.setShowFavouritesTab),
+          if (!kAppStoreBinary && NewsService.instance != null)
+            _tab(
+                'tab_news',
+                Icons.newspaper,
+                tr('News'),
+                tr('Adds a News tab: headlines from public news feeds for your country and region (Settings > News).'),
+                prefs.showNewsTab,
+                prefs.setShowNewsTab),
           _tab(
               'tab_whats_new',
               Icons.new_releases_outlined,
@@ -2454,7 +2481,7 @@ class SettingsCatalog {
                 'record_before',
                 Icons.first_page,
                 tr('Start early'),
-                tr('Before the game\'s scheduled start'),
+                tr('Before a show\'s or game\'s scheduled start'),
                 const [0, 2, 5, 10, 15],
                 s.minutesBefore,
                 (v) => s.copyWith(minutesBefore: v)),
@@ -2462,8 +2489,8 @@ class SettingsCatalog {
                 'record_after',
                 Icons.last_page,
                 tr('Keep recording'),
-                tr('After the scheduled end, for overtime and delays'),
-                const [15, 30, 45, 60, 90],
+                tr('After a show\'s or game\'s scheduled end, for overtime and late programmes. Ends sooner when another recording needs the connection.'),
+                const [0, 5, 15, 30, 45, 60, 90],
                 s.minutesAfter,
                 (v) => s.copyWith(minutesAfter: v)),
           ]),
@@ -2718,6 +2745,29 @@ class SettingsCatalog {
                   page: (_) => const ReleaseNotesScreen()),
           ]),
           if (PlayOnTv.canReceive) _playOnTv(),
+          // A phone: Vesper Remote drives VesperTV on a TV on the Wi-Fi.
+          if (VesperRemoteScreen.available)
+            SettingsSection(title: 'Vesper Remote', [
+              SettingsLink(
+                  id: 'vesper_remote',
+                  icon: Icons.settings_remote_outlined,
+                  title: 'Vesper Remote',
+                  subtitle: tr('Drive VesperTV on your TV from this phone'),
+                  page: (_) => const VesperRemoteScreen()),
+            ]),
+          // A TV box: a QR code for the remote's page on a phone, no app
+          // needed (Vesper Remote on the web).
+          if (WebRemoteQrScreen.available)
+            SettingsSection(title: 'Vesper Remote', [
+              SettingsLink(
+                  id: 'vesper_remote_web',
+                  floating: true,
+                  icon: Icons.settings_remote_outlined,
+                  title: 'Vesper Remote',
+                  subtitle: tr(
+                      'Your phone as the remote: scan a code, no app needed'),
+                  page: (_) => const WebRemoteQrScreen()),
+            ]),
           if (_prefs.isTelevision) _remote(),
         ],
       );
@@ -2883,6 +2933,16 @@ class SettingsCatalog {
         description: tr('Tips, support and how to reach us.'),
         sections: [
           SettingsSection([
+            // App Store builds on iPhone / iPad / Apple TV: what this Apple
+            // Account has, and the page to subscribe / restore / manage.
+            if (AppPurchase.required)
+              SettingsLink(
+                  id: 'subscription',
+                  icon: Icons.workspace_premium_outlined,
+                  title: tr('VesperTV subscription'),
+                  subtitle:
+                      statusText(context, AppPurchase.instance.entitlement),
+                  page: (_) => const PaywallScreen()),
             // App Store rules: a TV-box remote guide naming other platforms.
             if (!appStoreBuild)
               SettingsLink(
@@ -2982,7 +3042,8 @@ class SettingsCatalog {
                 id: 'setup_walkthrough',
                 icon: Icons.assistant_navigation,
                 title: tr('Setup walkthrough'),
-                subtitle: tr('Playlist, groups, the look and more, step by step'),
+                subtitle:
+                    tr('Playlist, groups, the look and more, step by step'),
                 run: WalkthroughScreen.rerunFrom),
           ]),
         ],
@@ -3018,8 +3079,18 @@ class SettingsCatalog {
                     SettingsOption('tv', tr('TV keyboard'),
                         subtitle: tr('Default')),
                     SettingsOption('vesper', tr("VesperTV's keyboard"),
-                        subtitle: tr(
-                            'Letters, numbers and symbols; no voice typing')),
+                        // Fire TV gives apps no speech recognizer (its
+                        // remote's microphone is Alexa's): no microphone key.
+                        subtitle: isAppleTv
+                            ? tr(
+                                'Letters, numbers and symbols; no voice typing')
+                            : DeviceDefaults.fingerprint.manufacturer
+                                        .toLowerCase() ==
+                                    'amazon'
+                                ? tr(
+                                    "Letters, numbers and symbols. Fire TV gives apps no voice typing: for the remote's microphone, keep the TV keyboard")
+                                : tr(
+                                    'Letters, numbers, symbols, and a microphone key where the box can type by voice')),
                   ],
                   selected: prefs.tvKeyboard ? 'vesper' : 'tv',
                   onPick: (v) {

@@ -883,8 +883,7 @@ class StorageService {
       _prefs.setStringList(AppConstants.keyAtmosTitles, ids.toList());
 
   Set<String> getMpvTlsHosts() =>
-      (_prefs.getStringList(AppConstants.keyMpvTlsHosts) ?? const [])
-          .toSet();
+      (_prefs.getStringList(AppConstants.keyMpvTlsHosts) ?? const []).toSet();
   Future<void> setMpvTlsHosts(Set<String> hosts) =>
       _prefs.setStringList(AppConstants.keyMpvTlsHosts, hosts.toList());
 
@@ -918,6 +917,13 @@ class StorageService {
 
   Future<void> setTvKeyboard(bool value) =>
       _prefs.setBool(AppConstants.keyTvKeyboard, value);
+
+  /// See [AppConstants.keyTvKeyboardAsked].
+  bool getTvKeyboardAsked() =>
+      _prefs.getBool(AppConstants.keyTvKeyboardAsked) ?? false;
+
+  Future<void> setTvKeyboardAsked() =>
+      _prefs.setBool(AppConstants.keyTvKeyboardAsked, true);
 
   /// The first-setup walkthrough's progress, JSON ([AppConstants
   /// .keyWalkthrough]); null removes it.
@@ -1154,6 +1160,15 @@ class StorageService {
   Future<void> setPlayOnTvAllowed(String? json) => json == null
       ? _prefs.remove(AppConstants.keyPlayOnTvAllowed)
       : _prefs.setString(AppConstants.keyPlayOnTvAllowed, json);
+
+  String? getPhoneSetup() => _prefs.getString(AppConstants.keyPhoneSetup);
+  Future<void> setPhoneSetup(String? value) => value == null
+      ? _prefs.remove(AppConstants.keyPhoneSetup)
+      : _prefs.setString(AppConstants.keyPhoneSetup, value);
+
+  String? getRemoteTv() => _prefs.getString(AppConstants.keyRemoteTv);
+  Future<void> setRemoteTv(String id) =>
+      _prefs.setString(AppConstants.keyRemoteTv, id);
 
   /// See [AppConstants.keyAiEditorUndo].
   String? getAiEditorUndo() =>
@@ -1429,6 +1444,29 @@ class StorageService {
   bool getHideHome() => _prefs.getBool(_vk(AppConstants.keyHideHome)) ?? false;
   Future<void> setHideHome(bool value) =>
       _prefs.setBool(_vk(AppConstants.keyHideHome), value);
+  bool getShowNewsTab() =>
+      _prefs.getBool(_vk(AppConstants.keyShowNewsTab)) ?? false;
+  Future<void> setShowNewsTab(bool value) =>
+      _prefs.setBool(_vk(AppConstants.keyShowNewsTab), value);
+  String? getNewsPrefs() => _prefs.getString(_vk(AppConstants.keyNewsPrefs));
+  Future<void> setNewsPrefs(String value) =>
+      _prefs.setString(_vk(AppConstants.keyNewsPrefs), value);
+  String? getNewsBank() => _prefs.getString(AppConstants.keyNewsBank);
+  int getNewsBankAt() => _prefs.getInt(AppConstants.keyNewsBankAt) ?? 0;
+  Future<void> setNewsBank(String json, int at) async {
+    await _prefs.setString(AppConstants.keyNewsBank, json);
+    await _prefs.setInt(AppConstants.keyNewsBankAt, at);
+  }
+
+  List<String> getNewsBreakingSeen() =>
+      _prefs.getStringList(AppConstants.keyNewsBreakingSeen) ?? const [];
+  Future<void> setNewsBreakingSeen(List<String> value) =>
+      _prefs.setStringList(AppConstants.keyNewsBreakingSeen, value);
+
+  /// The profile in use is a Kids profile.
+  bool get activeViewerRestricted =>
+      getViewerProfiles().any((p) => p.id == _activeViewerId && p.isRestricted);
+
   bool getShowFavouritesTab() =>
       _prefs.getBool(_vk(AppConstants.keyShowFavouritesTab)) ?? false;
   Future<void> setShowFavouritesTab(bool value) =>
@@ -1592,6 +1630,15 @@ class StorageService {
     final map = getSearchSorts()..[view] = sort;
     return _prefs.setString(_vk(AppConstants.keySearchSorts), jsonEncode(map));
   }
+
+  /// Movies' ([movies]) or TV Shows' own search: its results as a grid
+  /// instead of rows.
+  bool getTabSearchGrid({required bool movies}) =>
+      _prefs.getBool(_tabSearchGridKey(movies)) ?? false;
+  Future<void> setTabSearchGrid(bool value, {required bool movies}) =>
+      _prefs.setBool(_tabSearchGridKey(movies), value);
+  String _tabSearchGridKey(bool movies) =>
+      _vk('${AppConstants.keyTabSearchGrid}_${movies ? 'movies' : 'shows'}');
 
   /// Media Hub's What's New slideshow (`HubSpotlight` at the top of Movies /
   /// TV Shows): per viewer, on by default.
@@ -1981,6 +2028,7 @@ class StorageService {
       _prefs.getBool(AppConstants.keyExpandedBrowse) ?? false;
   Future<void> setExpandedBrowse(bool value) =>
       _prefs.setBool(AppConstants.keyExpandedBrowse, value);
+
   /// Posters: Vertical / Wide (per viewer since 2026-12-12; Main keeps the
   /// old device key, see [_migrateViewerWideCards]).
   bool getWideCards() =>
@@ -2050,6 +2098,19 @@ class StorageService {
       _prefs.getBool(_vk(AppConstants.keyOledBlack)) ?? false;
   Future<void> setOledBlack(bool value) =>
       _prefs.setBool(_vk(AppConstants.keyOledBlack), value);
+
+  /// See [AppConstants.keyFrostTheme].
+  bool getFrostTheme() =>
+      _prefs.getBool(_vk(AppConstants.keyFrostTheme)) ?? false;
+  Future<void> setFrostTheme(bool value) =>
+      _prefs.setBool(_vk(AppConstants.keyFrostTheme), value);
+
+  /// See [AppConstants.keyOledBeforeFrost].
+  bool getOledBeforeFrost() =>
+      _prefs.getBool(_vk(AppConstants.keyOledBeforeFrost)) ?? false;
+  Future<void> setOledBeforeFrost(bool value) => value
+      ? _prefs.setBool(_vk(AppConstants.keyOledBeforeFrost), true)
+      : _prefs.remove(_vk(AppConstants.keyOledBeforeFrost));
 
   bool getFrostedTabBar() =>
       _prefs.getBool(_vk(AppConstants.keyFrostedTabBar)) ?? false;
@@ -2340,6 +2401,13 @@ class StorageService {
   bool getPipSound() => _prefs.getBool(AppConstants.keyPipSound) ?? false;
   Future<void> setPipSound(bool value) =>
       _prefs.setBool(AppConstants.keyPipSound, value);
+
+  /// See [AppConstants.keyExternalPlayerAway]: the open hand-off's note.
+  String? getExternalPlayerAway() =>
+      _prefs.getString(AppConstants.keyExternalPlayerAway);
+  Future<void> setExternalPlayerAway(String? note) => note == null
+      ? _prefs.remove(AppConstants.keyExternalPlayerAway)
+      : _prefs.setString(AppConstants.keyExternalPlayerAway, note);
 
   /// See [AppConstants.keyExternalPlayerMode]: `off`, `live`, `vod` or
   /// `all`. Off unless picked.
@@ -3271,6 +3339,14 @@ class StorageService {
   /// whole 325 KB snapshot, and each upload froze the remote ~1 s (owner's
   /// Formuler, LOG-9CQQJ4).
   static const _transferSkipPrefixes = [
+    // News: the site's feed list (a cache) and the Breaking news already
+    // shown on this device.
+    AppConstants.keyNewsBank,
+    AppConstants.keyNewsBankAt,
+    AppConstants.keyNewsBreakingSeen,
+    // The App Store subscription StoreKit last confirmed: this device's
+    // Apple Account (AppPurchase).
+    'vesper_purchase_state',
     // What's New's matches: each device and profile makes its own.
     AppConstants.keyWhatsNewTmdbLastRefreshed,
     AppConstants.keyWhatsNewVodIds,
@@ -3313,6 +3389,7 @@ class StorageService {
     AppConstants.keySavedLiveGen,
     // Which keyboard takes this box's remote: this device's own.
     AppConstants.keyTvKeyboard,
+    AppConstants.keyTvKeyboardAsked,
     // Where this device is in the first-setup walkthrough.
     AppConstants.keyWalkthrough,
   ];

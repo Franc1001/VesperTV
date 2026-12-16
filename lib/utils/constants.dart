@@ -198,6 +198,12 @@ class AppConstants {
   /// missing = never set (works as Ask each time, no player tile).
   static const String keyExternalPlayerApp = 'vesper_external_player_app';
 
+  /// Device-only (the [keyExternalPlayer] prefix): the play handed to the
+  /// other app and not back yet (viewer, title, kind, start, app, when), so
+  /// a VesperTV killed while it played still records it on its next start
+  /// (`ExternalPlayer.takeColdReturn`).
+  static const String keyExternalPlayerAway = 'vesper_external_player_away';
+
   /// Its name as Android showed it when picked (shown even once it's gone).
   static const String keyExternalPlayerAppLabel =
       'vesper_external_player_app_label';
@@ -530,6 +536,15 @@ class AppConstants {
   /// Settings > Appearance > Tabs > Favourites: the opt-in tab of favourite
   /// movies and shows (owner, 2026-12-05). Per viewer, off by default.
   static const String keyShowFavouritesTab = 'vesper_show_favourites_tab';
+  // News (per viewer): the tab, and the country / region / outlets / topics /
+  // Breaking news choices (lib/services/news/news_prefs.dart).
+  static const String keyShowNewsTab = 'vesper_show_news_tab';
+  static const String keyNewsPrefs = 'vesper_news';
+  // News, this device only: the site's feed list and when it was fetched,
+  // and the Breaking news stories already shown.
+  static const String keyNewsBank = 'vesper_news_bank';
+  static const String keyNewsBankAt = 'vesper_news_bank_at';
+  static const String keyNewsBreakingSeen = 'vesper_news_breaking_seen';
 
   /// The On Demand tab's default choice (per viewer): 'movies', 'series'
   /// or 'favourites' (the Favourites tab). OK on On Demand opens it; hold OK
@@ -663,6 +678,15 @@ class AppConstants {
   /// The phones the viewer allowed on this TV (PlayOnTvAllowed list).
   static const String keyPlayOnTvAllowed = 'play_on_tv_dev_allowed';
 
+  /// Vesper Remote (a phone): the TV it drove last (its Play on TV id).
+  /// Device-only like every `play_on_tv_dev_` key.
+  static const String keyRemoteTv = 'play_on_tv_dev_remote_tv';
+
+  /// Setup through a phone: the setup QR's key while a setup runs
+  /// (`{kid, key, at}`, 24 h at most; dev-notes/phone-setup.md).
+  /// Device-only like every `play_on_tv_dev_` key.
+  static const String keyPhoneSetup = 'play_on_tv_dev_setup';
+
   /// What AI apps / Vesper changed in the playlist editor, for undo
   /// (`AiEditLog`, per viewer). Device-only: the edits themselves sync.
   static const String keyAiEditorUndo = 'vesper_ai_dev_editor_undo';
@@ -744,6 +768,11 @@ class AppConstants {
   /// TV's (a Hisense Google TV's Gboard never got the remote, r/VesperTV
   /// 2026-12-10). This device only: never transferred, synced or backed up.
   static const String keyTvKeyboard = 'vesper_tv_keyboard';
+
+  /// The offer of VesperTV's keyboard ([TvTextFieldGate]) was answered
+  /// (Use, Keep, Back or no answer), or a keyboard was picked by hand in
+  /// Settings: never offered again on this device. Device-only.
+  static const String keyTvKeyboardAsked = 'vesper_tv_keyboard_asked';
 
   /// The first-setup walkthrough's progress (step, Back history, answers):
   /// a restart resumes there. Device-only, cleared when it ends.
@@ -894,6 +923,9 @@ class AppConstants {
   static const String keyHomeContinueApart = 'vesper_home_continue_apart';
   // Search's Sort chip per category (view id -> SearchSort id); per viewer.
   static const String keySearchSorts = 'vesper_search_sorts';
+  // Movies' / TV Shows' own search: its results as a grid (+ '_movies' /
+  // '_shows'); per viewer.
+  static const String keyTabSearchGrid = 'vesper_tab_search_grid';
   // When each movie / episode last started on this device (Continue
   // Watching orders Trakt's paused movies among them); per viewer.
   static const String keyPlayedAt = 'vesper_played_at';
@@ -1082,6 +1114,16 @@ class AppConstants {
   /// 2026-12-09, a photo of the TV home's rows on dark-blue boxes): the TV
   /// home on pure black, rows without a box until the remote is on them.
   static const String keyOledBlack = 'vesper_oled_black';
+
+  /// Settings > Appearance > Look > Frost theme (utils/frost_look.dart):
+  /// frosted glass panels over a soft glow or the Home wallpaper. Per
+  /// viewer, off.
+  static const String keyFrostTheme = 'vesper_frost_theme';
+
+  /// OLED black was on when Frost turned it off (per viewer): Frost off puts
+  /// it back (owner, 2026-12-15).
+  static const String keyOledBeforeFrost = 'vesper_oled_before_frost';
+
   /// Settings > Appearance > Guide text (per viewer): the Timeline guide's
   /// programme titles and channel names. '' = white, 'accent' = the
   /// palette colour, or a `GroupColor` id (`guideTextColorOf`).

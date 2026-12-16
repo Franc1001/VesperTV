@@ -99,7 +99,7 @@
     "id": "d67cd1412cd274f6",
     "category": "Live TV",
     "title": "Record a show later, or the whole series",
-    "answer": "Move right in the Timeline guide to a programme that hasn't started and hold OK. Record this show is at the top of the menu: it records from the guide's start to end time, even with the app closed (leave the box powered). A red dot on the programme shows it is set; hold OK on it again to cancel. Record series… records every showing of that title on this channel: Every airing, or Skip repeats (leaves out an episode it already has, judged by the guide's description). New showings are added each time the guide updates, so open VesperTV now and then. A showing that would need a second connection your account doesn't have is skipped. Record series… is also in the menu of a show on now (it records that one at once) or a past one, and in the player's Channel schedule. Stop series recording is in the same menu, or in Recordings.",
+    "answer": "Move right in the Timeline guide to a programme that hasn't started and hold OK. Record this show is at the top of the menu: it records the show at its guide times, plus your Start early and Keep recording minutes (Settings → Recordings & downloads), even with the app closed (leave the box powered). A red dot on the programme shows it is set; hold OK on it again to cancel. Record series… records every showing of that title on this channel: Every airing, or Skip repeats (leaves out an episode it already has, judged by the guide's description). New showings are added each time the guide updates, so open VesperTV now and then. A showing that would need a second connection your account doesn't have is skipped. Record series… is also in the menu of a show on now (it records that one at once) or a past one, and in the player's Channel schedule. Stop series recording is in the same menu, or in Recordings.",
     "controls": "Android · Timeline · Hold OK on a show to come",
     "url": "https://vespertv.app/remote.html#Live%20TV"
   },
@@ -261,6 +261,14 @@
     "title": "A pure black TV home",
     "answer": "The TV home turns pure black, and the tabs, groups and channels lose the box behind each row: just the icon and the name on black. The row the remote is on keeps its highlight, the open group keeps its marker, and group colours and live styles still show. Good on OLED TVs. Just for this profile.",
     "controls": "Settings → Appearance → Look → OLED black",
+    "url": "https://vespertv.app/remote.html#Live%20TV"
+  },
+  {
+    "id": "355b12455a4cbf02",
+    "category": "Live TV",
+    "title": "Frosted glass instead of plain black",
+    "answer": "The TV home and Home sit on a soft glow in your theme colours, or on your Home wallpaper, softly blurred. The tabs, the groups and the guide are frosted glass panels, the row the remote is on turns solid white, and the guide becomes flat light blocks. With Refined finish also on, the focused items and the guide's blocks become glass bubbles with a soft shadow. Cards and posters keep their gold ring. Not with OLED black; on a phone only the TV home turned sideways gets it. Off by default, just for this profile.",
+    "controls": "Settings → Appearance → Look → Frost theme",
     "url": "https://vespertv.app/remote.html#Live%20TV"
   },
   {
@@ -979,7 +987,7 @@
     "id": "ac1855e2c10475ef",
     "category": "Movies & Shows",
     "title": "Search this tab",
-    "answer": "Movies and TV Shows have their own search, right in the section: a small magnifier tab attached to the groups column's right edge, level with its first group (on a phone: floating over the groups page). On a remote, → from the first group (What's New, or Favourites when What's New is off) reaches it; from any other group → goes into the page as before. On the magnifier, ↓ or → goes into the page, ← or Back returns to the first group and, with the tabs as a top pill, ↑ goes to the pill. OK (or a tap) opens a search field at the top of the page (on a TV press OK again to type; on a phone or a computer the keyboard is already open). The keyboard's Search key (or Back) closes it and goes to the first title found. As you type, the page shows only this tab's titles from your playlists, with how many were found, as posters with the usual hold menu; OK opens a title, and Back from its page returns to the results. ↓ from the field goes to the results, ↑ from their first row back to the field, ← to the groups (the search stays until you pick a group). Back ends the search: What's New / the rows come back and the remote returns to the magnifier. What your profile can't see (hidden or locked groups, a Kids profile's limits) never shows. The Media Hub has its own search on its tab.",
+    "answer": "Movies and TV Shows have their own search, right in the section: a small magnifier tab attached to the groups column's right edge, level with its first group (on a phone: floating over the groups page). On a remote, → from the first group (What's New, or Favourites when What's New is off) reaches it; from any other group → goes into the page as before. On the magnifier, ↓ or → goes into the page, ← or Back returns to the first group and, with the tabs as a top pill, ↑ goes to the pill. OK (or a tap) opens a search field at the top of the page (on a TV press OK again to type; on a phone or a computer the keyboard is already open). The keyboard's Search key (or Back) closes it and goes to the first title found. As you type, the page shows only this tab's titles from your playlists, with how many were found, as posters with the usual hold menu; hold OK (or long-press) on one and pick Show results in a grid to see many more at once, or Show results in rows to go back (remembered for Movies and for TV Shows apart, per profile). In the grid, ↑ from the top line goes to the field, ← from the first column to the groups, and CH+ / CH- move a screenful. OK opens a title, and Back from its page returns to the results. ↓ from the field goes to the results, ↑ from their first row back to the field, ← to the groups (the search stays until you pick a group). Back ends the search: What's New / the rows come back and the remote returns to the magnifier. What your profile can't see (hidden or locked groups, a Kids profile's limits) never shows. The Media Hub has its own search on its tab.",
     "controls": "The magnifier beside the first group · → from that group",
     "url": "https://vespertv.app/remote.html#Movies%20%26%20Shows"
   },
@@ -1029,6 +1037,14 @@
     "title": "Expanded groups",
     "answer": "Open groups as expanded catalog opens a group straight into its full grid. 16:9 cards instead of posters: Settings > Appearance > Look > Posters.",
     "controls": "Settings > Appearance > Movies & TV Shows",
+    "url": "https://vespertv.app/remote.html#Movies%20%26%20Shows"
+  },
+  {
+    "id": "0e3dc0f1de9aa28a",
+    "category": "Movies & Shows",
+    "title": "News: headlines for your country and region",
+    "answer": "Off unless you turn it on. It adds a News tab (its own row in the left column and the top pill; on a portrait phone, in the round ☰ menu) with headlines, summaries and pictures from public news feeds: never whole articles. Up / Down walk the rows: Refresh and Settings, the outlet chips (All, then each outlet), the topic chips (Top stories, World, National, Politics, Economy, Tech, Science, Health, Climate, Sports, Entertainment, Gaming) and the stories; Left / Right move along a chip row. The story the remote is on shows big on the right. OK opens it: the summary, Read the full story (the story's own text and photos in a reading page: Up / Down scroll a few lines, hold to go faster, Page Up / Down a screen, Back closes it; a paywall, a cookie wall or a page that can't be read shows the summary and a code instead), a code to read it on your phone, and Watch live : the live channels from your own playlists that carry it (a channel whose name or programme on now names the story first, then the outlet's own channel and your country's news channels; hidden groups stay hidden). Hold OK on a story hides its outlet. Settings > News picks the country for national news (your device's by default), any number of states, provinces or regions for local news, also from another country (near a border), which outlets and which topics; a region with no outlet of its own reads Google News for that place. With 2 or more regions the tab gets a region chip row (All · Québec · Ontario) and each story says its region. Breaking news (off by default): while VesperTV is open, a small pop-up at the top left when three or more of your outlets put the same story at the top within half an hour; focus never moves to it; while it shows, Play/Pause opens it (anywhere, the full-screen player too, a learned Play/Pause button as well) instead of pausing, and a tap or click opens it. The story then stays on top of the News tab (All, Top stories) with a BREAKING tag for an hour. It refreshes every 15 minutes while the tab is open. Never on a Kids profile. Android and computers; just for this profile.",
+    "controls": "Settings > Appearance > Tabs > News · Settings > News",
     "url": "https://vespertv.app/remote.html#Movies%20%26%20Shows"
   },
   {
@@ -1952,6 +1968,14 @@
     "url": "https://vespertv.app/remote.html#Recordings"
   },
   {
+    "id": "16111d605c509087",
+    "category": "Recordings",
+    "title": "Extra minutes before and after a recording",
+    "answer": "Guide times are rarely exact, so every recording starts 5 minutes early and goes on 30 minutes after the end: shows recorded from the guide, every showing of a series, Sports Trak games, and a show you start recording while it's on (the minutes after). Pick other minutes in each, or 0 min for the exact times; what is already scheduled or recording follows. The extra minutes never stop another recording: when your account's connections are all needed, they end as the next recording starts, so two shows back to back both record.",
+    "controls": "Settings → Recordings & downloads → Start early · Keep recording",
+    "url": "https://vespertv.app/remote.html#Recordings"
+  },
+  {
     "id": "dc8a64337840009d",
     "category": "Recordings",
     "title": "Speed, start time, where files go",
@@ -2203,7 +2227,7 @@
     "id": "473cf2441ccf1141",
     "category": "Settings",
     "title": "VesperTV's own keyboard",
-    "answer": "For a TV whose keyboard comes up but doesn't move with the remote. Pick VesperTV's keyboard: OK on a text box then opens it at the bottom of the screen, with what you type in its own line (a password shows dots). Arrows move over the keys and go round at the edges (left from the first key goes to the row's last, up from the top row goes to the bottom row; a held arrow stops at the edge), OK types, hold OK on a letter for its capital; Shift once = one capital, twice = caps lock; ?123 for symbols; .com, http:// and https:// in one press; Backspace and the cursor keys repeat while OK is held; the last key (Done, Next or Search) does what the text box does. Back closes the keyboard and keeps you on the text box. Letters, numbers and symbols only, no voice typing. If the TV's keyboard is up and the remote's presses still reach VesperTV, it offers its keyboard once (not on Fire TV). This box only. Apple TV: the same choice is there; with VesperTV's keyboard, a click on a text box opens it over the page instead of Apple's full-screen keyboard. Swipe or click the edges of the touch surface to move between keys, click to type, Back (or Menu) closes it. A long swipe stops at the edge; a new swipe goes round. You lose Apple's dictation (Siri) and typing from your iPhone's keyboard notification.",
+    "answer": "For a TV whose keyboard comes up but doesn't move with the remote. Pick VesperTV's keyboard: OK on a text box then opens it at the bottom of the screen, with what you type in its own line (a password shows dots). Arrows move over the keys and go round at the edges (left from the first key goes to the row's last, up from the top row goes to the bottom row; a held arrow stops at the edge), OK types, hold OK on a letter for its capital; Shift once = one capital, twice = caps lock; ?123 for symbols; .com, http:// and https:// in one press; Backspace and the cursor keys repeat while OK is held; the last key (Done, Next or Search) does what the text box does. Back closes the keyboard and keeps you on the text box. Where the box can type by voice (Google TV and Android TV boxes with Google's app), the bottom row has a microphone key : OK on it, say the words, and they are typed where the cursor is (OK on it again when you're done talking; Back stops). Not on Fire TV: Amazon gives apps no voice typing, so keep the TV keyboard there and use its microphone. No microphone key on a password box. If the TV's keyboard is up and the remote's presses still reach VesperTV, it offers its keyboard (not on Fire TV): only once the remote has rested a moment, never while a button is held or keeps repeating, and only after the TV's keyboard has closed. Back closes the offer, and it closes by itself after 30 seconds. Your answer is kept on this box, and so is a keyboard picked here: it isn't offered again. This box only. Apple TV: the same choice is there; with VesperTV's keyboard, a click on a text box opens it over the page instead of Apple's full-screen keyboard. Swipe or click the edges of the touch surface to move between keys, click to type, Back (or Menu) closes it. A long swipe stops at the edge; a new swipe goes round. You lose Apple's dictation (Siri) and typing from your iPhone's keyboard notification.",
     "controls": "Settings > Advanced > Device fixes > On-screen keyboard",
     "url": "https://vespertv.app/remote.html#Settings"
   },
@@ -2429,6 +2453,30 @@
     "title": "Play your music on the TV",
     "answer": "Search on your phone and send it to the TV: a song (then songs like it), an album, a playlist, your Liked songs or an artist's Mix. From Now playing the whole queue goes (a very long one is cut to about 150 songs) and the song goes on where it was; the phone pauses. The TV opens V-Musik and plays it with its own V-Musik, so a Kids profile there only gets what its own search would show. An iPhone sends music and an Apple TV takes it once a V-Musik server is added in Media Hub (it plays from the box). TVs that can't play music (no V-Musik, a hidden V-Musik tab) say so and nothing is sent; an older VesperTV asks you to update it.",
     "controls": "Phone or iPhone, V-Musik: hold a song > Play on TV · Play on TV on an album, playlist or artist page · Now playing ⋯ > Play on TV",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
+    "id": "fe7403c86c5762bd",
+    "category": "Sync",
+    "title": "Set up VesperTV from your phone",
+    "answer": "The first page of the setup walkthrough (on a fresh start, or Settings > Help > Setup walkthrough) shows one QR code. Scan it with any phone on the same Wi-Fi (no app needed): the whole setup is on the phone (language, Basic or Advanced, your playlist, its groups, the look, your profile and a kids profile, what VesperTV opens on, Sports Trak's leagues) and each step happens on the TV at once, while the TV shows the steps with check marks and the one you are on. A wrong login is told on the phone and the TV waits on that step. Passwords and PINs are typed on the phone and never show on the TV. The language you pick changes the TV and the phone's page. Use the remote instead (or Back) goes on with the remote at that step; picking Set up through my phone again uses the same QR code until you finish (24 hours at most). It uses the Play on TV switch.",
+    "controls": "The setup walkthrough's first page > Set up through my phone TV BOXES · APPLE TV · COMPUTERS",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
+    "id": "eb65aa789eab676f",
+    "category": "Sync",
+    "title": "Vesper Remote without the app: scan a code",
+    "answer": "The TV shows a QR code. Scan it with any phone on the same Wi-Fi (iPhone or Android, no app needed): the phone opens a page the TV itself serves, with the same remote as the app: what the TV plays (tap it for full screen), the TV's tabs and Settings, Back, Home, Guide, Info, Options, Recall, the round pad, the play row and typing into the TV's fields. No question on the TV: being able to scan its screen is enough. Add the page to the phone's Home screen (Share > Add to Home Screen on an iPhone) to keep it. Each code is new, each phone keeps its own; Play on TV > Forget allowed phones removes them all. It uses the Play on TV switch. If the TV's address on the Wi-Fi changes, scan its code again.",
+    "controls": "TV box or Apple TV: Settings > Backup & devices > Vesper Remote · the top pill's More > Vesper Remote TV BOXES · APPLE TV",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
+    "id": "051e4837dfd605e8",
+    "category": "Sync",
+    "title": "Vesper Remote: your phone as the TV's remote",
+    "answer": "Drives VesperTV on an Android TV box (Fire TV, Google TV) or an Apple TV on the same Wi-Fi, while VesperTV is open there. At the top: what the TV plays now; tap it and the TV goes full screen on that channel, movie or episode. Under it the TV's own tabs as tiles, in that TV profile's order: tap one and the TV opens it; Edit order (or hold a tile) changes the order, and the TV's tabs change with it (drag one under In More to put it in More). The last tile, Settings, opens the TV's Settings (with the PIN, as on the TV). Then Back, Home, Guide, Info, Options (the player's options row) and Recall; the round pad (arrows and OK: hold OK to hold, as on the remote); and Rewind, CH-, Play / Pause, CH+, Fast forward and Mute (VesperTV's own sound, not the TV's volume). When a text field on the TV is picked (Search, a login), a text box slides up on the phone with its keyboard and its mic: what you type goes into the TV's field as you type, and its key (Search, Done) presses the TV's. Passwords show as dots. The same switch and allowed phones as Play on TV: a phone not on the TV's sync asks once on the TV. Android: Add to Home screen on the remote page puts it on the phone's Home screen; opened from there VesperTV starts on the remote alone, quickly, and Back closes it (your Open on choice never changes). The line under the pad shows how fast the TV answers. Not for the TV's power or volume, and not yet for a computer as the TV.",
+    "controls": "Phone or iPhone: the remote button at the top · ☰ > Vesper Remote · Settings > Backup & devices > Vesper Remote · the app icon's long press > Vesper Remote PHONES · IPHONE",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {

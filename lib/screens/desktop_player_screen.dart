@@ -29,6 +29,7 @@ import '../services/playback_service.dart';
 import '../services/playing_game.dart';
 import '../services/sports_channel_matcher.dart' show SportsChannelPicks;
 import '../services/remote_buttons.dart';
+import '../services/vesper_remote/remote_mpv.dart';
 import '../services/channel_numbers.dart';
 import '../services/playlist_edits.dart' show ProbeResult;
 import '../services/play_on_tv/play_on_tv.dart';
@@ -235,7 +236,7 @@ class _DesktopLiveHistory {
 }
 
 class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
-    implements ChannelNumberTarget {
+    implements ChannelNumberTarget, RemotePlayerTarget, RemoteMpvScreen {
   // Not final: a stream AetherEngine can't open goes to a new mpv player
   // ([_useMpv]).
   late Player _player;
@@ -867,6 +868,48 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
     ));
   }
 
+  // ------------------------------------------- Vesper Remote (Apple TV)
+  // RemotePlayerTarget + RemoteMpvScreen: what the phone's buttons do here
+  // (registered on Apple TV only, initState).
+
+  @override
+  void lastChannel() {
+    if (_isLive && !_inCatchup) _lastChannel();
+  }
+
+  @override
+  void zap(int step) => _zapChannel(step);
+
+  @override
+  void skip(int step) => _skip(SkipStep.tap * step);
+
+  @override
+  void showInfo() => _showBarFocused();
+
+  @override
+  void showOptions() => _openTvOptions();
+
+  @override
+  void cycleFit() => _cycleFit();
+
+  @override
+  void openMultiview() => unawaited(_openMultiview());
+
+  @override
+  void close() => unawaited(Navigator.of(context).maybePop());
+
+  @override
+  Channel get remoteChannel => _currentChannel;
+
+  @override
+  Player get remotePlayer => _player;
+
+  @override
+  bool get remoteInCatchup => _inCatchup;
+
+  @override
+  void remoteRecall() => _pressOptionTile('recall');
+
   /// Remote Right on a live channel: the channel watched before it.
   void _lastChannel() {
     final previous = _DesktopLiveHistory.recentExcluding(_currentChannel.id,
@@ -1230,6 +1273,9 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
     // A keyboard's (or remote's) number keys on a live channel, when
     // Settings > Your provider's channel numbers is on.
     ChannelNumberKeys.instance.register(this);
+    // Vesper Remote on Apple TV: the phone's Info, Options, Recall, CH+ /
+    // CH-, now-on card and mute reach this player.
+    if (isAppleTv) RemoteButtons.instance.registerPlayer(this);
     if (_tv) {
       // Remote: the bar shows the channel for 3 s, then the picture.
       _controlsVisible = false;
@@ -2291,6 +2337,7 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
   void dispose() {
     _dropLastPicture('the player closed', rebuild: false);
     ChannelNumberKeys.instance.unregister(this);
+    RemoteButtons.instance.unregisterPlayer(this);
     BoxInUse.playerScreens--;
     if (isAppleTv) GlassBlur.videoScreenClosed();
     _comeback?.dispose();

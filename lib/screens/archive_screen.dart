@@ -300,9 +300,26 @@ class _ArchiveScreenState extends State<ArchiveScreen>
   ValueNotifier<int> _wideTickOf(String rowKey) =>
       _wideTicks.putIfAbsent(rowKey, () => ValueNotifier(0));
 
-  void _setExpanded((String, int, String) card) {
+  /// The backdrop the wide card shows; null = none loads, the whole poster
+  /// stands in.
+  String? _expandedArt;
+
+  /// The focused card that has no backdrop: it stays a poster until its
+  /// trailer plays, which its hidden video does.
+  (String, int, String)? _videoHost;
+
+  void _setVideoHost((String, int, String)? card) {
+    final before = _videoHost;
+    if (before == card) return;
+    _videoHost = card;
+    if (before != null) _wideTicks[before.$1]?.value++;
+    if (card != null) _wideTickOf(card.$1).value++;
+  }
+
+  void _setExpanded((String, int, String) card, String? art) {
     final before = _expandedCard;
     _expandedCard = card;
+    _expandedArt = art;
     if (before != null && before.$1 != card.$1) {
       _wideTicks[before.$1]?.value++;
     }
@@ -683,7 +700,7 @@ class _ArchiveScreenState extends State<ArchiveScreen>
         !(_nodes[row.key]?[i]?.hasFocus ?? false)) {
       return null;
     }
-    return (row.items[i].backgroundUrl?.isNotEmpty ?? false) ? i : null;
+    return i;
   }
 
   bool _clearWidePreview() {
@@ -695,6 +712,8 @@ class _ArchiveScreenState extends State<ArchiveScreen>
     _wideArt = null;
     final before = _expandedCard;
     _expandedCard = null;
+    _expandedArt = null;
+    _setVideoHost(null);
     if (before != null) _wideTicks[before.$1]?.value++;
     return before != null;
   }
@@ -730,29 +749,24 @@ class _ArchiveScreenState extends State<ArchiveScreen>
     final type = _type;
     final id = row.items[i].id;
     final node = _node(row.key, i);
-    if (row.collection != null ||
-        !_canPreview ||
-        !(row.items[i].backgroundUrl?.isNotEmpty ?? false)) {
+    if (row.collection != null || !_canPreview) {
       _cardTrailer.cancel();
       return;
     }
-    _armCardTrailer(row, i);
-    // Computers: a click opens the card wide at once (owner, 2026-11-19);
-    // the keyboard keeps the remote's 2 s rest.
-    if (clicked != null && clicked.$1 == row.key && clicked.$2 == i) {
-      _setExpanded((row.key, i, id));
-      _revealFocusedAfterLayout(row, i);
+    final meta = row.items[i];
+    // Nothing to widen for: no picture to try and no trailer to make room for.
+    if (!HubBackdrops.mayHave(meta) && !_cardTrailersOn) {
+      _cardTrailer.cancel();
       return;
     }
-    final meta = row.items[i];
-    // The wide card's pictures load during the rest (none for a card the
-    // remote only passes over).
-    _wideArtTimer = Timer(WideCardArt.warmAfter, () {
-      _wideArtTimer = null;
-      if (!mounted || !node.hasFocus || _lastIndex[row.key] != i) return;
-      _wideArt = WideCardArt.load(context,
-          backdrop: meta.backgroundUrl!, logo: meta.logo);
-    });
+    final source = row.sourceAt(i);
+    final service = context.read<ArchiveService>();
+    WideCardArt load() => WideCardArt.load(context,
+        backdrop: meta.backgroundUrl,
+        otherBackdrop: () => HubBackdrops.fromMeta(meta,
+            () => service.meta(source, meta, registerIdentities: false)),
+        logo: meta.logo,
+        source: source.name);
     // The card, refreshed, if it may still widen.
     ArchiveRow? still() {
       if (!mounted ||
@@ -765,21 +779,41 @@ class _ArchiveScreenState extends State<ArchiveScreen>
       }
       final rows = _rowsOf(context.read<ArchiveService>(), type);
       final r = rows.indexWhere((item) => item.key == row.key);
-      if (r < 0 ||
-          i >= rows[r].items.length ||
-          rows[r].items[i].id != id ||
-          !(rows[r].items[i].backgroundUrl?.isNotEmpty ?? false)) {
+      if (r < 0 || i >= rows[r].items.length || rows[r].items[i].id != id) {
         return null;
       }
       return rows[r];
     }
 
-    void widen() {
+    void widen(String? art) {
       final fresh = still();
       if (fresh == null) return;
-      _setExpanded((row.key, i, id));
+      _setExpanded((row.key, i, id), art);
       _revealFocusedAfterLayout(fresh, i);
     }
+
+    // No backdrop: the card stays a poster until its trailer really plays.
+    _armCardTrailer(row, i, onPlaying: () {
+      if (_expandedCard == null && _videoHost?.$3 == id) widen(null);
+    });
+    // Computers: a click opens the card wide at once (owner, 2026-11-19);
+    // the keyboard keeps the remote's 2 s rest.
+    final known = HubBackdrops.pick(meta);
+    if (clicked != null &&
+        clicked.$1 == row.key &&
+        clicked.$2 == i &&
+        known != null) {
+      _setExpanded((row.key, i, id), known);
+      _revealFocusedAfterLayout(row, i);
+      return;
+    }
+    // The wide card's pictures load during the rest (none for a card the
+    // remote only passes over).
+    _wideArtTimer = Timer(WideCardArt.warmAfter, () {
+      _wideArtTimer = null;
+      if (!mounted || !node.hasFocus || _lastIndex[row.key] != i) return;
+      _wideArt = load();
+    });
 
     // With card trailers on, the card widens after 0.5 s like ARVIO's (its
     // trailer then plays from 1 s); without them the 2 s rest stays. Either
@@ -792,15 +826,22 @@ class _ArchiveScreenState extends State<ArchiveScreen>
       if (still() == null) return;
       _wideArtTimer?.cancel();
       _wideArtTimer = null;
-      final art = _wideArt ??= WideCardArt.load(context,
-          backdrop: meta.backgroundUrl!, logo: meta.logo);
+      final art = _wideArt ??= load();
+      void answer(bool ok) {
+        if (ok) {
+          widen(art.url);
+        } else if (_cardTrailersOn && still() != null) {
+          _setVideoHost((row.key, i, id));
+        }
+      }
+
       final loaded = art.result;
       if (loaded != null) {
-        if (loaded || _cardTrailersOn) widen();
+        answer(loaded);
         return;
       }
       art.ready.then((ok) {
-        if (identical(_wideArt, art) && (ok || _cardTrailersOn)) widen();
+        if (identical(_wideArt, art)) answer(ok);
       });
     });
   }
@@ -808,7 +849,7 @@ class _ArchiveScreenState extends State<ArchiveScreen>
   /// Looks the focused card's trailer up after a short rest (fast scrolling
   /// asks nothing), so the file is ready when the card widens; the player
   /// starts after 1 s on the card ([CardTrailerSlot]).
-  void _armCardTrailer(ArchiveRow row, int i) {
+  void _armCardTrailer(ArchiveRow row, int i, {VoidCallback? onPlaying}) {
     if (!_cardTrailersOn) {
       _cardTrailer.stop();
       return;
@@ -824,7 +865,8 @@ class _ArchiveScreenState extends State<ArchiveScreen>
             node.hasFocus &&
             _lastIndex[row.key] == i &&
             _focusedRowKey == row.key,
-        find: () => CardTrailer.findIn(context, meta, source));
+        find: () => CardTrailer.findIn(context, meta, source),
+        onPlaying: onPlaying);
   }
 
   void _revealFocusedAfterLayout(ArchiveRow row, int i) {
@@ -1400,15 +1442,17 @@ class _ArchiveScreenState extends State<ArchiveScreen>
             children: [
               Positioned.fill(
                 child: ListenableBuilder(
-                  listenable: Listenable.merge([_focusTick, _spotUp]),
+                  listenable: Listenable.merge(
+                      [_focusTick, _spotUp, HubBackdrops.changes]),
                   builder: (context, _) {
                     // The spotlight draws its own picture in its frame.
                     if (spotOn && _spotUp.value) {
                       return const SizedBox.shrink();
                     }
                     final focused = _focused;
-                    final backdrop =
-                        focused?.backgroundUrl ?? focused?.posterUrl;
+                    final backdrop = focused == null
+                        ? null
+                        : HubBackdrops.pick(focused) ?? focused.posterUrl;
                     if (backdrop == null) return const SizedBox.shrink();
                     return Stack(children: [
                       Positioned(
@@ -1422,7 +1466,10 @@ class _ArchiveScreenState extends State<ArchiveScreen>
                         left:
                             narrow ? 0 : MediaQuery.sizeOf(context).width * 0.2,
                         child: Stack(fit: StackFit.expand, children: [
-                          DetailBackdrop(url: backdrop, fadeLeft: true),
+                          DetailBackdrop(
+                              url: backdrop,
+                              fadeLeft: true,
+                              onFailed: HubBackdrops.failed),
                           const DecoratedBox(
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
@@ -2800,9 +2847,14 @@ class _ArchiveScreenState extends State<ArchiveScreen>
                                 wideWidth: i == wideAt
                                     ? PosterCard.wideCardWidth
                                     : null,
-                                wideImageUrl: meta.backgroundUrl,
+                                wideImageUrl:
+                                    i == wideAt ? _expandedArt : null,
                                 wideLogoUrl: meta.logo,
-                                wideVideo: i == wideAt && _cardTrailersOn
+                                wideVideo: _cardTrailersOn &&
+                                        (i == wideAt ||
+                                            (_videoHost?.$1 == row.key &&
+                                                _videoHost?.$2 == i &&
+                                                _videoHost?.$3 == meta.id))
                                     ? _cardTrailer.video(row.key, meta.id)
                                     : null,
                                 rating: row.continuations != null

@@ -144,6 +144,14 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="${linkScheme}" android:host="sync"/>
             </intent-filter>
+            <!-- Vesper Remote (a phone): its shortcuts open the app with
+                 vespertv://remote (RemoteShortcut.kt); adb or another app can
+                 too. Not BROWSABLE: a web page can't. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="${linkScheme}" android:host="remote"/>
+            </intent-filter>
             <!-- V-Musik > YouTube Music account > Use your phone: the page the
                  TV serves on the Wi-Fi opens this app on the phone with
                  vespertv://ytm?h=&t=&k=&n= (YtmLinkBridge.kt). -->

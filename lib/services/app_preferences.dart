@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
 import '../models/cyberpunk_palette.dart';
+import '../utils/app_store.dart';
 import '../utils/constants.dart';
 import '../utils/data_overlay_options.dart';
 import '../utils/poster_look.dart';
@@ -95,6 +96,29 @@ class AppPreferences extends ChangeNotifier {
   /// The TV home on pure black, its rows without a box until the remote is
   /// on them (per viewer, off; `OledBlack`). Off until loaded.
   bool oledBlack = false;
+
+  /// Settings > Appearance > Look > Frost theme (`FrostScope`). Per viewer,
+  /// off until loaded.
+  bool frostTheme = false;
+
+  /// Frost and OLED black never show together (OLED black hid Frost: the
+  /// owner turned Frost on and saw nothing, 2026-12-15). Frost on turns OLED
+  /// black off and remembers it was on; Frost off puts it back.
+  void setFrostTheme(bool value) {
+    frostTheme = value;
+    _storage.setFrostTheme(value);
+    if (value && oledBlack) {
+      oledBlack = false;
+      _storage.setOledBlack(false);
+      _storage.setOledBeforeFrost(true);
+    } else if (!value && _storage.getOledBeforeFrost()) {
+      oledBlack = true;
+      _storage.setOledBlack(true);
+      _storage.setOledBeforeFrost(false);
+    }
+    notifyListeners();
+  }
+
   /// The Timeline guide's programme titles and channel names (per viewer):
   /// '' = white, else `guideTextColorOf`'s ids.
   late String guideTextColor;
@@ -205,6 +229,13 @@ class AppPreferences extends ChangeNotifier {
   /// after TV Shows with a row of favourite movies and one of favourite
   /// shows. Off by default, per viewer like the other Tabs switches.
   late bool showFavouritesTab;
+
+  /// The opt-in News tab (per viewer, off; never on App Store builds, never
+  /// on a Kids profile).
+  late bool showNewsTab;
+
+  bool get newsTabHidden =>
+      kAppStoreBinary || !showNewsTab || _storage.activeViewerRestricted;
 
   /// That tab's id in the TV home ([isTabHidden]). Not 'Favorites': that's
   /// a group id (CLAUDE.md §10); its label is tr('Favourites').
@@ -707,10 +738,19 @@ class AppPreferences extends ChangeNotifier {
   /// [AppConstants.keyTvKeyboard] ([TvTextFieldGate]).
   bool get tvKeyboard => _storage.getTvKeyboard();
 
+  /// A keyboard chosen (Settings, or Use on the offer): the offer of
+  /// VesperTV's keyboard never comes again ([tvKeyboardAsked]).
   void setTvKeyboard(bool value) {
     _storage.setTvKeyboard(value);
+    _storage.setTvKeyboardAsked();
     notifyListeners();
   }
+
+  /// The offer of VesperTV's keyboard was answered, or a keyboard was
+  /// picked by hand: [AppConstants.keyTvKeyboardAsked].
+  bool get tvKeyboardAsked => _storage.getTvKeyboardAsked();
+
+  void markTvKeyboardAsked() => _storage.setTvKeyboardAsked();
 
   /// Ask before exiting: see [AppConstants.keyAskBeforeExit] ([AppExit.back]).
   bool get askBeforeExit => _storage.getAskBeforeExit();
@@ -828,6 +868,7 @@ class AppPreferences extends ChangeNotifier {
     mainTabs = _storage.getMainTabs();
     columnLines = _storage.getColumnLines();
     oledBlack = _storage.getOledBlack();
+    frostTheme = _storage.getFrostTheme();
     guideTextColor = _storage.getGuideTextColor();
     nowPlayingTagColor = _storage.getNowPlayingTagColor();
     frostedTabBar = _storage.getFrostedTabBar();
@@ -851,6 +892,7 @@ class AppPreferences extends ChangeNotifier {
     hideMultiview = _storage.getHideMultiview();
     hideHome = _storage.getHideHome();
     showFavouritesTab = _storage.getShowFavouritesTab();
+    showNewsTab = _storage.getShowNewsTab();
     onDemandDefault = _tabOfOnDemandId(_storage.getOnDemandDefault());
     _readTabLayout();
     _readColumnTabOrder();
@@ -927,6 +969,7 @@ class AppPreferences extends ChangeNotifier {
     mainTabs = _storage.getMainTabs();
     columnLines = _storage.getColumnLines();
     oledBlack = _storage.getOledBlack();
+    frostTheme = _storage.getFrostTheme();
     guideTextColor = _storage.getGuideTextColor();
     nowPlayingTagColor = _storage.getNowPlayingTagColor();
     frostedTabBar = _storage.getFrostedTabBar();
@@ -946,6 +989,7 @@ class AppPreferences extends ChangeNotifier {
     hideMultiview = _storage.getHideMultiview();
     hideHome = _storage.getHideHome();
     showFavouritesTab = _storage.getShowFavouritesTab();
+    showNewsTab = _storage.getShowNewsTab();
     onDemandDefault = _tabOfOnDemandId(_storage.getOnDemandDefault());
     _readTabLayout();
     _readColumnTabOrder();
@@ -1064,9 +1108,15 @@ class AppPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// OLED black on while Frost is on: Frost goes off (it would draw nothing).
   void setOledBlack(bool value) {
     oledBlack = value;
     _storage.setOledBlack(value);
+    _storage.setOledBeforeFrost(false);
+    if (value && frostTheme) {
+      frostTheme = false;
+      _storage.setFrostTheme(false);
+    }
     notifyListeners();
   }
 
@@ -1363,6 +1413,12 @@ class AppPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setShowNewsTab(bool value) {
+    showNewsTab = value;
+    _storage.setShowNewsTab(value);
+    notifyListeners();
+  }
+
   void setShowFavouritesTab(bool value) {
     showFavouritesTab = value;
     _storage.setShowFavouritesTab(value);
@@ -1406,6 +1462,7 @@ class AppPreferences extends ChangeNotifier {
     'TV',
     'ondemand',
     'hub',
+    'news',
     'music',
     'recordings',
   ];
@@ -1516,6 +1573,7 @@ class AppPreferences extends ChangeNotifier {
     'TV Shows',
     favouritesTab,
     'hub',
+    'news',
     'music',
     'recordings',
   ];

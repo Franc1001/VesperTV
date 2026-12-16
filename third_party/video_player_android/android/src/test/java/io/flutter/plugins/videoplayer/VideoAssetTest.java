@@ -7,7 +7,9 @@
 package io.flutter.plugins.videoplayer;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyMap;
@@ -109,6 +111,29 @@ public final class VideoAssetTest {
     Map<String, String> rest = new HashMap<>();
     rest.put("Referer", "https://example.com/");
     verify(mockFactory).setDefaultRequestProperties(rest);
+  }
+
+  @Test
+  public void theOnDemandHintIsOursAndNeverSent() {
+    Map<String, String> headers = new HashMap<>();
+    headers.put("Referer", "https://example.com/");
+    headers.put(HttpVideoAsset.ON_DEMAND_HEADER, "1");
+    VideoAsset asset =
+        VideoAsset.fromRemoteUrl(
+            "https://example.com/movie.mkv", VideoAsset.StreamingFormat.UNKNOWN, headers, null);
+    assertTrue(asset.isOnDemand());
+    DefaultHttpDataSource.Factory mockFactory = mockHttpFactory();
+    ((HttpVideoAsset) asset)
+        .getMediaSourceFactory(ApplicationProvider.getApplicationContext(), mockFactory);
+    Map<String, String> rest = new HashMap<>();
+    rest.put("Referer", "https://example.com/");
+    verify(mockFactory).setDefaultRequestProperties(rest);
+
+    Map<String, String> live = new HashMap<>();
+    assertFalse(
+        VideoAsset.fromRemoteUrl(
+                "https://example.com/live.ts", VideoAsset.StreamingFormat.UNKNOWN, live, null)
+            .isOnDemand());
   }
 
   @Test

@@ -66,8 +66,111 @@ class RemoteAssistBridge(private val activity: Activity) {
                 scroll(x, y, call.argument<Int>("dy") ?: 0)
                 result.success(null)
             }
+            // Vesper Remote (dev-notes/vesper-remote.md): a phone's key going down / up, dispatched here
+            // and now on the main thread (this handler runs there: no queue, no extra hop), the TV making
+            // the repeats while it is held, as the remote's own key does.
+            "keyDown" -> {
+                val code = call.argument<Int>("code") ?: return result.error("bad", null, null)
+                keyDown(code)
+                result.success(null)
+            }
+            "keyUp" -> {
+                val code = call.argument<Int>("code") ?: return result.error("bad", null, null)
+                keyUp(code)
+                result.success(null)
+            }
+            "keysUp" -> {
+                for (code in held.keys.toList()) keyUp(code)
+                result.success(null)
+            }
+            "lowLatency" -> {
+                lowLatency(call.argument<Boolean>("on") ?: false)
+                result.success(null)
+            }
             else -> result.notImplemented()
         }
+    }
+
+    /** A key held by a remote: its down time and its next repeat. */
+    private class Held(val down: Long, val repeat: Runnable) {
+        var count = 0
+    }
+
+    private val held = HashMap<Int, Held>()
+
+    /**
+     * A phone's key down: dispatched at once, then the remote's repeats while held (400 ms, then every 50 ms:
+     * HoldToActivate wants repeats as proof of a hold). A second down of a held key (a lost up) lets go first.
+     * Back = the activity's back handling, on the down: its key events dispatched straight to the activity
+     * never reach the back callbacks (see [press]).
+     */
+    private fun keyDown(code: Int) {
+        if (code == KeyEvent.KEYCODE_BACK) {
+            @Suppress("DEPRECATION")
+            activity.onBackPressed()
+            return
+        }
+        if (held.containsKey(code)) keyUp(code)
+        val down = SystemClock.uptimeMillis()
+        lateinit var repeat: Runnable
+        repeat = Runnable {
+            val h = held[code] ?: return@Runnable
+            h.count++
+            activity.dispatchKeyEvent(event(h.down, SystemClock.uptimeMillis(), KeyEvent.ACTION_DOWN, code, h.count))
+            main.postDelayed(repeat, 50)
+        }
+        held[code] = Held(down, repeat)
+        activity.dispatchKeyEvent(event(down, down, KeyEvent.ACTION_DOWN, code, 0))
+        main.postDelayed(repeat, 400)
+    }
+
+    private fun keyUp(code: Int) {
+        val h = held.remove(code) ?: return
+        main.removeCallbacks(h.repeat)
+        activity.dispatchKeyEvent(event(h.down, SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, code, 0))
+    }
+
+    private var wifiLock: android.net.wifi.WifiManager.WifiLock? = null
+
+    /**
+     * While a remote is connected: Android's low-latency Wi-Fi (Android 10+: no power save on the radio, the
+     * 100-300 ms a packet waits after a quiet moment), else high-performance Wi-Fi. Released with the last
+     * session (and when the activity goes: [release]).
+     */
+    private fun lowLatency(on: Boolean) {
+        if (!on) {
+            try {
+                wifiLock?.let { if (it.isHeld) it.release() }
+            } catch (_: Throwable) {
+            }
+            wifiLock = null
+            return
+        }
+        if (wifiLock?.isHeld == true) return
+        try {
+            val wm = activity.applicationContext.getSystemService(android.content.Context.WIFI_SERVICE)
+                as? android.net.wifi.WifiManager ?: return
+            val mode = if (android.os.Build.VERSION.SDK_INT >= 29) {
+                android.net.wifi.WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+            } else {
+                @Suppress("DEPRECATION")
+                android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF
+            }
+            wifiLock = wm.createWifiLock(mode, "VesperTV:remote").apply {
+                setReferenceCounted(false)
+                acquire()
+            }
+        } catch (_: Throwable) {
+            wifiLock = null
+        }
+    }
+
+    /** The activity is going: nothing stays held. */
+    fun release() {
+        for (code in held.keys.toList()) {
+            held.remove(code)?.let { main.removeCallbacks(it.repeat) }
+        }
+        lowLatency(false)
     }
 
     private fun encode(call: MethodCall, result: MethodChannel.Result) {
