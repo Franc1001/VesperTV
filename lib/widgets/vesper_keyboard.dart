@@ -355,6 +355,13 @@ class VesperKeyboard with TextInputControl {
     final action = _config.inputAction;
     HeldKeySwallow.restOfPress(LogicalKeyboardKey.select);
     HeldKeySwallow.restOfPress(LogicalKeyboardKey.enter);
+    // The panel off first: it is a route on top of the field's page, so a
+    // field whose action closes its own page (Media Hub's Search panel:
+    // `onSubmitted: (v) => Navigator.of(context).pop(v)`) popped the
+    // keyboard instead, and the search never ran (owner, box 1323: worked
+    // with Gboard, not with this keyboard). Not a pop: [_popped] (Back)
+    // doesn't run.
+    _removeRoute();
     client?.performAction(action);
     _onDone();
   }
