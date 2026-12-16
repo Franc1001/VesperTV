@@ -17,6 +17,7 @@ import 'player_screen.dart';
 import 'search_screen.dart';
 import 'series_detail_screen.dart';
 import 'sports_screen.dart';
+import 'title_link_open.dart';
 
 /// Opens a TV launcher card ([LauncherChannels]) the way the same title
 /// opens from Home's rows: an IPTV movie or show on its page, a Media Hub
@@ -32,6 +33,10 @@ Future<void> openLauncherCard(NavigatorState nav, LauncherCard card) async {
     await nav.push(MaterialPageRoute(
         builder: (_) =>
             SearchScreen(initialScope: 'TV', initialQuery: card.title)));
+    return;
+  }
+  if (card.titleLink case final link?) {
+    await openTitleLink(nav, link);
     return;
   }
   if (card.hubItem case final item?) {

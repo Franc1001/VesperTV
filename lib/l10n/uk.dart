@@ -14,6 +14,8 @@ const Map<String, String> kUk = {
       'Посилання скопійовано',
   'Channel not found for this link':
       'Канал за цим посиланням не знайдено',
+  'Title not found for this link':
+      'За цим посиланням не знайдено фільм чи серіал',
   'Opening this link on an Android device with VesperTV plays this channel. Use it in a remote or automation app.':
       'Якщо відкрити це посилання на пристрої Android з VesperTV, увімкнеться цей канал. Використовуйте його в застосунку пульта або автоматизації.',
   "New episodes": "Нові епізоди",

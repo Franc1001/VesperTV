@@ -16,6 +16,7 @@ import '../widgets/top_notice_overlay.dart';
 import 'app_preferences.dart';
 import 'archive_service.dart';
 import 'play_link.dart';
+import 'title_link.dart';
 import 'epg_service.dart';
 import 'episode_alerts.dart';
 import 'launcher_search.dart';
@@ -59,6 +60,7 @@ class LauncherCard {
     this.art,
     this.version,
     this.game,
+    this.titleLink,
   });
 
   /// The card's own id, also in its link: one per episode, so a show's
@@ -94,6 +96,9 @@ class LauncherCard {
   final XtreamSeries? series;
   final ArchiveContinueItem? hubItem;
   final HubTitle? hubTitle;
+
+  /// A vespertv://title link (Vesper Home): its page ([TitleLink]).
+  final TitleLink? titleLink;
   final FollowedShow? followed;
 
   /// The show it belongs to, in [FollowedShow.key]'s form (not sent): a
@@ -282,6 +287,23 @@ class LauncherChannels {
     final uri = link == null ? null : Uri.tryParse(link);
     if (uri != null && uri.host == PlayLink.host) {
       await _openChannelLink(uri);
+      return;
+    }
+    if (uri != null && uri.host == TitleLink.host) {
+      _openedAt = DateTime.now();
+      final title = TitleLink.parse(uri);
+      if (title == null) {
+        debugPrint('Launcher: title link without a usable id or type');
+        TopNotice.show(tr('Title not found for this link'));
+        return;
+      }
+      debugPrint('Launcher: open title link (${title.describe()})');
+      await open?.call(LauncherCard(
+          key: 'title',
+          kind: 'search',
+          type: 'title',
+          title: '',
+          titleLink: title));
       return;
     }
     if (!_supported) return;

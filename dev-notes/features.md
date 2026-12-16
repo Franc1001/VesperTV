@@ -1822,6 +1822,24 @@ Update Content, Settings, | Minimize / Windowed (computers), Exit. Sort groups s
   rows, Movies row, Move saved + restart + pill untouched, pill move leaves the column, hidden row, Open on),
   server_recordings_entry_test, top_pill_test, on_demand_return_focus_test; four tests back to their 1.0.75 form.
 
+## Title links (vespertv://title, 2026-12-16)
+Vesper Home (KC900/vesper-home#9) wants to open VesperTV on a movie / show from its Details screen. Proposed there by
+the owner and accepted: `vespertv://title?type=movie|series&imdb=tt...&tmdb=...[&season=&episode=]`, ACTION_VIEW with
+`setPackage("com.nox.nox_iptv")`. Android only (intent filter host `title`, `LauncherChannels.kt` TITLE_HOST, the same
+pending-link path as `vespertv://play`: waits for the UI and a picked profile).
+- `TitleLink.parse` (lib/services/title_link.dart): type movie / film / series / show / tv; imdb = `tt` + 5-10 digits;
+  tmdb = a positive number; at least one id; season / episode only for a series (read, the show's page opens as is).
+- `openTitleLink` (lib/screens/title_link_open.dart): no IMDb id + the viewer's TMDB key = TMDB external_ids. Then the
+  Media Hub page when an add-on plays IMDb titles (`hubSourceFor`: stream-only first, then Trakt / list-only; never
+  under Other; not on a kids profile or with Media Hub hidden); its Sources list the playlists' copies too. Else the
+  playlist's movie / show with that TMDB id (`PlaylistManager.movieByTmdb` / `showByTmdb` over
+  `CatalogDatabase.idsWithTmdb`, then launcherMovie / launcherShow's viewer checks: hidden, locked, adult). Else the
+  top notice "Title not found for this link". Nothing plays by itself (`&play=1` was offered for later).
+- Send log `Launcher: open title link (movie imdb tmdb)` and `TitleLink: ... -> Media Hub page | playlist movie page |
+  not found` (no ids in the log). Test: test/title_link_test.dart.
+- Not tried with Vesper Home itself or on a box; an IPTV title only matches when its catalog row has a TMDB id (the
+  provider's own, or TMDB enrichment with the viewer's key).
+
 ## Channel links (vespertv://play)
 
 Discord "Deep Link to Play Live Channel From Remote Page" (fusioxn, 2026-12). `PlayLink`

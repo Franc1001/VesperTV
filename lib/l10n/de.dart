@@ -11,6 +11,8 @@ const Map<String, String> kDe = {
       'Link kopiert',
   'Channel not found for this link':
       'Zu diesem Link wurde kein Kanal gefunden',
+  'Title not found for this link':
+      'Kein Titel für diesen Link gefunden',
   'Opening this link on an Android device with VesperTV plays this channel. Use it in a remote or automation app.':
       'Wird dieser Link auf einem Android-Gerät mit VesperTV geöffnet, läuft dieser Kanal. Für eine Fernbedienungs- oder Automatisierungs-App.',
   "New episodes": "Neue Folgen",
