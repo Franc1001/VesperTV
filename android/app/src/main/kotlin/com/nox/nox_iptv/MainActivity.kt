@@ -186,6 +186,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private val phonePip by lazy { PhonePictureInPicture(this) }
+    private val tvSystemPip by lazy { TvSystemPip(this) { isTelevisionDevice() } }
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
@@ -197,6 +198,7 @@ class MainActivity : FlutterActivity() {
     override fun onPictureInPictureModeChanged(active: Boolean, config: Configuration) {
         super.onPictureInPictureModeChanged(active, config)
         phonePip.onModeChanged(active)
+        tvSystemPip.onModeChanged(active)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -232,6 +234,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onStart() {
         super.onStart()
+        tvSystemPip.onStart()
         EpisodeAlertsWork.gate.setVisible(true)
         ContentUpdateWork.gate.setVisible(true)
         SportsNotifications.onVisible(applicationContext, true)
@@ -244,6 +247,7 @@ class MainActivity : FlutterActivity() {
         super.onStop()
         phonePip.onStop()
         AppFront.onStop()
+        tvSystemPip.onStop()
     }
 
     override fun onDestroy() {
@@ -348,6 +352,7 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler(localImportStore::handle)
 
         phonePip.connect(flutterEngine.dartExecutor.binaryMessenger)
+        tvSystemPip.connect(flutterEngine.dartExecutor.binaryMessenger)
 
         // V-Musik's player (MusicService) and the song lookups it asks Dart for.
         MusicLink.connect(flutterEngine.dartExecutor.binaryMessenger, applicationContext)

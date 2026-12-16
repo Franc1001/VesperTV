@@ -6529,6 +6529,14 @@ const Map<String, String> kIt = {
       "Questa notizia non si può mostrare qui, scansiona per leggerla sul telefono.",
   "Read on {outlet}":
       "Leggi su {outlet}",
+  "PiP window style":
+      "Stile della finestra PiP",
+  "How the player's PiP plays over other apps. Automatic: VesperTV's own window when the box allows Display over other apps, else Android's picture in picture. Google TV's home screen hides VesperTV's window: pick Android's picture in picture there.":
+      "Come il PiP del lettore viene riprodotto sopra le altre app. Automatica: la finestra di VesperTV quando il dispositivo consente Mostra sopra altre app, altrimenti il picture-in-picture di Android. La schermata Home di Google TV nasconde la finestra di VesperTV: lì scegli il picture-in-picture di Android.",
+  "VesperTV's window":
+      "La finestra di VesperTV",
+  "Android's picture in picture":
+      "Il picture-in-picture di Android",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

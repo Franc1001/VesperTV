@@ -6493,6 +6493,14 @@ const Map<String, String> kEl = {
       "Αυτή η είδηση δεν μπορεί να εμφανιστεί εδώ, σαρώστε για να τη διαβάσετε στο τηλέφωνο.",
   "Read on {outlet}":
       "Διαβάστε στο {outlet}",
+  "PiP window style":
+      "Στυλ παραθύρου PiP",
+  "How the player's PiP plays over other apps. Automatic: VesperTV's own window when the box allows Display over other apps, else Android's picture in picture. Google TV's home screen hides VesperTV's window: pick Android's picture in picture there.":
+      "Πώς παίζει το PiP του προγράμματος αναπαραγωγής πάνω από άλλες εφαρμογές. Αυτόματο: το παράθυρο του VesperTV όταν η συσκευή επιτρέπει την Εμφάνιση πάνω από άλλες εφαρμογές, αλλιώς το picture-in-picture του Android. Η αρχική οθόνη του Google TV κρύβει το παράθυρο του VesperTV: εκεί επιλέξτε το picture-in-picture του Android.",
+  "VesperTV's window":
+      "Το παράθυρο του VesperTV",
+  "Android's picture in picture":
+      "Το picture-in-picture του Android",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

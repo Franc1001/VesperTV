@@ -184,6 +184,11 @@ class AppConstants {
   static const String keyPipSize = 'vesper_pip_size';
   static const String keyPipSound = 'vesper_pip_sound';
 
+  /// Device-only, TV boxes: Settings > Playback > Player > PiP window style
+  /// (TvPipStyle's name: automatic / window / system, automatic unless
+  /// picked).
+  static const String keyPipStyle = 'vesper_pip_style';
+
   /// Device-only (never transferred or synced; a backup keeps it), Android:
   /// Settings > Playback > Player > Open in the external player
   /// automatically + Player app (`ExternalPlayer`). The prefix of the three

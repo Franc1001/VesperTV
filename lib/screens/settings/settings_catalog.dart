@@ -10,6 +10,7 @@ import '../../services/music/music_player.dart';
 import '../music/music_settings_screen.dart';
 import '../../l10n/l10n.dart';
 import 'wireguard_screen.dart';
+import '../../services/tv_pip.dart';
 import '../../services/playlist_wireguard.dart';
 import '../../models/playlist_profile.dart';
 import '../../services/aether/player_engine.dart';
@@ -1446,6 +1447,23 @@ class SettingsCatalog {
                     await _storage.setSkipSeconds(sec);
                     SkipStep.seconds = sec;
                   })),
+          // TV boxes: VesperTV's PiP window or Android's own (TvSystemPip).
+          if (TvPip.supported)
+            SettingsChoice(
+                id: 'pip_style',
+                icon: Icons.picture_in_picture_alt_outlined,
+                title: tr('PiP window style'),
+                help: tr(
+                    "How the player's PiP plays over other apps. Automatic: VesperTV's own window when the box allows Display over other apps, else Android's picture in picture. Google TV's home screen hides VesperTV's window: pick Android's picture in picture there."),
+                options: [
+                  SettingsOption(TvPipStyle.automatic.name, tr('Automatic')),
+                  SettingsOption(TvPipStyle.window.name, tr("VesperTV's window")),
+                  SettingsOption(
+                      TvPipStyle.system.name, tr("Android's picture in picture")),
+                ],
+                selected: TvPip.instance.style.name,
+                onPick: (v) => _save(() => TvPip.instance.setStyle(
+                    TvPipStyle.values.asNameMap()[v] ?? TvPipStyle.automatic))),
           // Android only: other systems keep their own player.
           if (ExternalPlayer.onAndroid()) ..._externalPlayer(),
         ]),

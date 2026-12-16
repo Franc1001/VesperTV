@@ -18,12 +18,34 @@ import 'goal_overlay_probe.dart';
 import 'playback_service.dart';
 import 'storage_service.dart';
 import 'subtitle_tracks.dart';
+import 'tv_system_pip.dart';
 
 /// Where the PiP window sits (Settings > Playback > Player).
 enum TvPipCorner { topLeft, topRight, bottomLeft, bottomRight }
 
 /// How big it is: a share of the screen's width.
 enum TvPipSize { small, medium, large }
+
+/// Settings > Playback > Player > PiP window style.
+/// [automatic]: VesperTV's window when the box allows Display over other
+/// apps, else Android's picture in picture where the box has it.
+/// [window]: always VesperTV's window. [system]: always Android's (TvSystemPip).
+enum TvPipStyle { automatic, window, system }
+
+/// Which PiP a start uses: `window`, `system`, or null (none can).
+@visibleForTesting
+TvPipStyle? resolveTvPipStyle(TvPipStyle choice,
+    {required bool windowOk, required bool systemOk}) {
+  switch (choice) {
+    case TvPipStyle.window:
+      return windowOk ? TvPipStyle.window : null;
+    case TvPipStyle.system:
+      return systemOk ? TvPipStyle.system : null;
+    case TvPipStyle.automatic:
+      if (windowOk) return TvPipStyle.window;
+      return systemOk ? TvPipStyle.system : null;
+  }
+}
 
 /// TV picture in picture (owner, 2026-12-13: "Selecting it put the current
 /// stream on PiP then the user can leave vesper with Home on their remote";
@@ -80,7 +102,7 @@ class TvPip {
   /// channel (no picture).
   bool offers(Channel channel, VideoPlayerHdrController? controller,
       {required bool restricted}) {
-    if (!supported || !possible.value || restricted) return false;
+    if (!supported || restricted || styleNow == null) return false;
     if (channel.transientPlayback) return false;
     final v = controller?.value;
     return v == null || !v.isInitialized || !v.size.isEmpty;
@@ -116,6 +138,7 @@ class TvPip {
     _channel.setMethodCallHandler(_onNative);
     playback.addListener(_onPlayback);
     unawaited(_checkPossible());
+    unawaited(TvSystemPip.instance.check());
     _lifecycle = AppLifecycleListener(
       onPause: _onPaused,
       onResume: () {
@@ -144,6 +167,31 @@ class TvPip {
     floating.value = null;
     possible.value = false;
     _channel.setMethodCallHandler(null);
+  }
+
+  /// Settings > Playback > Player > PiP window style.
+  TvPipStyle get style =>
+      TvPipStyle.values.asNameMap()[_storage?.getPipStyle()] ??
+      TvPipStyle.automatic;
+
+  Future<void> setStyle(TvPipStyle value) async =>
+      _storage?.setPipStyle(value.name);
+
+  /// The PiP a start would use now ([resolveTvPipStyle]), or null.
+  TvPipStyle? get styleNow => resolveTvPipStyle(style,
+      windowOk: possible.value, systemOk: TvSystemPip.instance.possible);
+
+  /// Send log: which PiP a start uses, and why.
+  String describeStyle() {
+    final now = styleNow;
+    final window = possible.value
+        ? 'Display over other apps allowed'
+        : 'no Display over other apps';
+    final system = TvSystemPip.instance.possible
+        ? "Android's PiP available"
+        : "no Android PiP (${TvSystemPip.instance.whyNot ?? '?'})";
+    return '${now == TvPipStyle.system ? "Android's picture in picture" : now == TvPipStyle.window ? "VesperTV's window" : 'none'} '
+        '(choice ${style.name}; $window; $system)';
   }
 
   TvPipCorner get corner =>
