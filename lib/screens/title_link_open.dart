@@ -99,6 +99,11 @@ ArchiveSource? hubSourceFor(List<ArchiveSource> enabled, ArchiveType type) {
   final plays =
       shown.any((s) => s.streamOnly || s.supportsImdb('stream', type.wire));
   if (!plays) return null;
+  // A stream-only add-on that plays this type first (a movies-only one was
+  // picked for a show link: El Capitain's review), then any stream-only.
+  for (final s in shown) {
+    if (s.streamOnly && s.supportsImdb('stream', type.wire)) return s;
+  }
   for (final s in shown) {
     if (s.streamOnly) return s;
   }

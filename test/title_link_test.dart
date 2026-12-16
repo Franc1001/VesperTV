@@ -73,6 +73,18 @@ void main() {
       expect(hubSourceFor(const [own, stream], ArchiveType.movie), stream);
     });
 
+    test('a show link prefers the add-on that plays shows', () {
+      const shows = ArchiveSource(
+          manifestUrl: 'https://c/manifest.json',
+          name: 'Shows',
+          catalogProviderUrl: 'https://cinemeta',
+          catalogs: [
+            ArchiveCatalog(id: 'top', type: ArchiveType.series, name: 'Top')
+          ]);
+      expect(hubSourceFor(const [stream, shows], ArchiveType.series), shows);
+      expect(hubSourceFor(const [stream, shows], ArchiveType.movie), stream);
+    });
+
     test('nothing plays IMDb titles = no Media Hub path', () {
       expect(hubSourceFor(const [own], ArchiveType.movie), isNull);
       expect(hubSourceFor(const [], ArchiveType.series), isNull);
