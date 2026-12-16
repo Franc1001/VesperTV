@@ -142,3 +142,9 @@ D-pad's (no protocol / TV change). Haptic + a short arrow flash per press. (5) N
 (`_label`), the phone and page map `news` to the newspaper icon and "News" for TVs that still send the id.
 Not checked on a phone: the 375x667 fit (estimated: the page scrolls a little there, an iPhone Pro / Xiaomi 17 don't).
 Tests: remote_touch_pad_test (7), vesper_remote_layout_test (4), web_remote.test.mjs (+1).
+Owner on 1339 (holds work): with the player's options row open, a Right swipe moved in the row AND fired the player's
+Right: the swiped key stayed down until the lift, so the TV made repeats. Now a swiped step is decided, not sent: at
+the lift or the next 40 px step it goes out as one complete press (down + up together); only a finger kept still 300 ms
+(within 12 px) on a step sends that arrow down, held until the lift, with no tap before it. A swipe back while held lets
+go and decides the new step. Lifted swipes go out at the lift (no wait). App + web page; tests: a swipe held 250 ms then
+lifted = one press with nothing down before, a 3-step swipe = 3 presses.
