@@ -660,3 +660,10 @@ focus node per game); the day rows' copy of it is used when there is one (freshe
 1.5 s apart, and a day at once when the remote reaches one of its cards (`_matchTeamDay`, via `_focusGame`); kept 5 min
 in `_teamMatches` and merged into each `_rematch`. A card still waiting says Looking…. Sports Mode's feed shows a team
 row's live game. No AI tool (none handles My Teams yet). test/sports_team_rows_test.dart.
+Owner's box photo (1336, Canadiens row): (1) cards said only a time over three days: a team row card says its day
+(`sportsCardDay`: nothing today, Tomorrow, else `DateFormat.MMMEd` in the app's language; the plain card "Sat, Dec 19 ·
+19:00", a colour card under the time, uppercase like FINAL; same height). (2) The third card was plain: a game only the
+team schedule has names the opponent without colours (`TeamCardColors.of` needs both); `SportsService.teamLooks` (ESPN
+`/{league}/teams`, one request per competition, kept a day, an hour after a failure) fills missing colours / code / logo
+(`sportsGameWithLooks`); games the day rows have keep their scoreboard copy. (3) The card's top-left says the game's own
+competition by name with its logo (`_GameCard.teamRow`; `_eventLeague` = the event's own competition for soccer).

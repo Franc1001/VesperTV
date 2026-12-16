@@ -12,6 +12,7 @@ import 'package:nox_iptv/l10n/l10n.dart';
 import 'package:nox_iptv/models/epg_program.dart';
 import 'package:nox_iptv/models/sports.dart';
 import 'package:nox_iptv/screens/sports_screen.dart';
+import 'package:nox_iptv/widgets/team_match_card.dart';
 import 'package:nox_iptv/services/app_preferences.dart';
 import 'package:nox_iptv/services/catalog_database.dart';
 import 'package:nox_iptv/services/epg_service.dart';
@@ -54,6 +55,24 @@ class _Feed extends SportsService {
   }
 
   @override
+  Future<Map<String, SportsTeam>> teamLooks(SportsLeague league) async => {
+        // Schedule events leave the opponents' colours out; the
+        // competition's team list has them.
+        for (final t in [
+          _t('83', 'Barcelona'),
+          _t('11', 'Bayern'),
+          _t('9', 'Celta'),
+        ])
+          t.id: SportsTeam(
+              id: t.id,
+              name: t.name,
+              shortName: t.name,
+              abbreviation: t.abbreviation,
+              color: '0044aa',
+              logoUrl: 'https://example.invalid/${t.id}.png'),
+      };
+
+  @override
   bool hasReliableSchedule(SportsLeague league, DateTime day) => true;
   @override
   Future<List<SportsGame>> gamesForDay(
@@ -75,7 +94,12 @@ class _Feed extends SportsService {
 
 SportsTeam _t(String id, String name) =>
     SportsTeam(id: id, name: name, shortName: name, abbreviation: id);
-final _madrid = _t('86', 'Real Madrid');
+const _madrid = SportsTeam(
+    id: '86',
+    name: 'Real Madrid',
+    shortName: 'Real Madrid',
+    abbreviation: 'RMA',
+    color: 'ffffff');
 
 SportsGame _g(String id, String leagueId, Duration inTime, SportsTeam away,
         {GameState state = GameState.pre}) =>
@@ -212,8 +236,58 @@ void main() {
           'sports-card-esp.copa_del_rey:k1',
         ]));
     expect(cards(tester).any((c) => c.endsWith(':l2')), isFalse);
+    // Every card in the team's colours (the opponents' from the team list),
+    // with its day and its own competition.
+    expect(find.byType(TeamMatchBackground), findsNWidgets(3));
+    final now = DateTime.now();
+    for (final g in schedule.games.take(3)) {
+      expect(find.text(sportsCardDay(g.start, now)!.toUpperCase()),
+          findsOneWidget);
+    }
+    expect(find.text('Champions League'), findsOneWidget);
+    expect(find.text('LaLiga'), findsWidgets);
+    expect(find.text('Spanish Copa del Rey'), findsOneWidget);
     expect(cards(tester).any((c) => c.endsWith(':l0')), isFalse);
     await close(tester);
+  });
+
+  test('card day: none today, Tomorrow, then the date', () {
+    final now = DateTime(2026, 12, 16, 10);
+    expect(sportsCardDay(DateTime(2026, 12, 16, 22), now), isNull);
+    expect(sportsCardDay(DateTime(2026, 12, 17, 19, 30), now), 'Tomorrow');
+    expect(sportsCardDay(DateTime(2026, 12, 19, 19), now), 'Sat, Dec 19');
+  });
+
+  test("ESPN's team list: colours, code, logo by id", () {
+    final looks = parseEspnTeamLooks('{"sports":[{"leagues":[{"teams":['
+        '{"team":{"id":"29","displayName":"Columbus Blue Jackets",'
+        '"abbreviation":"CBJ","color":"002654","alternateColor":"ce1126",'
+        '"logos":[{"href":"https://x/cbj.png"}]}}]}]}]}');
+    expect(looks['29']?.color, '002654');
+    expect(looks['29']?.altColor, 'ce1126');
+    expect(looks['29']?.abbreviation, 'CBJ');
+    expect(looks['29']?.logoUrl, 'https://x/cbj.png');
+  });
+
+  test('looks fill only what is missing', () {
+    final g = _g('l1', 'esp.1', const Duration(days: 2), _t('83', 'Barca'));
+    final filled = sportsGameWithLooks(g, {
+      '83': const SportsTeam(
+          id: '83',
+          name: 'FC Barcelona',
+          shortName: 'Barca',
+          abbreviation: 'BAR',
+          color: 'a50044'),
+      '86': const SportsTeam(
+          id: '86',
+          name: 'x',
+          shortName: 'x',
+          abbreviation: 'X',
+          color: '000000'),
+    });
+    expect(filled.away.color, 'a50044');
+    expect(filled.away.name, 'Barca');
+    expect(filled.home.color, 'ffffff');
   });
 
   testWidgets('Show on its own row off: no row, no schedule read',
