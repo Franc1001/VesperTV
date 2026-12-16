@@ -1453,13 +1453,29 @@ class SettingsCatalog {
                 id: 'pip_style',
                 icon: Icons.picture_in_picture_alt_outlined,
                 title: tr('PiP window style'),
-                help: tr(
-                    "How the player's PiP plays over other apps. Automatic: VesperTV's own window when the box allows Display over other apps, else Android's picture in picture. Google TV's home screen hides VesperTV's window: pick Android's picture in picture there."),
+                help:
+                    '${tr("How the player's PiP plays over other apps. Automatic: VesperTV's own window when the box allows Display over other apps, else Android's picture in picture. Google TV's home screen hides VesperTV's window: pick Android's picture in picture there.")} '
+                    '${tr('On this box: {style}.', {
+                  'style': switch (TvPip.instance.styleNow) {
+                    TvPipStyle.system => tr("Android's picture in picture"),
+                    TvPipStyle.window => tr("VesperTV's window"),
+                    _ => tr('No PiP'),
+                  }
+                })}',
                 options: [
                   SettingsOption(TvPipStyle.automatic.name, tr('Automatic')),
-                  SettingsOption(TvPipStyle.window.name, tr("VesperTV's window")),
                   SettingsOption(
-                      TvPipStyle.system.name, tr("Android's picture in picture")),
+                      TvPipStyle.window.name, tr("VesperTV's window"),
+                      dimmed: !TvPip.instance.windowAvailable,
+                      subtitle: TvPip.instance.windowAvailable
+                          ? null
+                          : tr("This box doesn't offer it")),
+                  SettingsOption(TvPipStyle.system.name,
+                      tr("Android's picture in picture"),
+                      dimmed: !TvPip.instance.systemAvailable,
+                      subtitle: TvPip.instance.systemAvailable
+                          ? null
+                          : tr("This box doesn't offer it")),
                 ],
                 selected: TvPip.instance.style.name,
                 onPick: (v) => _save(() => TvPip.instance.setStyle(

@@ -32,15 +32,18 @@ enum TvPipSize { small, medium, large }
 /// [window]: always VesperTV's window. [system]: always Android's (TvSystemPip).
 enum TvPipStyle { automatic, window, system }
 
-/// Which PiP a start uses: `window`, `system`, or null (none can).
+/// Which PiP a start uses: `window`, `system`, or null (none can). A
+/// forced style the box can't do falls back to the other one (box 1322,
+/// Homatics: Android 14 without the picture-in-picture feature, so "Android's
+/// picture in picture" made the PiP tile vanish).
 @visibleForTesting
 TvPipStyle? resolveTvPipStyle(TvPipStyle choice,
     {required bool windowOk, required bool systemOk}) {
   switch (choice) {
-    case TvPipStyle.window:
-      return windowOk ? TvPipStyle.window : null;
     case TvPipStyle.system:
-      return systemOk ? TvPipStyle.system : null;
+      if (systemOk) return TvPipStyle.system;
+      return windowOk ? TvPipStyle.window : null;
+    case TvPipStyle.window:
     case TvPipStyle.automatic:
       if (windowOk) return TvPipStyle.window;
       return systemOk ? TvPipStyle.system : null;
@@ -190,9 +193,25 @@ class TvPip {
     final system = TvSystemPip.instance.possible
         ? "Android's PiP available"
         : "no Android PiP (${TvSystemPip.instance.whyNot ?? '?'})";
-    return '${now == TvPipStyle.system ? "Android's picture in picture" : now == TvPipStyle.window ? "VesperTV's window" : 'none'} '
-        '(choice ${style.name}; $window; $system)';
+    final using = now == TvPipStyle.system
+        ? "Android's picture in picture"
+        : now == TvPipStyle.window
+            ? "VesperTV's window"
+            : 'none';
+    if (style == TvPipStyle.system && now != TvPipStyle.system) {
+      return 'android chosen but not on this box '
+          '(${TvSystemPip.instance.whyNot ?? 'no PiP feature'}): using $using';
+    }
+    if (style == TvPipStyle.window && now != TvPipStyle.window) {
+      return 'window chosen but no Display over other apps on this box: '
+          'using $using';
+    }
+    return '$using (choice ${style.name}; $window; $system)';
   }
+
+  /// Settings: what the box can do, to grey a choice it can't.
+  bool get windowAvailable => possible.value;
+  bool get systemAvailable => TvSystemPip.instance.possible;
 
   TvPipCorner get corner =>
       TvPipCorner.values.asNameMap()[_storage?.getPipCorner()] ??

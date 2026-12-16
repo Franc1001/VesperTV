@@ -86,7 +86,11 @@ again over his own launcher / other apps) (HVACMike, onn 4K Pro, Android 14, 202
 over other apps at all (`possible` false = no PiP offered before). Settings > Playback > Player > **PiP window style**
 (TV boxes, device-only `vesper_pip_style`): Automatic (default) = VesperTV's window when Display over other apps is
 allowed (or Android's page for it exists), else Android's picture in picture; VesperTV's window; Android's picture in
-picture. `resolveTvPipStyle`; `TvPip.offers` = either one available (kids profiles still never).
+picture. `resolveTvPipStyle`; `TvPip.offers` = either one available (kids profiles still never). A forced style the
+box can't do falls back to the other (box 1322, owner's Homatics: Android 14 but no `android.software.picture_in_picture`
+in `pm list features`, so "Android's picture in picture" made the PiP tile vanish): log `TvPip: style android chosen
+but not on this box (the box has no picture in picture): using VesperTV's window`, and the other way round. Settings
+greys a choice the box doesn't offer ("This box doesn't offer it") and the help ends with "On this box: <style>".
 Android's PiP (`TvSystemPip.kt` + lib/services/tv_system_pip.dart, channel `vespertv/tv_system_pip`): offered on a TV
 box with FEATURE_PICTURE_IN_PICTURE and Android 14+, or Fire OS on Android 7+ (no params before 8). The player's PiP
 tile skips the corner panel and puts the whole activity in PiP with the video's aspect (`_openSystemPip`); the player

@@ -24,13 +24,23 @@ void main() {
       expect(pick(TvPipStyle.automatic, system: true), TvPipStyle.system);
       expect(pick(TvPipStyle.automatic), isNull);
     });
-    test('a forced style only when the box has it', () {
+    test('a forced style is used when the box has it', () {
       expect(pick(TvPipStyle.window, window: true, system: true),
           TvPipStyle.window);
-      expect(pick(TvPipStyle.window, system: true), isNull);
       expect(pick(TvPipStyle.system, window: true, system: true),
           TvPipStyle.system);
-      expect(pick(TvPipStyle.system, window: true), isNull);
+    });
+    test(
+        "Android's PiP forced on a box without it (Homatics, box 1322) = "
+        "VesperTV's window, not no PiP", () {
+      expect(pick(TvPipStyle.system, window: true), TvPipStyle.window);
+      expect(pick(TvPipStyle.system), isNull);
+    });
+    test(
+        "VesperTV's window forced without Display over other apps = "
+        "Android's PiP", () {
+      expect(pick(TvPipStyle.window, system: true), TvPipStyle.system);
+      expect(pick(TvPipStyle.window), isNull);
     });
   });
 

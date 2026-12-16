@@ -6539,6 +6539,12 @@ const Map<String, String> kPt = {
       "A janela do VesperTV",
   "Android's picture in picture":
       "O picture-in-picture do Android",
+  "This box doesn't offer it":
+      "Esta box não o oferece",
+  "On this box: {style}.":
+      "Nesta box: {style}.",
+  "No PiP":
+      "Sem PiP",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
