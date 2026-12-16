@@ -74,6 +74,19 @@ headers.
   manifest is never shown as "a message instead of the video". mpv (computers / Apple): no change, DRM channels
   still aren't opened there (below).
 
+- **ClearKey keys + a manifest that names only Widevine / PlayReady** (2026-12-16, same user, test build 1331):
+  the DASH channel then said "No decoder ... [UNSUPPORTED_VIDEO: video/avc avc1.64000d 320x240]": ClearKey's
+  `DefaultDrmSessionManager` found no ClearKey / common-PSSH scheme data (`canAcquireSession` false), so every video
+  track was `FORMAT_UNSUPPORTED_DRM` (Kodi / TiviMate just use the keys). Vendored `ClearKeyAnyScheme.java` wraps the
+  playlist-keys manager (`StreamDrm.sessionManagers`): a protected format with no ClearKey / common-PSSH data gets one
+  common PSSH (`PsshAtomUtil.buildPsshAtom(C.COMMON_PSSH_UUID, kids, null)`, kids from the JWK set) before
+  `getCryptoType` / `preacquireSession` / `acquireSession`; license servers are untouched. Key ids / keys never logged.
+  `ExoPlayerEventListener.unplayableVideoTrack`: a video group whose every track is `FORMAT_UNSUPPORTED_DRM` reports
+  `[UNSUPPORTED_DRM: mime codecs size schemes=playready,widevine]` (Dart: "This channel's protection (DRM) couldn't be
+  opened on this device ...", never retried: `isDecoderPlaybackError`). Not checked against the real channel (no log
+  of the MPD yet). Tests: native ClearKeyAnySchemeTest (4: media3 alone UNSUPPORTED, with the wrapper supported;
+  the tag), clearkey_unsupported_drm_test (4).
+
 ## Not done / limits
 
 - **Windows / macOS / Linux / iOS / Apple TV: DRM channels are not opened**

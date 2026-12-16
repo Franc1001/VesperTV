@@ -6545,6 +6545,8 @@ const Map<String, String> kEl = {
       "Ανάγνωση φωναχτά",
   "Stop reading":
       "Διακοπή ανάγνωσης",
+  "This channel's protection (DRM) couldn't be opened on this device, so its picture can't play. Check that your playlist's keys for it are current; if another app plays it here, please report it with a photo of the technical details below.":
+      "Η προστασία (DRM) αυτού του καναλιού δεν μπόρεσε να ανοίξει σε αυτή τη συσκευή, οπότε η εικόνα του δεν μπορεί να παιχτεί. Ελέγξτε ότι τα κλειδιά της λίστας σας για αυτό είναι ενημερωμένα· αν άλλη εφαρμογή το παίζει εδώ, αναφέρετέ το με μια φωτογραφία των τεχνικών λεπτομερειών παρακάτω.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

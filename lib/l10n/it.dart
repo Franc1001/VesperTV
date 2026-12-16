@@ -6581,6 +6581,8 @@ const Map<String, String> kIt = {
       "Leggi ad alta voce",
   "Stop reading":
       "Interrompi lettura",
+  "This channel's protection (DRM) couldn't be opened on this device, so its picture can't play. Check that your playlist's keys for it are current; if another app plays it here, please report it with a photo of the technical details below.":
+      "La protezione (DRM) di questo canale non si è potuta aprire su questo dispositivo, quindi la sua immagine non può essere riprodotta. Controlla che le chiavi della tua playlist per questo canale siano aggiornate; se un'altra app lo riproduce qui, segnalalo con una foto dei dettagli tecnici qui sotto.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

@@ -6593,6 +6593,8 @@ const Map<String, String> kFr = {
       "Lire à voix haute",
   "Stop reading":
       "Arrêter la lecture",
+  "This channel's protection (DRM) couldn't be opened on this device, so its picture can't play. Check that your playlist's keys for it are current; if another app plays it here, please report it with a photo of the technical details below.":
+      "La protection (DRM) de cette chaîne n'a pas pu être ouverte sur cet appareil, son image ne peut donc pas s'afficher. Vérifiez que les clés de votre playlist pour cette chaîne sont à jour; si une autre app la lit sur cet appareil, signalez-le avec une photo des détails techniques ci-dessous.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

@@ -430,6 +430,13 @@ String friendlyPlaybackError(String raw) {
     return tr(
         'This stream kept dropping and restarting, so playback was stopped. Try the channel again in a moment, or pick another one.');
   }
+  // The video's protection can't be opened here (ExoPlayerEventListener's
+  // [UNSUPPORTED_DRM: ...] tag: every video track unsupported for its DRM),
+  // not the codec: a 320x240 H.264 track is decodable anywhere (LOG-SWFYNR).
+  if (raw.contains('[UNSUPPORTED_DRM:')) {
+    return tr(
+        "This channel's protection (DRM) couldn't be opened on this device, so its picture can't play. Check that your playlist's keys for it are current; if another app plays it here, please report it with a photo of the technical details below.");
+  }
   // ExoPlayer's DRM errors (6000s): the playlist's ClearKey keys are wrong
   // or old, the license server refused, or the box has no such DRM.
   if (raw.contains('ERROR_CODE_DRM_')) {
