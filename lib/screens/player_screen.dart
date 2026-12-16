@@ -33,6 +33,7 @@ import '../services/skip_segments.dart';
 import '../services/same_show.dart';
 import '../services/storage_service.dart';
 import '../services/tuliprox.dart';
+import '../services/tv_system_pip.dart';
 import '../services/tv_pip.dart';
 import '../widgets/tv_pip_panel.dart';
 import '../widgets/tv_pip_permission_dialog.dart';
@@ -1515,6 +1516,11 @@ class _PlayerScreenState extends State<PlayerScreen>
   /// viewer came from; Home then leaves it playing over another app.
   Future<void> _openPip(Channel channel) async {
     final pip = TvPip.instance;
+    debugPrint('TvPip: style ${pip.describeStyle()}');
+    if (pip.styleNow == TvPipStyle.system) {
+      await _openSystemPip();
+      return;
+    }
     // Which corner, size and sound (owner, 2026-12-13: "I wasn't asked which
     // corner"); the last ones focused, so OK twice starts it.
     final choice = await showTvPipPanel(context,
@@ -1539,6 +1545,31 @@ class _PlayerScreenState extends State<PlayerScreen>
     TopNotice.show(
         tr('Press Home to leave VesperTV. OK on the channel brings it back to full screen.'),
         duration: const Duration(seconds: 7));
+  }
+
+  /// Android's own picture in picture (TvSystemPip): the whole app goes
+  /// small with only the picture showing; back to full size is this screen
+  /// as it was, closing the window stops the stream and this screen.
+  Future<void> _openSystemPip() async {
+    final c = _playback.controller;
+    final aspect =
+        c != null && c.value.isInitialized && c.value.aspectRatio > 0
+            ? c.value.aspectRatio
+            : 16 / 9;
+    _hideAll();
+    final answer =
+        await TvSystemPip.instance.enter(aspect, onClosed: () async {
+      // Closed = done watching: the provider's connection goes too.
+      await _playback.stop();
+      if (mounted) Navigator.of(context).pop();
+    });
+    if (answer != 'ok') {
+      debugPrint("TvSystemPip: not started ($answer)");
+      if (mounted) {
+        TopNotice.show(tr("PiP couldn't start on this box."),
+            duration: const Duration(seconds: 6));
+      }
+    }
   }
 
   /// `PlaybackService`'s own controller is deliberately kept alive in the
@@ -2276,7 +2307,13 @@ class _PlayerScreenState extends State<PlayerScreen>
   Widget build(BuildContext context) => PhonePictureInPicture(
         controller: context.watch<PlaybackService>().controller,
         isTelevision: context.watch<AppPreferences>().isTelevision,
-        builder: _buildPlayer,
+        // TV boxes: Android's own PiP (TvSystemPip) shows the picture only,
+        // as a phone's does.
+        builder: (context, inPip) => ValueListenableBuilder<bool>(
+          valueListenable: TvSystemPip.instance.active,
+          builder: (context, systemPip, _) =>
+              _buildPlayer(context, inPip || systemPip),
+        ),
       );
 
   Widget _buildPlayer(BuildContext context, bool inPip) {

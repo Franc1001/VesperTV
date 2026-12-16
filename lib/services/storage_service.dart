@@ -2397,6 +2397,11 @@ class StorageService {
   Future<void> setPipSize(String value) =>
       _prefs.setString(AppConstants.keyPipSize, value);
 
+  /// See [AppConstants.keyPipStyle] (TvPipStyle's name, null = automatic).
+  String? getPipStyle() => _prefs.getString(AppConstants.keyPipStyle);
+  Future<void> setPipStyle(String value) =>
+      _prefs.setString(AppConstants.keyPipStyle, value);
+
   /// See [AppConstants.keyPipSound]. Off unless turned on.
   bool getPipSound() => _prefs.getBool(AppConstants.keyPipSound) ?? false;
   Future<void> setPipSound(bool value) =>
@@ -3699,6 +3704,7 @@ class StorageService {
     AppConstants.keyPipCorner,
     AppConstants.keyPipSize,
     AppConstants.keyPipSound,
+    AppConstants.keyPipStyle,
   };
 
   static bool _syncable(String key) =>

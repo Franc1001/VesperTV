@@ -71,6 +71,25 @@ background layer)`, `TvPip: floating 30 s: last 30 s 750 frames shown, 0 dropped
 634x357 window, decoder c2...`, `TvPip: window closed (back in VesperTV) after 42 s: ...`, `TvPip: moved
 to topLeft, small`, `TvPip: sound on`, `TvPip: player error while floating: ...`. logcat tag `VesperPip`.
 
+## Android's own picture in picture (the fallback)
+Google TV's own home screen hides other apps' overlay windows: the window kept playing but wasn't drawn there (it showed
+again over his own launcher / other apps) (HVACMike, onn 4K Pro, Android 14, 2026-12-16). Some Fire TVs have no Display
+over other apps at all (`possible` false = no PiP offered before). Settings > Playback > Player > **PiP window style**
+(TV boxes, device-only `vesper_pip_style`): Automatic (default) = VesperTV's window when Display over other apps is
+allowed (or Android's page for it exists), else Android's picture in picture; VesperTV's window; Android's picture in
+picture. `resolveTvPipStyle`; `TvPip.offers` = either one available (kids profiles still never).
+Android's PiP (`TvSystemPip.kt` + lib/services/tv_system_pip.dart, channel `vespertv/tv_system_pip`): offered on a TV
+box with FEATURE_PICTURE_IN_PICTURE and Android 14+, or Fire OS on Android 7+ (no params before 8). The player's PiP
+tile skips the corner panel and puts the whole activity in PiP with the video's aspect (`_openSystemPip`); the player
+shows only its picture (`TvSystemPip.active` -> PlayerScreen's `inPip`, the phone path's builder), Home keeps it
+there. Back to full size (`modeChanged` false while started) = the player as it was; closed (the activity stops while
+in PiP, or leaves PiP stopped) = `closed` -> the stream stops and the player closes. While small, an early key handler
+swallows every key (Android sends the remote to its PiP menu anyway). The phone's PiP (`PhonePictureInPicture.kt`)
+stays a separate path, off on TV. Send log: `TvPip: style Android's picture in picture (choice automatic; no Display
+over other apps; Android's PiP available)`, `TvSystemPip: offered / not offered (why)`, `in / back to full screen /
+closed`; logcat `VesperSysPip`. Not run on a box or an emulator yet (the Android TV emulator didn't start in this
+session): check the native video surface follows the PiP size, sound, closing from the PiP menu.
+
 ## Limits
 - The TV's notification panel doesn't list the PiP notification (a low-importance ongoing one, owner's
   Homatics): its buttons can't be reached there; the PiP tab covers them.
