@@ -46,9 +46,12 @@ screenshots or the What's New text. "No ads, no tracking" is fine.
 > streams (credits at https://vespertv.app/demo/). Live TV, the guide, Movies, TV Shows, Search and
 > Multiview all work with it.
 >
-> **Purchases:** after the 7-day trial, VesperTV is unlocked by a yearly subscription or a one-time Lifetime
-> purchase (Settings > [the purchase screen's place, from El Capitain's branch]). Both can be tested with your
-> sandbox account; Restore Purchases is on the same screen.
+> **Purchases:** setting up and browsing are open to everyone; playing a video needs the 7-day trial, the
+> yearly subscription (app.vespertv.player.yearly) or the one-time Lifetime purchase
+> (app.vespertv.player.lifetime). The purchase screen is **Settings > Help > VesperTV subscription**; it also
+> opens the first time a video needs it, and from the last page of the setup walkthrough. Restore Purchases,
+> Manage subscription, the Terms of Use and the Privacy Policy are on the same screen. Both purchases can be
+> tested with your sandbox account; one purchase covers iPhone, iPad and Apple TV.
 >
 > **About the earlier rejection (Guideline 2.5.19, builds 921 and 929):** those builds carried code for
 > torrent and debrid streaming that was hidden at run time. Since then, every Apple build is compiled with
@@ -60,7 +63,8 @@ screenshots or the What's New text. "No ads, no tracking" is fine.
 > appear.
 >
 > **Local network:** VesperTV asks for local network access to reach the viewer's own media server or shared
-> folder, to copy a setup from another device on the same Wi-Fi, for Play on TV (a phone sends what to play to
+> folder, to copy a setup from another device on the same Wi-Fi, for **Set up through my phone** (the Apple
+> TV's first setup shows a code; the viewer's phone on the same Wi-Fi fills in the steps), for Play on TV (a phone sends what to play to
 > VesperTV on a TV) and for **Vesper Remote**: an iPhone, or any phone's browser after scanning a code the
 > Apple TV shows (Settings > Backup & devices > Vesper Remote), works as a remote for VesperTV on the Apple TV,
 > on the same Wi-Fi only, encrypted, VesperTV's own screens only.
@@ -76,8 +80,14 @@ screenshots or the What's New text. "No ads, no tracking" is fine.
 
 ## Open before sending (for The Prez / owner)
 
-- The purchase screen's exact place and names: fill in from `claude/apple-purchase` once merged.
+- Purchase screen filled in from `claude/apple-purchase` (TestFlight 1318): Settings > Help > VesperTV
+  subscription, product ids app.vespertv.player.yearly / app.vespertv.player.lifetime (owner created them
+  2026-12-15). The paywall is only in TestFlight / App Store archives (`VESPER_PAYWALL`), never Game Room.
+- TestFlight 1320 plays without a purchase while StoreKit has no products in the sandbox
+  (apple-purchase.md, "TestFlight before the products exist"). App Review is the sandbox too: before
+  sending, check on TestFlight that the paywall shows the prices (agreement active, both purchases
+  added to the version), or the reviewer never sees the purchases.
 - Sports Trak needs no mention (scores from public sports data). Its Betting odds switch isn't on App Store
   builds (`appStoreBuild` in settings_catalog.dart, "no gambling content").
-- Vesper Remote on Apple TV is new in 1314 and runs on the owner's Apple TV first: if it's dropped before review
+- Vesper Remote on Apple TV is new since 1314 and runs on the owner's Apple TV first: if it's dropped before review
   (fallback: the phone says it doesn't work with Apple TV yet), drop its sentence from "Local network".

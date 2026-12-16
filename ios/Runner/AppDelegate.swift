@@ -1295,6 +1295,8 @@ final class VesperPurchase {
           answer = await entitlement((call.arguments as? [String]) ?? [])
         case "canPay":
           answer = AppStore.canMakePayments
+        case "environment":
+          answer = await environment()
         case "products":
           answer = await products((call.arguments as? [String]) ?? [])
         case "buy":
@@ -1377,6 +1379,24 @@ final class VesperPurchase {
       best = sub
     }
     return best
+  }
+
+  /// StoreKit's environment, from the verified AppTransaction: "production",
+  /// "sandbox" (TestFlight) or "xcode". nil = unknown (iOS / tvOS 15, not
+  /// verified, no answer): Dart then keeps the gate as it is.
+  static func environment() async -> String? {
+    guard #available(iOS 16.0, tvOS 16.0, *) else { return nil }
+    do {
+      let shared = try await AppTransaction.shared
+      guard case .verified(let transaction) = shared else {
+        NSLog("VesperPurchase: app transaction not verified")
+        return nil
+      }
+      return transaction.environment.rawValue.lowercased()
+    } catch {
+      NSLog("VesperPurchase: app transaction failed: \(error)")
+      return nil
+    }
   }
 
   static func products(_ ids: [String]) async -> [[String: Any]] {
