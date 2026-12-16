@@ -93,9 +93,15 @@ class RemoteKeyInjector {
           logical: LogicalKeyboardKey.arrowRight,
           physical: PhysicalKeyboardKey.arrowRight
         ),
+      // OK = Enter, as the Siri Remote's Select reaches the app (flutter-tvos
+      // engine): on Apple TV Flutter's default shortcuts activate buttons on
+      // Enter only (WidgetsApp._defaultAppleOsShortcuts has no Select), so a
+      // phone's Select opened only the screens with their own Select key
+      // check (owner, 1321: Media Hub cards, the More menu, half of
+      // Settings ignored the phone's OK; the Homatics takes Select).
       RemoteKeys.ok => (
-          logical: LogicalKeyboardKey.select,
-          physical: PhysicalKeyboardKey.select
+          logical: LogicalKeyboardKey.enter,
+          physical: PhysicalKeyboardKey.enter
         ),
       RemoteKeys.enter => (
           logical: LogicalKeyboardKey.enter,
@@ -159,7 +165,7 @@ class RemoteKeyInjector {
       _dropped++;
       return;
     }
-    if (key.logical == LogicalKeyboardKey.select) _oks++;
+    if (code == RemoteKeys.ok) _oks++;
     // Ours and still down: the phone sends no second down before its up, so
     // that up was lost. Let it go, then press again.
     final ours = _held.remove(key.physical);
