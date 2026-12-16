@@ -6461,6 +6461,13 @@ class _TvHomeScreenState extends State<TvHomeScreen>
   }
 
   Future<void> _openPillMore(BuildContext slot, {BuildContext? home}) async {
+    // A held OK only opens the menu: the rest of the press (its repeats, or
+    // the new presses some remotes send for them) would pick in it (owner,
+    // 2026-12-16). A tap holds no key.
+    HardwareKeyboard.instance.logicalKeysPressed
+        .where(isActivateKey)
+        .toList()
+        .forEach(HeldKeySwallow.restOfPress);
     // In the menu's own space: Apple TV draws the app at 2x (TvCanvas), and
     // the screen position put the menu at twice the slot's place, off to the
     // right under the pill.
