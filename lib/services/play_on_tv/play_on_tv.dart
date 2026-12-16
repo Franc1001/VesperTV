@@ -56,10 +56,13 @@ class PlayOnTv extends ChangeNotifier {
   RemoteTvHost? remoteHost;
 
   /// Takes a remote: an Android TV box (Fire TV, Google TV: real key
-  /// presses) or an Apple TV (key events made in the app,
-  /// RemoteKeyInjector). Computers don't (yet).
+  /// presses), or an Apple TV or a computer (key events made in the app,
+  /// RemoteKeyInjector; a mini PC on a projector, used from the couch). A
+  /// computer's receiver is off until turned on ([enabled]).
   static bool get remoteHere =>
-      isAppleTv || (DeviceTypeService.television && Platform.isAndroid);
+      isAppleTv ||
+      isDesktop ||
+      (DeviceTypeService.television && Platform.isAndroid);
 
   /// Remotes connected to this TV now.
   int get remoteSessions => _receiver?.remote?.sessions ?? 0;
@@ -208,6 +211,13 @@ class PlayOnTv extends ChangeNotifier {
 
   void _changed() => notifyListeners();
 
+  /// The app left the screen. A computer keeps listening while minimized or
+  /// in the notification area (a phone brings it back: a mini PC on a
+  /// projector); elsewhere nothing listens or polls ([pause]).
+  void hidden() {
+    if (!isDesktop) pause();
+  }
+
   /// The app went to the background: nothing listens or polls.
   void pause() {
     _foreground = false;
@@ -240,10 +250,10 @@ class PlayOnTv extends ChangeNotifier {
       appHeaders: kRelayAppHeaders,
     );
     // The remote's server (Vesper Remote, and the setup through a phone,
-    // which every receiver offers: computers too).
+    // which every receiver offers).
     if ((remoteHere || setupHere) && receiver.remote == null) {
-      // No Vesper Remote here (a computer): the setup page and its icon
-      // only, not a remote page that could never join.
+      // No Vesper Remote here: the setup page and its icon only, not a
+      // remote page that could never join.
       receiver.webFile = remoteHere
           ? WebRemotePage.file
           : (path) async =>
@@ -252,7 +262,7 @@ class PlayOnTv extends ChangeNotifier {
                   : null;
       receiver.remote = VesperRemoteServer(
         identity: _identity,
-        name: () => _name.isEmpty ? 'TV' : _name,
+        name: () => name,
         syncAccess: _access,
         allow: receiver.allowRemote,
         webKey: remoteHere ? receiver.webRemoteKey : null,
@@ -411,13 +421,35 @@ class PlayOnTv extends ChangeNotifier {
     try {
       final interfaces = await NetworkInterface.list(
           includeLoopback: false, type: InternetAddressType.IPv4);
-      for (final i in interfaces) {
-        for (final a in i.addresses) {
-          if (!a.isLinkLocal && isLocalAddress(a)) return a.address;
-        }
-      }
+      return pickLocalAddress([
+        for (final i in interfaces)
+          for (final a in i.addresses)
+            if (!a.isLinkLocal && isLocalAddress(a)) (i.name, a.address),
+      ], computer: isDesktop);
     } catch (_) {}
     return null;
+  }
+
+  /// Network adapters a phone can't reach: a computer's virtual machines,
+  /// containers and VPNs.
+  static final _virtualAdapter = RegExp(
+      r'vethernet|virtual|vmware|vmnet|vboxnet|hyper-v|wsl|docker|^br-|virbr|'
+      r'veth|^tun|^tap|utun|bridge|tailscale|zerotier|^zt|wireguard|^wg|vpn|'
+      r'bluetooth',
+      caseSensitive: false);
+
+  /// Which of [found] (adapter name, address) phones are told. On a
+  /// [computer] a real adapter wins over a virtual one (Windows with Docker
+  /// or Hyper-V lists those first: a QR code no phone could open).
+  @visibleForTesting
+  static String? pickLocalAddress(List<(String, String)> found,
+      {required bool computer}) {
+    if (computer) {
+      for (final (name, address) in found) {
+        if (!_virtualAdapter.hasMatch(name)) return address;
+      }
+    }
+    return found.isEmpty ? null : found.first.$2;
   }
 }
 

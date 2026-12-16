@@ -868,9 +868,13 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
     ));
   }
 
-  // ------------------------------------------- Vesper Remote (Apple TV)
+  // ------------------------------- Vesper Remote (Apple TV and computers)
   // RemotePlayerTarget + RemoteMpvScreen: what the phone's buttons do here
-  // (registered on Apple TV only, initState).
+  // (registered on those only, initState).
+
+  /// A phone drives this computer: its arrows and OK reach a movie's bar as
+  /// a TV remote's do (a mouse and keyboard stay as they were).
+  bool get _phoneRemote => PlayOnTv.instance.remoteSessions > 0;
 
   @override
   void lastChannel() {
@@ -887,7 +891,7 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
   void showInfo() => _showBarFocused();
 
   @override
-  void showOptions() => _openTvOptions();
+  void showOptions() => _tvRemote ? _openTvOptions() : _showBarFocused();
 
   @override
   void cycleFit() => _cycleFit();
@@ -908,7 +912,10 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
   bool get remoteInCatchup => _inCatchup;
 
   @override
-  void remoteRecall() => _pressOptionTile('recall');
+  void remoteRecall() {
+    // Without an options row (a computer), only a live channel has Recall.
+    if (_tvRemote || (_isLive && !_inCatchup)) _pressOptionTile('recall');
+  }
 
   /// Remote Right on a live channel: the channel watched before it.
   void _lastChannel() {
@@ -1273,9 +1280,9 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
     // A keyboard's (or remote's) number keys on a live channel, when
     // Settings > Your provider's channel numbers is on.
     ChannelNumberKeys.instance.register(this);
-    // Vesper Remote on Apple TV: the phone's Info, Options, Recall, CH+ /
-    // CH-, now-on card and mute reach this player.
-    if (isAppleTv) RemoteButtons.instance.registerPlayer(this);
+    // Vesper Remote on Apple TV and computers: the phone's Info, Options,
+    // Recall, CH+ / CH-, now-on card and mute reach this player.
+    if (isAppleTv || isDesktop) RemoteButtons.instance.registerPlayer(this);
     if (_tv) {
       // Remote: the bar shows the channel for 3 s, then the picture.
       _controlsVisible = false;
@@ -4840,7 +4847,7 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
               _fileInfoRequests.value++;
               // A remote has no other way into the bar: OK opens it too
               // (below).
-              if (!_tv) return KeyEventResult.handled;
+              if (!_tv && !_phoneRemote) return KeyEventResult.handled;
             }
             if (event is KeyDownEvent &&
                 event.logicalKey == LogicalKeyboardKey.arrowRight &&
@@ -4963,6 +4970,26 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
                 return KeyEventResult.handled;
               }
             }
+            // A phone's arrows on a computer's movie / episode: Up / Down =
+            // the bar, Left / Right = a skip, like its Rewind / Fast forward.
+            if (!_tv &&
+                _phoneRemote &&
+                event is! KeyUpEvent &&
+                _rootFocus.hasPrimaryFocus &&
+                (!_isLive || _inCatchup) &&
+                !_panelOpen &&
+                !_scheduleOpen) {
+              final arrow = _arrowOf(event.logicalKey);
+              if (arrow == PlayerArrow.up || arrow == PlayerArrow.down) {
+                if (event is KeyDownEvent) _showBarFocused();
+                return KeyEventResult.handled;
+              }
+              if (arrow != null) {
+                _skip(SkipStep.tap * (arrow == PlayerArrow.left ? -1 : 1));
+                _flashControls();
+                return KeyEventResult.handled;
+              }
+            }
             final zap = _zapKeys[event.logicalKey];
             if (zap != null &&
                 event is! KeyUpEvent &&
@@ -4980,7 +5007,7 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
             }
             if (event is KeyDownEvent &&
                 !_touch &&
-                (_isLive || _tv) &&
+                (_isLive || _tv || _phoneRemote) &&
                 _rootFocus.hasPrimaryFocus &&
                 !_panelOpen &&
                 !_scheduleOpen &&

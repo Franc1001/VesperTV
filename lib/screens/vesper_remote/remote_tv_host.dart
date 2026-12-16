@@ -11,6 +11,8 @@ import '../../l10n/l10n.dart';
 import '../../models/channel.dart';
 import '../../services/app_preferences.dart';
 import '../../services/desktop_mini_player.dart';
+import '../../services/desktop_tray.dart';
+import '../../services/desktop_window.dart';
 import '../../services/epg_service.dart';
 import '../../services/guide_key.dart';
 import '../../services/music/music_player.dart';
@@ -37,10 +39,12 @@ import '../desktop_player_screen.dart';
 /// `vesper_tab_order`, and typed text goes into the focused field as if
 /// typed there.
 ///
-/// Apple TV ([mpv]): the keys become Flutter key events in the app
-/// ([RemoteKeyInjector]: tvOS lets no app press keys), and what plays is
-/// mpv's: the full screen ([RemoteMpvScreen], DesktopPlayerScreen) or the
-/// preview ([DesktopMiniPlayer]).
+/// Apple TV and computers ([mpv]): the keys become Flutter key events in the
+/// app ([RemoteKeyInjector]: tvOS lets no app press keys, and a computer's
+/// would go to whatever program is in front), and what plays is mpv's: the
+/// full screen ([RemoteMpvScreen], DesktopPlayerScreen) or the preview
+/// ([DesktopMiniPlayer]). A computer ([desktop]) also comes to the front on a
+/// phone's first press and keeps its screen on while a phone is connected.
 class AppRemoteTvHost implements RemoteTvHost {
   AppRemoteTvHost({
     required this.navigatorKey,
@@ -50,12 +54,22 @@ class AppRemoteTvHost implements RemoteTvHost {
     required this.profileName,
     MethodChannel? channel,
     bool? mpv,
+    bool? desktop,
     RemoteKeyInjector? keys,
     double Function()? restoreVolume,
+    Future<void> Function()? toFront,
+    Future<void> Function(bool on)? keepScreen,
   })  : _channel = channel ?? const MethodChannel('vespertv/assist'),
-        mpv = mpv ?? isAppleTv,
+        mpv = mpv ?? (isAppleTv || isDesktop),
+        desktop = desktop ?? isDesktop,
+        _toFront = toFront ?? DesktopWindow.raise,
+        _keepScreen = keepScreen ?? DesktopTray.holdScreen,
         _restoreVolume = restoreVolume ?? (() => 100) {
-    _keys = keys ?? (this.mpv ? RemoteKeyInjector() : null);
+    _keys = keys ??
+        (this.mpv
+            ? RemoteKeyInjector(
+                backIsEscape: this.desktop, repeatOk: this.desktop)
+            : null);
   }
 
   final GlobalKey<NavigatorState> navigatorKey;
@@ -65,10 +79,26 @@ class AppRemoteTvHost implements RemoteTvHost {
   final String Function() profileName;
   final MethodChannel _channel;
 
-  /// Plays through media_kit (Apple TV), not PlaybackService.
+  /// Plays through media_kit (Apple TV, computers), not PlaybackService.
   final bool mpv;
 
-  /// Keys pressed in the app (Apple TV); null = the activity's
+  /// Windows, Mac or Linux.
+  final bool desktop;
+  final Future<void> Function() _toFront;
+  final Future<void> Function(bool on) _keepScreen;
+
+  /// The window already came to the front for the phones connected now.
+  bool _raised = false;
+
+  /// The first press since a phone connected brings a computer's window up:
+  /// it may be minimized or behind another program.
+  Future<void> _wake() async {
+    if (!desktop || _raised) return;
+    _raised = true;
+    await _toFront();
+  }
+
+  /// Keys pressed in the app (Apple TV, computers); null = the activity's
   /// (RemoteAssistBridge.kt).
   RemoteKeyInjector? _keys;
 
@@ -82,6 +112,8 @@ class AppRemoteTvHost implements RemoteTvHost {
 
   @override
   Future<void> key(int code, RemoteKeyAction action) async {
+    // Before the key: a minimized window draws nothing to press.
+    if (action != RemoteKeyAction.up) await _wake();
     final keys = _keys;
     if (keys != null) {
       switch (action) {
@@ -130,6 +162,7 @@ class AppRemoteTvHost implements RemoteTvHost {
 
   @override
   Future<void> action(String id) async {
+    await _wake();
     final player = RemoteButtons.instance.player;
     switch (id) {
       case RemoteActions.mute:
@@ -173,7 +206,7 @@ class AppRemoteTvHost implements RemoteTvHost {
     await RemoteButtons.instance.runner?.call(id);
   }
 
-  /// Apple TV: the preview full screen on the same player, as OK on it in
+  /// mpv: the preview full screen on the same player, as OK on it in
   /// the guide (TvHomeScreen._previewOrOpenChannel / its catch-up).
   void _mpvFullScreen() {
     final mini = DesktopMiniPlayer.instance;
@@ -191,7 +224,7 @@ class AppRemoteTvHost implements RemoteTvHost {
             ))));
   }
 
-  /// Apple TV: what plays now, full screen first, else the preview.
+  /// mpv: what plays now, full screen first, else the preview.
   ({Channel channel, Player? player, bool catchup})? _mpvPlaying() {
     final screen = RemoteButtons.instance.player;
     if (screen is RemoteMpvScreen) {
@@ -235,7 +268,7 @@ class AppRemoteTvHost implements RemoteTvHost {
     PlayOnTv.instance.remoteChanged();
   }
 
-  /// Apple TV: a player that opened a stream at the viewer's volume (a zap,
+  /// mpv: a player that opened a stream at the viewer's volume (a zap,
   /// the preview's next channel) goes back to 0 while muted.
   void _keepMpvMuted() {
     if (!_muted) return;
@@ -249,6 +282,7 @@ class AppRemoteTvHost implements RemoteTvHost {
 
   @override
   Future<bool> open(String tab) async {
+    await _wake();
     if (!AppPreferences.mainTabIds.contains(tab) || !_shown(tab)) return false;
     final nav = navigatorKey.currentState;
     if (nav == null) return false;
@@ -302,7 +336,7 @@ class AppRemoteTvHost implements RemoteTvHost {
     return out;
   }
 
-  /// The pill shows tab [id] (TvHomeScreen's `_destSpec` on an Android TV).
+  /// The pill shows tab [id] (TvHomeScreen's `_destSpec`).
   bool _shown(String id) => switch (id) {
         'Home' => !prefs.homeHidden,
         'search' => true,
@@ -334,6 +368,7 @@ class AppRemoteTvHost implements RemoteTvHost {
 
   @override
   Future<bool> text(String field, String value, {required bool submit}) async {
+    await _wake();
     final ok = RemoteFields.type(field, value, submit: submit);
     if (ok) PlayOnTv.instance.remoteChanged();
     return ok;
@@ -362,7 +397,7 @@ class AppRemoteTvHost implements RemoteTvHost {
   }
 
   RemoteNow? _now() {
-    if (mpv) return _nowMpv();
+    if (mpv) return _nowMpv() ?? _nowMusic();
     final c = playback.liveChannel;
     final controller = playback.controller;
     if (c != null) {
@@ -395,6 +430,10 @@ class AppRemoteTvHost implements RemoteTvHost {
         paused: paused,
       );
     }
+    return _nowMusic();
+  }
+
+  RemoteNow? _nowMusic() {
     final music = MusicPlayer.instance;
     final track = music.current;
     if (music.active && track != null) {
@@ -411,8 +450,8 @@ class AppRemoteTvHost implements RemoteTvHost {
     return null;
   }
 
-  /// Apple TV's now-on card: mpv's player state (the poll also keeps a
-  /// muted player at 0 after a zap).
+  /// mpv's now-on card: its player state (the poll also keeps a muted
+  /// player at 0 after a zap).
   RemoteNow? _nowMpv() {
     final playing = _mpvPlaying();
     if (playing == null) return null;
@@ -452,6 +491,10 @@ class AppRemoteTvHost implements RemoteTvHost {
           duration: const Duration(seconds: 2));
     }
     unawaited(_lowLatency(open > 0));
+    if (open == 0) _raised = false;
+    if (desktop && (open > 0) != _listening) {
+      unawaited(_keepScreen(open > 0));
+    }
     if (open > 0 && !_listening) {
       _listening = true;
       FocusManager.instance.addListener(_focusChanged);

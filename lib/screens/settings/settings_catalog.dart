@@ -2817,8 +2817,11 @@ class SettingsCatalog {
           icon: Icons.cast,
           title: tr('Play on TV'),
           subtitle: tr('Phones can send what to play here'),
-          help: tr(
-              'A phone with VesperTV on the same Wi-Fi asks once: OK on this screen allows it. Your devices linked with Sync work from anywhere. Only while VesperTV is open.'),
+          help: Platform.isWindows
+              ? '${tr('A phone with VesperTV on the same Wi-Fi asks once: OK on this screen allows it. Your devices linked with Sync work from anywhere. Only while VesperTV is open.')} '
+                  '${tr('Windows may ask the first time: allow VesperTV on private networks.')}'
+              : tr(
+                  'A phone with VesperTV on the same Wi-Fi asks once: OK on this screen allows it. Your devices linked with Sync work from anywhere. Only while VesperTV is open.'),
           value: play.enabled,
           onChanged: (v) async {
             await play.setEnabled(v);

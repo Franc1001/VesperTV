@@ -6104,6 +6104,16 @@ const Map<String, String> kUk = {
       "Відскануйте камерою телефона: він стане пультом цього телевізора, без застосунку.",
   "Your phone and this TV on the same Wi-Fi. Add the page to the phone's Home screen to keep it.":
       "Телефон і цей телевізор в одній мережі Wi-Fi. Додайте сторінку на головний екран телефона, щоб зберегти її.",
+  "Vesper Remote uses the Play on TV switch, which is off on this computer.":
+      "Vesper Remote використовує перемикач «Відтворити на телевізорі», який на цьому комп'ютері вимкнено.",
+  "Connect this computer to your home network to use Vesper Remote.":
+      "Під'єднайте цей комп'ютер до домашньої мережі, щоб користуватися Vesper Remote.",
+  "Scan with your phone's camera: it becomes this computer's remote, no app needed.":
+      "Відскануйте камерою телефона: він стане пультом цього комп'ютера, без застосунку.",
+  "Your phone and this computer on the same home network. Add the page to the phone's Home screen to keep it.":
+      "Телефон і цей комп'ютер в одній домашній мережі. Додайте сторінку на головний екран телефона, щоб зберегти її.",
+  "Windows may ask the first time: allow VesperTV on private networks.":
+      "Уперше Windows може запитати: дозвольте VesperTV у приватних мережах.",
   "Each code is new: every phone keeps its own. Play on TV > Forget allowed phones removes them.":
       "Кожен код новий: кожен телефон зберігає свій. «Відтворити на телевізорі» > «Забути дозволені телефони» їх видаляє.",
   "Your phone as the remote: scan a code, no app needed":

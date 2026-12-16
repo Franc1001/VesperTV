@@ -246,6 +246,7 @@ void main() {
           epg: GuideEpg(storage),
           profileName: () => 'Main',
           mpv: true,
+          desktop: false,
           keys: RemoteKeyInjector(
               keyboard: _RecordingKeyboard(sent),
               dispatch: (_) => true,
