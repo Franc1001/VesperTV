@@ -346,6 +346,7 @@ class AppRemoteTvHost implements RemoteTvHost {
         'ondemand' => prefs.onDemandTabs.isNotEmpty,
         'hub' => !prefs.hideArchive,
         'music' => !prefs.musicTabHidden,
+        'news' => !prefs.newsTabHidden,
         'recordings' =>
           !prefs.hideRecordings && RecordingService.downloadsSupported,
         _ => false,
