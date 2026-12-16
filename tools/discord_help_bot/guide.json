@@ -1656,6 +1656,14 @@
     "url": "https://vespertv.app/remote.html#Sports%20Trak"
   },
   {
+    "id": "6fdcb471943d2049",
+    "category": "Sports Trak",
+    "title": "Show on its own row",
+    "answer": "A followed team gets a row of its own on Sports Trak's Today page, under My Teams and above Live now: its games of the next 7 days in every competition (league, cups, Champions League), even ones you never added to Sports Trak, plus a game that ended in the last hours. Each card names its competition and finds its channel like any other card; OK, hold OK and reminders work as usual. Hold OK again to turn the row off. Kept for this profile with My Teams.",
+    "controls": "Hold OK on a team in My Teams or Standings",
+    "url": "https://vespertv.app/remote.html#Sports%20Trak"
+  },
+  {
     "id": "2bc2a22e3814bc89",
     "category": "Sports Trak",
     "title": "Remind me",

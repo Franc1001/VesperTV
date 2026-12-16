@@ -1876,6 +1876,12 @@ class StorageService {
         _prefs.setStringList(_vk(AppConstants.keySportsFollowedTeams), teams),
       );
 
+  /// My Teams with a row of their own in Sports Trak, as `leagueId|teamId`.
+  List<String> getSportsTeamRows() =>
+      _prefs.getStringList(_vk(AppConstants.keySportsTeamRows)) ?? const [];
+  Future<void> setSportsTeamRows(List<String> teams) =>
+      _prefs.setStringList(_vk(AppConstants.keySportsTeamRows), teams);
+
   /// Last Multiview layout: true = 4 screens (2x2), false = 2 stacked.
   bool getMultiviewQuad() =>
       _prefs.getBool(AppConstants.keyMultiviewQuad) ?? false;

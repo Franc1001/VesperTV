@@ -6581,6 +6581,7 @@ const Map<String, String> kIt = {
       "Leggi ad alta voce",
   "Stop reading":
       "Interrompi lettura",
+<<<<<<< HEAD
   "Volume up":
       "Alza volume",
   "Volume down":
@@ -6595,6 +6596,11 @@ const Map<String, String> kIt = {
       "Volume di VesperTV: {n}%",
   "VesperTV's sound is off":
       "L'audio di VesperTV è disattivato",
+=======
+  'Show on its own row': 'Mostra in una riga tutta sua',
+  'Its games of the next 7 days in {tab}, every competition':
+      'Le sue partite dei prossimi 7 giorni in {tab}, tutte le competizioni',
+>>>>>>> claude/team-rows
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

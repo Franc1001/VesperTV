@@ -975,6 +975,9 @@ class AppConstants {
   static const String keyMatchScoreAlerts = 'vesper_match_score_alerts';
   static const String keyLeagueGoalAlerts = 'vesper_league_goal_alerts';
   static const String keySportsFollowedTeams = 'vesper_sports_followed_teams';
+
+  /// My Teams shown on a row of their own in Sports Trak (`leagueId|teamId`).
+  static const String keySportsTeamRows = 'vesper_sports_team_rows';
   static const String keyGameReminders = 'vesper_game_reminders';
   static const String keyProgrammeReminders = 'vesper_programme_reminders';
 
