@@ -137,7 +137,7 @@ size (`_scrollsAt`) instead of shrinking it. (4) A switch at the pad's top right
 SharedPreferences `vesper_remote_touchpad`, in `_transferOnlySkipPrefixes`; the web page: localStorage
 `vesper_remote_pad`). `TouchPadGestures` (lib/widgets/remote_touch_pad.dart, the same rules as the page's
 `touchPadGestures`): a swipe of 24 px = one arrow, one more per 40 px, held 2 steps away = repeats after 380 ms then
-every 260..70 ms by distance, tap = OK, 450 ms still = OK down until lift, a second finger cancels. Keys go out as the
+tap = OK, 450 ms still = OK down until lift, a second finger cancels. Owner on 1338 ("hold Right to full screen I couldn't do"): the distance repeat sent separate presses, which the TV reads as taps; now a swiped arrow goes down at the swipe and up at the lift or the next step, and 300 ms still after it = held (a light buzz): one key down, the TV's own repeats, one key up, as a held D-pad wedge. While held, drifting the same way keeps it; a swipe back the other way (one step) lets go and presses that way. Keys go out as the
 D-pad's (no protocol / TV change). Haptic + a short arrow flash per press. (5) News tile: the TV names it "News"
 (`_label`), the phone and page map `news` to the newspaper icon and "News" for TVs that still send the id.
 Not checked on a phone: the 375x667 fit (estimated: the page scrolls a little there, an iPhone Pro / Xiaomi 17 don't).

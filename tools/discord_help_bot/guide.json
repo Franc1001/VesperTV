@@ -2507,7 +2507,7 @@
     "id": "572001cfd073c96f",
     "category": "Sync",
     "title": "Touch pad instead of the D-pad",
-    "answer": "Switches the D-pad for a touch pad the same size, like the Siri Remote or Google TV's remote app: swipe to move one step (a longer swipe moves more), keep your finger away from where it started to keep moving (faster the further out), tap for OK, press and hold for a held OK. A short arrow shows the way that was sent. Back stays in the button row. The choice is kept on this phone (the app, or the web page in its browser), and every TV takes it as it is.",
+    "answer": "Switches the D-pad for a touch pad the same size, like the Siri Remote or Google TV's remote app: swipe to move one step (a longer swipe moves more); swipe and keep your finger still to hold that arrow, as holding the D-pad does (long lists keep scrolling, and holds like hold Right work), until you lift it; tap for OK, press and hold for a held OK. A short arrow shows the way that was sent. Back stays in the button row. The choice is kept on this phone (the app, or the web page in its browser), and every TV takes it as it is.",
     "controls": "Vesper Remote: the small icon beside the D-pad",
     "url": "https://vespertv.app/remote.html#Sync"
   },

@@ -58,22 +58,55 @@ void main() {
     expect(sent, ['okv', 'ok^']);
   });
 
-  test('a swipe held away from its start repeats, faster further out', () {
-    pad.down(const Offset(100, 100), 0);
-    pad.move(const Offset(130, 100), 10); // first press
-    pad.move(const Offset(195, 100), 20); // one step on: second press
-    expect(sent.where((k) => k == 'rightv').length, 2);
-    for (var ms = 50; ms <= 1500; ms += 30) {
-      pad.tick(ms);
+  test('swipe right then keep still = ONE Right held until the lift', () {
+    final at = <String, int>{};
+    var now = 0;
+    final held = <RemotePadZone>[];
+    pad = TouchPadGestures(
+        onKey: (zone, down) {
+          sent.add('${zone.name}${down ? 'v' : '^'}');
+          at['${zone.name}${down ? 'v' : '^'}'] = now;
+        },
+        onHold: held.add);
+    pad.down(const Offset(100, 100), now);
+    now = 20;
+    pad.move(const Offset(130, 101), now);
+    // Still, with a little jitter: no more presses.
+    for (now = 50; now <= 900; now += 30) {
+      pad.move(Offset(130 + (now % 3).toDouble(), 102), now);
+      pad.tick(now);
     }
-    final near = sent.where((k) => k == 'rightv').length;
-    expect(near, greaterThan(4));
-    expect(TouchPadGestures.repeatEvery(250),
-        lessThan(TouchPadGestures.repeatEvery(100)));
-    pad.up(1510);
-    final count = sent.length;
-    pad.tick(2000);
-    expect(sent.length, count, reason: 'nothing after the finger lifts');
+    expect(sent, ['rightv']);
+    expect(held, [RemotePadZone.right]);
+    pad.up(now);
+    expect(sent, ['rightv', 'right^']);
+    expect(at['right^']! - at['rightv']!, greaterThanOrEqualTo(550));
+  });
+
+  test('a quick swipe = one press, let go at the lift', () {
+    final held = <RemotePadZone>[];
+    pad = TouchPadGestures(
+        onKey: (zone, down) => sent.add('${zone.name}${down ? 'v' : '^'}'),
+        onHold: held.add);
+    pad.down(const Offset(100, 100), 0);
+    pad.move(const Offset(140, 100), 40);
+    pad.tick(90);
+    pad.up(120);
+    expect(sent, ['rightv', 'right^']);
+    expect(held, isEmpty);
+  });
+
+  test('held: drifting on keeps the hold, a swipe back presses the other way',
+      () {
+    pad.down(const Offset(100, 100), 0);
+    pad.move(const Offset(130, 100), 10);
+    pad.tick(400);
+    pad.move(const Offset(200, 100), 450); // further the same way: held still
+    expect(sent, ['rightv']);
+    pad.move(const Offset(150, 100), 500); // back the other way
+    expect(sent, ['rightv', 'right^', 'leftv']);
+    pad.up(520);
+    expect(sent, ['rightv', 'right^', 'leftv', 'left^']);
   });
 
   test('a cancelled long press lets OK go; a cancelled swipe sends nothing',

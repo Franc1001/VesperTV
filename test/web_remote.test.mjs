@@ -348,26 +348,29 @@ test('the page names the phone by its kind only', () => {
 
 // Owner, 2026-12-16: the touch pad (instead of the D-pad), the app's
 // TouchPadGestures in the page.
-test('touch pad: swipe = an arrow, tap = OK, long press = OK held, a held swipe repeats', () => {
+test('touch pad: swipe = an arrow, swipe + still = that arrow held, tap = OK, long press = OK held', () => {
   const {run} = page();
   const out = run(`
-    const sent = [];
-    const g = touchPadGestures((zone, down) => sent.push(zone + (down ? 'v' : '^')));
-    g.down(100, 100, 0); g.move(115, 102, 20); g.move(135, 104, 40); g.up();
-    const swipe = sent.splice(0);
+    const sent = [], at = {};
+    let now = 0;
+    const g = touchPadGestures((zone, down) => { sent.push(zone + (down ? 'v' : '^')); at[zone + (down ? 'v' : '^')] = now; });
+    g.down(100, 100, 0); now = 40; g.move(140, 100, 40); g.tick(90); now = 120; g.up();
+    const quick = sent.splice(0);
+    g.down(100, 100, 0); now = 20; g.move(130, 101, 20);
+    for (now = 50; now <= 900; now += 30) { g.move(130 + now % 3, 102, now); g.tick(now); }
+    const whileHeld = sent.slice(); g.up();
+    const hold = [whileHeld, sent.splice(0), at['right^'] - at['rightv']];
     g.down(100, 100, 0); g.move(104, 103, 30); g.tick(60); g.up();
     const tap = sent.splice(0);
-    g.down(100, 100, 0); g.tick(300); const before = sent.length; g.tick(450); const held = sent.slice(); g.up();
-    const hold = [before, held, sent.splice(0)];
-    g.down(100, 100, 0); g.move(130, 100, 10); g.move(195, 100, 20);
-    for (let ms = 50; ms <= 1500; ms += 30) g.tick(ms);
-    g.up();
-    const repeats = sent.filter(k => k === 'rightv').length;
-    JSON.stringify({swipe, tap, hold, repeats});
+    g.down(100, 100, 0); g.tick(300); const before = sent.length; g.tick(450); const okHeld = sent.slice(); g.up();
+    const okHold = [before, okHeld, sent.splice(0)];
+    JSON.stringify({quick, hold, tap, okHold});
   `);
   const r = JSON.parse(out);
-  assert.deepEqual(r.swipe, ['rightv', 'right^']);
+  assert.deepEqual(r.quick, ['rightv', 'right^']);
+  assert.deepEqual(r.hold[0], ['rightv']);
+  assert.deepEqual(r.hold[1], ['rightv', 'right^']);
+  assert.ok(r.hold[2] >= 550, String(r.hold[2]));
   assert.deepEqual(r.tap, ['okv', 'ok^']);
-  assert.deepEqual(r.hold, [0, ['okv'], ['okv', 'ok^']]);
-  assert.ok(r.repeats > 4, String(r.repeats));
+  assert.deepEqual(r.okHold, [0, ['okv'], ['okv', 'ok^']]);
 });
