@@ -19,6 +19,11 @@ typedef EpgRow = ({
   int stopMs,
   String title,
   String? description,
+
+  /// The guide's own picture for it (`<icon>` / `<image>`, a web link):
+  /// set on rows going in only. Rows read back carry null; the picture is
+  /// asked one programme at a time ([EpgDatabase.imageAt]).
+  String? image,
 });
 
 /// On-disk EPG store — replaces the single big JSON cache file that
@@ -127,7 +132,7 @@ class EpgDatabase {
 
   Future<Database> _open(String path) => openAppDatabase(
         path,
-        version: 4,
+        version: 5,
         // Write-ahead log, as CatalogDatabase: a commit appends to one file
         // instead of copying pages to a rollback journal and syncing both.
         // A provider's guide refresh (~255k programmes) took 3.5 min on a
@@ -146,6 +151,8 @@ class EpgDatabase {
         // 4: `h`, what a row says ([rowHash]): a guide update writes only
         // the rows that changed ([syncBatch]). Adding a column rewrites
         // nothing; old rows have none and are written once more.
+        // 5: the guide's own programme pictures ([imageAt]): `img` names a
+        // row of `programme_image`, each address stored once.
         onUpgrade: (db, oldVersion, newVersion) =>
             upgradeSchema(db, oldVersion),
         onCreate: (db, version) => createSchema(db),
@@ -162,7 +169,21 @@ class EpgDatabase {
     if (oldVersion < 4) {
       await db.execute('ALTER TABLE programme ADD COLUMN h INTEGER');
     }
+    if (oldVersion < 5) {
+      await db.execute('ALTER TABLE programme ADD COLUMN img INTEGER');
+      await createImageTable(db);
+    }
   }
+
+  /// The guide's programme pictures (`<icon>` / `<image>`, Teamarr's game
+  /// posters): each address once (a show's picture repeats on every airing;
+  /// a 700k-programme guide with one per row would otherwise keep the same
+  /// links hundreds of times over), named by a programme's `img`. Rows no
+  /// programme names any more go after each trim ([_dropUnusedImages]).
+  @visibleForTesting
+  static Future<void> createImageTable(DatabaseExecutor db) => db.execute(
+      'CREATE TABLE IF NOT EXISTS programme_image '
+      '(id INTEGER PRIMARY KEY, url TEXT NOT NULL UNIQUE)');
 
   @visibleForTesting
   static Future<void> createSchema(Database db) async {
@@ -180,9 +201,11 @@ class EpgDatabase {
               source_url TEXT NOT NULL,
               gen INTEGER NOT NULL,
               h INTEGER,
+              img INTEGER,
               PRIMARY KEY (channel_id, start)
             ) WITHOUT ROWID
           ''');
+    await createImageTable(db);
     // (stop, start): the launch's "on in the next hours" slice is answered
     // inside the index (13 s on the Homatics with stop alone, owner
     // 2026-11-19); "stop > x" queries use it like the old stop index.
@@ -347,7 +370,7 @@ class EpgDatabase {
           startMs: r['start'] as int,
           stopMs: r['stop'] as int,
           title: r['title'] as String,
-          description: r['descr'] as String?,
+          image: null, description: r['descr'] as String?,
         )
     ];
   }
@@ -451,7 +474,7 @@ class EpgDatabase {
           startMs: r['start'] as int,
           stopMs: r['stop'] as int,
           title: r['title'] as String,
-          description: r['descr'] as String?,
+          image: null, description: r['descr'] as String?,
         ));
       }
     }
@@ -527,7 +550,7 @@ class EpgDatabase {
         startMs: start,
         stopMs: r['stop'] as int,
         title: r['title'] as String,
-        description: start <= fromMs ? described['$id\u0000$start'] : null,
+        image: null, description: start <= fromMs ? described['$id\u0000$start'] : null,
       ));
     }
     return result;
@@ -614,7 +637,7 @@ class EpgDatabase {
           startMs: r['start'] as int,
           stopMs: r['stop'] as int,
           title: r['title'] as String,
-          description: r['descr'] as String?,
+          image: null, description: r['descr'] as String?,
         )
     ];
   }
@@ -696,7 +719,7 @@ class EpgDatabase {
             startMs: r['start'] as int,
             stopMs: r['stop'] as int,
             title: r['title'] as String,
-            description: r['descr'] as String?
+            image: null, description: r['descr'] as String?
           ));
         }
         if (batch.length < 1000) break;
@@ -789,12 +812,15 @@ class EpgDatabase {
       List<EpgRow> rows, String sourceUrl, int gen) async {
     if (rows.isEmpty) return;
     final db = await _database;
+    final images = await _imageIds(db, rows, {});
     final batch = db.batch();
     for (final r in rows) {
+      final img = images[r.image];
       batch.rawInsert(
         'INSERT OR REPLACE INTO programme '
-        '(channel_id, start, stop, title, descr, source_url, gen) '
-        'VALUES (?, ?, ?, ?, ?, ?, ?)',
+        '(channel_id, start, stop, title, descr, source_url, gen'
+        '${img == null ? '' : ', img'}) '
+        'VALUES (?, ?, ?, ?, ?, ?, ?${img == null ? '' : ', ?'})',
         [
           r.channelId,
           r.startMs,
@@ -802,7 +828,8 @@ class EpgDatabase {
           r.title,
           r.description,
           sourceUrl,
-          gen
+          gen,
+          if (img != null) img,
         ],
       );
     }
@@ -816,7 +843,8 @@ class EpgDatabase {
   /// title and description, as a 64-bit FNV-1a. A stored row with the same
   /// value and source is left alone by a guide update ([syncBatch]).
   @visibleForTesting
-  static int rowHash(int stopMs, String title, String? description) {
+  static int rowHash(int stopMs, String title, String? description,
+      [String? image]) {
     var h = -3750763034362895579; // FNV-1a 64 offset basis (as signed)
     const prime = 1099511628211;
     h = (h ^ (stopMs & 0xffffffff)) * prime;
@@ -832,7 +860,76 @@ class EpgDatabase {
         h = (h ^ c) * prime;
       }
     }
+    // Only a row with a picture adds it: rows without one keep the value
+    // they had before pictures were read (no rewrite of every guide).
+    if (image != null) {
+      h = (h ^ 0x1d) * prime;
+      for (final c in image.codeUnits) {
+        h = (h ^ c) * prime;
+      }
+    }
     return h;
+  }
+
+  /// [rows]' picture addresses -> their `programme_image` ids, adding the
+  /// new ones; [known] (a guide update's own) is checked and filled first.
+  static Future<Map<String?, int>> _imageIds(DatabaseExecutor db,
+      Iterable<EpgRow> rows, Map<String, int> known) async {
+    final wanted = <String>{
+      for (final r in rows)
+        if (r.image case final url? when !known.containsKey(url)) url
+    }.toList();
+    const chunk = 400;
+    for (var i = 0; i < wanted.length; i += chunk) {
+      final part = wanted.sublist(
+          i, i + chunk > wanted.length ? wanted.length : i + chunk);
+      final add = db.batch();
+      for (final url in part) {
+        add.rawInsert(
+            'INSERT OR IGNORE INTO programme_image (url) VALUES (?)', [url]);
+      }
+      await add.commit(noResult: true);
+      for (final r in await db.rawQuery(
+          'SELECT id, url FROM programme_image WHERE url IN '
+          '(${List.filled(part.length, '?').join(',')})',
+          part)) {
+        known[r['url'] as String] = r['id'] as int;
+      }
+    }
+    return {
+      for (final r in rows)
+        if (r.image case final url? when known.containsKey(url))
+          url: known[url]!,
+    };
+  }
+
+  /// The guide's own picture for [channelId]'s programme starting at
+  /// [startMs] (normalized id), or null. One key lookup: asked only where
+  /// a programme's picture shows (the preview box, a recording card).
+  Future<String?> imageAt(String channelId, int startMs) async {
+    try {
+      final rows = await _read(
+          'SELECT i.url FROM programme p JOIN programme_image i '
+          'ON i.id = p.img WHERE p.channel_id = ? AND p.start = ?',
+          [channelId, startMs]);
+      return rows.isEmpty ? null : rows.first['url'] as String?;
+    } catch (e) {
+      debugPrint('EpgDatabase: no programme picture: $e');
+      return null;
+    }
+  }
+
+  /// Picture rows no programme names any more (after a trim). Nothing to
+  /// do, and nothing read, for a guide without pictures.
+  Future<void> _dropUnusedImages(DatabaseExecutor db) async {
+    try {
+      final any = await db.rawQuery('SELECT 1 FROM programme_image LIMIT 1');
+      if (any.isEmpty) return;
+      await db.rawDelete('DELETE FROM programme_image WHERE id NOT IN '
+          '(SELECT img FROM programme WHERE img IS NOT NULL)');
+    } catch (e) {
+      debugPrint('EpgDatabase: pictures not trimmed: $e');
+    }
   }
 
   /// A stored row of this guide without a value (written before [rowHash]):
@@ -895,6 +992,7 @@ class EpgDatabase {
         run._stored[id]![r['start'] as int] = r['h'] as int? ?? _noHash;
       }
     }
+    final images = await _imageIds(db, rows, run._images);
     final batch = db.batch();
     var writes = 0;
     for (final r in rows) {
@@ -902,16 +1000,18 @@ class EpgDatabase {
       if (newest == null || r.startMs > newest) {
         run._newest[r.channelId] = r.startMs;
       }
-      final h = rowHash(r.stopMs, r.title, r.description);
+      final h = rowHash(r.stopMs, r.title, r.description, r.image);
       final was = run._stored[r.channelId]!.remove(r.startMs);
       if (was == h) {
         run.unchanged++;
         continue;
       }
+      final img = images[r.image];
       batch.rawInsert(
         'INSERT OR REPLACE INTO programme '
-        '(channel_id, start, stop, title, descr, source_url, gen, h) '
-        'VALUES (?, ?, ?, ?, ?, ?, 0, ?)',
+        '(channel_id, start, stop, title, descr, source_url, gen, h'
+        '${img == null ? '' : ', img'}) '
+        'VALUES (?, ?, ?, ?, ?, ?, 0, ?${img == null ? '' : ', ?'})',
         [
           r.channelId,
           r.startMs,
@@ -919,7 +1019,8 @@ class EpgDatabase {
           r.title,
           r.description,
           run.sourceUrl,
-          h
+          h,
+          if (img != null) img,
         ],
       );
       writes++;
@@ -1048,6 +1149,7 @@ class EpgDatabase {
     _invalidateSports();
     if (keep.isEmpty) {
       await db.delete('programme', where: 'stop < ?', whereArgs: [minStopMs]);
+      await _dropUnusedImages(db);
       return;
     }
     await db.transaction((txn) async {
@@ -1067,12 +1169,14 @@ class EpgDatabase {
           [minStopMs, minStopMs]);
       await txn.delete('catchup_keep');
     });
+    await _dropUnusedImages(db);
   }
 
   Future<void> clearAll() async {
     final db = await _database;
     _invalidateSports();
     await db.delete('programme');
+    await _dropUnusedImages(db);
   }
 }
 
@@ -1090,6 +1194,9 @@ class EpgSyncRun {
 
   /// Channel -> the latest programme start this update sent for it.
   final Map<String, int> _newest = {};
+
+  /// Picture address -> its `programme_image` id, as this update met them.
+  final Map<String, int> _images = {};
 
   /// Rows written (new or changed), left as they were, deleted.
   int written = 0;

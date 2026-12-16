@@ -10,6 +10,7 @@ import '../services/held_key_swallow.dart';
 import '../services/music/music_catalog.dart';
 import '../services/music/music_player.dart';
 import '../widgets/channel_link_dialog.dart';
+import '../widgets/game_poster.dart';
 import '../widgets/programme_art_view.dart';
 import '../widgets/glass_menu.dart';
 import '../widgets/group_multi_pick.dart';
@@ -10841,12 +10842,23 @@ class _TvHomeScreenState extends State<TvHomeScreen>
             context.read<EpgService>().getCurrentProgram(channel.epgId);
         final title = program?.title;
         if (title == null) return logoBox;
-        return ProgrammeArtBuilder(
+        // The guide's own picture first, then the game Sports Trak knows
+        // the programme shows (a drawn poster), then TMDB's
+        // (ProgrammePictureBuilder).
+        return ProgrammePictureBuilder(
+          channel: channel,
+          start: program?.start,
+          stop: program?.stop,
           title: title,
           logo: true,
-          builder: (context, art) => art == null
-              ? logoBox
-              : ProgrammeArtPreview(art: art, title: title, fallback: logoBox),
+          builder: (context, picture) => switch (picture) {
+            ProgrammePicture(imageUrl: final url?) =>
+              ProgrammeImageFill(url: url, fallback: logoBox),
+            ProgrammePicture(game: final game?) => GamePoster(game: game),
+            ProgrammePicture(tmdb: final art?) => ProgrammeArtPreview(
+                art: art, title: title, fallback: logoBox),
+            _ => logoBox,
+          },
         );
       },
     );
