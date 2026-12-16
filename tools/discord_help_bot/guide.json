@@ -2504,6 +2504,14 @@
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
+    "id": "8633df6a7bfccb86",
+    "category": "Sync",
+    "title": "Only some profiles on this device",
+    "answer": "With two profiles or more, pick which ones this device offers in \"Who is watching?\", on Home and in the profile switcher: untick a profile to leave it out here. It stays in the sync on your other devices, and its favourites and watch history keep syncing. Hidden profiles show under Not on this device in Settings > Profiles: Show here brings one back. The profile in use and the last one shown can't be hidden (switch to another profile first). With one profile shown, Launch with profiles selector has nothing to ask and opens that profile (a locked profile still asks its PIN). A profile made on another device shows here from the next start. Deleting a profile still deletes it on every device. This choice is this device's own: it is never synced, transferred or backed up.",
+    "controls": "Settings > Profiles > Profiles on this device (also in Settings > Backup & devices > Sync)",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
     "id": "18dc697391130d01",
     "category": "Sync",
     "title": "Sync on your own Tuliprox: no device limit",

@@ -1969,7 +1969,7 @@ class _HomeScreenState extends State<HomeScreen> {
       }
       return;
     }
-    final count = context.read<ViewerProfileService>().profiles.length;
+    final count = context.read<ViewerProfileService>().shownProfiles.length;
     // The gear only by Left (or coming back from Settings): a plain return
     // to the row lands on the profile in use.
     _profileIndex =
@@ -1988,7 +1988,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   int _activeProfileIndex() {
     final viewers = context.read<ViewerProfileService>();
-    final i = viewers.profiles.indexWhere((p) => p.id == viewers.active.id);
+    final i = viewers.shownProfiles.indexWhere((p) => p.id == viewers.active.id);
     return i < 0 ? 0 : i;
   }
 
@@ -2059,7 +2059,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return KeyEventResult.ignored;
     }
     if (_inProfiles) {
-      final count = context.read<ViewerProfileService>().profiles.length;
+      final count = context.read<ViewerProfileService>().shownProfiles.length;
       if (key == LogicalKeyboardKey.arrowRight) {
         if (_profileIndex < count) _focusProfiles(_profileIndex + 1);
         return KeyEventResult.handled;
@@ -2182,7 +2182,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final id = await Navigator.of(context).push<String>(
         MaterialPageRoute(builder: (_) => const AddProfileScreen()));
     if (mounted) {
-      final index = viewers.profiles.indexWhere((p) => p.id == id);
+      final index = viewers.shownProfiles.indexWhere((p) => p.id == id);
       _focusProfiles(index < 0 ? null : index);
     }
   }
@@ -4185,7 +4185,7 @@ class _ProfilesStrip extends StatelessWidget {
             ? const EdgeInsets.symmetric(vertical: 2, horizontal: 10)
             : EdgeInsets.symmetric(vertical: compact ? 4 : 12, horizontal: 12),
         child: Row(children: [
-          for (final (i, p) in viewers.profiles.indexed)
+          for (final (i, p) in viewers.shownProfiles.indexed)
             Builder(
                 builder: (cardContext) => ProfileCard(
                     profile: p,
@@ -4211,7 +4211,7 @@ class _ProfilesStrip extends StatelessWidget {
                   compact: compact,
                   onTap: onAdd,
                   onFocused: () {
-                    onFocus(viewers.profiles.length);
+                    onFocus(viewers.shownProfiles.length);
                     Scrollable.ensureVisible(cardContext,
                         duration: Duration.zero,
                         alignmentPolicy:

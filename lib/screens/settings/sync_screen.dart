@@ -20,6 +20,7 @@ import '../../services/cloud_sync.dart'
 import '../../services/cloud_transfer.dart';
 import '../../services/device_transfer.dart';
 import '../../services/parental_pin.dart';
+import '../../services/viewer_profile_service.dart';
 import '../../services/sync_link.dart';
 import '../../utils/time_format.dart';
 import '../../utils/tv_theme.dart';
@@ -27,6 +28,7 @@ import '../../widgets/pin_pad.dart';
 import '../../widgets/settings_scaffold.dart';
 import '../../widgets/tv_menu_tile.dart';
 import '../../widgets/tv_text_field_gate.dart';
+import 'profiles_here_screen.dart';
 import 'transfer_screen.dart' show TransferCodeKey;
 
 String _syncDeviceLimitText() => tr(
@@ -276,11 +278,16 @@ class _SyncScreenState extends State<SyncScreen> {
     final canMove = home != null || _homes.isNotEmpty;
     // Settings > Dispatcharr signed in: the sync can live there too.
     final dispatcharr = home == null ? sync.dispatcharrHome() : null;
+    // Two or more profiles: which ones this device offers.
+    final viewers = context.watch<ViewerProfileService?>();
+    final profilesHere =
+        viewers != null && ProfilesHereScreen.offered(viewers);
     final ids = on
         ? [
             if (restart) 'restart',
             'now',
             'devices',
+            if (profilesHere) 'profiles-here',
             if (canMove) 'move',
             if (dispatcharr != null) 'move-dispatcharr',
             'link',
@@ -395,6 +402,11 @@ class _SyncScreenState extends State<SyncScreen> {
                               if (!sync.syncing) await sync.syncNow();
                             })),
                     _devicesTile(),
+                    if (profilesHere)
+                      _tile('profiles-here', Icons.people_outline,
+                          tr('Profiles on this device'),
+                          () => _run('profiles-here',
+                              () => ProfilesHereScreen.open(context))),
                     if (canMove) _moveTile(sync),
                     if (dispatcharr != null)
                       _moveTile(sync, dispatcharr: dispatcharr),

@@ -168,6 +168,8 @@ class AppVesperProfiles implements VesperProfileControl {
   @override
   List<ViewerProfile> get profiles => viewers.profiles;
   @override
+  bool isHiddenHere(String id) => viewers.isHiddenHere(id);
+  @override
   ViewerProfile get active => viewers.active;
   @override
   bool get pinSet => pin.isSet;

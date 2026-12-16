@@ -397,6 +397,15 @@ class _NoxIptvAppState extends State<NoxIptvApp>
   /// launch and a warm return), and the media_kit player (Apple TV,
   /// computers, iPhone) at [launch] only: it has no warm exit, and a computer
   /// quits after AppExit.beforeWarm.
+  /// Launch with profiles selector as this device applies it: with one
+  /// profile shown here (Profiles on this device) there is nothing to
+  /// choose, so no Who's watching (a locked profile still asks: its own
+  /// check, `lockActive`). Every reader of the setting goes through this,
+  /// [ProfileGate] too.
+  bool get _launchWithProfiles =>
+      profileSelectorApplies(
+          _preferences.launchWithProfiles, _viewerProfileService);
+
   /// This launch came back from a play in another app ([ExternalPlayer
   /// .takeColdReturn]): no channel resumes over the title the viewer just
   /// watched.
@@ -407,7 +416,7 @@ class _NoxIptvAppState extends State<NoxIptvApp>
       // and iPhone keep the resume after the live lists until tried there.
       (Platform.isAndroid || (launch && isAppleTv)) &&
       !_backFromExternal &&
-      !_preferences.launchWithProfiles &&
+      !_launchWithProfiles &&
       _profileSelection == null &&
       !_preferences.sportsMode &&
       !_preferences.hideLiveTv &&
@@ -457,7 +466,7 @@ class _NoxIptvAppState extends State<NoxIptvApp>
           ? 'early resume is Apple TV only: after the live lists'
           : 'not this player';
     }
-    if (_preferences.launchWithProfiles || _profileSelection != null) {
+    if (_launchWithProfiles || _profileSelection != null) {
       return "Who's watching first";
     }
     if (_preferences.sportsMode) return 'Sports Mode';
@@ -730,7 +739,7 @@ class _NoxIptvAppState extends State<NoxIptvApp>
     if (!_ready ||
         _profileSelection != null ||
         _relaunching ||
-        _preferences.launchWithProfiles) {
+        _launchWithProfiles) {
       return;
     }
     debugPrint('Relaunch: Menu left the app: built again from '
@@ -773,9 +782,9 @@ class _NoxIptvAppState extends State<NoxIptvApp>
     if (!due) return;
     debugPrint('Relaunch: back after ${away.inSeconds} s '
         '(${byMenu ? 'left with Menu' : 'away a long time'}): opens like a '
-        'launch (${_preferences.launchWithProfiles ? "Who's watching, then " : ''}'
+        'launch (${_launchWithProfiles ? "Who's watching, then " : ''}'
         '${_preferences.effectiveStartSection})');
-    if (_preferences.launchWithProfiles) {
+    if (_launchWithProfiles) {
       unawaited(_returnToProfiles());
       return;
     }
@@ -2195,11 +2204,11 @@ class _NoxIptvAppState extends State<NoxIptvApp>
         debugPrint('ExternalPlayer: back for another profile: not applied');
       }
       if (!mounted) return;
-      if ((_preferences.launchWithProfiles && !backHere) || locked) {
+      if ((_launchWithProfiles && !backHere) || locked) {
         _profileSelection = Completer<void>();
       }
       ProfileGate.register(
-          enabled: () => _preferences.launchWithProfiles,
+          enabled: () => _launchWithProfiles,
           show: _returnToProfiles);
       final selection = _profileSelection;
       _coverForResume(launch: true);

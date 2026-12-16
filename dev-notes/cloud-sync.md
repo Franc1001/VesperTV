@@ -374,3 +374,33 @@ bigger default per-app limit that the admin can adjust. The version check (ETag 
 - 11 strings x 8 languages; remote.html "Sync on your own Dispatcharr" + guide.json. Tests: dispatcharr_sync_test (8, a fake App
   Data server as Dispatcharr 0.34 answers), sync_dispatcharr_screen_test (5), sync_tuliprox_screen_test (fake updated). Not run
   against a real Dispatcharr yet.
+
+## What each device uses: Profiles on this device (Part 1, 2026-12-15)
+
+cillfog (Discord, "Per-user sync"): a profile synced between some devices only. Plan:
+C:/Users/aarse/sync-choice-plan/PLAN.md (Part 2, "What this device syncs", parked). One sync for the household;
+each device chooses locally which profiles it offers.
+
+- Key `vesper_sync_profiles_hidden_here` (`AppConstants.keyProfilesHiddenHere`): the HIDDEN ids, in
+  `_transferSkipPrefixes` (never synced or transferred), so a profile made on another device shows by default.
+- `ViewerProfileService.shownProfiles` (= `profiles` minus hidden here, the active one always, never empty) for
+  every place a viewer picks a profile: Who is watching?, Home's profiles row (its index-based places all read
+  the one list), Settings > Profiles (hidden ones under "Not on this device", Show here), the profile editor
+  (Show on this device switch; switching to a hidden one offers Show here first), Vesper AI `profiles` list /
+  switch (rename / delete / parental on a hidden name = "not on this device"; the 12-profile cap counts all).
+  `profiles` stays for data work: sync remap, `deleteViewerData`, migrations, V-Musik server logins and
+  `SourceProfiles.pick` (lists every profile, hidden ones marked "Not on this device": listing only shown ones
+  made "Every profile" turn a source OFF for the hidden ones household-wide).
+- `setShownHere` / `whyNotHide`: the profile in use can't be hidden (short note, no switch under Settings), nor
+  the last shown one. Main can be hidden.
+- `profileSelectorApplies` (main.dart `_launchWithProfiles`, ProfileGate too): one shown profile = no Who's
+  watching for Launch with profiles selector; a locked profile still asks (`lockActive`).
+- Active profile deleted on another device: the first one shown here, Main only when none is left.
+- A join that renames ids: `StorageService._followHiddenHere` (like `_followActiveViewer`).
+- Background alerts (Notify me = `EpisodeAlertsBackground`, game reminders / goals =
+  `SportsPhoneNotifications`) run for `getViewerProfilesHere()` only; Show here plans them again from then on.
+- New profiles synced in show at the next launch (the service reads the list at start, as before).
+- Delete still deletes everywhere; the confirm says so. Hidden profiles' data syncs through untouched.
+- Tests: test/profiles_here_test.dart (10), vesper_profiles_tool_test (+1). Not done: a Home-row widget test (Home
+  reads the same `shownProfiles`).
+
