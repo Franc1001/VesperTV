@@ -208,10 +208,17 @@ class AppPurchase extends ChangeNotifier {
 
   Future<String?> _askEnvironment() async {
     try {
-      final env =
+      final answer =
           await _backend.environment().timeout(const Duration(seconds: 5));
-      debugPrint('Purchase: StoreKit environment ${env ?? 'unknown'}');
-      return env;
+      // "unknown|<why>": the Swift side found neither an AppTransaction nor
+      // a receipt name it knows; the why goes in the Send log.
+      if (answer != null && answer.startsWith('unknown|')) {
+        debugPrint('Purchase: StoreKit environment unknown '
+            '(${answer.substring(8)})');
+        return null;
+      }
+      debugPrint('Purchase: StoreKit environment ${answer ?? 'unknown'}');
+      return answer;
     } catch (e) {
       debugPrint('Purchase: StoreKit environment unknown ($e)');
       return null;
@@ -489,9 +496,9 @@ abstract class PurchaseBackend {
   Future<bool> manage();
   Future<bool> canPay();
 
-  /// StoreKit's environment from the verified AppTransaction: 'production',
-  /// 'sandbox' (TestFlight, a sandbox account) or 'xcode'; null = unknown
-  /// (iOS / tvOS 15, not verified, no answer).
+  /// StoreKit's environment from the verified AppTransaction (else the
+  /// receipt's file name): 'production', 'sandbox' (TestFlight, a sandbox
+  /// account) or 'xcode'; null or 'unknown|<why>' = unknown.
   Future<String?> environment();
 }
 

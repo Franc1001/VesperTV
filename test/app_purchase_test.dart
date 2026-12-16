@@ -411,6 +411,22 @@ void main() {
       expect(store.environmentAsks, asks);
     });
 
+    test("'unknown|why' from Swift: gated, the why logged, asked again",
+        () async {
+      store.env = 'unknown|app transaction failed: x; no receipt URL';
+      store.sold = const [];
+      await AppPurchase.instance.start();
+      expect(await AppPurchase.instance.allowsPlayback(), isFalse);
+      expect(
+          log.any((l) => l.contains('environment unknown '
+              '(app transaction failed: x; no receipt URL)')),
+          isTrue);
+      // Never kept as an answer: the receipt fallback can still say sandbox.
+      store.env = 'sandbox';
+      await AppPurchase.instance.refresh();
+      expect(AppPurchase.instance.sandboxOpen, isTrue);
+    });
+
     test('something owned: the products are never asked for the opening',
         () async {
       store.env = 'sandbox';

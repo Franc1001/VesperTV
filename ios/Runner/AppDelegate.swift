@@ -1382,20 +1382,31 @@ final class VesperPurchase {
   }
 
   /// StoreKit's environment, from the verified AppTransaction: "production",
-  /// "sandbox" (TestFlight) or "xcode". nil = unknown (iOS / tvOS 15, not
-  /// verified, no answer): Dart then keeps the gate as it is.
+  /// "sandbox" (TestFlight) or "xcode". When the AppTransaction gives no
+  /// answer (tvOS 26 TestFlight 1320: Purchase "environment unknown" 60 ms
+  /// after launch, the gate stayed shut for the owner), the receipt's file
+  /// name says it: "sandboxReceipt" = TestFlight / sandbox, "receipt" = the
+  /// App Store. Anything else = "unknown|<why>" (Dart logs the why and keeps
+  /// the gate as it is).
   static func environment() async -> String? {
-    guard #available(iOS 16.0, tvOS 16.0, *) else { return nil }
-    do {
-      let shared = try await AppTransaction.shared
-      guard case .verified(let transaction) = shared else {
-        NSLog("VesperPurchase: app transaction not verified")
-        return nil
+    var why = "AppTransaction needs iOS / tvOS 16"
+    if #available(iOS 16.0, tvOS 16.0, *) {
+      do {
+        let shared = try await AppTransaction.shared
+        if case .verified(let transaction) = shared {
+          return transaction.environment.rawValue.lowercased()
+        }
+        why = "app transaction not verified"
+      } catch {
+        why = "app transaction failed: \(error)"
       }
-      return transaction.environment.rawValue.lowercased()
-    } catch {
-      NSLog("VesperPurchase: app transaction failed: \(error)")
-      return nil
+    }
+    NSLog("VesperPurchase: \(why)")
+    switch Bundle.main.appStoreReceiptURL?.lastPathComponent {
+    case "sandboxReceipt": return "sandbox"
+    case "receipt": return "production"
+    case let name?: return "unknown|\(why); receipt name \(name)"
+    case nil: return "unknown|\(why); no receipt URL"
     }
   }
 
