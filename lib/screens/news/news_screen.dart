@@ -12,7 +12,9 @@ import '../../services/news/news_bank.dart';
 import '../../services/news/news_service.dart';
 import '../../services/news/news_story.dart';
 import '../../utils/desktop_platform.dart';
+import '../../utils/focus_look.dart';
 import '../../utils/tv_theme.dart';
+import '../../utils/refined_finish.dart';
 import '../../widgets/settings_scaffold.dart';
 import '../../widgets/top_notice_overlay.dart';
 import '../settings/settings_menu_screen.dart';
@@ -612,36 +614,83 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
+    final scheme = Theme.of(context).colorScheme;
+    final quiet = FocusLook.of(context);
+    final text =
+        focused ? FocusLook.focusedText(context, scheme.primary) : Colors.white;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-        decoration: BoxDecoration(
-          color: focused
-              ? accent
-              : selected
-                  ? accent.withValues(alpha: 0.22)
-                  : Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-              color: selected ? accent : Colors.white24,
-              width: selected ? 1.4 : 1),
-        ),
+        decoration: _newsFocusDecoration(scheme, quiet,
+            radius: 18, focused: focused, selected: selected),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (icon != null) ...[
-            Icon(icon, size: 16, color: focused ? Colors.black : Colors.white),
+            Icon(icon, size: 16, color: text),
             const SizedBox(width: 6),
           ],
           Text(label,
               style: TextStyle(
-                  color: focused ? Colors.black : Colors.white,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.normal)),
+                  color: text,
+                  fontWeight: selected || focused
+                      ? FontWeight.w600
+                      : FontWeight.normal)),
         ]),
       ),
     );
   }
+}
+
+/// The app's focus look ([ModeButton]): focused = a dark sheen with the
+/// accent outline and a soft glow (Quiet: tint + off-white outline), the
+/// picked one = an accent outline. Never a flood of the accent colour: the
+/// owner's photo of the News chips (box 1327) next to Read it.
+BoxDecoration _newsFocusDecoration(ColorScheme scheme, bool quiet,
+    {required double radius,
+    required bool focused,
+    required bool selected,
+    Color rest = const Color(0x14FFFFFF),
+    Color restBorder = Colors.white24}) {
+  final r = BorderRadius.circular(radius);
+  if (quiet) {
+    return BoxDecoration(
+      borderRadius: r,
+      color: focused ? FocusLook.tint : rest,
+      border: Border.all(
+          color: focused
+              ? FocusLook.outline
+              : selected
+                  ? Colors.white70
+                  : restBorder,
+          width: focused ? FocusLook.outlineWidth : 1),
+    );
+  }
+  return BoxDecoration(
+    borderRadius: r,
+    color: focused ? null : rest,
+    gradient: focused
+        ? LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Colors.black,
+              Color.lerp(Colors.black, scheme.primaryContainer, 0.4)!,
+              Colors.black,
+            ],
+            stops: const [0.0, 0.5, 1.0],
+          )
+        : null,
+    border: Border.all(
+        color: focused || selected ? scheme.primary : restBorder,
+        width: focused ? 2 : (selected ? 1.5 : 1)),
+    boxShadow: GlassBlur.shadows(focused
+        ? [
+            BoxShadow(
+                color: scheme.primary.withValues(alpha: 0.45), blurRadius: 14)
+          ]
+        : const []),
+  );
 }
 
 class _StoryRow extends StatelessWidget {
@@ -678,16 +727,15 @@ class _StoryRow extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(bottom: 6),
         padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: focused
-              ? accent.withValues(alpha: 0.28)
-              : selected
-                  ? Colors.white.withValues(alpha: 0.10)
-                  : Colors.white.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-              color: focused ? accent : Colors.transparent, width: 1.5),
-        ),
+        decoration: _newsFocusDecoration(
+            Theme.of(context).colorScheme, FocusLook.of(context),
+            radius: 12,
+            focused: focused,
+            selected: false,
+            rest: selected
+                ? Colors.white.withValues(alpha: 0.10)
+                : Colors.white.withValues(alpha: 0.04),
+            restBorder: Colors.transparent),
         child: Row(children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
