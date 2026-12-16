@@ -233,6 +233,61 @@ List<SportsGame> sportsTeamRowGames(List<SportsGame> schedule, DateTime now) {
 String sportsTeamRowId(SportsGame g) =>
     '${g.id}@${g.start.millisecondsSinceEpoch ~/ 60000}';
 
+/// [g] with each side's missing colours, code and logo from [looks]
+/// ([SportsService.teamLooks]); the same game when nothing is missing.
+SportsGame sportsGameWithLooks(SportsGame g, Map<String, SportsTeam> looks) {
+  SportsTeam fill(SportsTeam t) {
+    final l = looks[t.id];
+    if (l == null || (t.color != null && t.logoUrl != null)) return t;
+    return SportsTeam(
+      id: t.id,
+      name: t.name,
+      shortName: t.shortName,
+      abbreviation: t.abbreviation.isNotEmpty ? t.abbreviation : l.abbreviation,
+      logoUrl: t.logoUrl ?? l.logoUrl,
+      color: t.color ?? l.color,
+      altColor: t.altColor ?? l.altColor,
+      record: t.record,
+      score: t.score,
+      pollRank: t.pollRank,
+    );
+  }
+
+  final home = fill(g.home);
+  final away = fill(g.away);
+  if (identical(home, g.home) && identical(away, g.away)) return g;
+  return SportsGame(
+    id: g.id,
+    league: g.league,
+    start: g.start,
+    state: g.state,
+    statusText: g.statusText,
+    home: home,
+    away: away,
+    broadcasts: g.broadcasts,
+    event: g.event,
+    end: g.end,
+    leaders: g.leaders,
+    situation: g.situation,
+    odds: g.odds,
+    lastDay: g.lastDay,
+  );
+}
+
+/// A team row's card day: null today, "Tomorrow", else "Sat, Dec 19" in
+/// the app's language (the rows of the next days say their day in their
+/// title; a team row mixes days).
+String? sportsCardDay(DateTime start, DateTime now) {
+  final l = start.toLocal();
+  final n = now.toLocal();
+  final day = DateTime(l.year, l.month, l.day);
+  final today = DateTime(n.year, n.month, n.day);
+  final diff = day.difference(today).inHours / 24;
+  if (diff.round() == 0) return null;
+  if (diff.round() == 1) return tr('Tomorrow');
+  return DateFormat.MMMEd().format(l);
+}
+
 class _SportsScreenState extends State<SportsScreen> with RouteAware {
   bool _channelsMode = false;
   final _modeShell = GlobalKey<SportsModeShellState>();
@@ -772,6 +827,27 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
         for (final g in games) sportsTeamRowId(g): g,
     };
     final now = DateTime.now();
+    // Schedule events name the opponent without colours: the competition's
+    // team list fills them in, or the card falls back to the plain look.
+    bool bare(SportsGame g) =>
+        !fresh.containsKey(sportsTeamRowId(g)) &&
+        (g.home.color == null || g.away.color == null);
+    final bareLeagues = <String, SportsLeague>{
+      for (final schedule in schedules)
+        for (final g in sportsTeamRowGames(schedule?.games ?? const [], now))
+          if (bare(g)) g.league.id: g.league,
+    };
+    final looksList = await Future.wait([
+      for (final l in bareLeagues.values) _service.teamLooks(l),
+    ]);
+    if (!mounted ||
+        token != _loadToken ||
+        viewer != _storage.viewerGeneration) {
+      return;
+    }
+    final looks = {
+      for (final (i, l) in bareLeagues.values.indexed) l.id: looksList[i],
+    };
     final seen = <String>{};
     final rows = <(FollowedTeam, SportsTeam, List<SportsGame>)>[];
     for (var i = 0; i < teams.length; i++) {
@@ -780,7 +856,9 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
       if (schedule == null) continue;
       final games = [
         for (final g in sportsTeamRowGames(schedule.games, now))
-          if (seen.add(sportsTeamRowId(g))) fresh[sportsTeamRowId(g)] ?? g
+          if (seen.add(sportsTeamRowId(g)))
+            fresh[sportsTeamRowId(g)] ??
+                sportsGameWithLooks(g, looks[g.league.id] ?? const {})
       ];
       if (games.isNotEmpty) rows.add((t, schedule.team, games));
     }
@@ -4860,6 +4938,7 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
                           checked: _mvPicks == null || g.state != GameState.live
                               ? null
                               : _mvPicks!.contains(_gameKey(g)),
+                          teamRow: s.kind == 'team',
                           onTap: _mvPicks != null
                               ? () => _toggleMultiviewPick(g)
                               : () => _activateGame(g),
@@ -6494,6 +6573,7 @@ class _GameCard extends StatefulWidget {
     required this.onTap,
     required this.onHold,
     this.checked,
+    this.teamRow = false,
   });
 
   static const double width = 268;
@@ -6530,6 +6610,10 @@ class _GameCard extends StatefulWidget {
 
   /// Choosing games for Multiview: checked or not; null = not choosing.
   final bool? checked;
+
+  /// In a followed team's own row: games of several days and competitions,
+  /// so the card says its day and its competition's name (+ logo).
+  final bool teamRow;
 
   @override
   State<_GameCard> createState() => _GameCardState();
@@ -6569,8 +6653,11 @@ class _GameCardState extends State<_GameCard> {
             context.read<StorageService>().getSportsShowOdds()
         ? g.odds?.line
         : null;
+    final day = widget.teamRow && g.state == GameState.pre
+        ? sportsCardDay(g.start, DateTime.now())
+        : null;
     final status = switch (g.state) {
-      GameState.pre => _preLabel(g),
+      GameState.pre => day == null ? _preLabel(g) : '$day · ${_preLabel(g)}',
       GameState.live =>
         g.statusText.isEmpty ? tr('LIVE') : trSports(g.statusText),
       GameState.post =>
@@ -6587,7 +6674,7 @@ class _GameCardState extends State<_GameCard> {
         : showScore
             ? '${g.first.score ?? ''} – ${g.second.score ?? ''}'
             : status;
-    final teamSub = g.state != GameState.pre && showScore ? status : null;
+    final teamSub = g.state != GameState.pre && showScore ? status : day;
 
     Widget teamLine(SportsTeam t, {required bool leading}) {
       final firstScore = int.tryParse(g.first.score ?? '');
@@ -6733,11 +6820,29 @@ class _GameCardState extends State<_GameCard> {
                                         child: Icon(Icons.star,
                                             size: 13, color: scheme.primary),
                                       ),
-                                    Text(g.league.shortName.toUpperCase(),
-                                        style: const TextStyle(
-                                            fontSize: 11,
-                                            letterSpacing: 1,
-                                            color: Colors.white54)),
+                                    if (widget.teamRow) ...[
+                                      if (g.league.logoUrl.isNotEmpty)
+                                        Padding(
+                                          padding:
+                                              const EdgeInsets.only(right: 4),
+                                          child: SportsLogo(
+                                              url: g.league.logoUrl, size: 14),
+                                        ),
+                                      Flexible(
+                                        flex: 3,
+                                        child: Text(g.league.name,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                                fontSize: 11,
+                                                color: Colors.white70)),
+                                      ),
+                                    ] else
+                                      Text(g.league.shortName.toUpperCase(),
+                                          style: const TextStyle(
+                                              fontSize: 11,
+                                              letterSpacing: 1,
+                                              color: Colors.white54)),
                                     const SizedBox(width: 6),
                                     // The game playing in the hero (it can be another
                                     // card's details the hero shows, see _heroPick).

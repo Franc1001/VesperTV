@@ -460,6 +460,44 @@ class SportsService {
     }
   }
 
+  final Map<String, (Map<String, SportsTeam>, DateTime)> _looksCache = {};
+  final Map<String, Future<Map<String, SportsTeam>>> _looksInFlight = {};
+
+  /// Every team of [league] with its colours, codes and logo (ESPN's team
+  /// list, one request per competition, kept a day): a team schedule's
+  /// events name the opponent without colours, so a team row's card fell
+  /// back to the plain look (owner's photo, 2026-12-16). Empty for other
+  /// sources or when ESPN can't be reached (asked again in an hour).
+  Future<Map<String, SportsTeam>> teamLooks(SportsLeague league) {
+    if (league.isCfl || league.sportsDbId != null) {
+      return Future.value(const {});
+    }
+    final cached = _looksCache[league.id];
+    if (cached != null &&
+        DateTime.now().difference(cached.$2) <
+            (cached.$1.isEmpty
+                ? const Duration(hours: 1)
+                : const Duration(hours: 24))) {
+      return Future.value(cached.$1);
+    }
+    return _looksInFlight[league.id] ??= () async {
+      try {
+        final r = await _espn.get(
+            _client, Uri.parse('$_base/${league.espnPath}/teams?limit=500'));
+        if (r.statusCode != 200) throw Exception('HTTP ${r.statusCode}');
+        final looks = parseEspnTeamLooks(r.body);
+        _looksCache[league.id] = (looks, DateTime.now());
+        return looks;
+      } catch (e) {
+        debugPrint('SportsService: ${league.id} teams failed: $e');
+        final looks = _looksCache[league.id]?.$1 ?? const <String, SportsTeam>{};
+        _looksCache[league.id] = (looks, DateTime.now());
+        return looks;
+      }
+    }()
+        .whenComplete(() => _looksInFlight.remove(league.id));
+  }
+
   /// A game of [schedule] is on, or due within the next minutes and not
   /// reported started yet: its row's schedule is read again soon.
   static bool teamScheduleActive(SportsTeamSchedule schedule, DateTime now) =>
@@ -1524,6 +1562,25 @@ SportsGame? _parseFightCard(Map<String, dynamic> e, SportsLeague league) {
       venue: _venueOf(e, null),
     ),
   );
+}
+
+/// ESPN's `/teams` list: team id -> the team (colours, code, logo).
+@visibleForTesting
+Map<String, SportsTeam> parseEspnTeamLooks(String body) {
+  final json = jsonDecode(body);
+  final out = <String, SportsTeam>{};
+  if (json is! Map) return out;
+  for (final s in (json['sports'] as List?) ?? const []) {
+    for (final l in ((s as Map)['leagues'] as List?) ?? const []) {
+      for (final e in ((l as Map)['teams'] as List?) ?? const []) {
+        final t = ((e as Map)['team'] as Map?)?.cast<String, dynamic>();
+        if (t == null || t['id'] == null) continue;
+        final team = _parseTeam({'team': t});
+        out[team.id] = team;
+      }
+    }
+  }
+  return out;
 }
 
 /// Top-level so [compute] can run it on a background isolate. [bodies] are
