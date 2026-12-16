@@ -4616,6 +4616,7 @@ const Map<String, String> kIt = {
   "Cloudflare's speed test is pausing this connection after too many tests. Try again in {n} min.":
       "Il test di velocità di Cloudflare sta mettendo in pausa questa connessione dopo troppi test. Riprova tra {n} min.",
   "Media Hub rows": "Righe del Media Hub",
+  "Your categories": "Le tue categorie",
   "No trailer found for this title.":
       "Nessun trailer trovato per questo titolo.",
   "On digital {date}": "In digitale dal {date}",

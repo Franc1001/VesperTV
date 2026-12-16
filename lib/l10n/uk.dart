@@ -4436,6 +4436,7 @@ const Map<String, String> kUk = {
   "Cloudflare's speed test is pausing this connection after too many tests. Try again in {n} min.":
       "Тест швидкості Cloudflare призупинив це з'єднання після надто багатьох тестів. Спробуйте ще раз за {n} хв.",
   "Media Hub rows": "Рядки Media Hub",
+  "Your categories": "Ваші категорії",
   "No trailer found for this title.":
       "Для цієї назви не знайдено трейлера.",
   "On digital {date}": "У цифрі з {date}",

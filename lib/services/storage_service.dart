@@ -1653,6 +1653,17 @@ class StorageService {
   Future<void> setHomeRows(List<String> ids) =>
       _prefs.setStringList(_vk(AppConstants.keyHomeRows), ids);
 
+  /// See [AppConstants.keyHomeCategories].
+  List<String> getHomeCategories() =>
+      _prefs.getStringList(_vk(AppConstants.keyHomeCategories)) ??
+      const <String>[];
+  Future<void> setHomeCategories(List<String> values) {
+    final key = _vk(AppConstants.keyHomeCategories);
+    return values.isEmpty
+        ? _prefs.remove(key)
+        : _prefs.setStringList(key, values);
+  }
+
   /// Settings > Playback > Player bar / Options row transparency, percent;
   /// 15 = the player's menus as they were before the settings.
   int _playerMenuPercent(String key) => (_prefs.getInt(_vk(key)) ??
@@ -3746,6 +3757,8 @@ class StorageService {
     AppConstants.keyArchiveHistory,
     // Read when Multiview's Presets menu opens.
     AppConstants.keyMultiviewPresets,
+    // Read by Home at every load.
+    AppConstants.keyHomeCategories,
     // Read by the sync engine itself (SyncEngine.movedElsewhere).
     AppConstants.keySyncHome,
   ];

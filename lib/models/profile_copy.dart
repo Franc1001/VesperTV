@@ -43,6 +43,7 @@ const profileCopyKeys = <ProfileCopy, Set<String>>{
   },
   ProfileCopy.home: {
     AppConstants.keyHomeRows,
+    AppConstants.keyHomeCategories,
     AppConstants.keyHideProfiles,
     AppConstants.keyHomeMiniPlayer,
     AppConstants.keyHomeWhatsNew,

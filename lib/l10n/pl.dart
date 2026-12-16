@@ -4450,6 +4450,7 @@ const Map<String, String> kPl = {
   "Cloudflare's speed test is pausing this connection after too many tests. Try again in {n} min.":
       "Test prędkości Cloudflare wstrzymał to połączenie po zbyt wielu testach. Spróbuj ponownie za {n} min.",
   "Media Hub rows": "Rzędy Media Hub",
+  "Your categories": "Twoje kategorie",
   "No trailer found for this title.":
       "Nie znaleziono zwiastuna dla tego tytułu.",
   "On digital {date}": "Cyfrowo od {date}",

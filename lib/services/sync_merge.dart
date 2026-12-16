@@ -169,6 +169,7 @@ class _SyncPlaylistRemap {
         AppConstants.keyFavorites,
         AppConstants.keyFavoriteSeries,
         AppConstants.keyFavoriteLiveOrder,
+        AppConstants.keyHomeCategories,
         AppConstants.keyMixedGroupOrder,
         AppConstants.keyReal4kChannels
       ].contains(bare)) {

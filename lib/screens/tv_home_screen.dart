@@ -4,6 +4,8 @@ import '../utils/typing_pause.dart';
 import '../widgets/tv_text_field_gate.dart';
 import '../widgets/vesper_keyboard.dart';
 import 'music/music_screen.dart';
+import '../services/home_rows.dart';
+import '../services/home_categories.dart';
 import '../services/held_key_swallow.dart';
 import '../services/music/music_catalog.dart';
 import '../services/music/music_player.dart';
@@ -889,6 +891,15 @@ class _TvHomeScreenState extends State<TvHomeScreen>
               onPressed: () => Navigator.of(context).pop('expand'),
               child: Text(tr('Expand catalog')),
             ),
+          // Movies / TV Shows: the category as its own row on Home.
+          if (category != null)
+            TvDialogOption(
+              onPressed: () => Navigator.of(context).pop('home'),
+              child: Text(
+                  playlist.categoryOnHome(playlistId, category, title)
+                      ? tr('Remove from Home')
+                      : tr('Show on Home')),
+            ),
           TvDialogOption(
             onPressed: () => Navigator.of(context).pop('favorite'),
             child: Text(isFavorited
@@ -1011,6 +1022,9 @@ class _TvHomeScreenState extends State<TvHomeScreen>
           setState(() => _focusDepth = 1);
           _col1Scope.requestFocus();
         });
+      case 'home':
+        await _toggleCategoryOnHome(
+            HomeCategory(playlistId, category!, title));
       case 'favorite':
         playlist.setGroupFavorited(playlistId, title, !isFavorited);
       case 'color':
@@ -1417,6 +1431,23 @@ class _TvHomeScreenState extends State<TvHomeScreen>
   /// Settings > Interface > Tabs > "Open groups as expanded catalog": a
   /// Movies / TV Shows group opens the Expand catalog grid directly, and
   /// Back returns to the groups column (same as the hold menu's Expand).
+  /// Hold OK on a Movies / TV Shows category > Show on Home / Remove from
+  /// Home. Adding one also brings the "Your categories" row back if it was
+  /// hidden.
+  Future<void> _toggleCategoryOnHome(HomeCategory category) async {
+    final playlist = context.read<PlaylistManager>();
+    final storage = context.read<StorageService>();
+    final on = !playlist.categoryOnHome(
+        category.playlistId, category.type, category.title);
+    await playlist.setCategoryOnHome(category, on);
+    final rows = HomeRows.load(storage);
+    if (on && rows.hidden.contains(HomeRowKind.iptvRows)) {
+      rows.setHidden(HomeRowKind.iptvRows, false);
+      await rows.save(storage);
+    }
+    HomeRows.editedElsewhere.value++;
+  }
+
   void _openExpandedCatalog(String category, String playlistId, String title) {
     Navigator.of(context)
         .push(MaterialPageRoute(

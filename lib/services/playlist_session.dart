@@ -855,6 +855,13 @@ class PlaylistSession {
   /// [vodByCategoryName], [seriesCategories] / [seriesByCategoryName]).
   bool get catalogInDb => isXtream || m3uCatalogInDb;
 
+  /// The list holds a Movies / TV Shows category of this name now ([type]
+  /// 'vod' / 'series'), without building the groups.
+  bool listsCategory(String type, String title) => catalogInDb
+      ? (type == 'vod' ? vodCategories : seriesCategories)
+          .any((c) => c.name == title)
+      : (_m3uList.groupsOf[type] ?? const {}).containsKey(title);
+
   /// How many categories to fetch concurrently — capped at the account's
   /// own `max_connections` (from [XtreamApiService.authenticate]) when
   /// known, since firing more concurrent requests than an account allows
