@@ -6477,6 +6477,9 @@ const Map<String, String> kDe = {
       "Vorlesen",
   "Stop reading":
       "Vorlesen beenden",
+  'Show on its own row': 'In einer eigenen Reihe zeigen',
+  'Its games of the next 7 days in {tab}, every competition':
+      'Ihre Spiele der nächsten 7 Tage in {tab}, alle Wettbewerbe',
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

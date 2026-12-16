@@ -6581,6 +6581,9 @@ const Map<String, String> kIt = {
       "Leggi ad alta voce",
   "Stop reading":
       "Interrompi lettura",
+  'Show on its own row': 'Mostra in una riga tutta sua',
+  'Its games of the next 7 days in {tab}, every competition':
+      'Le sue partite dei prossimi 7 giorni in {tab}, tutte le competizioni',
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

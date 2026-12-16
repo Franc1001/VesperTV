@@ -170,6 +170,7 @@ class _Section {
       this.league,
       this.head = true,
       this.splittable = false,
+      this.team,
       List<SportsGame>? all})
       : kind = kind ?? id,
         all = all ?? games;
@@ -191,7 +192,46 @@ class _Section {
 
   /// Every game of the section (a By league row's [games] is one league's).
   final List<SportsGame> all;
+
+  /// A followed team's own row (kind 'team'): its logo before the title.
+  final SportsTeam? team;
 }
+
+/// A followed team's own row ([SportsFollows.hasRow]): from its whole
+/// schedule (every competition), what is on now, its games of the next 7
+/// days, and a game that ended in the last hours; live first, then by
+/// start. dvilla116 (Discord): a club in a league, cups and the Champions
+/// League, and only that club's games wanted.
+List<SportsGame> sportsTeamRowGames(List<SportsGame> schedule, DateTime now) {
+  final until = now.add(const Duration(days: 7));
+  final ended = now.subtract(const Duration(hours: 8));
+  final seen = <String>{};
+  final games = [
+    for (final g in schedule)
+      if ((g.state == GameState.live ||
+              (g.state == GameState.pre &&
+                  g.start.isBefore(until) &&
+                  g.start.isAfter(now.subtract(const Duration(hours: 6)))) ||
+              (g.state == GameState.post && g.start.isAfter(ended))) &&
+          seen.add(sportsTeamRowId(g)))
+        g
+  ];
+  int rank(SportsGame g) => switch (g.state) {
+        GameState.live => 0,
+        GameState.pre => 1,
+        GameState.post => 2,
+      };
+  games.sort((a, b) {
+    final r = rank(a).compareTo(rank(b));
+    return r != 0 ? r : a.start.compareTo(b.start);
+  });
+  return games;
+}
+
+/// One game across sources: a team schedule names a cup by its own
+/// competition while the day's scoreboard may carry another league id.
+String sportsTeamRowId(SportsGame g) =>
+    '${g.id}@${g.start.millisecondsSinceEpoch ~/ 60000}';
 
 class _SportsScreenState extends State<SportsScreen> with RouteAware {
   bool _channelsMode = false;
@@ -333,12 +373,30 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
   String get _upcomingKey => '${_leagueFilter ?? ''}|$_dayOffset';
 
   /// Today's games and the coming days' (lookups by game key).
-  List<SportsGame> get _allGames => _upcoming.isEmpty
+  List<SportsGame> get _allGames => _upcoming.isEmpty && _teamRows.isEmpty
       ? _games
       : [
           ..._games,
           for (final (_, games) in _upcoming) ...games,
+          for (final (_, _, games) in _teamRows) ...games,
         ];
+
+  /// Followed teams with a row of their own ([sportsTeamRowGames]), in My
+  /// Teams' order; a game shows in the first such row only. Today only.
+  List<(FollowedTeam, SportsTeam, List<SportsGame>)> _teamRows = const [];
+  String? _teamRowsSig;
+
+  /// [sportsTeamRowId]s of every game in [_teamRows]: those games leave
+  /// the other rows (one card, one focus node per game).
+  Set<String> _teamRowIds = const {};
+
+  /// Team row games no day row has (another competition, a later day):
+  /// matched on their own, today's at once, the other days one at a time
+  /// in the background or when the remote reaches one ([_matchTeamDay]).
+  final Map<String, List<ChannelMatch>> _teamMatches = {};
+  final Map<String, DateTime> _teamDaysMatched = {};
+  final Set<String> _teamDaysInFlight = {};
+  Set<String> _teamOnlyKeys = const {};
 
   /// Bumped on a remote step between games (cards, guide rows, the feed):
   /// the hero, the team glow and the selected row listen to it. A setState
@@ -684,7 +742,147 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
     }));
     await _rematch(token: token, quiet: silent);
     await _loadUpcoming(token);
+    await _loadTeamRows(token);
   }
+
+  /// Reads the schedule of each followed team shown on its own row (the
+  /// service keeps it 3 h, 50 s while a game is on) and builds the rows.
+  Future<void> _loadTeamRows(int token) async {
+    final viewer = _storage.viewerGeneration;
+    final teams = [
+      for (final t in _follows.rowTeams)
+        if (sportsLeagueById(t.leagueId) case final league?)
+          if (_showsUpcoming &&
+              (_leagueFilter == null || _leagueFilter == league.id))
+            (t, league)
+    ];
+    final schedules = await Future.wait([
+      for (final (t, league) in teams)
+        _service.teamSeason(league, t.teamId, forRow: true),
+    ]);
+    if (!mounted ||
+        token != _loadToken ||
+        viewer != _storage.viewerGeneration) {
+      return;
+    }
+    // The day rows' copy of a game is the fresher one (30 s scoreboard).
+    final fresh = {
+      for (final g in _games) sportsTeamRowId(g): g,
+      for (final (_, games) in _upcoming)
+        for (final g in games) sportsTeamRowId(g): g,
+    };
+    final now = DateTime.now();
+    final seen = <String>{};
+    final rows = <(FollowedTeam, SportsTeam, List<SportsGame>)>[];
+    for (var i = 0; i < teams.length; i++) {
+      final (t, _) = teams[i];
+      final schedule = schedules[i];
+      if (schedule == null) continue;
+      final games = [
+        for (final g in sportsTeamRowGames(schedule.games, now))
+          if (seen.add(sportsTeamRowId(g))) fresh[sportsTeamRowId(g)] ?? g
+      ];
+      if (games.isNotEmpty) rows.add((t, schedule.team, games));
+    }
+    final sig = [
+      for (final (t, _, games) in rows) '${t.key}:${_gamesSig(games)}',
+    ].join('#');
+    final teamOnly = {
+      for (final (_, _, games) in rows)
+        for (final g in games)
+          if (!fresh.containsKey(sportsTeamRowId(g))) _gameKey(g)
+    };
+    if (sig != _teamRowsSig) {
+      setState(() {
+        _teamRows = rows;
+        _teamRowsSig = sig;
+        _teamRowIds = {
+          for (final (_, _, games) in rows)
+            for (final g in games) sportsTeamRowId(g)
+        };
+        _teamOnlyKeys = teamOnly;
+      });
+    }
+    await _matchTeamRows(token);
+  }
+
+  static String _dayKey(DateTime t) {
+    final l = t.toLocal();
+    return '${l.year}-${l.month}-${l.day}';
+  }
+
+  /// The team rows' own games by local day ([_teamOnlyKeys]).
+  Map<String, List<SportsGame>> get _teamOnlyByDay {
+    final byDay = <String, List<SportsGame>>{};
+    for (final (_, _, games) in _teamRows) {
+      for (final g in games) {
+        if (!_teamOnlyKeys.contains(_gameKey(g))) continue;
+        final day = g.state == GameState.live
+            ? _dayKey(DateTime.now())
+            : _dayKey(g.start);
+        (byDay[day] ??= []).add(g);
+      }
+    }
+    return byDay;
+  }
+
+  /// Today's team games now; the other days one at a time, 1.5 s apart
+  /// (one match scans a 36 h guide window: a weak box does one per step).
+  Future<void> _matchTeamRows(int token) async {
+    final byDay = _teamOnlyByDay;
+    final today = _dayKey(DateTime.now());
+    await _matchTeamDay(today, force: true);
+    for (final day in byDay.keys.toList()..sort()) {
+      if (day == today) continue;
+      final at = _teamDaysMatched[day];
+      if (at != null &&
+          DateTime.now().difference(at) < const Duration(minutes: 5)) {
+        continue;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      if (!mounted || token != _loadToken) return;
+      await _matchTeamDay(day);
+    }
+  }
+
+  /// Channels for the team rows' own games of [day] (local `y-m-d`).
+  /// [force]: again even when matched less than 5 minutes ago (today).
+  Future<void> _matchTeamDay(String day, {bool force = false}) async {
+    final games = _teamOnlyByDay[day];
+    if (games == null || games.isEmpty || !mounted) return;
+    final at = _teamDaysMatched[day];
+    if (!force &&
+        at != null &&
+        DateTime.now().difference(at) < const Duration(minutes: 5)) {
+      return;
+    }
+    if (!_teamDaysInFlight.add(day)) return;
+    try {
+      final playlist = context.read<PlaylistManager>();
+      await playlist.ensureLiveChannelsLoaded();
+      if (!mounted) return;
+      final live = playlist.sportsChannels();
+      await _matcher.prepare(live, hidden: playlist.sportsHiddenChannels());
+      if (!mounted) return;
+      final found = await _matcher.matchDay(games, _picks);
+      if (!mounted) return;
+      SportsChannelLists(_storage)
+          .mergeAddedSources(games, found, live, _picks);
+      _teamDaysMatched[day] = DateTime.now();
+      for (final g in games) {
+        _teamMatches[_gameKey(g)] = found[_gameKey(g)] ?? const [];
+      }
+      _lastMatches = {..._lastMatches, ...found};
+      setState(() => _matches = {..._matches, ..._teamMatches});
+    } finally {
+      _teamDaysInFlight.remove(day);
+    }
+  }
+
+  /// A team row game with no channels looked for yet (not "No channel").
+  bool _teamMatchPending(SportsGame g) =>
+      _teamOnlyKeys.contains(_gameKey(g)) &&
+      !_teamMatches.containsKey(_gameKey(g));
 
   /// What the cards show of [games]: a poll with the same text skips its
   /// rebuild ([_load]).
@@ -791,6 +989,10 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
           if (_matches[key] case final kept?) matches[key] = kept;
         }
       }
+    }
+    // The team rows' own games keep what [_matchTeamDay] found.
+    for (final e in _teamMatches.entries) {
+      matches.putIfAbsent(e.key, () => e.value);
     }
     final redZones = _findRedZones(live);
     final redZone =
@@ -927,9 +1129,15 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
 
   List<_Section> get _sections {
     final mode = _modeActive;
+    // A followed team's own row takes its games out of the other rows.
+    final rowIds = _teamRowIds;
+    bool shown(SportsGame g) =>
+        rowIds.isEmpty || !rowIds.contains(sportsTeamRowId(g));
+    final dayGames = _games.where(shown);
     final followed =
-        mode ? _games.where(_follows.involves).toList() : <SportsGame>[];
-    final remaining = _games.where((game) => !mode || !_follows.involves(game));
+        mode ? dayGames.where(_follows.involves).toList() : <SportsGame>[];
+    final remaining =
+        dayGames.where((game) => !mode || !_follows.involves(game));
     // My Teams' games first (stable: start order kept within each half),
     // then the rest by league.
     List<SportsGame> followedFirst(Iterable<SportsGame> games,
@@ -952,12 +1160,15 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
     };
     final sections = [
       if (followed.isNotEmpty) _Section('teams', tr('My Teams'), followed),
+      for (final (t, team, games) in _teamRows)
+        _Section('team:${t.key}', team.name, games, kind: 'team', team: team),
       if (live.isNotEmpty) _Section('live', tr('Live now'), live),
       if (pre.isNotEmpty) _Section('pre', laterLabel, pre),
       // Today: the next days right under Later today (owner, 2026-11-13).
       if (_showsUpcoming)
-        for (final (offset, games) in _upcoming)
-          if (games.isNotEmpty)
+        for (final (offset, all) in _upcoming)
+          if (all.where(shown).toList() case final games
+              when games.isNotEmpty)
             _Section('day$offset', _dayLabel(offset),
                 followedFirst(games, soonestFirst: true)),
       if (post.isNotEmpty) _Section('post', tr('Final'), post),
@@ -969,6 +1180,7 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
     return [
       for (final s in sections)
         if (s.id == 'teams' ||
+            s.kind == 'team' ||
             s.games.map((g) => g.league.id).toSet().length < 2)
           s
         else if (!_byLeagueOn.contains(_byLeagueKind(s.id)))
@@ -1749,6 +1961,8 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
         onMenu: _openGame,
       ),
     ));
+    // Show on its own row may have changed there.
+    if (mounted) unawaited(_loadTeamRows(_loadToken));
   }
 
   Future<void> _openMyTeams() async {
@@ -1763,6 +1977,7 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
         onMenu: _openGame,
       ),
     ));
+    if (mounted) unawaited(_loadTeamRows(_loadToken));
   }
 
   /// Sports Trak > Highlights: the leagues' finished games and their
@@ -1818,6 +2033,13 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
       (_previewOpened?.isCompleted == false || _isPreviewing(game));
 
   void _focusGame(SportsGame game) {
+    // A team row's game of a later day: its channels now, not in turn.
+    if (_teamMatchPending(game)) {
+      final day = game.state == GameState.live
+          ? _dayKey(DateTime.now())
+          : _dayKey(game.start);
+      unawaited(_matchTeamDay(day));
+    }
     // No hero on screen yet (a day without games of its own): build it.
     final appears = _heroGame == null;
     _heroGame = game;
@@ -2958,7 +3180,13 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
   /// card rows under it (Down past the end).
   List<_Section> get _feedSections => [
         for (final s in _sections)
-          if (s.kind == 'teams' || s.kind == 'live') s
+          if (s.kind == 'teams' || s.kind == 'live')
+            s
+          // A team's own row: its game on now.
+          else if (s.kind == 'team')
+            if (s.games.where((g) => g.state == GameState.live).toList()
+                case final live when live.isNotEmpty)
+              _Section(s.id, s.label, live, kind: 'team', team: s.team)
       ];
 
   List<SportsGame> get _feedGames =>
@@ -4489,6 +4717,14 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
               onKeyEvent: (_, event) => _onHeaderChipKey(s, event),
               child: Row(
                 children: [
+                  if (s.team case final team?) ...[
+                    SportsLogo(
+                        url: team.logoUrl,
+                        size: 26,
+                        fallback: team.abbreviation,
+                        color: team.color),
+                    const SizedBox(width: 8),
+                  ],
                   Flexible(
                       child: Text(s.label,
                           maxLines: 1,
@@ -4608,7 +4844,7 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
                           focusNode: _cardNode(_gameKey(g)),
                           game: g,
                           match: _matches[_gameKey(g)]?.firstOrNull,
-                          matching: _matching,
+                          matching: _matching || _teamMatchPending(g),
                           hideScores: _hideScores,
                           starred: _follows.involves(g),
                           previewing: preview != null &&

@@ -6401,6 +6401,9 @@ const Map<String, String> kUk = {
       "Прочитати вголос",
   "Stop reading":
       "Зупинити читання",
+  'Show on its own row': 'Показувати в окремому ряду',
+  'Its games of the next 7 days in {tab}, every competition':
+      'Її матчі на найближчі 7 днів у {tab}, усі турніри',
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

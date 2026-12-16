@@ -414,16 +414,31 @@ class SportsService {
   /// Carabao Cup, Champions League…) come with the league games, each
   /// [SportsGame.league] being its own competition. Other sports and the
   /// non-ESPN sources are [teamSchedule].
-  Future<SportsTeamSchedule?> teamSeason(
-      SportsLeague league, String teamId) async {
+  ///
+  /// [forRow]: a team's own row in Sports Trak (asked on every 30 s poll):
+  /// kept 3 h, or 50 s while one of its games is on or about to be.
+  Future<SportsTeamSchedule?> teamSeason(SportsLeague league, String teamId,
+      {bool forRow = false}) async {
     if (!league.soccer || league.isCfl || league.sportsDbId != null) {
+      final cached = _scheduleCache['${league.id}|$teamId'];
+      if (forRow &&
+          cached != null &&
+          !teamScheduleActive(cached.$1, DateTime.now()) &&
+          DateTime.now().difference(cached.$2) < const Duration(hours: 3)) {
+        return cached.$1;
+      }
       return teamSchedule(league, teamId);
     }
     final key = '${league.id}|$teamId';
     final cached = _seasonCache[key];
-    if (cached != null &&
-        DateTime.now().difference(cached.$2) < const Duration(minutes: 10)) {
-      return cached.$1;
+    if (cached != null) {
+      final now = DateTime.now();
+      final maxAge = teamScheduleActive(cached.$1, now)
+          ? const Duration(seconds: 50)
+          : forRow
+              ? const Duration(hours: 3)
+              : const Duration(minutes: 10);
+      if (now.difference(cached.$2) < maxAge) return cached.$1;
     }
     final base = '$_base/soccer/all/teams/$teamId/schedule';
     try {
@@ -444,6 +459,15 @@ class SportsService {
       return _seasonCache[key]?.$1 ?? await teamSchedule(league, teamId);
     }
   }
+
+  /// A game of [schedule] is on, or due within the next minutes and not
+  /// reported started yet: its row's schedule is read again soon.
+  static bool teamScheduleActive(SportsTeamSchedule schedule, DateTime now) =>
+      schedule.games.any((g) =>
+          g.state == GameState.live ||
+          (g.state == GameState.pre &&
+              g.start.isBefore(now.add(const Duration(minutes: 5))) &&
+              g.start.isAfter(now.subtract(const Duration(hours: 4)))));
 
   /// [teamSchedule] for a TheSportsDB league: the free key gives only the
   /// last and the next game; the table line when the team is in its top 5.

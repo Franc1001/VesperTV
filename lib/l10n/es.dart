@@ -6570,6 +6570,9 @@ const Map<String, String> kEs = {
       "Leer en voz alta",
   "Stop reading":
       "Dejar de leer",
+  'Show on its own row': 'Mostrar en su propia fila',
+  'Its games of the next 7 days in {tab}, every competition':
+      'Sus partidos de los próximos 7 días en {tab}, todas las competiciones',
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

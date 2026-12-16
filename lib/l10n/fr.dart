@@ -6593,6 +6593,9 @@ const Map<String, String> kFr = {
       "Lire à voix haute",
   "Stop reading":
       "Arrêter la lecture",
+  'Show on its own row': 'Afficher sur sa propre rangée',
+  'Its games of the next 7 days in {tab}, every competition':
+      'Ses matchs des 7 prochains jours dans {tab}, toutes compétitions',
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

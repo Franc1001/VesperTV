@@ -6545,6 +6545,9 @@ const Map<String, String> kEl = {
       "Ανάγνωση φωναχτά",
   "Stop reading":
       "Διακοπή ανάγνωσης",
+  'Show on its own row': 'Εμφάνιση σε δική της σειρά',
+  'Its games of the next 7 days in {tab}, every competition':
+      'Οι αγώνες της τις επόμενες 7 ημέρες στο {tab}, σε όλες τις διοργανώσεις',
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

@@ -6415,6 +6415,9 @@ const Map<String, String> kPl = {
       "Przeczytaj na głos",
   "Stop reading":
       "Zatrzymaj czytanie",
+  'Show on its own row': 'Pokaż we własnym rzędzie',
+  'Its games of the next 7 days in {tab}, every competition':
+      'Jej mecze z najbliższych 7 dni w {tab}, wszystkie rozgrywki',
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
