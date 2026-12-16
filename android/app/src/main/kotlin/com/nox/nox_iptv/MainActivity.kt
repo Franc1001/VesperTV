@@ -203,6 +203,7 @@ class MainActivity : FlutterActivity() {
         super.onNewIntent(intent)
         AutoStart.noteStart(intent)
         setIntent(intent)
+        AppFront.onNewIntent(this, intent)
         voiceBridge.onIntent(intent)
         launcherChannels.onIntent(intent)
         syncLinks.onIntent(intent)
@@ -217,6 +218,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onResume() {
         super.onResume()
+        AppFront.onResume(this)
         // After any onActivityResult: a hand-off still open came back without one.
         externalPlayer.onResume()
         RemoteKeysLink.onResume(this)
@@ -241,6 +243,7 @@ class MainActivity : FlutterActivity() {
         SportsNotifications.onVisible(applicationContext, false)
         super.onStop()
         phonePip.onStop()
+        AppFront.onStop()
     }
 
     override fun onDestroy() {
@@ -479,6 +482,9 @@ class MainActivity : FlutterActivity() {
                 result.success(isTelevisionDevice())
             } else if (call.method == "sdkInt") {
                 result.success(Build.VERSION.SDK_INT)
+            } else if (call.method == "takeFrontNote") {
+                // Who brought VesperTV back to the front (AppFront).
+                result.success(AppFront.take())
             } else if (call.method == "lastArrow") {
                 result.success(lastArrow?.let { "$it, $lastArrowLate ms late" })
             } else if (call.method == "keyboardShown") {

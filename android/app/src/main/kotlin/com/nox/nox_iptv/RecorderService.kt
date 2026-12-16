@@ -212,6 +212,7 @@ class RecorderService : Service() {
         val text = if (parts.isEmpty()) "Starting…" else parts.joinToString(" · ")
         val heading = if (titles.isEmpty() && downloads.isNotEmpty()) "VesperTV · Downloading" else "VesperTV · Recording"
         val open = packageManager.getLaunchIntentForPackage(packageName)?.let {
+            it.putExtra(AppFront.EXTRA, "recorder_notification")
             PendingIntent.getActivity(
                 this, 0, it,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE

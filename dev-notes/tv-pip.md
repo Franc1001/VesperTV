@@ -71,6 +71,16 @@ background layer)`, `TvPip: floating 30 s: last 30 s 750 frames shown, 0 dropped
 634x357 window, decoder c2...`, `TvPip: window closed (back in VesperTV) after 42 s: ...`, `TvPip: moved
 to topLeft, small`, `TvPip: sound on`, `TvPip: player error while floating: ...`. logcat tag `VesperPip`.
 
+## Who brings VesperTV back (diagnostics)
+HVACMike (onn 4K Pro, Google TV, LOG-RGYBPY): Home with the window up, then VesperTV in front again by itself 2-5 s
+later, three times; nothing said who. Every intent of ours that opens VesperTV now carries `vesper_from` (`pip_click`:
+the window clicked, logcat `VesperPip: window clicked, opening VesperTV`; `pip_notification`; `music`;
+`music_server_notification`; `recorder_notification`; `episode_notification`; `sports_notification`; AutoStart's own
+extra as `autostart:<why>`). `AppFront.kt` notes the first resume after an onStop: that extra, else the intent's
+referrer (launcher / another app), else "no new intent" (the task came back by itself); action + flags. Dart's
+`AppFront` (lib/services/app_front.dart) logs `AppFront: back in front from ...` on every return, and `TvPip._cameBack`
+`TvPip: back in VesperTV while floating, brought by ...`. No behaviour change.
+
 ## Limits
 - The TV's notification panel doesn't list the PiP notification (a low-importance ongoing one, owner's
   Homatics): its buttons can't be reached there; the PiP tab covers them.
