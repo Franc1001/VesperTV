@@ -232,7 +232,13 @@ class _VesperRemoteScreenState extends State<VesperRemoteScreen> {
   /// through the relay (owner: same Wi-Fi).
   static List<PlayOnTvTv> _onWifi(List<PlayOnTvTv> tvs) => [
         for (final t in tvs)
-          if (t.address != null && t.port != null && t.kind == 'tv') t
+          if (t.address != null &&
+              t.port != null &&
+              // A computer only when it takes the remote (claude/remote-
+              // computers): older computers' receivers don't, and listing them
+              // would offer a remote that can never join.
+              (t.kind == 'tv' || (t.kind == 'computer' && _takesRemote(t))))
+            t
       ];
 
   static bool _takesRemote(PlayOnTvTv tv) =>
