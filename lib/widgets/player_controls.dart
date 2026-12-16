@@ -442,7 +442,9 @@ String friendlyPlaybackError(String raw) {
   }
   // What the link really served (PlaybackService._sniffUnreadable).
   final reply = RegExp(r'\[SOURCE_REPLY:(\w+)[^\]]*\] ?(.*)').firstMatch(raw);
-  if (reply != null) {
+  // A manifest (HLS / DASH) is the video, never "a message": the normal
+  // error below.
+  if (reply != null && reply[1] != 'dash' && reply[1] != 'hls') {
     // A success status with no body (sniffStream): the server sent nothing.
     if (reply[1] == 'empty') {
       return tr(
