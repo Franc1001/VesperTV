@@ -817,57 +817,64 @@ function coverText(status) {
   }
 }
 
-/** The touch pad's gestures (the app's TouchPadGestures): a swipe = one
- *  arrow, one more per `step` travelled, a swipe held away from its start
- *  repeats (faster further out), a tap = OK, a long press = OK held.
- *  `onKey(zone, down)` sends keys as the D-pad does. */
-function touchPadGestures(onKey, onArrow) {
-  const slop = 12, step = 40, longPressMs = 450, firstRepeatMs = 380;
-  const every = d => Math.round(Math.min(260, Math.max(70, 260 - (d - 2 * step) * 1.6)));
-  let start = null, anchor = null, last = null, downMs = 0, lastPress = 0, moved = false, holding = false,
-    repeating = false, dir = null;
+/** The touch pad's gestures (the app's TouchPadGestures): a swipe = an
+ *  arrow pressed that way, one more per `step` travelled; a swipe then the
+ *  finger kept still = that arrow HELD until the lift (one key down, the
+ *  TV's own repeats, one key up: a held D-pad wedge); a tap = OK, a long
+ *  press = OK held. `onKey(zone, down)` sends keys as the D-pad does. */
+function touchPadGestures(onKey, onArrow, onHold) {
+  const slop = 12, step = 40, longPressMs = 450, holdMs = 300;
+  const opposite = {up: 'down', down: 'up', left: 'right', right: 'left'};
+  let start = null, anchor = null, downMs = 0, pressMs = 0, moved = false, holdingOk = false,
+    pressed = null, held = false;
   const press = (zone, ms) => {
-    dir = zone; lastPress = ms; onKey(zone, true); onKey(zone, false); if (onArrow) onArrow(zone);
+    pressed = zone; held = false; pressMs = ms; onKey(zone, true); if (onArrow) onArrow(zone);
   };
-  const along = d => {
-    const dx = last.x - start.x, dy = last.y - start.y;
-    return d === 'right' ? dx : d === 'left' ? -dx : d === 'down' ? dy : -dy;
+  const release = () => {
+    if (pressed === null) return;
+    const z = pressed; pressed = null; held = false; onKey(z, false);
   };
   return {
     get active() { return start !== null; },
     down(x, y, ms) {
-      start = {x, y}; anchor = {x, y}; last = {x, y}; downMs = ms; lastPress = ms;
-      moved = false; holding = false; repeating = false; dir = null;
+      start = {x, y}; anchor = {x, y}; downMs = ms; pressMs = ms;
+      moved = false; holdingOk = false; pressed = null; held = false;
     },
     move(x, y, ms) {
-      if (!start || holding) return;
-      last = {x, y};
+      if (!start || holdingOk) return;
       if (!moved && Math.hypot(x - start.x, y - start.y) > slop) moved = true;
       if (!moved) return;
       const dx = x - anchor.x, dy = y - anchor.y, horizontal = Math.abs(dx) >= Math.abs(dy);
       const a = horizontal ? dx : dy;
-      if (Math.abs(a) < step && dir !== null) return;
-      if (Math.abs(a) < slop * 2) return;
-      press(horizontal ? (a > 0 ? 'right' : 'left') : (a > 0 ? 'down' : 'up'), ms);
+      const zone = horizontal ? (a > 0 ? 'right' : 'left') : (a > 0 ? 'down' : 'up');
+      if (pressed !== null && held) {
+        if (zone === pressed) { anchor = {x, y}; return; }
+        if (zone !== opposite[pressed] || Math.abs(a) < step) return;
+      } else if (Math.abs(a) < (pressed === null ? slop * 2 : step)) {
+        return;
+      }
+      release();
+      press(zone, ms);
       anchor = {x, y};
     },
     tick(ms) {
       if (!start) return;
-      if (!moved && !holding && ms - downMs >= longPressMs) {
-        holding = true; onKey('ok', true); if (onArrow) onArrow('ok'); return;
+      if (!moved && !holdingOk && ms - downMs >= longPressMs) {
+        holdingOk = true; onKey('ok', true); if (onArrow) onArrow('ok'); if (onHold) onHold('ok'); return;
       }
-      if (dir === null || holding) return;
-      const away = along(dir);
-      if (away < 2 * step) { repeating = false; return; }
-      if (ms - lastPress >= (repeating ? every(away) : firstRepeatMs)) { repeating = true; press(dir, ms); }
+      if (pressed !== null && !held && ms - pressMs >= holdMs) { held = true; if (onHold) onHold(pressed); }
     },
     up() {
       if (!start) return;
-      if (holding) onKey('ok', false);
+      if (holdingOk) onKey('ok', false);
+      else if (pressed !== null) release();
       else if (!moved) { onKey('ok', true); onKey('ok', false); if (onArrow) onArrow('ok'); }
       start = null;
     },
-    cancel() { if (start && holding) onKey('ok', false); start = null; },
+    cancel() {
+      if (start) { if (holdingOk) onKey('ok', false); release(); }
+      start = null;
+    },
   };
 }
 
@@ -1062,7 +1069,7 @@ function start() {
     touch.appendChild(el);
     setTimeout(() => el.remove(), 340);
   };
-  const gestures = touchPadGestures((zone, down) => { if (link) link.key(KEYS[zone], down ? 'd' : 'u'); }, flash);
+  const gestures = touchPadGestures((zone, down) => { if (link) link.key(KEYS[zone], down ? 'd' : 'u'); }, flash, buzz);
   const touchEnd = (e, cancelled) => {
     if (e.pointerId !== touchFinger) return;
     cancelled ? gestures.cancel() : gestures.up();
