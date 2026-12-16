@@ -23,6 +23,7 @@ import 'xmltv_parser.dart';
 import 'storage_service.dart';
 import '../l10n/l10n.dart';
 import '../utils/title_search.dart';
+import 'tuliprox_session_id.dart';
 
 /// One playlist's EPG URL plus the channel ids it's allowed to populate
 /// programmes for — see [EpgService.refresh]'s doc comment.
@@ -1088,6 +1089,8 @@ class EpgService extends ChangeNotifier {
       // server) asks with the playlist's User-Agent; other guides as before.
       final agent = PlaylistUserAgent.instance.forUrl(url);
       if (agent != null) request.headers['User-Agent'] = agent;
+      // A Tuliprox server's own guide: this launch's X-TP-Session-Id.
+      request.headers.addAll(TuliproxSession.headersFor(url));
       final streamedResponse =
           await client.send(request).timeout(const Duration(seconds: 30));
       if (streamedResponse.statusCode != 200) {

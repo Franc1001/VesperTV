@@ -10,6 +10,7 @@ import '../models/stream_drm.dart';
 import '../l10n/l10n.dart';
 import 'extra_root_certs.dart';
 import 'playlist_dns.dart';
+import 'tuliprox_session_id.dart';
 
 /// Parses M3U / M3U8 playlists into [Channel] objects.
 ///
@@ -330,7 +331,7 @@ class M3uParser {
     try {
       return await _runInIsolate(url, playlistId, saveTo, progress.sendPort,
           favorites, epgOverrides, route, userAgent, verifyReply,
-          ExtraRootCerts.needed);
+          ExtraRootCerts.needed, TuliproxSession.forIsolate(url));
     } catch (e) {
       throw friendlyError(e);
     } finally {
@@ -377,11 +378,14 @@ class M3uParser {
           PlaylistNetRoute? route,
           String? userAgent,
           bool verifyReply,
-          bool roots) =>
+          bool roots,
+          ({String id, String? host}) tp) =>
       Isolate.run(() async {
         // HttpOverrides.global and the default TLS context are per isolate:
         // the playlist's routing and the extra roots here.
         PlaylistDns.installRoute(route);
+        // Tuliprox: the app's X-TP-Session-Id, not a new one.
+        TuliproxSession.adopt(tp);
         ExtraRootCerts.installInIsolate(roots);
         var guides = const <String>[];
         ({String? path})? playerApi;
@@ -539,6 +543,8 @@ class M3uParser {
     if (userAgent != null && userAgent.isNotEmpty) {
       request.headers['User-Agent'] = userAgent;
     }
+    // A Tuliprox server's list: this launch's X-TP-Session-Id.
+    request.headers.addAll(TuliproxSession.headersFor(url));
     return request;
   }
 

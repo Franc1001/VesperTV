@@ -19,6 +19,7 @@ import 'sports_channel_matcher.dart';
 import 'sports_service.dart';
 import 'programme_reminders.dart' show programmeKey;
 import '../utils/title_search.dart';
+import 'tuliprox_session_id.dart';
 
 /// Sports Trak recording (Android). The list of recordings, the one
 /// auto-recorded team and the settings live in `recordings.json` in app
@@ -1155,6 +1156,9 @@ class RecordingService extends ChangeNotifier {
             // The channel's own User-Agent, else its playlist's choice
             // (PlaylistUserAgent); none = the recorder's default.
             if (_userAgentOf(r) case final agent?) 'userAgent': agent,
+            // Tuliprox's own servers only (TuliproxSession).
+            if (TuliproxSession.isTuliprox(r.url))
+              'tpSession': TuliproxSession.id,
             'minFreeBytes': settings.minFreeBytes,
             // The whole cap is shared: a new recording gets what's left
             // (its own bytes so far are already counted in usedBytes).
@@ -1165,8 +1169,10 @@ class RecordingService extends ChangeNotifier {
               'fallbackPath': '$device/${r.path.split('/').last}',
             if (r.isDownload) ...{
               'kind': 'download',
-              'headers': PlaylistUserAgent.withAgent(r.headers,
-                  PlaylistUserAgent.instance.forPlaylist(r.playlistId)),
+              'headers': TuliproxSession.withSession(
+                  PlaylistUserAgent.withAgent(r.headers,
+                      PlaylistUserAgent.instance.forPlaylist(r.playlistId)),
+                  r.url),
               'maxConnections': r.maxConnections,
               'durationSec': r.durationSec,
             },

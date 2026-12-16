@@ -143,6 +143,7 @@ class RecorderService : Service() {
             maxBytes = item.optLong("maxBytes", 0L),
             details = item.optString("details", "").ifEmpty { null },
             userAgent = item.optString("userAgent", "").ifEmpty { null },
+            tpSession = item.optString("tpSession", "").ifEmpty { null },
             onDone = { r ->
                 active.remove(r.id)
                 LiveTee.close(r.id)
@@ -294,6 +295,8 @@ class Recording(
      * VesperTV's default below.
      */
     private val userAgent: String? = null,
+    /** Tuliprox only (Dart `TuliproxSession`): this launch's `X-TP-Session-Id`. */
+    private val tpSession: String? = null,
     private val onDone: (Recording) -> Unit,
 ) {
     /** Where it's written; the device fallback when the network folder fails. */
@@ -416,6 +419,10 @@ class Recording(
             c.readTimeout = 20000
             c.setRequestProperty("User-Agent", userAgent ?: "VesperTV (Linux;Android ${Build.VERSION.RELEASE}) ExoPlayerLib/1.4.1")
             c.setRequestProperty("Accept", "*/*")
+            // Tuliprox only, and only to the host it was given for.
+            if (tpSession != null && target.host.equals(URL(u).host, ignoreCase = true)) {
+                c.setRequestProperty("X-TP-Session-Id", tpSession)
+            }
             val code = c.responseCode
             if (code in 300..399) {
                 val loc = c.getHeaderField("Location") ?: throw java.io.IOException("redirect without Location")

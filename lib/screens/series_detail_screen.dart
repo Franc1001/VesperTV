@@ -54,6 +54,7 @@ import 'player_screen.dart';
 import '../utils/desktop_platform.dart';
 import '../models/stream_drm.dart';
 import '../utils/refined_finish.dart';
+import '../services/tuliprox_session_id.dart';
 
 /// What the primary button plays: the episode to resume (saved position,
 /// not finished), else the one after the last finished, else the first.
@@ -775,7 +776,8 @@ class _SeriesDetailScreenState extends State<SeriesDetailScreen> {
           ].join(' · '),
           group: widget.series.name,
           url: e.url,
-          headers: StreamDrm.withoutDrm(e.httpHeaders),
+          headers: TuliproxSession.withSession(
+              StreamDrm.withoutDrm(e.httpHeaders), e.url),
           playlistId: e.playlistId,
           maxConnections: profile?.maxConnections ?? 1,
           poster: _posterUrl,

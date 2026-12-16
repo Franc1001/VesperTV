@@ -41,6 +41,7 @@ import 'player_screen.dart';
 import '../utils/desktop_platform.dart';
 import '../models/stream_drm.dart';
 import '../utils/refined_finish.dart';
+import '../services/tuliprox_session_id.dart';
 
 /// A movie's detail page, in the same visual language as
 /// `SeriesDetailScreen` (shared pieces in `widgets/detail_header.dart`):
@@ -259,7 +260,8 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
       sourceId: movie.id,
       title: _title,
       url: movie.url,
-      headers: StreamDrm.withoutDrm(movie.httpHeaders),
+      headers: TuliproxSession.withSession(
+          StreamDrm.withoutDrm(movie.httpHeaders), movie.url),
       playlistId: movie.playlistId,
       maxConnections: profile?.maxConnections ?? 1,
       poster: _posterUrl,

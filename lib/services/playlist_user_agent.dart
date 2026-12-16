@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../models/channel.dart';
 import '../models/playlist_profile.dart';
 import '../models/stream_drm.dart';
+import 'tuliprox_session_id.dart';
 
 /// The apps a playlist can say it is (Settings > Playlist Manager > a
 /// playlist > User agent). Some providers only play, or only play without
@@ -183,7 +184,11 @@ class PlaylistUserAgent {
   /// channel (another playlist's copy, a Connection check copy) that the
   /// Android player opens next.
   Map<String, String> channelHeadersWithFormat(Channel channel) =>
-      withAgent(channel.httpHeaders, forPlaylist(channel.playlistId));
+      // Tuliprox's own servers only: this launch's X-TP-Session-Id
+      // (TuliproxSession); the channel's own headers win.
+      TuliproxSession.withSession(
+          withAgent(channel.httpHeaders, forPlaylist(channel.playlistId)),
+          channel.url);
 
   /// Send log: one line per playlist with a User-Agent of its own.
   List<String> describe() => [

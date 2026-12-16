@@ -11,6 +11,7 @@ import 'catalog_database.dart';
 import 'extra_root_certs.dart';
 import 'm3u_parser.dart';
 import 'playlist_dns.dart';
+import 'tuliprox_session_id.dart';
 
 /// An M3U list stored the way an Xtream catalog is: live channels in
 /// memory, movies and episodes in [CatalogDatabase] (episodes grouped into
@@ -44,6 +45,7 @@ class M3uImport {
       url: url,
       route: route,
       userAgent: userAgent,
+      tp: TuliproxSession.forIsolate(url),
       playlistId: playlistId,
       dbPath: await catalog.path,
       catalogPath: catalogPath,
@@ -107,6 +109,7 @@ class M3uImport {
 
   static Future<M3uImported> _import(_Job job, SendPort progress) async {
     PlaylistDns.installRoute(job.route);
+    TuliproxSession.adopt(job.tp);
     ExtraRootCerts.installInIsolate(job.extraRoots);
     final token = job.token;
     if (token != null) {
@@ -390,6 +393,7 @@ class _Job {
     required this.mark,
     this.route,
     this.userAgent,
+    this.tp,
     this.keepAtLeast,
     this.verifyReply = true,
     this.extraRoots = false,
@@ -408,6 +412,10 @@ class _Job {
 
   /// The playlist's User-Agent (`PlaylistUserAgent`), null = Dart's.
   final String? userAgent;
+
+  /// Tuliprox: the app's X-TP-Session-Id and the list's Tuliprox host
+  /// ([TuliproxSession.forIsolate]).
+  final ({String id, String? host})? tp;
 
   /// The playlist's routing ([PlaylistDns.routeFor]): `HttpOverrides.global`
   /// is per isolate.

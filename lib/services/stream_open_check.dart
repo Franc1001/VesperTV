@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../l10n/l10n.dart';
+import 'tuliprox_session_id.dart';
 
 /// What the provider answered when the app asked for a stream itself.
 @immutable
@@ -261,6 +262,7 @@ class StreamOpenCheck {
         ..followRedirects = true
         ..maxRedirects = 5;
       final res = await client.send(req).timeout(_timeout);
+      TuliproxSession.noteTuliproxReply(uri.toString(), res.headers);
       final type = res.headers['content-type']?.split(';').first.trim();
       String? note;
       if (res.statusCode >= 400) {
