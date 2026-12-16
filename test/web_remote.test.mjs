@@ -364,7 +364,12 @@ test('touch pad: swipe = an arrow, swipe + still = that arrow held, tap = OK, lo
     const tap = sent.splice(0);
     g.down(100, 100, 0); g.tick(300); const before = sent.length; g.tick(450); const okHeld = sent.slice(); g.up();
     const okHold = [before, okHeld, sent.splice(0)];
-    JSON.stringify({quick, hold, tap, okHold});
+    g.down(100, 100, 0); g.move(140, 100, 20); for (let ms = 50; ms <= 250; ms += 30) g.tick(ms);
+    const during = sent.length; g.up();
+    const slow = [during, sent.splice(0)];
+    g.down(100, 100, 0); g.move(130, 100, 10); g.move(175, 100, 20); g.move(220, 100, 30); g.up();
+    const three = sent.splice(0);
+    JSON.stringify({quick, hold, tap, okHold, slow, three});
   `);
   const r = JSON.parse(out);
   assert.deepEqual(r.quick, ['rightv', 'right^']);
@@ -373,4 +378,6 @@ test('touch pad: swipe = an arrow, swipe + still = that arrow held, tap = OK, lo
   assert.ok(r.hold[2] >= 550, String(r.hold[2]));
   assert.deepEqual(r.tap, ['okv', 'ok^']);
   assert.deepEqual(r.okHold, [0, ['okv'], ['okv', 'ok^']]);
+  assert.deepEqual(r.slow, [0, ['rightv', 'right^']]);
+  assert.deepEqual(r.three, ['rightv', 'right^', 'rightv', 'right^', 'rightv', 'right^']);
 });

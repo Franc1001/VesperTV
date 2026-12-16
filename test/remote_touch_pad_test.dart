@@ -83,6 +83,30 @@ void main() {
     expect(at['right^']! - at['rightv']!, greaterThanOrEqualTo(550));
   });
 
+  test('a swipe kept down 250 ms then lifted = one complete press at the lift',
+      () {
+    pad.down(const Offset(100, 100), 0);
+    pad.move(const Offset(140, 100), 20);
+    for (var ms = 50; ms <= 250; ms += 30) {
+      pad.tick(ms);
+    }
+    // Nothing down while the finger is on the glass: no key repeats on the TV.
+    expect(sent, isEmpty);
+    pad.up(270);
+    expect(sent, ['rightv', 'right^']);
+  });
+
+  test('a 3-step swipe = 3 complete presses, none left down', () {
+    pad.down(const Offset(100, 100), 0);
+    pad.move(const Offset(130, 100), 10);
+    expect(sent, isEmpty);
+    pad.move(const Offset(175, 100), 20);
+    pad.move(const Offset(220, 100), 30);
+    expect(sent, ['rightv', 'right^', 'rightv', 'right^']);
+    pad.up(40);
+    expect(sent, ['rightv', 'right^', 'rightv', 'right^', 'rightv', 'right^']);
+  });
+
   test('a quick swipe = one press, let go at the lift', () {
     final held = <RemotePadZone>[];
     pad = TouchPadGestures(
@@ -104,7 +128,8 @@ void main() {
     pad.move(const Offset(200, 100), 450); // further the same way: held still
     expect(sent, ['rightv']);
     pad.move(const Offset(150, 100), 500); // back the other way
-    expect(sent, ['rightv', 'right^', 'leftv']);
+    // Let go; the step back is decided, sent as a press at the lift.
+    expect(sent, ['rightv', 'right^']);
     pad.up(520);
     expect(sent, ['rightv', 'right^', 'leftv', 'left^']);
   });

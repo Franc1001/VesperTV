@@ -817,63 +817,65 @@ function coverText(status) {
   }
 }
 
-/** The touch pad's gestures (the app's TouchPadGestures): a swipe = an
- *  arrow pressed that way, one more per `step` travelled; a swipe then the
- *  finger kept still = that arrow HELD until the lift (one key down, the
- *  TV's own repeats, one key up: a held D-pad wedge); a tap = OK, a long
- *  press = OK held. `onKey(zone, down)` sends keys as the D-pad does. */
+/** The touch pad's gestures (the app's TouchPadGestures): a swiped step is
+ *  decided, not sent: at the lift or the next `step` it goes out as one
+ *  complete press (down + up, a D-pad tap); only a finger kept still
+ *  `holdMs` on a step sends that arrow DOWN, held until the lift. A key is
+ *  never left down during an ordinary swipe (the TV's repeats fired the
+ *  player's Right behind the options row, owner on 1339). A tap = OK, a
+ *  long press = OK held. `onKey(zone, down)` sends keys as the D-pad does. */
 function touchPadGestures(onKey, onArrow, onHold) {
   const slop = 12, step = 40, longPressMs = 450, holdMs = 300;
   const opposite = {up: 'down', down: 'up', left: 'right', right: 'left'};
-  let start = null, anchor = null, downMs = 0, pressMs = 0, moved = false, holdingOk = false,
-    pressed = null, held = false;
-  const press = (zone, ms) => {
-    pressed = zone; held = false; pressMs = ms; onKey(zone, true); if (onArrow) onArrow(zone);
-  };
-  const release = () => {
-    if (pressed === null) return;
-    const z = pressed; pressed = null; held = false; onKey(z, false);
-  };
+  let start = null, anchor = null, downMs = 0, moved = false, holdingOk = false,
+    pending = null, stillMs = 0, stillAt = null, held = null;
+  const tap = zone => { onKey(zone, true); onKey(zone, false); if (onArrow) onArrow(zone); };
   return {
     get active() { return start !== null; },
     down(x, y, ms) {
-      start = {x, y}; anchor = {x, y}; downMs = ms; pressMs = ms;
-      moved = false; holdingOk = false; pressed = null; held = false;
+      start = {x, y}; anchor = {x, y}; stillAt = {x, y}; downMs = ms;
+      moved = false; holdingOk = false; pending = null; held = null;
     },
     move(x, y, ms) {
       if (!start || holdingOk) return;
       if (!moved && Math.hypot(x - start.x, y - start.y) > slop) moved = true;
       if (!moved) return;
+      if (Math.hypot(x - stillAt.x, y - stillAt.y) > slop) { stillAt = {x, y}; stillMs = ms; }
       const dx = x - anchor.x, dy = y - anchor.y, horizontal = Math.abs(dx) >= Math.abs(dy);
       const a = horizontal ? dx : dy;
       const zone = horizontal ? (a > 0 ? 'right' : 'left') : (a > 0 ? 'down' : 'up');
-      if (pressed !== null && held) {
-        if (zone === pressed) { anchor = {x, y}; return; }
-        if (zone !== opposite[pressed] || Math.abs(a) < step) return;
-      } else if (Math.abs(a) < (pressed === null ? slop * 2 : step)) {
+      if (held !== null) {
+        if (zone === held) { anchor = {x, y}; return; }
+        if (zone !== opposite[held] || Math.abs(a) < step) return;
+        const h = held; held = null; onKey(h, false);
+      } else if (Math.abs(a) < (pending === null ? slop * 2 : step)) {
         return;
+      } else if (pending !== null) {
+        tap(pending);
       }
-      release();
-      press(zone, ms);
-      anchor = {x, y};
+      pending = zone; stillAt = {x, y}; stillMs = ms; anchor = {x, y};
     },
     tick(ms) {
       if (!start) return;
       if (!moved && !holdingOk && ms - downMs >= longPressMs) {
         holdingOk = true; onKey('ok', true); if (onArrow) onArrow('ok'); if (onHold) onHold('ok'); return;
       }
-      if (pressed !== null && !held && ms - pressMs >= holdMs) { held = true; if (onHold) onHold(pressed); }
+      if (pending !== null && ms - stillMs >= holdMs) {
+        held = pending; pending = null; onKey(held, true);
+        if (onArrow) onArrow(held); if (onHold) onHold(held);
+      }
     },
     up() {
       if (!start) return;
       if (holdingOk) onKey('ok', false);
-      else if (pressed !== null) release();
-      else if (!moved) { onKey('ok', true); onKey('ok', false); if (onArrow) onArrow('ok'); }
-      start = null;
+      else if (held !== null) onKey(held, false);
+      else if (pending !== null) tap(pending);
+      else if (!moved) tap('ok');
+      pending = null; held = null; start = null;
     },
     cancel() {
-      if (start) { if (holdingOk) onKey('ok', false); release(); }
-      start = null;
+      if (start) { if (holdingOk) onKey('ok', false); if (held !== null) onKey(held, false); }
+      pending = null; held = null; start = null;
     },
   };
 }

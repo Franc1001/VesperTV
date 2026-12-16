@@ -10,15 +10,18 @@ import '../l10n/l10n.dart';
 import 'vesper_remote_parts.dart';
 
 /// The touch pad's gestures, apart from any widget (owner: "some people
-/// might like that", like the Siri Remote or Google TV's remote app):
-/// a swipe = an arrow pressed that way, a longer swipe one more press per
-/// [step] travelled, a swipe then the finger kept still = that arrow HELD
-/// until the finger lifts (owner on 1338: hold Right to full screen), a
-/// tap = OK, a long press = OK held. A pressed key goes down when the
-/// swipe is seen and up when the finger lifts or the swipe goes on: one
-/// held key is exactly what holding a D-pad wedge sends (the TV makes its
-/// own repeats). Times are milliseconds from any clock ([tick] is called
-/// while a finger is down). Keys go out through [onKey] as the D-pad's do.
+/// might like that", like the Siri Remote or Google TV's remote app).
+///
+/// A swiped step is decided, not sent: when the finger lifts or moves on
+/// to the next [step], it goes out as one complete press (down + up
+/// together, a D-pad tap). Only when the finger stays still [holdMs] on
+/// a step does that arrow go DOWN, held until the lift (owner on 1338:
+/// hold Right to full screen), with no tap before it. A key is never left
+/// down during an ordinary swipe: on 1339 the TV's repeats of a swipe
+/// still held moved the options row AND fired the player's Right. A tap =
+/// OK, a long press = OK held. Times are milliseconds from any clock
+/// ([tick] is called while a finger is down). Keys go out through [onKey]
+/// as the D-pad's do.
 class TouchPadGestures {
   TouchPadGestures({required this.onKey, this.onArrow, this.onHold});
 
@@ -27,30 +30,33 @@ class TouchPadGestures {
   /// An arrow (or OK) was sent: the pad flashes it, the phone buzzes.
   final void Function(RemotePadZone zone)? onArrow;
 
-  /// A swiped arrow (or OK) is now held: a light buzz.
+  /// An arrow (or OK) is now held: a light buzz.
   final void Function(RemotePadZone zone)? onHold;
 
-  /// Movement under this is still a tap.
+  /// Movement under this is still a tap, or still "still".
   static const double slop = 12;
 
   /// Travel per arrow press.
   static const double step = 40;
   static const int longPressMs = 450;
 
-  /// A swipe whose finger then stays this long is a held arrow.
+  /// A step whose finger then stays this long is a held arrow.
   static const int holdMs = 300;
 
   Offset? _start;
   Offset _anchor = Offset.zero;
   int _downMs = 0;
-  int _pressMs = 0;
   bool _moved = false;
   bool _holdingOk = false;
 
-  /// The arrow that is down now (pressed, not yet let go), and whether it
-  /// is held.
-  RemotePadZone? _pressed;
-  bool _held = false;
+  /// The step decided and not sent yet, since when the finger is still on
+  /// it, and where.
+  RemotePadZone? _pending;
+  int _stillMs = 0;
+  Offset _stillAt = Offset.zero;
+
+  /// The arrow held down (after [holdMs] still).
+  RemotePadZone? _held;
 
   bool get active => _start != null;
 
@@ -58,11 +64,10 @@ class TouchPadGestures {
     _start = p;
     _anchor = p;
     _downMs = ms;
-    _pressMs = ms;
     _moved = false;
     _holdingOk = false;
-    _pressed = null;
-    _held = false;
+    _pending = null;
+    _held = null;
   }
 
   static RemotePadZone? _opposite(RemotePadZone z) => switch (z) {
@@ -78,27 +83,36 @@ class TouchPadGestures {
     if (start == null || _holdingOk) return;
     if (!_moved && (p - start).distance > slop) _moved = true;
     if (!_moved) return;
+    // Still = within the slop of where it last settled.
+    if ((p - _stillAt).distance > slop) {
+      _stillAt = p;
+      _stillMs = ms;
+    }
     final d = p - _anchor;
     final horizontal = d.dx.abs() >= d.dy.abs();
     final along = horizontal ? d.dx : d.dy;
     final zone = horizontal
         ? (along > 0 ? RemotePadZone.right : RemotePadZone.left)
         : (along > 0 ? RemotePadZone.down : RemotePadZone.up);
-    final pressed = _pressed;
-    if (pressed != null && _held) {
-      // Held: the finger may drift; only a swipe back the other way ends
-      // the hold and presses that way.
-      if (zone == pressed) {
-        // A swipe back counts from where the finger got to.
+    final held = _held;
+    if (held != null) {
+      // Held: the finger may drift; only a swipe back the other way lets go
+      // and starts a step that way.
+      if (zone == held) {
         _anchor = p;
         return;
       }
-      if (zone != _opposite(pressed) || along.abs() < step) return;
-    } else if (along.abs() < (pressed == null ? slop * 2 : step)) {
+      if (zone != _opposite(held) || along.abs() < step) return;
+      _held = null;
+      onKey(held, false);
+    } else if (along.abs() < (_pending == null ? slop * 2 : step)) {
       return;
+    } else if (_pending != null) {
+      _tap(_pending!);
     }
-    _release();
-    _press(zone, ms);
+    _pending = zone;
+    _stillAt = p;
+    _stillMs = ms;
     _anchor = p;
   }
 
@@ -112,10 +126,13 @@ class TouchPadGestures {
       onHold?.call(RemotePadZone.ok);
       return;
     }
-    final pressed = _pressed;
-    if (pressed != null && !_held && ms - _pressMs >= holdMs) {
-      _held = true;
-      onHold?.call(pressed);
+    final pending = _pending;
+    if (pending != null && ms - _stillMs >= holdMs) {
+      _pending = null;
+      _held = pending;
+      onKey(pending, true);
+      onArrow?.call(pending);
+      onHold?.call(pending);
     }
   }
 
@@ -123,40 +140,34 @@ class TouchPadGestures {
     if (_start == null) return;
     if (_holdingOk) {
       onKey(RemotePadZone.ok, false);
-    } else if (_pressed != null) {
-      _release();
+    } else if (_held != null) {
+      onKey(_held!, false);
+    } else if (_pending != null) {
+      _tap(_pending!);
     } else if (!_moved) {
-      onKey(RemotePadZone.ok, true);
-      onKey(RemotePadZone.ok, false);
-      onArrow?.call(RemotePadZone.ok);
+      _tap(RemotePadZone.ok);
     }
+    _pending = null;
+    _held = null;
     _start = null;
   }
 
   /// The finger left another way (a second finger, the system): whatever
-  /// is down is let go, nothing else is sent.
+  /// is down is let go, a step not sent yet is dropped.
   void cancel() {
     if (_start != null) {
       if (_holdingOk) onKey(RemotePadZone.ok, false);
-      _release();
+      if (_held != null) onKey(_held!, false);
     }
+    _pending = null;
+    _held = null;
     _start = null;
   }
 
-  void _press(RemotePadZone zone, int ms) {
-    _pressed = zone;
-    _held = false;
-    _pressMs = ms;
+  void _tap(RemotePadZone zone) {
     onKey(zone, true);
+    onKey(zone, false);
     onArrow?.call(zone);
-  }
-
-  void _release() {
-    final pressed = _pressed;
-    if (pressed == null) return;
-    _pressed = null;
-    _held = false;
-    onKey(pressed, false);
   }
 }
 
