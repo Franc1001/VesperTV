@@ -275,7 +275,8 @@ void main() {
         (tester) async {
       const link = 'http://10.0.0.64:47632/remote#tv.kid.KEYKEYKEY';
       await tester.pumpWidget(
-          MaterialApp(home: WebRemoteQrScreen(link: () async => link)));
+          MaterialApp(
+          home: WebRemoteQrScreen(computer: false, link: () async => link)));
       await tester.pump();
       await tester.pump();
       final qr = tester
@@ -288,7 +289,8 @@ void main() {
     testWidgets('no address on a home network: says to connect the Wi-Fi',
         (tester) async {
       await tester.pumpWidget(
-          MaterialApp(home: WebRemoteQrScreen(link: () async => null)));
+          MaterialApp(
+          home: WebRemoteQrScreen(computer: false, link: () async => null)));
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 500));
       }

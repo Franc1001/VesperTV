@@ -6296,6 +6296,16 @@ const Map<String, String> kFr = {
       "Scannez avec l'appareil photo de votre téléphone : il devient la télécommande de cette TV, sans application.",
   "Your phone and this TV on the same Wi-Fi. Add the page to the phone's Home screen to keep it.":
       "Votre téléphone et cette TV sur le même Wi-Fi. Ajoutez la page à l'écran d'accueil du téléphone pour la garder.",
+  "Vesper Remote uses the Play on TV switch, which is off on this computer.":
+      "Vesper Remote utilise l'interrupteur Lire sur la télé, désactivé sur cet ordinateur.",
+  "Connect this computer to your home network to use Vesper Remote.":
+      "Connectez cet ordinateur à votre réseau domestique pour utiliser Vesper Remote.",
+  "Scan with your phone's camera: it becomes this computer's remote, no app needed.":
+      "Scannez avec l'appareil photo de votre téléphone : il devient la télécommande de cet ordinateur, sans application.",
+  "Your phone and this computer on the same home network. Add the page to the phone's Home screen to keep it.":
+      "Votre téléphone et cet ordinateur sur le même réseau domestique. Ajoutez la page à l'écran d'accueil du téléphone pour la garder.",
+  "Windows may ask the first time: allow VesperTV on private networks.":
+      "Windows peut le demander la première fois : autorisez VesperTV sur les réseaux privés.",
   "Each code is new: every phone keeps its own. Play on TV > Forget allowed phones removes them.":
       "Chaque code est nouveau : chaque téléphone garde le sien. Lire sur la télé > Oublier les téléphones autorisés les supprime.",
   "Your phone as the remote: scan a code, no app needed":

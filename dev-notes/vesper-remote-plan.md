@@ -87,3 +87,25 @@ appealing. Emphasis on responses time between phone input and TV response".
 2. Own switch on the TV, or the same as Play on TV?
 3. Which 8 sections by default, and may the viewer reorder them?
 4. Phase 1 alone as a first test build, or phases 1 + 2 together (typing is the part people ask for)?
+
+## Computers as the TV (owner, 2026-12-16: a mini PC on a projector, used from the couch; `claude/remote-computers`)
+`PlayOnTv.remoteHere` includes Windows, Mac and Linux. A computer uses Apple TV's path (keys made in the app, mpv's
+player), with these differences:
+- **Receiver**: off by default there (as Play on TV always was). Settings > Backup & devices > Vesper Remote says so
+  and its button turns it on; Windows asks about the firewall the first time: allow private networks (said on that
+  page and in the Play on TV help). Same allowed phones and pairing.
+- **Keys** (`RemoteKeyInjector(backIsEscape, repeatOk)`): Back = the keyboard's Esc, so a screen's own Esc (side
+  panel, sources, Multiview) comes first, then `DesktopBackKey`; held Back doesn't repeat. A computer doesn't run
+  `HeldOkRepeat`, so a held OK repeats in the injector after 500 ms (hold menus).
+- **Player** (`DesktopPlayerScreen`): registered with `RemoteButtons` as on Apple TV. A computer has no options row, so
+  Options = its bar. While a phone is connected, OK opens a movie's bar too, its Up / Down open it, Left / Right skip
+  (a keyboard alone behaves as before).
+- **Window**: the first press of a connection (and a Play on TV message or question) brings it up from the taskbar,
+  the notification area or behind other windows (`DesktopWindow.raise`; Windows may keep the keyboard elsewhere,
+  which the phone's keys don't need). The receiver keeps listening while minimized (`PlayOnTv.hidden`).
+- **Awake** (Windows): the screen and PC stay on while a phone is connected (`DesktopTray.holdScreen`, runner
+  `keepScreenOn`). Mac / Linux: no such request.
+- **Address**: the QR code skips virtual adapters (Hyper-V / WSL / Docker / VirtualBox / VPN) when a real one is there
+  (`PlayOnTv.pickLocalAddress`).
+- Also fixed for both mpv TVs: V-Musik playing shows on the phone's now-on card.
+- Tests: test/vesper_remote_computer_test.dart. **Not tried on a real computer with a phone.**

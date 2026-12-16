@@ -6118,6 +6118,16 @@ const Map<String, String> kPl = {
       "Zeskanuj aparatem telefonu: stanie się pilotem tego telewizora, bez aplikacji.",
   "Your phone and this TV on the same Wi-Fi. Add the page to the phone's Home screen to keep it.":
       "Telefon i ten telewizor w tej samej sieci Wi-Fi. Dodaj stronę do ekranu głównego telefonu, aby ją zachować.",
+  "Vesper Remote uses the Play on TV switch, which is off on this computer.":
+      "Vesper Remote używa przełącznika Odtwórz na telewizorze, który jest wyłączony na tym komputerze.",
+  "Connect this computer to your home network to use Vesper Remote.":
+      "Połącz ten komputer z siecią domową, aby używać Vesper Remote.",
+  "Scan with your phone's camera: it becomes this computer's remote, no app needed.":
+      "Zeskanuj aparatem telefonu: stanie się pilotem tego komputera, bez aplikacji.",
+  "Your phone and this computer on the same home network. Add the page to the phone's Home screen to keep it.":
+      "Telefon i ten komputer w tej samej sieci domowej. Dodaj stronę do ekranu głównego telefonu, aby ją zachować.",
+  "Windows may ask the first time: allow VesperTV on private networks.":
+      "Za pierwszym razem Windows może zapytać: zezwól VesperTV na dostęp w sieciach prywatnych.",
   "Each code is new: every phone keeps its own. Play on TV > Forget allowed phones removes them.":
       "Każdy kod jest nowy: każdy telefon zachowuje własny. Odtwórz na telewizorze > Zapomnij dozwolone telefony je usuwa.",
   "Your phone as the remote: scan a code, no app needed":

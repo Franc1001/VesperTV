@@ -176,7 +176,10 @@ void main() {
           playback: playback,
           prefs: prefs,
           epg: GuideEpg(storage),
-          profileName: () => 'Main');
+          profileName: () => 'Main',
+          // An Android TV box, whatever computer runs the test.
+          mpv: false,
+          desktop: false);
       ran = [];
       RemoteButtons.instance.runner = (action) async => ran.add(action);
     });

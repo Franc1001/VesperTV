@@ -1882,12 +1882,23 @@ class _NoxIptvAppState extends State<NoxIptvApp>
         hub:
             AppVesperHub(navigatorKey: _navigatorKey, archive: _archiveService),
       );
+      // A computer may be minimized when a phone asks: it comes to the
+      // front first (nothing to do elsewhere).
       PlayOnTv.instance
-        ..handler = playOnTvHost.handle
-        ..askAllow = playOnTvHost.askAllow
+        ..handler = (message, {required via}) async {
+          await DesktopWindow.raise();
+          return playOnTvHost.handle(message, via: via);
+        }
+        ..askAllow = (phone) async {
+          await DesktopWindow.raise();
+          return playOnTvHost.askAllow(phone);
+        }
         // Vesper Remote (dev-notes/vesper-remote.md): a phone's remote
         // drives this TV through the same server and allowed phones.
-        ..askRemote = playOnTvHost.askAllowRemote
+        ..askRemote = (phone) async {
+          await DesktopWindow.raise();
+          return playOnTvHost.askAllowRemote(phone);
+        }
         ..remoteHost = PlayOnTv.remoteHere
             ? AppRemoteTvHost(
                 navigatorKey: _navigatorKey,
@@ -1895,7 +1906,7 @@ class _NoxIptvAppState extends State<NoxIptvApp>
                 prefs: _preferences,
                 epg: _epgService,
                 profileName: () => _viewerProfileService.active.name,
-                // Apple TV's mpv after Mute: the viewer's own volume.
+                // mpv's volume after Mute: the viewer's own.
                 restoreVolume: () => _storage.getDesktopMuted()
                     ? 0
                     : _storage.getDesktopVolume())
@@ -1914,7 +1925,7 @@ class _NoxIptvAppState extends State<NoxIptvApp>
         }
         ..attach(_storage, _cloudSync);
       _playOnTvLifecycle = AppLifecycleListener(
-        onHide: PlayOnTv.instance.pause,
+        onHide: PlayOnTv.instance.hidden,
         onShow: PlayOnTv.instance.resume,
       );
 

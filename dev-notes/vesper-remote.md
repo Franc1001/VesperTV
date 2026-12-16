@@ -5,7 +5,8 @@ Owner-approved plan: `dev-notes/vesper-remote-plan.md` (phases 1 + 2, his answer
 
 ## What it does
 A page in VesperTV on a phone (Android, iPhone) drives VesperTV on an Android TV / Fire TV / Google TV box or an Apple
-TV (since TestFlight 1314, section "Apple TV as the TV") on the same Wi-Fi, while VesperTV is open there:
+TV (since TestFlight 1314, section "Apple TV as the TV") or a computer (section "Computers as the TV" in
+vesper-remote-plan.md) on the same home network, while VesperTV is open there:
 - top: what the TV plays now (live: channel + programme + progress; file: title + position; V-Musik: the song),
   crossfading when it changes; a tap on a channel / movie / episode (a full-screen cue at its right) = the TV goes
   full screen on it (Remote buttons' `full_screen`: the player over what's open, as OK on the preview); nothing
@@ -27,7 +28,7 @@ TV (since TestFlight 1314, section "Apple TV as the TV") on the same Wi-Fi, whil
   in the state. The TV's bracketed remote hint ("(press OK to type)") is left out of the phone's label;
 - a line under the pad: press -> TV time with p50 / p90, and the round trip.
 
-Not done: TV power / system volume, a computer as the TV (`PlayOnTv.remoteHere` = Android TV boxes + Apple TV), the
+Not done: TV power / system volume, the
 Quick Settings tile and iOS 18 Control Center control (later, owner).
 
 ## Apple TV as the TV (owner, 2026-12-15: "Yes A for sure", for TestFlight 1314)

@@ -6284,6 +6284,16 @@ const Map<String, String> kIt = {
       "Scansiona con la fotocamera del telefono: diventa il telecomando di questa TV, senza app.",
   "Your phone and this TV on the same Wi-Fi. Add the page to the phone's Home screen to keep it.":
       "Il telefono e questa TV sulla stessa rete Wi-Fi. Aggiungi la pagina alla schermata Home del telefono per tenerla.",
+  "Vesper Remote uses the Play on TV switch, which is off on this computer.":
+      "Vesper Remote usa l'interruttore Riproduci sulla TV, disattivato su questo computer.",
+  "Connect this computer to your home network to use Vesper Remote.":
+      "Collega questo computer alla rete di casa per usare Vesper Remote.",
+  "Scan with your phone's camera: it becomes this computer's remote, no app needed.":
+      "Scansiona con la fotocamera del telefono: diventa il telecomando di questo computer, senza app.",
+  "Your phone and this computer on the same home network. Add the page to the phone's Home screen to keep it.":
+      "Il telefono e questo computer sulla stessa rete di casa. Aggiungi la pagina alla schermata Home del telefono per tenerla.",
+  "Windows may ask the first time: allow VesperTV on private networks.":
+      "La prima volta Windows potrebbe chiederlo: consenti VesperTV sulle reti private.",
   "Each code is new: every phone keeps its own. Play on TV > Forget allowed phones removes them.":
       "Ogni codice è nuovo: ogni telefono tiene il suo. Riproduci sulla TV > Dimentica i telefoni consentiti li rimuove.",
   "Your phone as the remote: scan a code, no app needed":

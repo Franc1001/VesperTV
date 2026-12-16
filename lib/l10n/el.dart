@@ -6248,6 +6248,16 @@ const Map<String, String> kEl = {
       "Σαρώστε με την κάμερα του τηλεφώνου σας: γίνεται το τηλεχειριστήριο αυτής της τηλεόρασης, χωρίς εφαρμογή.",
   "Your phone and this TV on the same Wi-Fi. Add the page to the phone's Home screen to keep it.":
       "Το τηλέφωνο και αυτή η τηλεόραση στο ίδιο Wi-Fi. Προσθέστε τη σελίδα στην αρχική οθόνη του τηλεφώνου για να την κρατήσετε.",
+  "Vesper Remote uses the Play on TV switch, which is off on this computer.":
+      "Το Vesper Remote χρησιμοποιεί τον διακόπτη Αναπαραγωγή στην τηλεόραση, που είναι κλειστός σε αυτόν τον υπολογιστή.",
+  "Connect this computer to your home network to use Vesper Remote.":
+      "Συνδέστε αυτόν τον υπολογιστή στο οικιακό σας δίκτυο για να χρησιμοποιήσετε το Vesper Remote.",
+  "Scan with your phone's camera: it becomes this computer's remote, no app needed.":
+      "Σαρώστε με την κάμερα του τηλεφώνου σας: γίνεται το τηλεχειριστήριο αυτού του υπολογιστή, χωρίς εφαρμογή.",
+  "Your phone and this computer on the same home network. Add the page to the phone's Home screen to keep it.":
+      "Το τηλέφωνο και αυτός ο υπολογιστής στο ίδιο οικιακό δίκτυο. Προσθέστε τη σελίδα στην αρχική οθόνη του τηλεφώνου για να την κρατήσετε.",
+  "Windows may ask the first time: allow VesperTV on private networks.":
+      "Τα Windows μπορεί να ρωτήσουν την πρώτη φορά: επιτρέψτε το VesperTV σε ιδιωτικά δίκτυα.",
   "Each code is new: every phone keeps its own. Play on TV > Forget allowed phones removes them.":
       "Κάθε κωδικός είναι νέος: κάθε τηλέφωνο κρατά τον δικό του. Αναπαραγωγή στην τηλεόραση > Ξεχάστε τα επιτρεπόμενα κινητά τους αφαιρεί.",
   "Your phone as the remote: scan a code, no app needed":

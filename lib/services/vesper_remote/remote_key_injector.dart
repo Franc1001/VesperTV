@@ -15,8 +15,9 @@ import 'package:flutter/services.dart';
 import '../../widgets/hold_to_activate.dart' show isActivateKey;
 import 'remote_protocol.dart';
 
-/// Vesper Remote's keys on a TV with no native way to press them (Apple TV):
-/// the phone's Android key codes ([RemoteKeys]) become Flutter key events,
+/// Vesper Remote's keys where there is no native way to press them (Apple TV,
+/// computers): the phone's Android key codes ([RemoteKeys]) become Flutter
+/// key events,
 /// handed to [HardwareKeyboard] and then the focus tree, as the Siri
 /// Remote's own presses are (the path [HeldOkRepeat] takes for OK's
 /// repeats). Android TV boxes press real keys instead (RemoteAssistBridge.kt).
@@ -24,10 +25,13 @@ import 'remote_protocol.dart';
 /// - A held key repeats as a remote's does: the first repeat after
 ///   [initialDelay], then one every [interval], until its key-up. OK / Enter
 ///   are left to [HeldOkRepeat] (already on for Apple TV), which repeats
-///   every activate key that goes down.
-/// - Back is Menu's way in: a `popRoute` on Flutter's navigation channel,
-///   as the tvOS engine sends for Menu (PopScope, the TV home's Back chain
-///   and AppleTvMenu's notes all see it as theirs).
+///   every activate key that goes down; a computer doesn't run it, so there
+///   they repeat here after [okDelay] ([repeatOk]).
+/// - Back on Apple TV is Menu's way in: a `popRoute` on Flutter's navigation
+///   channel, as the tvOS engine sends for Menu (PopScope, the TV home's Back
+///   chain and AppleTvMenu's notes all see it as theirs). On a computer it is
+///   the keyboard's Esc ([backIsEscape]): a screen's own Esc (side panel,
+///   sources, Multiview) comes first, then DesktopBackKey's `maybePop`.
 /// - A key HardwareKeyboard still counts as down when the phone presses it
 ///   (a key-up lost on the way, the Siri Remote's own select left pressed)
 ///   is let go first, then pressed: it used to be skipped, so every later
@@ -40,13 +44,19 @@ class RemoteKeyInjector {
     bool Function(KeyMessage message)? dispatch,
     Future<void> Function()? back,
     this.initialDelay = const Duration(milliseconds: 400),
+    this.okDelay = const Duration(milliseconds: 500),
     this.interval = const Duration(milliseconds: 50),
+    this.backIsEscape = false,
+    this.repeatOk = false,
   })  : _keyboard = keyboard ?? HardwareKeyboard.instance,
         _dispatch = dispatch ?? _toFocusTree,
         _back = back ?? _popRoute;
 
   final Duration initialDelay;
+  final Duration okDelay;
   final Duration interval;
+  final bool backIsEscape;
+  final bool repeatOk;
   final HardwareKeyboard _keyboard;
   final bool Function(KeyMessage message) _dispatch;
   final Future<void> Function() _back;
@@ -155,12 +165,21 @@ class RemoteKeyInjector {
     };
   }
 
+  static const _escape = (
+    logical: LogicalKeyboardKey.escape,
+    physical: PhysicalKeyboardKey.escape
+  );
+
+  ({LogicalKeyboardKey logical, PhysicalKeyboardKey physical})? _keyFor(
+          int code) =>
+      code == RemoteKeys.back && backIsEscape ? _escape : keyOf(code);
+
   void down(int code) {
-    if (code == RemoteKeys.back) {
+    if (code == RemoteKeys.back && !backIsEscape) {
       unawaited(_back());
       return;
     }
-    final key = keyOf(code);
+    final key = _keyFor(code);
     if (key == null) {
       _dropped++;
       return;
@@ -192,15 +211,19 @@ class RemoteKeyInjector {
     final held = _Held(down);
     _held[key.physical] = held;
     _send(down);
+    // Back happens once however long it's held.
+    if (key.logical == LogicalKeyboardKey.escape) return;
     // OK / Enter: HeldOkRepeat repeats every activate key that goes down.
     if (!isActivateKey(key.logical)) {
       held.timer = Timer(initialDelay, () => _repeat(held));
+    } else if (repeatOk) {
+      held.timer = Timer(okDelay, () => _repeat(held));
     }
   }
 
   void up(int code) {
-    if (code == RemoteKeys.back) return;
-    final key = keyOf(code);
+    if (code == RemoteKeys.back && !backIsEscape) return;
+    final key = _keyFor(code);
     if (key == null) return;
     final held = _held.remove(key.physical);
     if (held == null) return;
