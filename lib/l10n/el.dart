@@ -14,6 +14,8 @@ const Map<String, String> kEl = {
       'Ο σύνδεσμος αντιγράφηκε',
   'Channel not found for this link':
       'Δεν βρέθηκε κανάλι για αυτόν τον σύνδεσμο',
+  'Title not found for this link':
+      'Δεν βρέθηκε τίτλος για αυτόν τον σύνδεσμο',
   'Opening this link on an Android device with VesperTV plays this channel. Use it in a remote or automation app.':
       'Αν ανοίξετε αυτόν τον σύνδεσμο σε συσκευή Android με VesperTV, παίζει αυτό το κανάλι. Χρησιμοποιήστε τον σε εφαρμογή τηλεχειρισμού ή αυτοματισμού.',
   "New episodes": "Νέα επεισόδια",

@@ -1633,6 +1633,20 @@ class CatalogDatabase {
   }
 
   /// See [getVodByIds]'s doc comment — same idea for series.
+  /// Row ids of the movies (or, [series], the shows) carrying TMDB id
+  /// [tmdbId], at most [limit]: a `vespertv://title` link (TitleLink). No
+  /// index on tmdb_id: one scan, once per link.
+  Future<List<String>> idsWithTmdb(String tmdbId,
+      {bool series = false, int limit = 20}) async {
+    final db = await _database;
+    final rows = await db.query(series ? 'series_items' : 'vod_channels',
+        columns: ['id'],
+        where: 'tmdb_id = ?',
+        whereArgs: [tmdbId],
+        limit: limit);
+    return [for (final r in rows) r['id'] as String];
+  }
+
   Future<List<XtreamSeries>> getSeriesByIds(List<String> ids) async {
     if (ids.isEmpty) return [];
     final db = await _database;

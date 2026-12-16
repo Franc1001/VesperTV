@@ -126,6 +126,16 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="${linkScheme}" android:host="play"/>
             </intent-filter>
+            <!-- A link that opens one movie or show's page by its TMDB / IMDb id
+                 (Vesper Home and other launchers): vespertv://title?type=movie
+                 &imdb=tt...&tmdb=... (lib/services/title_link.dart). The viewer
+                 picks the source there; nothing plays by itself. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="${linkScheme}" android:host="title"/>
+            </intent-filter>
             <!-- Sync > Link a device's QR, scanned with a phone's camera:
                  https://pair.vespertv.app/sync#<16-digit code> opens the app
                  (verified by the relay's /.well-known/assetlinks.json), and

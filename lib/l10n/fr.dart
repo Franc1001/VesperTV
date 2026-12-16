@@ -13,6 +13,8 @@ const Map<String, String> kFr = {
       'Lien copié',
   'Channel not found for this link':
       'Aucune chaîne trouvée pour ce lien',
+  'Title not found for this link':
+      'Aucun titre trouvé pour ce lien',
   'Opening this link on an Android device with VesperTV plays this channel. Use it in a remote or automation app.':
       'Ouvrir ce lien sur un appareil Android avec VesperTV lance cette chaîne. Utilisez-le dans une application de télécommande ou d\'automatisation.',
   "New episodes": "Nouveaux épisodes",

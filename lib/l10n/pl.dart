@@ -14,6 +14,8 @@ const Map<String, String> kPl = {
       'Skopiowano link',
   'Channel not found for this link':
       'Nie znaleziono kanału dla tego linku',
+  'Title not found for this link':
+      'Nie znaleziono tytułu dla tego linku',
   'Opening this link on an Android device with VesperTV plays this channel. Use it in a remote or automation app.':
       'Otwarcie tego linku na urządzeniu z Androidem i VesperTV włącza ten kanał. Użyj go w aplikacji pilota lub automatyzacji.',
   "New episodes": "Nowe odcinki",

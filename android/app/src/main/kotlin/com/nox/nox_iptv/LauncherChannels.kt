@@ -44,6 +44,8 @@ class LauncherChannels(activity: Activity) {
 
         /** vespertv://play?...: plays one live channel (lib/services/play_link.dart). */
         private const val PLAY_HOST = "play"
+        // vespertv://title?type=&imdb=&tmdb= (Vesper Home; lib/services/title_link.dart).
+        private const val TITLE_HOST = "title"
     }
 
     private val context: Context = activity.applicationContext
@@ -79,7 +81,7 @@ class LauncherChannels(activity: Activity) {
             return
         }
         val data = intent?.data ?: return
-        if (data.scheme != scheme || (data.host != HOST && data.host != PLAY_HOST)) return
+        if (data.scheme != scheme || (data.host != HOST && data.host != PLAY_HOST && data.host != TITLE_HOST)) return
         pendingLink = data.toString()
         // Once: recreating the activity must not open the card again.
         intent.data = null

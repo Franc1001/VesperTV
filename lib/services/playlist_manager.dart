@@ -2458,6 +2458,25 @@ class PlaylistManager extends ChangeNotifier {
     return c;
   }
 
+  /// The first movie the active viewer may open whose TMDB id is [tmdbId]
+  /// (a `vespertv://title` link, TitleLink), or null.
+  Future<Channel?> movieByTmdb(String tmdbId) async {
+    for (final id in await _catalogDb.idsWithTmdb(tmdbId)) {
+      final c = await launcherMovie(id);
+      if (c != null) return c;
+    }
+    return null;
+  }
+
+  /// [movieByTmdb] for a show.
+  Future<XtreamSeries?> showByTmdb(String tmdbId) async {
+    for (final id in await _catalogDb.idsWithTmdb(tmdbId, series: true)) {
+      final s = await launcherShow(id);
+      if (s != null) return s;
+    }
+    return null;
+  }
+
   /// [launcherMovie] for a show.
   Future<XtreamSeries?> launcherShow(String id) async {
     final rows = await _catalogDb.getSeriesByIds([id]);
