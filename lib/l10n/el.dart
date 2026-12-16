@@ -6493,7 +6493,6 @@ const Map<String, String> kEl = {
       "Αυτή η είδηση δεν μπορεί να εμφανιστεί εδώ, σαρώστε για να τη διαβάσετε στο τηλέφωνο.",
   "Read on {outlet}":
       "Διαβάστε στο {outlet}",
-<<<<<<< HEAD
   "PiP window style":
       "Στυλ παραθύρου PiP",
   "How the player's PiP plays over other apps. Automatic: VesperTV's own window when the box allows Display over other apps, else Android's picture in picture. Google TV's home screen hides VesperTV's window: pick Android's picture in picture there.":
@@ -6508,7 +6507,6 @@ const Map<String, String> kEl = {
       "Σε αυτή τη συσκευή: {style}.",
   "No PiP":
       "Χωρίς PiP",
-=======
   "Profiles on this device":
       "Προφίλ σε αυτή τη συσκευή",
   "The profile in use stays on this device. Switch to another one first.":
@@ -6533,7 +6531,6 @@ const Map<String, String> kEl = {
       "Το προφίλ σε χρήση μένει σε αυτή τη συσκευή.",
   "Off: not in \"Who is watching?\" or on Home here. It keeps syncing.":
       "Ανενεργό: όχι στο «Ποιος βλέπει;» ούτε στην Αρχική εδώ. Συνεχίζει να συγχρονίζεται.",
->>>>>>> claude/sync-profiles-here
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

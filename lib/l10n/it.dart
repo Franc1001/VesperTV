@@ -6529,7 +6529,6 @@ const Map<String, String> kIt = {
       "Questa notizia non si può mostrare qui, scansiona per leggerla sul telefono.",
   "Read on {outlet}":
       "Leggi su {outlet}",
-<<<<<<< HEAD
   "PiP window style":
       "Stile della finestra PiP",
   "How the player's PiP plays over other apps. Automatic: VesperTV's own window when the box allows Display over other apps, else Android's picture in picture. Google TV's home screen hides VesperTV's window: pick Android's picture in picture there.":
@@ -6544,7 +6543,6 @@ const Map<String, String> kIt = {
       "Su questo dispositivo: {style}.",
   "No PiP":
       "Nessun PiP",
-=======
   "Profiles on this device":
       "Profili su questo dispositivo",
   "The profile in use stays on this device. Switch to another one first.":
@@ -6569,7 +6567,6 @@ const Map<String, String> kIt = {
       "Il profilo in uso resta su questo dispositivo.",
   "Off: not in \"Who is watching?\" or on Home here. It keeps syncing.":
       "Disattivato: non compare in «Chi sta guardando?» né nella Home qui. Continua a sincronizzarsi.",
->>>>>>> claude/sync-profiles-here
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
