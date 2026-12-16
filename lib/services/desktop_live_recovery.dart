@@ -265,6 +265,14 @@ class DesktopLiveRecovery {
     if (_channel != null) {
       _freeze.start();
       _scheduleMeasures();
+      // Still opening: media_kit sends `buffering: true` once, when the file
+      // starts, and nothing more while mpv waits. A watch after that (the
+      // full screen taking the preview's player, or handing it back; an open
+      // whose start event came before this call) cancelled the stall check
+      // above, and a stream that never shows a picture (the freeze guard
+      // needs one) stayed black with no reconnect: 553 s on GitHub #53
+      // (LOG-HNMSEB, Mac, an HLS first segment that never came).
+      if (player.state.buffering) _onBuffering(true);
     } else {
       _freeze.stop();
     }
