@@ -463,6 +463,7 @@ class AppRemoteTvHost implements RemoteTvHost {
         'ondemand' => 'On Demand',
         'hub' => 'Media Hub',
         'music' => 'V-Musik',
+        'news' => 'News',
         'recordings' => RecordingService.supported ? 'Recordings' : 'Downloads',
         _ => id,
       };

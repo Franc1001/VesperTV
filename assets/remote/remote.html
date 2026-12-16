@@ -68,10 +68,11 @@ header .name { font-weight: 700; font-size: 17px; flex: 1; overflow: hidden; whi
 .tag { font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 4px; color: #fff; background: #E53935; flex: none; }
 .tag.cu { background: #4FC3F7; }
 .label { font-size: 12.5px; color: var(--dim); font-weight: 600; letter-spacing: .4px; padding: 0 4px; }
-#tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
-.tile { padding: 10px 4px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; gap: 5px;
-  font-size: 11.5px; color: var(--dim); transition: transform .12s; }
-.tile svg { width: 26px; height: 26px; color: var(--text); }
+#tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+/* Compact (owner on 1337): nine sections are two rows of five, >= 44 px. */
+.tile { padding: 7px 2px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-size: 10.5px; color: var(--dim); transition: transform .12s; min-height: 44px; box-sizing: border-box; }
+.tile svg { width: 22px; height: 22px; color: var(--text); }
 .tile.lit { color: #fff; font-weight: 700; }
 .tile.lit svg { color: var(--gold); }
 .tile span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -80,8 +81,18 @@ header .name { font-weight: 700; font-size: 17px; flex: 1; overflow: hidden; whi
 .key.big svg { width: 32px; height: 32px; }
 .key.lit { color: var(--gold); }
 .key.down, .tile.down { background: rgba(240,199,94,.18); transform: scale(.94); }
-#padwrap { flex: 1; display: grid; place-items: center; min-height: 170px; }
+#padwrap { flex: 1; display: grid; place-items: center; min-height: 170px; position: relative; }
 #pad { width: min(72vw, 40vh, 300px); aspect-ratio: 1; border-radius: 50%; position: relative; touch-action: none; }
+/* The touch pad (instead of the D-pad): the same size, square. */
+#touch { width: min(72vw, 40vh, 300px); aspect-ratio: 1; border-radius: 30px; position: relative; touch-action: none;
+  display: grid; place-items: center; color: var(--faint); font-size: 11.5px; text-align: center; }
+#touch .flash { position: absolute; color: var(--gold); pointer-events: none; animation: fade .32s ease-out forwards; }
+#touch .flash svg { width: 44px; height: 44px; }
+#touch .flash.ok { width: 64px; height: 64px; border-radius: 50%; background: rgba(240,199,94,.28); }
+@keyframes fade { from { opacity: 1; } to { opacity: 0; } }
+#padKind { position: absolute; top: 0; right: 4px; width: 44px; height: 44px; display: grid; place-items: center;
+  color: var(--dim); border-radius: 50%; }
+#padKind svg { width: 20px; height: 20px; }
 #pad .arrow { position: absolute; color: var(--text); pointer-events: none; }
 #pad .arrow svg { width: 34px; height: 34px; }
 #pad .up { top: 6%; left: 50%; transform: translateX(-50%); }
@@ -108,15 +119,23 @@ header .name { font-weight: 700; font-size: 17px; flex: 1; overflow: hidden; whi
 #cover { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(8,9,11,.72); z-index: 9; }
 #cover .msg { padding: 20px; max-width: 380px; text-align: center; font-size: 15.5px; line-height: 1.45; }
 .hidden { display: none !important; }
-#vol { margin-top: 8px; }
-#volText { text-align: center; font-size: 11px; color: rgba(255,255,255,0.54); margin-top: 3px; }
+/* The slim volume row: Mute, -, whose volume + level, + (owner on 1337). */
+#vol { height: 48px; padding: 2px 6px; justify-content: flex-start; }
+#vol .key { flex: none; width: 48px; height: 44px; }
+#vol .key svg { width: 22px; height: 22px; }
+#volText { flex: 1; min-width: 0; text-align: center; font-size: 12px; color: rgba(255,255,255,0.7);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+#volText.muted { color: var(--gold); }
 /* A phone held upright: the page is the visible height, no scroll, and the
    pad takes what the rest leaves. (On its side it scrolls, as before.) */
 @media (orientation: portrait) {
-  #app { height: 100vh; height: 100dvh; min-height: 0; }
+  /* The D-pad's size comes first (owner): 64 % of the width at least, up to
+     76 %, from the room the rest leaves; below that the page scrolls. */
+  #app { min-height: 100vh; min-height: 100dvh; }
   #app > * { flex-shrink: 0; }
-  #padwrap { min-height: 200px; container-type: size; }
-  #pad { width: min(72vw, 40vh, 300px); width: min(72vw, 100cqh, 300px); }
+  #padwrap { min-height: calc(min(64vw, 300px) + 12px); container-type: size; }
+  #pad, #touch { width: min(72vw, 40vh, 300px);
+    width: clamp(min(64vw, 300px), calc(100cqh - 12px), min(76vw, 320px)); }
 }
 /* Five tiles to a row, so nine are two rows. */
 @media (orientation: portrait) and (max-width: 480px) and (max-height: 900px) {
@@ -156,10 +175,10 @@ header .name { font-weight: 700; font-size: 17px; flex: 1; overflow: hidden; whi
   <div id="now" class="glass"></div>
   <div id="sections" class="hidden"><div class="label" id="sectionsLabel"></div><div id="tiles"></div></div>
   <div class="pill glass" id="keys"></div>
-  <div id="padwrap"><div id="pad" class="glass"></div></div>
+  <div id="padwrap"><div id="pad" class="glass"></div><div id="touch" class="glass hidden"></div>
+    <div id="padKind" role="button"></div></div>
   <div class="pill glass" id="play"></div>
   <div class="pill glass hidden" id="vol"></div>
-  <div id="volText" class="hidden"></div>
   <div id="latency"></div>
   <div id="hint" class="hidden"></div>
 </div>
@@ -709,23 +728,27 @@ const ICONS = {
   ondemand: 'M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z',
   movie: 'M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z',
   music: 'M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z',
+  news: 'M22 3l-1.67 1.67L18.67 3 17 4.67 15.33 3l-1.66 1.67L12 3l-1.67 1.67L8.67 3 7 4.67 5.33 3 3.67 4.67 2 3v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V3zM11 19H4v-6h7v6zm9 0h-7v-2h7v2zm0-4h-7v-2h7v2zm0-4H4V8h16v3z',
   record: 'M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0-5C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z',
   settings: 'M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z',
   full: 'M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z',
+  touch: 'M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z',
+  gamepad: 'M15 7.5V2H9v5.5l3 3 3-3zM7.5 9H2v6h5.5l3-3-3-3zM9 16.5V22h6v-5.5l-3-3-3 3zM16.5 9l-3 3 3 3H22V9h-5.5z',
   apps: 'M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z',
 };
 
 const svg = name => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICONS[name] + '"/></svg>';
 
 const TAB_ICONS = {Home: 'home', search: 'search', multiview: 'grid', sports: 'sports', TV: 'tv',
-  ondemand: 'ondemand', hub: 'movie', music: 'music', recordings: 'record', settings: 'settings'};
+  ondemand: 'ondemand', hub: 'movie', music: 'music', news: 'news', recordings: 'record', settings: 'settings'};
 
 /** The TV pill's tabs (not More's), then Settings, always (the app's tiles). */
 function tilesFor(state) {
   const tabs = state && Array.isArray(state.tabs) ? state.tabs : [];
   return [
     ...tabs.filter(tab => tab && typeof tab.i === 'string' && !tab.m && tab.i !== 'settings')
-      .map(tab => ({id: tab.i, label: tab.i === 'sports' ? 'Sports Trak' : tab.i === 'music' ? 'V-Musik' : t(tab.l || tab.i)})),
+      .map(tab => ({id: tab.i, label: tab.i === 'sports' ? 'Sports Trak' : tab.i === 'music' ? 'V-Musik'
+        : tab.i === 'news' ? t('News') : t(tab.l || tab.i)})),
     {id: 'settings', label: t('Settings'), settings: true},
   ];
 }
@@ -794,6 +817,60 @@ function coverText(status) {
   }
 }
 
+/** The touch pad's gestures (the app's TouchPadGestures): a swipe = one
+ *  arrow, one more per `step` travelled, a swipe held away from its start
+ *  repeats (faster further out), a tap = OK, a long press = OK held.
+ *  `onKey(zone, down)` sends keys as the D-pad does. */
+function touchPadGestures(onKey, onArrow) {
+  const slop = 12, step = 40, longPressMs = 450, firstRepeatMs = 380;
+  const every = d => Math.round(Math.min(260, Math.max(70, 260 - (d - 2 * step) * 1.6)));
+  let start = null, anchor = null, last = null, downMs = 0, lastPress = 0, moved = false, holding = false,
+    repeating = false, dir = null;
+  const press = (zone, ms) => {
+    dir = zone; lastPress = ms; onKey(zone, true); onKey(zone, false); if (onArrow) onArrow(zone);
+  };
+  const along = d => {
+    const dx = last.x - start.x, dy = last.y - start.y;
+    return d === 'right' ? dx : d === 'left' ? -dx : d === 'down' ? dy : -dy;
+  };
+  return {
+    get active() { return start !== null; },
+    down(x, y, ms) {
+      start = {x, y}; anchor = {x, y}; last = {x, y}; downMs = ms; lastPress = ms;
+      moved = false; holding = false; repeating = false; dir = null;
+    },
+    move(x, y, ms) {
+      if (!start || holding) return;
+      last = {x, y};
+      if (!moved && Math.hypot(x - start.x, y - start.y) > slop) moved = true;
+      if (!moved) return;
+      const dx = x - anchor.x, dy = y - anchor.y, horizontal = Math.abs(dx) >= Math.abs(dy);
+      const a = horizontal ? dx : dy;
+      if (Math.abs(a) < step && dir !== null) return;
+      if (Math.abs(a) < slop * 2) return;
+      press(horizontal ? (a > 0 ? 'right' : 'left') : (a > 0 ? 'down' : 'up'), ms);
+      anchor = {x, y};
+    },
+    tick(ms) {
+      if (!start) return;
+      if (!moved && !holding && ms - downMs >= longPressMs) {
+        holding = true; onKey('ok', true); if (onArrow) onArrow('ok'); return;
+      }
+      if (dir === null || holding) return;
+      const away = along(dir);
+      if (away < 2 * step) { repeating = false; return; }
+      if (ms - lastPress >= (repeating ? every(away) : firstRepeatMs)) { repeating = true; press(dir, ms); }
+    },
+    up() {
+      if (!start) return;
+      if (holding) onKey('ok', false);
+      else if (!moved) { onKey('ok', true); onKey('ok', false); if (onArrow) onArrow('ok'); }
+      start = null;
+    },
+    cancel() { if (start && holding) onKey('ok', false); start = null; },
+  };
+}
+
 /** Where a finger on the pad lands (the app's RemoteDpad.zoneAt). */
 function zoneAt(x, y, size) {
   const dx = x - size / 2, dy = y - size / 2, r = Math.hypot(dx, dy);
@@ -860,14 +937,32 @@ function start() {
     {id: 'kMute', icon: 'sound', label: t('Mute'), action: 'mute'},
   ].map(keyHtml).join('');
   // Volume - / Mute / + (a TV that offers them: state.vo); held = repeats.
-  $('vol').innerHTML = [
-    {id: 'kVolDown', icon: 'volDown', label: t('Volume down'), action: 'volume_down'},
-    {id: 'kVolMute', icon: 'sound', label: t('Mute'), action: 'volume_mute'},
-    {id: 'kVolUp', icon: 'volUp', label: t('Volume up'), action: 'volume_up'},
-  ].map(keyHtml).join('');
+  $('vol').innerHTML =
+    keyHtml({id: 'kVolMute', icon: 'sound', label: t('Mute'), action: 'volume_mute'}) +
+    keyHtml({id: 'kVolDown', icon: 'volDown', label: t('Volume down'), action: 'volume_down'}) +
+    '<div id="volText"></div>' +
+    keyHtml({id: 'kVolUp', icon: 'volUp', label: t('Volume up'), action: 'volume_up'});
   $('pad').innerHTML = ['up', 'down', 'left', 'right'].map(d => '<div class="arrow ' + d + '">' + svg('arrow') + '</div>').join('') +
     '<div class="ok">OK</div>';
   $('sectionsLabel').textContent = t('Sections');
+  $('touch').textContent = t('Swipe to move, tap for OK');
+
+  // D-pad or touch pad: this phone's choice, kept in the browser.
+  let touchOn = false;
+  try { touchOn = window.localStorage.getItem('vesper_remote_pad') === 'touch'; } catch (_) {}
+  const showPadKind = () => {
+    $('pad').classList.toggle('hidden', touchOn);
+    $('touch').classList.toggle('hidden', !touchOn);
+    $('padKind').innerHTML = svg(touchOn ? 'gamepad' : 'touch');
+    $('padKind').setAttribute('aria-label', touchOn ? t('D-pad') : t('Touch pad'));
+  };
+  showPadKind();
+  $('padKind').addEventListener('click', () => {
+    touchOn = !touchOn;
+    buzz();
+    try { window.localStorage.setItem('vesper_remote_pad', touchOn ? 'touch' : 'pad'); } catch (_) {}
+    showPadKind();
+  });
   $('tbSend').textContent = t('Send');
 
   // A key: down when the finger lands, up when it lifts (a hold is a hold).
@@ -949,6 +1044,46 @@ function start() {
   pad.addEventListener('pointercancel', padUp);
   pad.addEventListener('lostpointercapture', padUp);
 
+  // The touch pad: one finger at a time, keys as the D-pad's.
+  const touch = $('touch');
+  let touchFinger = null, touchTimer = null;
+  const flash = zone => {
+    buzz();
+    const el = document.createElement('div');
+    el.className = 'flash' + (zone === 'ok' ? ' ok' : '');
+    if (zone !== 'ok') {
+      el.innerHTML = svg('arrow');
+      const at = {up: 'top:8%;left:50%;transform:translateX(-50%)',
+        down: 'bottom:8%;left:50%;transform:translateX(-50%) rotate(180deg)',
+        left: 'left:8%;top:50%;transform:translateY(-50%) rotate(-90deg)',
+        right: 'right:8%;top:50%;transform:translateY(-50%) rotate(90deg)'}[zone];
+      el.setAttribute('style', at);
+    }
+    touch.appendChild(el);
+    setTimeout(() => el.remove(), 340);
+  };
+  const gestures = touchPadGestures((zone, down) => { if (link) link.key(KEYS[zone], down ? 'd' : 'u'); }, flash);
+  const touchEnd = (e, cancelled) => {
+    if (e.pointerId !== touchFinger) return;
+    cancelled ? gestures.cancel() : gestures.up();
+    clearInterval(touchTimer);
+    touchFinger = null;
+  };
+  touch.addEventListener('pointerdown', e => {
+    if (!link) return;
+    e.preventDefault();
+    if (touchFinger !== null) { gestures.cancel(); clearInterval(touchTimer); touchFinger = null; return; }
+    touchFinger = e.pointerId;
+    try { touch.setPointerCapture(e.pointerId); } catch (_) {}
+    gestures.down(e.clientX, e.clientY, performance.now());
+    touchTimer = setInterval(() => gestures.tick(performance.now()), 30);
+  });
+  touch.addEventListener('pointermove', e => {
+    if (e.pointerId === touchFinger) gestures.move(e.clientX, e.clientY, performance.now());
+  });
+  touch.addEventListener('pointerup', e => touchEnd(e, false));
+  touch.addEventListener('pointercancel', e => touchEnd(e, true));
+
   // The tiles and the card: a tap.
   $('tiles').addEventListener('click', e => {
     const el = e.target.closest('.tile');
@@ -1003,7 +1138,6 @@ function start() {
     // A TV with Volume keys has its Mute there.
     const vol = state && (state.vo === 'system' || state.vo === 'player') ? state.vo : '';
     $('vol').classList.toggle('hidden', !vol);
-    $('volText').classList.toggle('hidden', !vol);
     $('kMute').classList.toggle('hidden', !!vol);
     if (vol) {
       const vm = !!state.vm;
@@ -1011,8 +1145,10 @@ function start() {
       vk.innerHTML = svg(vm ? 'muted' : 'sound');
       vk.classList.toggle('lit', vm);
       vk.setAttribute('aria-label', vm ? t('Sound on') : t('Mute'));
-      $('volText').textContent = [vol === 'player' ? t("VesperTV's volume") : t("The box's volume"),
-        vm ? t('Muted') : (typeof state.vl === 'number' ? state.vl + ' %' : '')].filter(Boolean).join(' · ');
+      const whose = vol === 'player' ? t('VesperTV volume') : t('Box volume');
+      $('volText').textContent = vm ? whose + ' · ' + t('Muted')
+        : typeof state.vl === 'number' ? whose + ' ' + state.vl + ' %' : whose;
+      $('volText').classList.toggle('muted', vm);
       $('vol').classList.toggle('off', status !== 'connected');
     }
     const muted = !!(state && state.mu);

@@ -6421,9 +6421,9 @@ const Map<String, String> kPl = {
       "Ciszej",
   "Muted":
       "Wyciszony",
-  "The box's volume":
+  'Box volume':
       "Głośność urządzenia",
-  "VesperTV's volume":
+  'VesperTV volume':
       "Głośność VesperTV",
   "VesperTV's volume: {n}%":
       "Głośność VesperTV: {n}%",
@@ -6432,6 +6432,9 @@ const Map<String, String> kPl = {
   'Show on its own row': 'Pokaż we własnym rzędzie',
   'Its games of the next 7 days in {tab}, every competition':
       'Jej mecze z najbliższych 7 dni w {tab}, wszystkie rozgrywki',
+  'Touch pad': 'Panel dotykowy',
+  'D-pad': 'Krzyżak',
+  'Swipe to move, tap for OK': 'Przesuń, aby się poruszać, dotknij, aby OK',
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

@@ -962,6 +962,9 @@ class AppConstants {
   /// ([RemoteButtons]).
   static const String keyRemoteButtons = 'vesper_remote_buttons';
 
+  /// Vesper Remote on this phone: the touch pad instead of the D-pad.
+  static const String keyRemoteTouchPad = 'vesper_remote_touchpad';
+
   /// Per viewer, device only: the full-screen player's arrows on a live
   /// channel, JSON {left|right|up|down: action}; missing = today's default.
   static const String keyPlayerArrows = 'vesper_player_arrows';

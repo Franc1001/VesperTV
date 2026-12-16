@@ -6407,9 +6407,9 @@ const Map<String, String> kUk = {
       "Тихіше",
   "Muted":
       "Без звуку",
-  "The box's volume":
+  'Box volume':
       "Гучність приставки",
-  "VesperTV's volume":
+  'VesperTV volume':
       "Гучність VesperTV",
   "VesperTV's volume: {n}%":
       "Гучність VesperTV: {n}%",
@@ -6418,6 +6418,9 @@ const Map<String, String> kUk = {
   'Show on its own row': 'Показувати в окремому ряду',
   'Its games of the next 7 days in {tab}, every competition':
       'Її матчі на найближчі 7 днів у {tab}, усі турніри',
+  'Touch pad': 'Сенсорна панель',
+  'D-pad': 'Хрестовина',
+  'Swipe to move, tap for OK': 'Проведіть, щоб рухатися, торкніться для OK',
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

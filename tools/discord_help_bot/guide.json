@@ -2504,10 +2504,18 @@
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
+    "id": "572001cfd073c96f",
+    "category": "Sync",
+    "title": "Touch pad instead of the D-pad",
+    "answer": "Switches the D-pad for a touch pad the same size, like the Siri Remote or Google TV's remote app: swipe to move one step (a longer swipe moves more), keep your finger away from where it started to keep moving (faster the further out), tap for OK, press and hold for a held OK. A short arrow shows the way that was sent. Back stays in the button row. The choice is kept on this phone (the app, or the web page in its browser), and every TV takes it as it is.",
+    "controls": "Vesper Remote: the small icon beside the D-pad",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
     "id": "1b69702121c5ce93",
     "category": "Sync",
     "title": "Change the volume from your phone",
-    "answer": "Under the play keys, Volume − , Mute and Volume + (hold − or + to keep going). On an Android TV box or Fire TV they change the box's own volume, its volume bar shows, and on boxes that send it to the TV (HDMI-CEC) the TV follows. On an Apple TV or a computer they change VesperTV's own volume (tvOS lets no app change the TV's; a computer keeps it as the player's volume), with a small level at the top. On an Android phone, the phone's own volume buttons do the same while the remote is open. A TV on an older VesperTV shows only Mute.",
+    "answer": "A slim row under the play keys: Mute at its left end, then Volume − , whose volume and its level in the middle, and Volume + (hold − or + to keep going). On an Android TV box or Fire TV they change the box's own volume, its volume bar shows, and on boxes that send it to the TV (HDMI-CEC) the TV follows. On an Apple TV or a computer they change VesperTV's own volume (tvOS lets no app change the TV's; a computer keeps it as the player's volume), with a small level at the top. On an Android phone, the phone's own volume buttons do the same while the remote is open. A TV on an older VesperTV shows only Mute.",
     "controls": "Vesper Remote: Volume − / Mute / +",
     "url": "https://vespertv.app/remote.html#Sync"
   },
