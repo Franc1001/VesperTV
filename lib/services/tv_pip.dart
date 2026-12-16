@@ -12,6 +12,7 @@ import '../l10n/l10n.dart';
 import '../models/channel.dart';
 import '../widgets/native_video_hole.dart';
 import '../widgets/top_notice_overlay.dart';
+import 'app_front.dart';
 import 'device_memory_service.dart' show DeviceTypeService;
 import 'goal_overlay_probe.dart';
 import 'playback_service.dart';
@@ -312,6 +313,11 @@ class TvPip {
     final c = _controller;
     final channel = floating.value;
     if (c == null || channel == null) return;
+    // Send log: who brought VesperTV back while the window floats
+    // (LOG-RGYBPY: in front again 2-5 s after Home, by itself).
+    unawaited(AppFront.instance.forReturn().then((from) => debugPrint(
+        'TvPip: back in VesperTV while floating, brought by '
+        '${from ?? 'unknown (no note from Android)'}')));
     // After main.dart's relock check (it may bring Who's watching up).
     await Future<void>.delayed(Duration.zero);
     if (!identical(_controller, c)) return;

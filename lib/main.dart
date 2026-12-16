@@ -77,6 +77,7 @@ import 'services/app_preferences.dart';
 import 'services/archive_posters.dart';
 import 'services/dispatcharr.dart';
 import 'services/tuliprox.dart';
+import 'services/app_front.dart';
 import 'services/tv_pip.dart';
 import 'services/stream_badges.dart';
 import 'services/my_live_styles.dart';
@@ -1976,6 +1977,8 @@ class _NoxIptvAppState extends State<NoxIptvApp>
       // TV boxes: the player options row's PiP (a window over other apps).
       // Registered after the relock's listener: back in the app, Who's
       // watching comes first and the stream never shows before its PIN.
+      // Send log: who brings VesperTV back to the front (AppFront).
+      AppFront.instance.attach();
       if (TvPip.supported) {
         TvPip.instance
           ..attach(_playbackService, _storage)
