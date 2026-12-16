@@ -6603,6 +6603,8 @@ const Map<String, String> kPt = {
   'Touch pad': 'Painel tátil',
   'D-pad': 'Direcional',
   'Swipe to move, tap for OK': 'Deslize para mover, toque para OK',
+  "This channel's protection (DRM) couldn't be opened on this device, so its picture can't play. Check that your playlist's keys for it are current; if another app plays it here, please report it with a photo of the technical details below.":
+      "Não foi possível abrir a proteção (DRM) deste canal neste dispositivo, por isso a imagem não pode ser reproduzida. Verifique se as chaves da sua lista para este canal estão atualizadas; se outra app o reproduzir aqui, reporte com uma fotografia dos detalhes técnicos abaixo.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

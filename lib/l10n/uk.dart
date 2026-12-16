@@ -6421,6 +6421,8 @@ const Map<String, String> kUk = {
   'Touch pad': 'Сенсорна панель',
   'D-pad': 'Хрестовина',
   'Swipe to move, tap for OK': 'Проведіть, щоб рухатися, торкніться для OK',
+  "This channel's protection (DRM) couldn't be opened on this device, so its picture can't play. Check that your playlist's keys for it are current; if another app plays it here, please report it with a photo of the technical details below.":
+      "Не вдалося відкрити захист (DRM) цього каналу на цьому пристрої, тому його зображення не може відтворитися. Перевірте, чи ключі вашого плейлиста для нього актуальні; якщо інша програма відтворює його тут, повідомте про це з фото технічних подробиць нижче.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

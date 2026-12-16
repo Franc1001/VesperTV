@@ -3248,6 +3248,8 @@ bool isDecoderPlaybackError(String raw) {
   final lower = raw.toLowerCase();
   return lower.contains('mediacodecvideorenderer') ||
       lower.contains('[unsupported_video:') ||
+      // Its protection: retrying never helps either.
+      lower.contains('[unsupported_drm:') ||
       (lower.contains('hevc') && lower.contains('10bit'));
 }
 
