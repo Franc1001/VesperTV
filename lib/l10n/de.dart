@@ -6463,6 +6463,10 @@ const Map<String, String> kDe = {
       "Das verwendete Profil bleibt auf diesem Gerät.",
   "Off: not in \"Who is watching?\" or on Home here. It keeps syncing.":
       "Aus: nicht unter „Wer schaut zu?“ oder auf der Startseite hier. Es wird weiter synchronisiert.",
+  "Read it":
+      "Vorlesen",
+  "Stop reading":
+      "Vorlesen beenden",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

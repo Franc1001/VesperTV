@@ -321,7 +321,7 @@ final class VesperPip: NSObject, AVPictureInPictureControllerDelegate {
 /// speech recognizer on the microphone, and text-to-speech for spoken replies.
 /// Android's recognizer stops by itself after a pause; this one stops 1.5 s
 /// after the last new words (6 s if nothing is said, 15 s at most).
-final class VesperVoice: NSObject, FlutterStreamHandler {
+final class VesperVoice: NSObject, FlutterStreamHandler, AVSpeechSynthesizerDelegate {
   private let channel: FlutterMethodChannel
   private let events: FlutterEventChannel
   private var sink: FlutterEventSink?
@@ -334,11 +334,16 @@ final class VesperVoice: NSObject, FlutterStreamHandler {
   private var finished = true
   private var levelTick = 0
   private let synth = AVSpeechSynthesizer()
+  /// The News story being read (Dart NewsSpeech): its end goes back as
+  /// `finished news <id>` / `cancelled news <id>` on `speech`.
+  private var newsUtterance: AVSpeechUtterance?
+  private var newsId = 0
 
   init(messenger: FlutterBinaryMessenger) {
     channel = FlutterMethodChannel(name: "vespertv/voice", binaryMessenger: messenger)
     events = FlutterEventChannel(name: "vespertv/voice/events", binaryMessenger: messenger)
     super.init()
+    synth.delegate = self
     events.setStreamHandler(self)
     channel.setMethodCallHandler { [weak self] call, result in
       self?.handle(call, result: result)
@@ -394,6 +399,24 @@ final class VesperVoice: NSObject, FlutterStreamHandler {
       result(nil)
     case "stopSpeaking":
       synth.stopSpeaking(at: .immediate)
+      result(nil)
+    case "speakNews":
+      // Apple's synthesizer takes the whole story at once.
+      let parts = args?["parts"] as? [String] ?? []
+      let text = parts.joined(separator: " ")
+      guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+        result(FlutterError(code: "EMPTY", message: "nothing to read", details: nil))
+        return
+      }
+      synth.stopSpeaking(at: .immediate)
+      let utterance = AVSpeechUtterance(string: text)
+      let lang = args?["lang"] as? String ?? "en-US"
+      utterance.voice =
+        AVSpeechSynthesisVoice(language: lang)
+        ?? AVSpeechSynthesisVoice(language: String(lang.prefix(2)))
+      newsId = (args?["id"] as? NSNumber)?.intValue ?? 0
+      newsUtterance = utterance
+      synth.speak(utterance)
       result(nil)
     case "takeAssist":
       result(false)
@@ -552,6 +575,24 @@ final class VesperVoice: NSObject, FlutterStreamHandler {
     default:
       return ns.domain.lowercased().contains("network") ? "network" : "unavailable"
     }
+  }
+
+  func speechSynthesizer(
+    _ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance
+  ) {
+    guard utterance === newsUtterance else { return }
+    newsUtterance = nil
+    let id = newsId
+    DispatchQueue.main.async { self.channel.invokeMethod("speech", arguments: "finished news \(id)") }
+  }
+
+  func speechSynthesizer(
+    _ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance
+  ) {
+    guard utterance === newsUtterance else { return }
+    newsUtterance = nil
+    let id = newsId
+    DispatchQueue.main.async { self.channel.invokeMethod("speech", arguments: "cancelled news \(id)") }
   }
 
   private func speak(_ text: String, lang: String) {

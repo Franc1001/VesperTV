@@ -12,10 +12,12 @@ import '../../l10n/l10n.dart';
 import '../../services/app_preferences.dart';
 import '../../services/news/news_reader.dart';
 import '../../services/news/news_service.dart';
+import '../../services/news/news_speech.dart';
 import '../../services/news/news_story.dart';
 import '../../utils/desktop_platform.dart';
 import '../../utils/tv_theme.dart';
 import '../../widgets/glass_menu.dart';
+import '../../widgets/news_read_button.dart';
 import '../../widgets/settings_scaffold.dart';
 import 'news_screen.dart' show newsAge;
 
@@ -43,6 +45,9 @@ class _NewsReaderScreenState extends State<NewsReaderScreen> {
 
   final _scroll = ScrollController();
   final _focus = FocusNode(debugLabel: 'news-reader');
+
+  /// Read it, at the top beside the code: Left / Right from the text.
+  final _readFocus = FocusNode(debugLabel: 'news-read-aloud');
   ReaderResult? _result;
 
   @override
@@ -55,6 +60,7 @@ class _NewsReaderScreenState extends State<NewsReaderScreen> {
   void dispose() {
     _scroll.dispose();
     _focus.dispose();
+    _readFocus.dispose();
     super.dispose();
   }
 
@@ -78,6 +84,25 @@ class _NewsReaderScreenState extends State<NewsReaderScreen> {
     final page =
         _scroll.hasClients ? _scroll.position.viewportDimension * 0.85 : 400.0;
     final key = event.logicalKey;
+    final onRead = _readFocus.hasFocus;
+    if ((key == LogicalKeyboardKey.arrowLeft ||
+            key == LogicalKeyboardKey.arrowRight) &&
+        NewsSpeech.available &&
+        _result != null) {
+      // Between the text and Read it (the only control beside it).
+      if (onRead) {
+        _focus.requestFocus();
+      } else {
+        _readFocus.requestFocus();
+        if (_scroll.hasClients) _scroll.jumpTo(0);
+      }
+      return KeyEventResult.handled;
+    }
+    if (onRead &&
+        (key == LogicalKeyboardKey.arrowDown ||
+            key == LogicalKeyboardKey.arrowUp)) {
+      _focus.requestFocus();
+    }
     if (key == LogicalKeyboardKey.arrowDown) {
       _by(held ? step * 3 : step);
     } else if (key == LogicalKeyboardKey.arrowUp) {
@@ -143,7 +168,24 @@ class _NewsReaderScreenState extends State<NewsReaderScreen> {
                                       _Header(
                                           outlet: outlet,
                                           link: story.link,
-                                          scale: scale),
+                                          scale: scale,
+                                          read: NewsSpeech.available
+                                              ? NewsReadButton(
+                                                  storyKey:
+                                                      '${story.key}#reader',
+                                                  focusNode: _readFocus,
+                                                  text: () =>
+                                                      readerSpeechText(
+                                                          story, article),
+                                                  lang: NewsSpeech.languageFor(
+                                                      widget.service
+                                                          .outletById(
+                                                              story.outletId)
+                                                          ?.lang,
+                                                      widget.service.country
+                                                          ?.lang),
+                                                )
+                                              : null),
                                       const SizedBox(height: 14),
                                       if (article != null)
                                         ..._articleBody(
@@ -260,13 +302,40 @@ class _NewsReaderScreenState extends State<NewsReaderScreen> {
       ];
 }
 
+/// What Read it reads in the reader: the title, then the headings,
+/// paragraphs and quotes (no captions, no pictures); the feed's title and
+/// summary when the page couldn't be read here.
+@visibleForTesting
+String readerSpeechText(NewsStory story, ReaderArticle? article) {
+  if (article == null) {
+    return [story.title, story.summary]
+        .where((s) => s.trim().isNotEmpty)
+        .join('. ');
+  }
+  final title = article.title.isNotEmpty ? article.title : story.title;
+  return [
+    title,
+    for (final b in article.blocks)
+      if (b.kind == ReaderBlockKind.paragraph ||
+          b.kind == ReaderBlockKind.heading ||
+          b.kind == ReaderBlockKind.quote)
+        b.text,
+  ].where((s) => s.trim().isNotEmpty).join('\n');
+}
+
 class _Header extends StatelessWidget {
   const _Header(
-      {required this.outlet, required this.link, required this.scale});
+      {required this.outlet,
+      required this.link,
+      required this.scale,
+      this.read});
 
   final String outlet;
   final String link;
   final double scale;
+
+  /// Read it, beside the code.
+  final Widget? read;
 
   @override
   Widget build(BuildContext context) {
@@ -293,6 +362,10 @@ class _Header extends StatelessWidget {
             style:
                 TextStyle(fontSize: 17 * scale, fontWeight: FontWeight.w600)),
       ),
+      if (read != null) ...[
+        SizedBox(width: 230 * scale, child: read),
+        const SizedBox(width: 12),
+      ],
       if (link.startsWith('http'))
         Container(
           color: Colors.white,

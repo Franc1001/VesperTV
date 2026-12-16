@@ -6567,6 +6567,10 @@ const Map<String, String> kIt = {
       "Il profilo in uso resta su questo dispositivo.",
   "Off: not in \"Who is watching?\" or on Home here. It keeps syncing.":
       "Disattivato: non compare in «Chi sta guardando?» né nella Home qui. Continua a sincronizzarsi.",
+  "Read it":
+      "Leggi ad alta voce",
+  "Stop reading":
+      "Interrompi lettura",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

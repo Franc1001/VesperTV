@@ -6531,6 +6531,10 @@ const Map<String, String> kEl = {
       "Το προφίλ σε χρήση μένει σε αυτή τη συσκευή.",
   "Off: not in \"Who is watching?\" or on Home here. It keeps syncing.":
       "Ανενεργό: όχι στο «Ποιος βλέπει;» ούτε στην Αρχική εδώ. Συνεχίζει να συγχρονίζεται.",
+  "Read it":
+      "Ανάγνωση φωναχτά",
+  "Stop reading":
+      "Διακοπή ανάγνωσης",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

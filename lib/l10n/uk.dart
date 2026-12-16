@@ -6387,6 +6387,10 @@ const Map<String, String> kUk = {
       "Профіль, що використовується, лишається на цьому пристрої.",
   "Off: not in \"Who is watching?\" or on Home here. It keeps syncing.":
       "Вимкнено: немає в «Хто дивиться?» і на головній тут. Далі синхронізується.",
+  "Read it":
+      "Прочитати вголос",
+  "Stop reading":
+      "Зупинити читання",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

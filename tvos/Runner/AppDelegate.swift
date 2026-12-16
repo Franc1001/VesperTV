@@ -756,6 +756,11 @@ final class VesperSpeech: NSObject, AVSpeechSynthesizerDelegate {
   private let synth = AVSpeechSynthesizer()
   private var channel: FlutterMethodChannel?
   private var startedAt: Date?
+  /// The last utterance [speak] started, and the News story being read (Dart
+  /// NewsSpeech): its end goes back as `finished news <id>` / `cancelled news <id>`.
+  private var lastUtterance: AVSpeechUtterance?
+  private var newsUtterance: AVSpeechUtterance?
+  private var newsId = 0
 
   override init() {
     super.init()
@@ -782,6 +787,18 @@ final class VesperSpeech: NSObject, AVSpeechSynthesizerDelegate {
         return
       }
       result(speak(text, lang: args?["lang"] as? String ?? "en-US"))
+    case "speakNews":
+      // Apple's synthesizer takes the whole story at once.
+      let parts = args?["parts"] as? [String] ?? []
+      let text = parts.joined(separator: " ")
+      guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+        result(FlutterError(code: "EMPTY", message: "nothing to read", details: nil))
+        return
+      }
+      let line = speak(text, lang: args?["lang"] as? String ?? "en-US")
+      newsId = (args?["id"] as? NSNumber)?.intValue ?? 0
+      newsUtterance = lastUtterance
+      result(line)
     case "stopSpeaking":
       let was = synth.isSpeaking
       synth.stopSpeaking(at: .immediate)
@@ -812,6 +829,7 @@ final class VesperSpeech: NSObject, AVSpeechSynthesizerDelegate {
     }.count
     let utterance = AVSpeechUtterance(string: text)
     utterance.voice = voice
+    lastUtterance = utterance
     synth.speak(utterance)
     let missing = exact == nil ? " (no \(lang) voice)" : ""
     let picked: String
@@ -839,12 +857,20 @@ final class VesperSpeech: NSObject, AVSpeechSynthesizerDelegate {
     _ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance
   ) {
     report("finished after \(seconds()) s")
+    if utterance === newsUtterance {
+      newsUtterance = nil
+      report("finished news \(newsId)")
+    }
   }
 
   func speechSynthesizer(
     _ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance
   ) {
     report("cancelled after \(seconds()) s")
+    if utterance === newsUtterance {
+      newsUtterance = nil
+      report("cancelled news \(newsId)")
+    }
   }
 
   private func seconds() -> String {

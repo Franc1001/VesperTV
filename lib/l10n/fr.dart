@@ -6579,6 +6579,10 @@ const Map<String, String> kFr = {
       "Le profil utilisé reste sur cet appareil.",
   "Off: not in \"Who is watching?\" or on Home here. It keeps syncing.":
       "Désactivé : pas dans « Qui regarde? » ni sur l'Accueil ici. Il continue de se synchroniser.",
+  "Read it":
+      "Lire à voix haute",
+  "Stop reading":
+      "Arrêter la lecture",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

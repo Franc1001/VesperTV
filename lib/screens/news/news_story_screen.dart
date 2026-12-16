@@ -14,12 +14,14 @@ import '../../services/epg_service.dart';
 import '../../services/external_player.dart';
 import '../../services/news/news_match.dart';
 import '../../services/news/news_service.dart';
+import '../../services/news/news_speech.dart';
 import '../../services/news/news_story.dart';
 import '../../services/playback_service.dart';
 import '../../services/playlist_manager.dart';
 import '../../utils/desktop_platform.dart';
 import '../../utils/tv_theme.dart';
 import '../../widgets/mode_button.dart';
+import '../../widgets/news_read_button.dart';
 import '../../widgets/settings_scaffold.dart';
 import '../desktop_player_screen.dart';
 import '../player_screen.dart';
@@ -107,6 +109,16 @@ class _NewsStoryScreenState extends State<NewsStoryScreen> {
     final story = widget.story;
     final outlet = widget.service.outletById(story.outletId)?.name ?? '';
     final channels = _channels;
+    // Read it: the headline and the feed's summary, in the outlet's language.
+    final read = NewsReadButton(
+      storyKey: '${story.key}#story',
+      text: () => [story.title, story.summary]
+          .where((s) => s.trim().isNotEmpty)
+          .join('. '),
+      lang: NewsSpeech.languageFor(
+          widget.service.outletById(story.outletId)?.lang,
+          widget.service.country?.lang),
+    );
     return withTvThemeIfNeeded(context, (context) {
       final dpr = MediaQuery.devicePixelRatioOf(context);
       return Scaffold(
@@ -173,6 +185,10 @@ class _NewsStoryScreenState extends State<NewsStoryScreen> {
                               builder: (_) => NewsReaderScreen(
                                   story: story, service: widget.service))),
                     ),
+                    if (NewsSpeech.available) ...[
+                      const SizedBox(height: 8),
+                      read,
+                    ],
                     const SizedBox(height: 16),
                     Center(
                       child: Container(
@@ -185,6 +201,11 @@ class _NewsStoryScreenState extends State<NewsStoryScreen> {
                     Text(tr('Scan to read the whole story on your phone'),
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: Colors.white70)),
+                    const SizedBox(height: 18),
+                  ],
+                  if (!story.link.startsWith('http') &&
+                      NewsSpeech.available) ...[
+                    read,
                     const SizedBox(height: 18),
                   ],
                   Text(tr('Watch live'),
