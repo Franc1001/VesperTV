@@ -29,6 +29,7 @@ import '../services/search_title_groups.dart';
 import '../services/user_activity.dart';
 import '../utils/catalog_year_filter.dart';
 import '../widgets/glass_filter_chip.dart';
+import '../widgets/desktop_row_scroller.dart';
 import '../widgets/glass_menu.dart';
 import '../widgets/hold_to_activate.dart';
 import '../widgets/tv_dialog_option.dart';
@@ -1603,26 +1604,33 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
           const SizedBox(height: 4),
           SizedBox(
-            height: 40,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: _recentSearches.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, i) {
-                final term = _recentSearches[i];
-                return ActionChip(
-                  focusNode: i == 0 ? _recentFirstFocus : null,
-                  avatar: const Icon(Icons.history, size: 16),
-                  label: Text(term),
-                  onPressed: () {
-                    _resultsHolder.requestFocus();
-                    // Up from here goes back to the field (zone -1).
-                    _focusedZone = 0;
-                    _focusResultsWhenReady = true;
-                    _runSearch(term);
-                  },
-                );
-              },
+            // Computers: room for the row arrows (44 px) around the chips.
+            height: isDesktopTarget ? 44 : 40,
+            child: _SideRow(
+              builder: (controller) => ListView.separated(
+                controller: controller,
+                padding: isDesktopTarget
+                    ? const EdgeInsets.symmetric(vertical: 2)
+                    : null,
+                scrollDirection: Axis.horizontal,
+                itemCount: _recentSearches.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (context, i) {
+                  final term = _recentSearches[i];
+                  return ActionChip(
+                    focusNode: i == 0 ? _recentFirstFocus : null,
+                    avatar: const Icon(Icons.history, size: 16),
+                    label: Text(term),
+                    onPressed: () {
+                      _resultsHolder.requestFocus();
+                      // Up from here goes back to the field (zone -1).
+                      _focusedZone = 0;
+                      _focusResultsWhenReady = true;
+                      _runSearch(term);
+                    },
+                  );
+                },
+              ),
             ),
           ),
         ],
@@ -2487,12 +2495,17 @@ class _SearchScreenState extends State<SearchScreen> {
                 event,
                 atStart: () => row.switchNode.requestFocus(),
               ),
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                // The next card is always built, so [_keepInRow] sees it.
-                scrollCacheExtent: ScrollCacheExtent.pixels(_cardWidth * 2),
-                children: row.children,
+              child: _SideRow(
+                // The arrows centre on the pictures, not the names.
+                arrowHeight: row.posterHeight,
+                builder: (controller) => ListView(
+                  controller: controller,
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  // The next card is always built, so [_keepInRow] sees it.
+                  scrollCacheExtent: ScrollCacheExtent.pixels(_cardWidth * 2),
+                  children: row.children,
+                ),
               ),
             ),
           ),
@@ -2504,6 +2517,41 @@ class _SearchScreenState extends State<SearchScreen> {
       scrollCacheExtent: const ScrollCacheExtent.pixels(600),
       itemCount: entries.length,
       itemBuilder: (context, i) => entries[i],
+    );
+  }
+}
+
+/// A sideways row of the page. Computers: drag it with the mouse, with
+/// arrows at both ends while the pointer is over it, as the Media Hub's rows
+/// ([DesktopRowScroller]). TV and phones: the list alone.
+class _SideRow extends StatefulWidget {
+  const _SideRow({required this.builder, this.arrowHeight});
+
+  /// The list, with [controller] on computers (null elsewhere).
+  final Widget Function(ScrollController? controller) builder;
+  final double? arrowHeight;
+
+  @override
+  State<_SideRow> createState() => _SideRowState();
+}
+
+class _SideRowState extends State<_SideRow> {
+  ScrollController? _controller;
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!isDesktopTarget) return widget.builder(null);
+    final controller = _controller ??= ScrollController();
+    return DesktopRowScroller(
+      controller: controller,
+      arrowHeight: widget.arrowHeight,
+      child: widget.builder(controller),
     );
   }
 }
