@@ -31,6 +31,7 @@ import '../widgets/auto_hide_overlay.dart';
 import '../widgets/data_pool_overlay.dart';
 import '../widgets/game_channel_chooser.dart';
 import '../widgets/hold_to_activate.dart';
+import '../widgets/multiview_header_cue.dart';
 import '../widgets/multiview_presets_menu.dart';
 import '../widgets/ink_layer.dart';
 import '../widgets/multiview_bar_button.dart';
@@ -3143,25 +3144,11 @@ class _MultiviewScreenState extends State<MultiviewScreen> {
         // TV: the header is hidden on purpose, so a small Up arrow hints
         // it's there. Up from a top-row screen opens it (_onGridKey).
         if (isTv && !_headerShown && _fullscreen == null)
-          Positioned(
+          const Positioned(
             top: 0,
             left: 0,
             right: 0,
-            child: IgnorePointer(
-              child: Center(
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
-                  decoration: const BoxDecoration(
-                    color: Colors.black54,
-                    borderRadius:
-                        BorderRadius.vertical(bottom: Radius.circular(12)),
-                  ),
-                  child: const Icon(Icons.keyboard_arrow_up,
-                      color: Colors.white70, size: 20),
-                ),
-              ),
-            ),
+            child: IgnorePointer(child: Center(child: MultiviewHeaderCue())),
           ),
         Positioned(
           top: 0,
