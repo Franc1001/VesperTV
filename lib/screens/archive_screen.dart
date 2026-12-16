@@ -16,6 +16,7 @@ import '../services/perf_diagnostics.dart';
 import '../services/archive_ready_watch.dart';
 import '../services/archive_service.dart';
 import '../services/archive_stream_session.dart';
+import '../services/hub_digital_releases.dart';
 import '../utils/image_urls.dart';
 import '../utils/app_store.dart';
 import '../utils/route_observer.dart';
@@ -89,7 +90,8 @@ class _ArchiveScreenState extends State<ArchiveScreen>
   /// What's New's spotlight (HubSpotlight) at the top of Movies / TV Shows:
   /// its titles per type, asked once a page.
   final _spotItems = <ArchiveType, List<ArchiveMeta>>{};
-  final _spotAsked = <ArchiveType>{};
+  /// The day each type's slides were asked for ([HubDigitalReleases.dayOf]).
+  final _spotAsked = <ArchiveType, String>{};
   final _spotScope = FocusScopeNode(debugLabel: 'hub-spotlight');
   final _spotPlay = FocusNode(debugLabel: 'hub-spotlight-play');
 
@@ -1229,13 +1231,14 @@ class _ArchiveScreenState extends State<ArchiveScreen>
 
   void _loadSpotlight(ArchiveService service) {
     final type = _type;
-    if (_spotAsked.contains(type) ||
+    final today = HubDigitalReleases.dayOf();
+    if (_spotAsked[type] == today ||
         service.whatsNewSource == null ||
         !_slideshowOn) {
       return;
     }
-    _spotAsked.add(type);
-    service.whatsNew(type).then((items) {
+    _spotAsked[type] = today;
+    service.whatsNewSlides(type).then((items) {
       if (mounted && items.isNotEmpty) {
         setState(() => _spotItems[type] = items);
       }

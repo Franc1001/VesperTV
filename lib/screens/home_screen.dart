@@ -65,6 +65,7 @@ import 'archive_playback.dart';
 import 'external_player_open.dart';
 import '../widgets/card_trailer.dart';
 import '../widgets/hub_spotlight.dart';
+import '../services/hub_digital_releases.dart';
 import '../widgets/hub_row_label.dart';
 import 'archive_catalog_screen.dart';
 import 'hub_folder_screen.dart';
@@ -291,7 +292,8 @@ class _HomeScreenState extends State<HomeScreen> {
   final _spotPlay = FocusNode(debugLabel: 'home-spotlight-play');
   final _spotUp = ValueNotifier<bool>(true);
   List<ArchiveMeta> _spotItems = const [];
-  bool _spotAsked = false;
+  /// The day the slides were asked for ([HubDigitalReleases.dayOf]).
+  String? _spotAsked;
 
   /// Fades the page out and back in around a profile switch.
   bool _switching = false;
@@ -1882,19 +1884,20 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       );
 
-  /// Films and shows taking turns, most watched first.
+  /// Films and shows taking turns, today's pick (asked again the next day).
   void _loadSpotlight() {
     final hub = _hub;
-    if (_spotAsked ||
+    final today = HubDigitalReleases.dayOf();
+    if (_spotAsked == today ||
         hub == null ||
         !context.read<AppPreferences>().homeWhatsNew ||
         hub.whatsNewSource == null) {
       return;
     }
-    _spotAsked = true;
+    _spotAsked = today;
     () async {
-      final movies = await hub.whatsNew(ArchiveType.movie);
-      final shows = await hub.whatsNew(ArchiveType.series);
+      final movies = await hub.whatsNewSlides(ArchiveType.movie);
+      final shows = await hub.whatsNewSlides(ArchiveType.series);
       final mixed = <ArchiveMeta>[];
       for (var i = 0;
           i < math.max(movies.length, shows.length) &&

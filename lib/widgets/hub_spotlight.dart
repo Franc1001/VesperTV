@@ -51,7 +51,8 @@ class HubSpotlight extends StatefulWidget {
     this.touch,
   });
 
-  /// The titles, most watched first; the first [maxSlides] are shown.
+  /// The titles ([ArchiveService.whatsNewSlides]); the first [maxSlides] are
+  /// shown.
   final List<ArchiveMeta> items;
   final void Function(ArchiveMeta meta) onOpen;
   final void Function(ArchiveMeta meta) onPlay;
@@ -89,7 +90,7 @@ class HubSpotlight extends StatefulWidget {
       (defaultTargetPlatform == TargetPlatform.android &&
           !(context.read<AppPreferences?>()?.isTelevision ?? false));
 
-  static const maxSlides = 10;
+  static const maxSlides = HubDigitalReleases.slideCount;
   static const advanceEvery = Duration(seconds: 8);
 
   /// "Movie · Drama · 2026" / "TV Show · New season 3 · Prime Video".
