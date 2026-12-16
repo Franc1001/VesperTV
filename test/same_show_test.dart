@@ -154,7 +154,7 @@ void main() {
             startMs: now.add(Duration(minutes: from)).millisecondsSinceEpoch,
             stopMs: now.add(Duration(minutes: to)).millisecondsSinceEpoch,
             title: title,
-            description: null,
+            image: null, description: null,
           )
       ]);
       await g.finishSync(run);
@@ -439,7 +439,7 @@ void main() {
               now.subtract(const Duration(minutes: 5)).millisecondsSinceEpoch,
           stopMs: now.add(const Duration(minutes: 25)).millisecondsSinceEpoch,
           title: 'Seinfeld',
-          description: null,
+          image: null, description: null,
         )
       ]);
       await g.finishSync(run);

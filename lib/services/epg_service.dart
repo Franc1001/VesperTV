@@ -1308,6 +1308,26 @@ class EpgService extends ChangeNotifier {
     return null;
   }
 
+  /// The guide's own picture for [channelId]'s programme starting at
+  /// [start] (its `<icon>` / `<image>`, a web link), or null. Asked one
+  /// programme at a time where a picture shows; the last answers are kept
+  /// until the guide updates.
+  Future<String?> programmeImage(String channelId, DateTime start) {
+    final key = '${normalizeEpgId(channelId)}\u0000'
+        '${start.millisecondsSinceEpoch}\u0000${lastUpdated?.millisecondsSinceEpoch}';
+    final known = _images.remove(key);
+    if (known != null) return _images[key] = known;
+    final asked = _db.imageAt(
+        normalizeEpgId(channelId), start.millisecondsSinceEpoch);
+    _images[key] = asked;
+    while (_images.length > 200) {
+      _images.remove(_images.keys.first);
+    }
+    return asked;
+  }
+
+  final Map<String, Future<String?>> _images = {};
+
   EpgProgram? getNextProgram(String channelId) {
     final list = _cached(normalizeEpgId(channelId));
     final now = DateTime.now();

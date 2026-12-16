@@ -360,6 +360,14 @@
     "url": "https://vespertv.app/remote.html#Live%20TV"
   },
   {
+    "id": "0a9b547bef48ff80",
+    "category": "Live TV",
+    "title": "Game posters and the guide's own pictures",
+    "answer": "When nothing plays, the preview box shows the programme's picture. A guide that comes with its own programme pictures (like Teamarr's game posters) shows those first. For a game Sports Trak knows is on that channel, VesperTV draws a poster in the teams' colours: both logos, the league, the start time or the score (hidden with Hide scores), and the matchup. Otherwise TMDB's picture, if you have a key. Recordings on the Dispatcharr server get the same pictures on their cards. No game posters with Sports Trak turned off.",
+    "controls": "Rest on a programme in the guide",
+    "url": "https://vespertv.app/remote.html#Live%20TV"
+  },
+  {
     "id": "cf428d282ade8a27",
     "category": "Live TV",
     "title": "Programme pictures in the preview",

@@ -37,6 +37,10 @@ class TeamCardColors {
   /// [SportsGame.first] (the away side, left) and [SportsGame.second].
   final Color away, home;
 
+  /// Charcoal both sides: a game the feed gives no colours for, drawn on a
+  /// card that needs a pair anyway (the guide's game poster).
+  static const plain = TeamCardColors._(Color(0xFF34373D), Color(0xFF2A2D33));
+
   /// Two colours closer than this (CIE76 distance in Lab, ~2.3 = just
   /// noticeable) read as one team on a TV: Heat (98002e) and Bulls (ce1141)
   /// are 12 apart, Leafs and Lightning the same blue.

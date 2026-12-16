@@ -1616,11 +1616,41 @@ misses too: memory + `vesper_programme_art_cache` (device-only, `_transferSkipPr
 request is retried after 10 min. `widgets/programme_art_view.dart`: `ProgrammeArtBuilder` (own `select` on the switch:
 nothing on the TV tab's signature) + `ProgrammeArtPreview`. Box-sized shades only (no full-screen gradient). Images
 through `hdImageUrl` at the box's width, decoded at it.
-**Guide `<icon>` not used:** XMLTV programmes can carry an `<icon src>`, but `xmltv_parser.dart` reads icons only for
-`<channel>` and `EpgProgram` / `EpgDatabase` have no column for one. Storing it = parser + model + a schema bump + every
-read path (and the light-update row hash), so it was left for later; when added, it should win over TMDB.
+**Guide `<icon>`:** used since 2026-12-16 (next section), before TMDB.
 Apple: the preview's art only shows in `_idlePreview`, i.e. with no mini-player controller, so no `PlaneVideo` /
 native-plane hole is mounted under it; it is plain Flutter on every platform. Not checked on a device.
+
+### Game posters + the guide's own programme pictures (2026-12-16, `claude/game-posters`)
+.r.o.m.a.n. (Discord, "Posters for Sporting Events in the TV Guide", like Teamarr's); owner: we draw them ourselves,
+every platform, then "1 first, and we fill those who don't have them". Order in every picture slot
+(`ProgrammePictureBuilder`, widgets/game_poster.dart): **the guide's own picture > our drawn game poster > TMDB** (above).
+Slots: the preview box with nothing playing (`_idlePreview`) and Dispatcharr one-off recording cards (their channel found
+in the playlists by the programme's tvg id, else the server channel's name: `_playlistChannelFor`; series / weekly rule
+cards keep TMDB only). The guide's details card and the player's live info card have no picture slot: not changed.
+- **Guide pictures:** `xmltv_parser.dart` reads a programme's `<icon src>` and XMLTV 1.1 `<image type=...>` (a backdrop /
+  still first: the slots are 16:9, then the icon (Teamarr's posters), then any other image), web links only, <= 1000 chars
+  (`programmeImageUrl`). `EpgRow.image` (rows going in only; rows read back carry null). EpgDatabase schema 5: column
+  `programme.img` -> `programme_image(id, url UNIQUE)`, each address stored once (a show's picture repeats per airing; a
+  700k-row guide with pictures would otherwise keep the same link hundreds of times); written only when a row has one (the
+  insert without the column otherwise, so old-schema tests and guides without pictures are unchanged); `rowHash` adds the
+  address only when there is one (rows without keep their old value: no rewrite of every guide after the update), so a
+  changed picture rewrites its row; unused addresses dropped after each trim / clear (`_dropUnusedImages`, nothing read
+  when the table is empty). Read one programme at a time (`imageAt`, a key lookup) through `EpgService.programmeImage`
+  (last 200 answers kept per guide update). Shown whole (`BoxFit.contain`) over the same picture covering the slot, dimmed
+  by a plain fill (no blur: weak boxes), decoded at the slot's size (`ProgrammeImageFill`); one that fails is never asked
+  again this run and the slot rebuilds with the next.
+- **Game poster** (`GamePoster`): Sports Trak's colour card (`TeamMatchBackground` + `TeamCardFace`, its baked colours):
+  league logo + name (+ LIVE) on top, logos / codes, time or score (status only with Hide scores), "Chicago Bulls at Utah
+  Jazz" under it (the feed's own joiner). No team colours in the feed = the card's charcoal pair
+  (`TeamCardColors.plain`); an event without opponents (UFC, golf, F1) = the league logo, its title and time. Own layer
+  (RepaintBoundary), nothing animates.
+- **Which game** (`services/guide_games.dart`, `GuideGames`): no matcher of its own. The programme's day from Sports Trak's
+  feed (`SportsService.gamesForDay`, cached), the games starting from 30 min before the programme to its end (`during`),
+  `SportsChannelMatcher.shared` + `matchDay` (its cached guide index) + added sources, then `gameOnChannel`. Sports Trak off
+  = none (`getSportsOff`, `MultiviewSports.leagues`); more than 12 h past / 3 days ahead = none. Asked only where a picture
+  shows, after 350 ms at rest; one lookup at a time, the newest request wins; answers (misses too) kept per channel +
+  start, 64 of them; a live / upcoming game is asked again after a minute (the score), others after 15.
+Tests: test/game_posters_test.dart (14). Not checked on a device.
 
 ## Home Continue Watching: one row or two (2026-12-08, Claude, `claude/home-continue-merge`)
 Owner (via Julius): one row is the default again (the look before 2026-12-06); two rows are a choice. Settings >
