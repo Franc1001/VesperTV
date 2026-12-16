@@ -364,6 +364,58 @@ void main() {
     await expectNotStuck(tester, field);
   });
 
+  testWidgets(
+      "Done on a field that closes its own panel returns the text (Media Hub "
+      'search, box 1323)', (tester) async {
+    await tester.pumpWidget(const SizedBox());
+    SharedPreferences.setMockInitialValues({});
+    final storage = StorageService();
+    await storage.init();
+    prefs = AppPreferences(storage)..isTelevision = true;
+    prefs.setTvKeyboard(true);
+    final node = FocusNode(debugLabel: 'search');
+    String? result = 'none';
+    await tester.pumpWidget(ChangeNotifierProvider.value(
+      value: prefs,
+      child: MaterialApp(
+        home: Builder(
+            builder: (context) => Scaffold(
+                  body: TextButton(
+                      onPressed: () async {
+                        result = await showDialog<String>(
+                            context: context,
+                            builder: (dialog) => Dialog(
+                                  child: TvTextFieldGate(
+                                    focusNode: node,
+                                    builder: (context, readOnly) => TextField(
+                                      focusNode: node,
+                                      readOnly: readOnly,
+                                      textInputAction: TextInputAction.search,
+                                      onSubmitted: (v) =>
+                                          Navigator.of(dialog).pop(v),
+                                    ),
+                                  ),
+                                ));
+                      },
+                      child: const Text('open')),
+                )),
+      ),
+    ));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    node.requestFocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(VesperKeyboard.isOpen, isTrue);
+    await type(tester, 'war');
+    await press(tester, 'done');
+    await tester.pumpAndSettle();
+    expect(result, 'war');
+    expect(find.byType(Dialog), findsNothing);
+    expect(VesperKeyboard.isOpen, isFalse);
+  });
+
   testWidgets('Back key closes only the keyboard; the next Back is the page',
       (tester) async {
     await open(tester, own: true);
