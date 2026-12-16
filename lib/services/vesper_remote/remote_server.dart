@@ -18,6 +18,10 @@ abstract interface class RemoteTvHost {
 
   /// Every key a remote holds goes up (the session ended mid-hold).
   Future<void> releaseKeys();
+
+  /// Send log: how the keys went in the app (Apple TV's RemoteKeyInjector:
+  /// `OK 14, dropped 0, stale cleared 2`), or null.
+  String? keyNotes();
   Future<void> action(String id);
   Future<bool> open(String tab);
 
@@ -629,7 +633,12 @@ class _RemoteSession {
     if (joined && setup) {
       server.log('PhoneSetup: a setup page left');
     } else if (joined) {
-      server.log('VesperRemote: a remote left after ${_handled.count} keys, '
+      String? notes;
+      try {
+        notes = _host.keyNotes();
+      } catch (_) {}
+      server.log('VesperRemote: a remote left after ${_handled.count} keys'
+          '${notes == null ? '' : ' ($notes)'}, '
           'the TV took p50 ${RemoteLatency.ms(_handled.p50)} ms, '
           'p90 ${RemoteLatency.ms(_handled.p90)} ms a key');
     }

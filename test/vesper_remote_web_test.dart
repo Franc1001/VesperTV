@@ -354,6 +354,8 @@ class _Host implements RemoteTvHost {
   @override
   Future<void> releaseKeys() async {}
   @override
+  String? keyNotes() => null;
+  @override
   Future<void> action(String id) async {}
   @override
   Future<bool> open(String tab) async => true;

@@ -110,6 +110,9 @@ class AppRemoteTvHost implements RemoteTvHost {
   }
 
   @override
+  String? keyNotes() => _keys?.notes();
+
+  @override
   Future<void> releaseKeys() async {
     final keys = _keys;
     if (keys != null) {

@@ -86,23 +86,80 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       keys.up(RemoteKeys.ok);
       expect(_kinds(got), 'du');
-      expect(got.first.logicalKey, LogicalKeyboardKey.select);
+      expect(got.first.logicalKey, LogicalKeyboardKey.enter);
     });
 
-    testWidgets('a key the Siri Remote holds is not pressed again',
+    testWidgets('a stale OK left pressed no longer swallows OK (LOG-W4Z7VH)',
         (tester) async {
       final got = <KeyEvent>[];
       await tester.pumpWidget(_catcher(got));
       await tester.pump();
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowLeft,
-          physicalKey: PhysicalKeyboardKey.arrowLeft);
+      // An Enter down whose key-up never came (the Siri Remote's own Select,
+      // which reaches the app as Enter, or one the engine lost).
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.enter,
+          physicalKey: PhysicalKeyboardKey.enter);
       got.clear();
       final keys = RemoteKeyInjector();
-      keys.down(RemoteKeys.left);
-      keys.up(RemoteKeys.left);
-      expect(got, isEmpty);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowLeft,
-          physicalKey: PhysicalKeyboardKey.arrowLeft);
+      for (var i = 0; i < 3; i++) {
+        keys.press(RemoteKeys.ok);
+      }
+      // First press: the stale one let go, then down / up; then plain presses.
+      expect(_kinds(got), 'udududu');
+      expect(got.whereType<KeyDownEvent>(), hasLength(3));
+      expect(HardwareKeyboard.instance.physicalKeysPressed, isEmpty);
+      expect(keys.notes(), 'OK 3, dropped 0, stale cleared 1');
+    });
+
+    testWidgets('a stale key held under another logical key is let go with it',
+        (tester) async {
+      final got = <KeyEvent>[];
+      await tester.pumpWidget(_catcher(got));
+      await tester.pump();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.select,
+          physicalKey: PhysicalKeyboardKey.enter);
+      got.clear();
+      final keys = RemoteKeyInjector();
+      keys.press(RemoteKeys.ok);
+      expect(_kinds(got), 'udu');
+      expect(got.first.logicalKey, LogicalKeyboardKey.select);
+      expect(got[1].logicalKey, LogicalKeyboardKey.enter);
+      expect(HardwareKeyboard.instance.physicalKeysPressed, isEmpty);
+    });
+
+    testWidgets(
+        "OK presses an ordinary button under Apple's default shortcuts "
+        '(owner, 1321: Media Hub, More, half of Settings)', (tester) async {
+      var pressed = 0;
+      final node = FocusNode();
+      await tester.pumpWidget(MaterialApp(
+          home: Center(
+              child: ElevatedButton(
+                  focusNode: node,
+                  onPressed: () => pressed++,
+                  child: const Text('More')))));
+      node.requestFocus();
+      await tester.pump();
+      final keys = RemoteKeyInjector();
+      keys.press(RemoteKeys.ok);
+      await tester.pump();
+      expect(pressed, 1);
+      node.dispose();
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+    testWidgets('a lost key-up: the next down lets ours go and presses again',
+        (tester) async {
+      final got = <KeyEvent>[];
+      await tester.pumpWidget(_catcher(got));
+      await tester.pump();
+      final keys = RemoteKeyInjector();
+      keys.down(RemoteKeys.ok);
+      // Its up never arrived; the next tap.
+      keys.down(RemoteKeys.ok);
+      keys.up(RemoteKeys.ok);
+      expect(_kinds(got), 'dudu');
+      expect(keys.holding, 0);
+      expect(HardwareKeyboard.instance.physicalKeysPressed, isEmpty);
+      expect(keys.notes(), 'OK 2, dropped 0, stale cleared 1');
     });
 
     testWidgets('releaseAll lets every held key go', (tester) async {

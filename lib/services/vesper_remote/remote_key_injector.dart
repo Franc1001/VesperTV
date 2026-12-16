@@ -28,8 +28,12 @@ import 'remote_protocol.dart';
 /// - Back is Menu's way in: a `popRoute` on Flutter's navigation channel,
 ///   as the tvOS engine sends for Menu (PopScope, the TV home's Back chain
 ///   and AppleTvMenu's notes all see it as theirs).
-/// - A key the Siri Remote already holds isn't pressed again, and a key-up
-///   only goes out for a key this pressed.
+/// - A key HardwareKeyboard still counts as down when the phone presses it
+///   (a key-up lost on the way, the Siri Remote's own select left pressed)
+///   is let go first, then pressed: it used to be skipped, so every later
+///   OK did nothing (owner, iPhone web remote -> Apple TV 1320, LOG-W4Z7VH:
+///   "OK doesn't always work"). A key-up only goes out for a key this
+///   pressed, with the key HardwareKeyboard holds for it.
 class RemoteKeyInjector {
   RemoteKeyInjector({
     HardwareKeyboard? keyboard,
@@ -49,6 +53,15 @@ class RemoteKeyInjector {
 
   /// Keys this pressed and hasn't released, with their repeat timers.
   final Map<PhysicalKeyboardKey, _Held> _held = {};
+
+  /// Send log ([notes]): OK presses, presses that went nowhere (no key for
+  /// the code), and stale downs let go before a press.
+  int _oks = 0;
+  int _dropped = 0;
+  int _staleCleared = 0;
+
+  /// `OK 14, dropped 0, stale cleared 2`, for the "a remote left" line.
+  String notes() => 'OK $_oks, dropped $_dropped, stale cleared $_staleCleared';
 
   /// The Flutter key for an Android key code; null = not a key here.
   static ({LogicalKeyboardKey logical, PhysicalKeyboardKey physical})? keyOf(
@@ -80,9 +93,15 @@ class RemoteKeyInjector {
           logical: LogicalKeyboardKey.arrowRight,
           physical: PhysicalKeyboardKey.arrowRight
         ),
+      // OK = Enter, as the Siri Remote's Select reaches the app (flutter-tvos
+      // engine): on Apple TV Flutter's default shortcuts activate buttons on
+      // Enter only (WidgetsApp._defaultAppleOsShortcuts has no Select), so a
+      // phone's Select opened only the screens with their own Select key
+      // check (owner, 1321: Media Hub cards, the More menu, half of
+      // Settings ignored the phone's OK; the Homatics takes Select).
       RemoteKeys.ok => (
-          logical: LogicalKeyboardKey.select,
-          physical: PhysicalKeyboardKey.select
+          logical: LogicalKeyboardKey.enter,
+          physical: PhysicalKeyboardKey.enter
         ),
       RemoteKeys.enter => (
           logical: LogicalKeyboardKey.enter,
@@ -142,11 +161,31 @@ class RemoteKeyInjector {
       return;
     }
     final key = keyOf(code);
-    if (key == null) return;
-    // Already down (a resent down, or the Siri Remote holds it).
-    if (_held.containsKey(key.physical) ||
-        _keyboard.physicalKeysPressed.contains(key.physical)) {
+    if (key == null) {
+      _dropped++;
       return;
+    }
+    if (code == RemoteKeys.ok) _oks++;
+    // Ours and still down: the phone sends no second down before its up, so
+    // that up was lost. Let it go, then press again.
+    final ours = _held.remove(key.physical);
+    if (ours != null) {
+      ours.timer?.cancel();
+      _release(ours);
+      _staleCleared++;
+      debugPrint('VesperRemote: ${key.logical.debugName} was still down '
+          '(its key-up was lost): released, pressed again');
+    } else if (_keyboard.physicalKeysPressed.contains(key.physical)) {
+      // Down in HardwareKeyboard but not ours (the Siri Remote's own press,
+      // or a key-up the engine never sent): a key-up clears it first.
+      final stale = _keyboard.lookUpLayout(key.physical);
+      if (stale != null) {
+        _send(KeyUpEvent(
+            physicalKey: key.physical, logicalKey: stale, timeStamp: _now()));
+      }
+      _staleCleared++;
+      debugPrint('VesperRemote: ${key.logical.debugName} was left down in '
+          'the app: cleared, pressed');
     }
     final down = KeyDownEvent(
         physicalKey: key.physical, logicalKey: key.logical, timeStamp: _now());
@@ -204,13 +243,13 @@ class RemoteKeyInjector {
 
   void _release(_Held held) {
     // Only a key still down in HardwareKeyboard (a key-up for a key it
-    // doesn't hold is an error there).
-    if (_keyboard.lookUpLayout(held.down.physicalKey) != held.down.logicalKey) {
-      return;
-    }
+    // doesn't hold is an error there), with the logical key it holds: one
+    // that disagrees with ours was skipped before and stayed down for good.
+    final logical = _keyboard.lookUpLayout(held.down.physicalKey);
+    if (logical == null) return;
     _send(KeyUpEvent(
         physicalKey: held.down.physicalKey,
-        logicalKey: held.down.logicalKey,
+        logicalKey: logical,
         timeStamp: _now()));
   }
 

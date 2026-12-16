@@ -283,6 +283,8 @@ class _FakeHost implements RemoteTvHost {
 
   @override
   Future<void> releaseKeys() async => released++;
+  @override
+  String? keyNotes() => null;
 
   @override
   Future<void> action(String id) async => actions.add(id);
