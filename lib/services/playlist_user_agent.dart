@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/channel.dart';
 import '../models/playlist_profile.dart';
+import '../models/stream_drm.dart';
 
 /// The apps a playlist can say it is (Settings > Playlist Manager > a
 /// playlist > User agent). Some providers only play, or only play without
@@ -171,8 +172,17 @@ class PlaylistUserAgent {
   }
 
   /// [channel]'s stream headers: its own, plus its playlist's User-Agent
-  /// when it names none.
+  /// when it names none. Never the playlist's declared format
+  /// ([StreamDrm.formatKey]: mpv, AetherEngine, the open check, the DNS
+  /// relay, probes and the speed test send these to the provider); the
+  /// Android player gets it back through `PlaylistDns.streamHeaders`.
   Map<String, String> channelHeaders(Channel channel) =>
+      StreamDrm.withoutFormat(channelHeadersWithFormat(channel));
+
+  /// [channelHeaders] with the declared format kept: for a copy of a
+  /// channel (another playlist's copy, a Connection check copy) that the
+  /// Android player opens next.
+  Map<String, String> channelHeadersWithFormat(Channel channel) =>
       withAgent(channel.httpHeaders, forPlaylist(channel.playlistId));
 
   /// Send log: one line per playlist with a User-Agent of its own.

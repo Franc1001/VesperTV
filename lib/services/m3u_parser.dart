@@ -828,8 +828,13 @@ class _ParseState {
   Map<String, String> _entryHeaders() {
     final props = _kodiProps;
     final drm = props == null ? null : StreamDrm.fromKodiProps(props);
+    final format = StreamDrm.formatFromManifestType(props?['manifest_type']);
     final headers = _streamHeaders;
-    if (drm == null) return headers ?? const {};
-    return {...?headers, StreamDrm.headerKey: drm.encode()};
+    if (drm == null && format == null) return headers ?? const {};
+    return {
+      ...?headers,
+      if (drm != null) StreamDrm.headerKey: drm.encode(),
+      if (format != null) StreamDrm.formatKey: format,
+    };
   }
 }
