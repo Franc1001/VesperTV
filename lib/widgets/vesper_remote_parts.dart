@@ -229,6 +229,73 @@ class RemoteKeyPill extends StatelessWidget {
       );
 }
 
+/// The slim volume row: a mute key at the left end, Volume - , the level
+/// line in the middle, Volume +; about half the other pills' height. A
+/// held - / + repeats ([onRelease] ends it).
+class RemoteVolumePill extends StatelessWidget {
+  const RemoteVolumePill({
+    super.key,
+    required this.line,
+    required this.muted,
+    required this.onMute,
+    required this.onDown,
+    required this.onUp,
+    required this.onRelease,
+  });
+
+  static const double height = 48;
+
+  final String line;
+  final bool muted;
+  final VoidCallback onMute, onDown, onUp, onRelease;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    Widget key(IconData icon, String label, VoidCallback down,
+            {VoidCallback? up, bool lit = false}) =>
+        RemotePress(
+          onDown: down,
+          onUp: up,
+          semanticLabel: label,
+          child: SizedBox(
+            width: 48,
+            height: 44,
+            child: Icon(icon,
+                size: 22,
+                color: lit ? accent : Colors.white.withValues(alpha: 0.88)),
+          ),
+        );
+    return PhonePillShell(
+      child: SizedBox(
+        height: height,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Row(children: [
+            key(muted ? Icons.volume_off_rounded : Icons.volume_mute_rounded,
+                muted ? tr('Sound on') : tr('Mute'), onMute,
+                lit: muted),
+            key(Icons.volume_down_rounded, tr('Volume down'), onDown,
+                up: onRelease),
+            Expanded(
+              child: Text(line,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      fontSize: 12,
+                      color: muted ? accent : Colors.white70,
+                      fontFeatures: const [FontFeature.tabularFigures()])),
+            ),
+            key(Icons.volume_up_rounded, tr('Volume up'), onUp,
+                up: onRelease),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
 // ------------------------------------------------------------------ now on
 
 /// "On the TV now": the channel's logo, the programme and its progress (a
@@ -553,6 +620,7 @@ class RemoteSectionTile extends StatefulWidget {
         'ondemand' => Icons.video_library_outlined,
         'hub' => Icons.local_movies_outlined,
         'music' => Icons.graphic_eq,
+        'news' => Icons.newspaper,
         'recordings' => Icons.fiber_smart_record_outlined,
         _ => Icons.apps,
       };
@@ -561,6 +629,8 @@ class RemoteSectionTile extends StatefulWidget {
   static String labelOf(RemoteTab tab) => switch (tab.id) {
         'sports' => AppConstants.sportsTabName,
         'music' => 'V-Musik',
+        // A TV before this build sent the id as its name.
+        'news' => tr('News'),
         _ => tab.label.isEmpty ? tab.id : tr(tab.label),
       };
 
@@ -609,22 +679,23 @@ class _RemoteSectionTileState extends State<RemoteSectionTile>
           child: RemoteGlass(
             radius: 18,
             lit: widget.lit,
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+            // Compact (owner on 1337): nine sections are two rows of five.
+            padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(RemoteSectionTile.iconOf(widget.tab.id),
-                    size: 26,
+                    size: 22,
                     color: widget.lit
                         ? accent
                         : Colors.white.withValues(alpha: 0.9)),
-                const SizedBox(height: 5),
+                const SizedBox(height: 3),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(label,
                       maxLines: 1,
                       style: TextStyle(
-                          fontSize: 11.5,
+                          fontSize: 10.5,
                           fontWeight:
                               widget.lit ? FontWeight.w700 : FontWeight.w500,
                           color: widget.lit ? Colors.white : Colors.white70)),

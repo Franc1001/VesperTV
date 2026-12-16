@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../utils/refined_finish.dart';
@@ -14,9 +15,23 @@ import '../../services/app_exit.dart';
 import '../../services/play_on_tv/play_on_tv.dart';
 import '../../services/vesper_remote/remote_client.dart';
 import '../../services/vesper_remote/remote_protocol.dart';
+import '../../utils/constants.dart';
 import '../../widgets/baked_backdrop.dart';
+import '../../widgets/remote_touch_pad.dart';
 import '../../widgets/vesper_remote_parts.dart';
 import 'remote_shortcut.dart';
+
+/// The pad's size on a phone held upright (owner, 2026-12-16: the D-pad's
+/// size comes first): at least ~64 % of the width, up to ~78 % (room left
+/// for its switch on each side), from the room the rest leaves. Never
+/// smaller to make the page fit: the page scrolls instead.
+@visibleForTesting
+(double, double) remotePadRange(double width, double switchRoom) {
+  final most = [width * 0.78, width - 2 * switchRoom - 16, 340.0]
+      .reduce((a, b) => a < b ? a : b);
+  final least = (width * 0.64).clamp(0.0, most);
+  return (least, most);
+}
 
 /// **Vesper Remote** on a phone (owner, 2026-12-15; dev-notes/
 /// vesper-remote.md): drives VesperTV on a TV on the same Wi-Fi. At the top
@@ -87,6 +102,27 @@ class _VesperRemoteScreenState extends State<VesperRemoteScreen> {
     HardwareKeyboard.instance.addHandler(_volumeKeys);
     unawaited(_wake());
     unawaited(_start());
+    unawaited(_loadPadKind());
+  }
+
+  /// The touch pad instead of the D-pad (this phone's choice, never synced).
+  bool _touchPad = false;
+
+  Future<void> _loadPadKind() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final on = prefs.getBool(AppConstants.keyRemoteTouchPad) ?? false;
+      if (mounted && on != _touchPad) setState(() => _touchPad = on);
+    } catch (_) {}
+  }
+
+  Future<void> _togglePadKind() async {
+    HapticFeedback.selectionClick();
+    setState(() => _touchPad = !_touchPad);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(AppConstants.keyRemoteTouchPad, _touchPad);
+    } catch (_) {}
   }
 
   Future<void> _wake() async {
@@ -377,43 +413,27 @@ class _VesperRemoteScreenState extends State<VesperRemoteScreen> {
     return true;
   }
 
+  /// One slim pill (owner on 1337: the first one was "just way too big"):
+  /// Mute, Volume - , whose volume and its level, Volume +. Icons only.
   Widget _volumePill() {
     final s = _client.state;
     final muted = s?.volumeMuted ?? false;
     final level = s?.volumeLevel;
     final player = s?.volume == 'player';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        RemoteKeyPill(keys: [
-          RemotePillKey(
-              icon: Icons.volume_down_rounded,
-              label: tr('Volume down'),
-              onDown: () => _volumeDown(RemoteActions.volumeDown),
-              onUp: _volumeUp),
-          RemotePillKey(
-              icon: muted ? Icons.volume_off_rounded : Icons.volume_mute_rounded,
-              label: muted ? tr('Sound on') : tr('Mute'),
-              lit: muted,
-              onDown: () => _volumeDown(RemoteActions.volumeMute)),
-          RemotePillKey(
-              icon: Icons.volume_up_rounded,
-              label: tr('Volume up'),
-              onDown: () => _volumeDown(RemoteActions.volumeUp),
-              onUp: _volumeUp),
-        ]),
-        Padding(
-          padding: const EdgeInsets.only(top: 3),
-          child: Text(
-              [
-                // Apple TV / a computer: VesperTV's own volume, not the TV's.
-                player ? tr("VesperTV's volume") : tr("The box's volume"),
-                if (muted) tr('Muted') else if (level != null) '$level %',
-              ].join(' · '),
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 11, color: Colors.white54)),
-        ),
-      ],
+    // Apple TV / a computer: VesperTV's own volume, not the TV's.
+    final whose = player ? tr('VesperTV volume') : tr('Box volume');
+    final line = muted
+        ? '$whose · ${tr('Muted')}'
+        : level == null
+            ? whose
+            : '$whose $level %';
+    return RemoteVolumePill(
+      line: line,
+      muted: muted,
+      onMute: () => _volumeDown(RemoteActions.volumeMute),
+      onDown: () => _volumeDown(RemoteActions.volumeDown),
+      onUp: () => _volumeDown(RemoteActions.volumeUp),
+      onRelease: _volumeUp,
     );
   }
 
@@ -754,11 +774,53 @@ class _VesperRemoteScreenState extends State<VesperRemoteScreen> {
     ]);
   }
 
-  Widget _pad(double size) => RemoteDpad(
-        size: size,
-        onDown: (z) => _keyDown(_padCode(z)),
-        onUp: (z) => _keyUp(_padCode(z)),
+  Widget _pad(double size) => _touchPad
+      ? RemoteTouchPad(
+          size: size,
+          onDown: (z) => _keyDown(_padCode(z)),
+          onUp: (z) => _keyUp(_padCode(z)),
+        )
+      : RemoteDpad(
+          size: size,
+          onDown: (z) => _keyDown(_padCode(z)),
+          onUp: (z) => _keyUp(_padCode(z)),
+        );
+
+  /// Room beside the pad for its D-pad / Touch pad switch (and the same on
+  /// the other side, so the pad stays centred).
+  static const double _switchRoom = 46;
+
+  /// The pad with its switch at its top right.
+  Widget _padArea(double size) => Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(width: _switchRoom),
+          _controls(child: _pad(size)),
+          SizedBox(
+            width: _switchRoom,
+            child: Align(
+              alignment: Alignment.topRight,
+              child: IconButton(
+                key: const ValueKey('remote-pad-kind'),
+                tooltip: _touchPad ? tr('D-pad') : tr('Touch pad'),
+                iconSize: 20,
+                color: Colors.white60,
+                onPressed: _togglePadKind,
+                icon: Icon(
+                    _touchPad ? Icons.gamepad_outlined : Icons.touch_app_outlined),
+              ),
+            ),
+          ),
+        ],
       );
+
+  static (double, double) _padRange(double width) =>
+      remotePadRange(width, _switchRoom);
+
+  /// The page height the upright layout last didn't fit in: it scrolls
+  /// at that size (another size tries the fitted layout again).
+  Size? _scrollsAt;
 
   /// The debug line (owner: measured and shown): press -> TV key, last
   /// and its p50 / p90, with the round trip.
@@ -787,50 +849,87 @@ class _VesperRemoteScreenState extends State<VesperRemoteScreen> {
         child: child,
       );
 
-  Widget _portrait(BuildContext context, BoxConstraints box) => Padding(
+  Widget _portrait(BuildContext context, BoxConstraints box) {
+    final (least, most) = _padRange(box.maxWidth - 8);
+    final scrolls = _scrollsAt == box.biggest;
+    final top = [
+      _header(context),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 4),
+            _nowCard(),
+            const SizedBox(height: 8),
+            _controls(child: _sections(context, perRow: 5)),
+            const SizedBox(height: 8),
+            _controls(child: _keysPill()),
+          ],
+        ),
+      ),
+    ];
+    final bottom = [
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        child: _controls(child: _playPill()),
+      ),
+      if (_volumeOffered)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
+          child: _controls(child: _volumePill()),
+        ),
+      const SizedBox(height: 4),
+      _latencyLine(),
+    ];
+    if (scrolls) {
+      return SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(4, 2, 4, 4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _header(context),
+            ...top,
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: 4),
-                  _nowCard(),
-                  const SizedBox(height: 10),
-                  _controls(child: _sections(context)),
-                  const SizedBox(height: 10),
-                  _controls(child: _keysPill()),
-                ],
-              ),
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Center(child: _padArea(least)),
             ),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, rest) {
-                  final size = (rest.maxHeight - 12)
-                      .clamp(150.0, 300.0)
-                      .clamp(0.0, rest.maxWidth - 48);
-                  return Center(child: _controls(child: _pad(size)));
-                },
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: _controls(child: _playPill()),
-            ),
-            if (_volumeOffered)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
-                child: _controls(child: _volumePill()),
-              ),
-            const SizedBox(height: 4),
-            _latencyLine(),
+            ...bottom,
           ],
         ),
       );
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 2, 4, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ...top,
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, rest) {
+                final room = rest.maxHeight - 12;
+                if (room < least) {
+                  // Not enough room for the pad at its smallest: the page
+                  // scrolls at this size instead.
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted && _scrollsAt != box.biggest) {
+                      setState(() => _scrollsAt = box.biggest);
+                    }
+                  });
+                }
+                final size = room.clamp(least, most);
+                return OverflowBox(
+                  maxHeight: size + 12,
+                  child: Center(child: _padArea(size)),
+                );
+              },
+            ),
+          ),
+          ...bottom,
+        ],
+      ),
+    );
+  }
 
   /// On its side: keys and tiles on the left, the pad on the right.
   Widget _landscape(BuildContext context, BoxConstraints box) => Column(
@@ -865,11 +964,11 @@ class _VesperRemoteScreenState extends State<VesperRemoteScreen> {
                 child: LayoutBuilder(builder: (context, rest) {
                   final size = (rest.maxHeight - 30)
                       .clamp(140.0, 300.0)
-                      .clamp(0.0, rest.maxWidth - 24);
+                      .clamp(0.0, rest.maxWidth - 2 * _switchRoom - 8);
                   return Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      _controls(child: _pad(size)),
+                      _padArea(size),
                       _latencyLine(),
                     ],
                   );

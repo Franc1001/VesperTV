@@ -125,3 +125,20 @@ player), with these differences:
   connected (HardwareKeyboard handler, the phone's media volume untouched meanwhile; iPhone: buttons only). The web
   remote has the same row.
 - Send log `VesperRemote: volume up -> system (55 %)` / `-> player (60 %)`. Tests: test/vesper_remote_volume_test.dart.
+
+## Slimmer remote + touch pad (2026-12-16, owner on 1337, phone remote on the Homatics)
+"Volume works but it's just way too big", "even the shortcuts can be smaller", "the D-pad's size is the priority",
+"a touch pad ... some people might like that". (1) Volume: one slim pill (`RemoteVolumePill`, 48 px): Mute (struck icon
+when muted) at the left end, Volume -, "Box volume 100 %" / "VesperTV volume 55 %" / "... · Muted" in the middle,
+Volume +; no labels; hold repeat unchanged. Strings renamed ("Box volume", "VesperTV volume"). (2) Sections: five tiles
+a row on phones held upright too (22 px icon, 10.5 px label scaled to fit, ~52 px tall, >= 44). (3) The pad: 64-78 % of
+the width (`remotePadRange`), grows into the room the rest leaves; when even 64 % doesn't fit the page scrolls at that
+size (`_scrollsAt`) instead of shrinking it. (4) A switch at the pad's top right (D-pad / Touch pad, this phone only:
+SharedPreferences `vesper_remote_touchpad`, in `_transferOnlySkipPrefixes`; the web page: localStorage
+`vesper_remote_pad`). `TouchPadGestures` (lib/widgets/remote_touch_pad.dart, the same rules as the page's
+`touchPadGestures`): a swipe of 24 px = one arrow, one more per 40 px, held 2 steps away = repeats after 380 ms then
+every 260..70 ms by distance, tap = OK, 450 ms still = OK down until lift, a second finger cancels. Keys go out as the
+D-pad's (no protocol / TV change). Haptic + a short arrow flash per press. (5) News tile: the TV names it "News"
+(`_label`), the phone and page map `news` to the newspaper icon and "News" for TVs that still send the id.
+Not checked on a phone: the 375x667 fit (estimated: the page scrolls a little there, an iPhone Pro / Xiaomi 17 don't).
+Tests: remote_touch_pad_test (7), vesper_remote_layout_test (4), web_remote.test.mjs (+1).

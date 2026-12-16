@@ -3419,6 +3419,7 @@ class StorageService {
   /// the network the faster downloads were tried on.
   static const _transferOnlySkipPrefixes = [
     AppConstants.keyRemoteButtons,
+    AppConstants.keyRemoteTouchPad,
     AppConstants.keyPlayerArrows,
     AppConstants.keyReadAhead,
     AppConstants.keyReadAheadIptv,
