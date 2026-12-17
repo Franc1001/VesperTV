@@ -200,6 +200,24 @@ void main() {
     expect(store.state, isNull);
   });
 
+  test('device names: the name given in Android settings wins over the model',
+      () {
+    String pick(String? g) => pickSyncDeviceName(g, 'Formuler', 'Z11 Pro MAX',
+        fallback: 'Android TV');
+    expect(pick('Living room box'), 'Living room box');
+    expect(pick('  Basement  '), 'Basement');
+    // The factory default is not a choice.
+    expect(pick('Z11 Pro MAX'), 'Formuler Z11 Pro MAX');
+    expect(pick('Formuler Z11 Pro MAX'), 'Formuler Z11 Pro MAX');
+    expect(pick('formuler z11pro max'), 'Formuler Z11 Pro MAX');
+    // None / blank / unreadable.
+    expect(pick(null), 'Formuler Z11 Pro MAX');
+    expect(pick('   '), 'Formuler Z11 Pro MAX');
+    expect(pickSyncDeviceName(null, '', '', fallback: 'Android TV'),
+        'Android TV');
+    expect(pick('x' * 60).length, 40);
+  });
+
   test('device names: the model alone when it carries the maker', () {
     expect(
         syncDeviceName('onn', 'onn 4K Pro Streaming Device', fallback: 'x'),

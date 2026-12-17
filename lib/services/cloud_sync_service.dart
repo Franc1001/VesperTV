@@ -89,8 +89,12 @@ Future<SyncDeviceLabel> describeSyncDevice() async {
     try {
       tv = await DeviceTypeService.isTelevision();
     } catch (_) {}
+    String? given;
+    try {
+      given = await DeviceTypeService.deviceName();
+    } catch (_) {}
     return SyncDeviceLabel(
-        name: syncDeviceName(maker, model,
+        name: pickSyncDeviceName(given, maker, model,
             fallback: tv ? 'Android TV' : 'Android'),
         kind: tv ? 'tv' : 'phone',
         app: app);
@@ -113,6 +117,25 @@ Future<SyncDeviceLabel> describeSyncDevice() async {
       name: host.isEmpty || host == 'localhost' ? os : '$os · $host',
       kind: 'computer',
       app: app);
+}
+
+/// The name the user gave the device in Android's settings when there is
+/// one that says more than the model ("Living room box" over "Formuler Z11
+/// Pro MAX"); else [syncDeviceName]. A name equal to the model or to maker +
+/// model (case and spaces aside) is the factory default, not a choice.
+/// Trimmed, at most 40 characters.
+@visibleForTesting
+String pickSyncDeviceName(String? given, String maker, String model,
+    {required String fallback}) {
+  final model0 = syncDeviceName(maker, model, fallback: fallback);
+  final name = (given ?? '').trim();
+  if (name.isEmpty) return model0;
+  String key(String s) => s.toLowerCase().replaceAll(RegExp(r'\s+'), '');
+  final k = key(name);
+  if (k == key(model) || k == key(model0) || k == key('$maker$model')) {
+    return model0;
+  }
+  return name.length <= 40 ? name : name.substring(0, 40).trimRight();
 }
 
 /// "onn" + "onn 4K Pro Streaming Device" -> the model alone; a model
