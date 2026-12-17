@@ -132,6 +132,8 @@ class BootReceiver : BroadcastReceiver() {
         SportsNotifications.arm(context)
         EpisodeAlertsWork.enqueue(context)
         RecorderScheduler.arm(context)
+        // Playlist Manager > Update content at a set time.
+        ContentTimeAlarm.arm(context)
         // The box may still be on its firmware's date: the jobs' waits are checked again later.
         WorkClock.checkAfterBoot(context)
         // Settings > Startup > Open by itself (finishes the broadcast when done; last).

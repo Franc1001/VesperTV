@@ -30,6 +30,9 @@ import 'playlist_priority_screen.dart';
 import 'wireguard_screen.dart';
 import '../../l10n/l10n.dart';
 import '../../services/connection_check.dart';
+import '../../services/content_update_time.dart';
+import '../../services/content_updates.dart';
+import '../../services/storage_service.dart';
 import '../../services/playlist_dns.dart';
 import '../../widgets/playlist_dns_field.dart';
 import '../../services/playlist_user_agent.dart';
@@ -834,6 +837,10 @@ class _PlaylistDetailsPaneState extends State<_PlaylistDetailsPane> {
               }
             },
           ),
+          if (ContentUpdates.supported) ...[
+            const SizedBox(height: 12),
+            _contentTimeField(),
+          ],
           TvSwitchListTile(
             title: Text(tr('Update automatically')),
             subtitle: Text(tr(
@@ -844,6 +851,38 @@ class _PlaylistDetailsPaneState extends State<_PlaylistDetailsPane> {
           ),
         ],
       );
+
+  /// Update content at a set time (Android): one household time for every
+  /// playlist and every device of the sync ([ContentUpdateTime]).
+  Widget _contentTimeField() {
+    final storage = context.read<StorageService>();
+    final current = storage.getContentUpdateTime();
+    const off = 'off';
+    return DropdownButtonFormField<String>(
+      key: ValueKey('content-time:$current'),
+      initialValue: current ?? off,
+      isExpanded: true,
+      menuMaxHeight: 360,
+      decoration: InputDecoration(
+        labelText: tr('Update content at a set time'),
+        helperText: tr(
+            'Every playlist and the guide update at this time each day, on every device of your sync (a few minutes apart). Off: only on the schedule above.'),
+        helperMaxLines: 3,
+        border: const OutlineInputBorder(),
+      ),
+      items: [
+        DropdownMenuItem(value: off, child: Text(tr('No set time'))),
+        for (final t in ContentUpdateTime.choices(current: current))
+          DropdownMenuItem(value: t, child: Text(ContentUpdateTime.label(t))),
+      ],
+      onChanged: (value) async {
+        if (value == null) return;
+        await storage.setContentUpdateTime(value == off ? null : value);
+        await ContentUpdates.schedule(storage);
+        if (mounted) setState(() {});
+      },
+    );
+  }
 
   /// Updates: an Xtream login's scheduled catalog sync, an M3U link's
   /// scheduled download; a playlist from a file has none, only Update

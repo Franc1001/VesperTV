@@ -1144,6 +1144,14 @@
     "url": "https://vespertv.app/remote.html#Media%20Hub"
   },
   {
+    "id": "95fc32fc57eca816",
+    "category": "Media Hub",
+    "title": "Update every morning at the same time",
+    "answer": "Android: pick a time (No set time by default) and every playlist and the guide update then each day, due or not, even with VesperTV closed. Handy when your own server (Tuliprox, Dispatcharr) refreshes at night: pick half an hour after it. It's one setting for the whole household: every device of your Sync takes it, each a few minutes later than the others so they don't all ask your provider at once. If someone is watching then, it waits and tries again every 15 minutes for up to 3 hours, then waits for the next day. The usual Update content every keeps going beside it. You can also ask an AI app: \"update my content at 04:30 every morning\", or \"update my content now\".",
+    "controls": "Settings › Playlists & sources › Playlist Manager › a playlist › Updates › Update content at a set time",
+    "url": "https://vespertv.app/remote.html#Media%20Hub"
+  },
+  {
     "id": "cd849c70cd346bbd",
     "category": "Media Hub",
     "title": "When a provider only plays in apps it knows",

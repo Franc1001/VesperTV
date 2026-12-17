@@ -1032,6 +1032,19 @@ class StorageService {
   Future<void> setContentUpdates(bool value) =>
       _prefs.setBool(AppConstants.keyContentUpdates, value);
 
+  /// See [AppConstants.keyContentUpdateTime]: "HH:mm" or null (off).
+  String? getContentUpdateTime() =>
+      _prefs.getString(AppConstants.keyContentUpdateTime);
+  Future<void> setContentUpdateTime(String? hhmm) => hhmm == null
+      ? _prefs.remove(AppConstants.keyContentUpdateTime)
+      : _prefs.setString(AppConstants.keyContentUpdateTime, hhmm);
+
+  /// See [AppConstants.keyContentTimeOffset]; null = not picked yet.
+  int? getContentTimeOffset() =>
+      _prefs.getInt(AppConstants.keyContentTimeOffset);
+  Future<void> setContentTimeOffset(int minutes) =>
+      _prefs.setInt(AppConstants.keyContentTimeOffset, minutes);
+
   /// See [AppConstants.keyAutoStart].
   String getAutoStart() =>
       AutoStart.normalize(_prefs.getString(AppConstants.keyAutoStart));
@@ -3416,6 +3429,8 @@ class StorageService {
     AppConstants.keyTvKeyboardAsked,
     // Where this device is in the first-setup walkthrough.
     AppConstants.keyWalkthrough,
+    // This device's minutes after the household's Update content time.
+    AppConstants.keyContentTimeOffset,
   ];
 
   static const _goalPhoneCheckpoint = 'vesper_goal_phone_checkpoint';
@@ -3743,6 +3758,9 @@ class StorageService {
       _liveSyncPrefixes.any(key.startsWith);
 
   static const _liveSyncPrefixes = [
+    // Read from storage each time the alarm is armed (ContentUpdateTime);
+    // main.dart arms it again when a sync brings a new time.
+    AppConstants.keyContentUpdateTime,
     AppConstants.keyFavorites,
     AppConstants.keyFavoriteSeries,
     AppConstants.keyFavoritedGroups,

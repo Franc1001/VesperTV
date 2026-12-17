@@ -5027,12 +5027,18 @@ class PlaylistManager extends ChangeNotifier {
   /// its saved list has at most [ContentDue.closedAppM3uLimit] entries (a
   /// bigger one waits for the launch: its import can't be cut short), and
   /// is never switched to its Xtream login.
+  ///
+  /// [all]: Update content at a set time: every playlist that updates on a
+  /// schedule (Xtream logins, M3U links), due or not.
   Future<(int, int)> runDueCatalogSync(
       {bool Function()? stop,
       bool early = false,
-      bool closedApp = false}) async {
-    bool wanted(PlaylistSession s) => s.needsFullSync(
-        early: early ? ContentDue.earlyFor(s.profile.syncInterval) : null);
+      bool closedApp = false,
+      bool all = false}) async {
+    bool wanted(PlaylistSession s) => all
+        ? s.isXtream || s.updatesOnSchedule
+        : s.needsFullSync(
+            early: early ? ContentDue.earlyFor(s.profile.syncInterval) : null);
     bool due(PlaylistSession s) {
       if (!wanted(s)) return false;
       if (!closedApp || s.isXtream) return true;
@@ -5073,6 +5079,9 @@ class PlaylistManager extends ChangeNotifier {
     }
     return (synced, todo.length);
   }
+
+  /// A full sync runs now (launch, Update Content, a content update).
+  bool get fullSyncRunning => _fullSyncs > 0;
 
   /// The catalog database's queue wait ([PerfDiagnostics]).
   Future<void> pingCatalog() => _catalogDb.ping();

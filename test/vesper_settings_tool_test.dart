@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -480,5 +481,48 @@ void main() {
             .cast<Map<String, Object?>>()
             .where((s) => s['key'] == 'frosted_tab_bar'),
         isEmpty);
+  });
+
+  // Critical (Discord): "update my content at 04:30 every morning".
+  test('content_update_time: a time or off, with each playlist\'s last update',
+      () async {
+    final list = await box.call('settings', {'action': 'list'});
+    final entry = setting(list, 'content_update_time');
+    expect(entry['value'], 'off');
+    expect(entry['type'], 'time');
+    expect((entry['last_updated'] as List).single, containsPair('playlist', 'Home'));
+    var r = await box.call('settings',
+        {'action': 'set', 'key': 'content_update_time', 'value': '4:30 am'});
+    expect(r['error'], isNull, reason: '$r');
+    expect(storage.getContentUpdateTime(), '04:30');
+    final got = await box.call(
+        'settings', {'action': 'get', 'key': 'content_update_time'});
+    expect(got['value'], '04:30');
+    r = await box.call('settings',
+        {'action': 'set', 'key': 'content_update_time', 'value': 'soon'});
+    expect('${r['error']}', contains('04:30'));
+    r = await box.call('settings',
+        {'action': 'set', 'key': 'content_update_time', 'value': 'off'});
+    expect(storage.getContentUpdateTime(), isNull);
+  });
+
+  test('update_content starts it, or says it is already running', () async {
+    final busy = Completer<void>();
+    late Map<String, Object?> during;
+    final running = manager.debugRunAsFullSync(() async {
+      during = await box.call('settings', {'action': 'update_content'});
+      busy.complete();
+    });
+    await busy.future;
+    await running;
+    expect(during['ran'], 'already_running');
+    final r = await box.call('settings', {'action': 'update_content'});
+    expect(r['ran'], 'started');
+    expect((r['playlists'] as List).single, containsPair('playlist', 'Home'));
+    expect(host.questions, isEmpty);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(vesperHelpTopics['content_updates'],
+        allOf(contains('update_content'), contains('content_update_time')));
+    expect(vesperHelpTopics['overview'], contains('content_updates'));
   });
 }

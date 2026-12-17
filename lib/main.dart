@@ -1665,6 +1665,10 @@ class _NoxIptvAppState extends State<NoxIptvApp>
         unawaited(_playbackService.reloadForViewer());
         _preferences.reloadPaletteForViewer();
         if (keys.any(isHistoryKey)) _archiveService.historyChanged();
+        // Update content at a set time is one household setting.
+        if (keys.contains(AppConstants.keyContentUpdateTime)) {
+          unawaited(ContentUpdates.schedule(_storage));
+        }
       };
       _cloudSync.startAutomatic();
       if (syncBehindLaunch) {
@@ -2436,6 +2440,8 @@ class _NoxIptvAppState extends State<NoxIptvApp>
           syncPlaylists: (stop) =>
               _playlistManager.runDueCatalogSync(
                   stop: stop, early: true, closedApp: true),
+          syncAllPlaylists: (stop) => _playlistManager.runDueCatalogSync(
+              stop: stop, early: true, closedApp: true, all: true),
         );
         // No-op for most launches (no key set, or already refreshed this
         // week) — see PlaylistManager.refreshWhatsNewTmdbIfDue's doc

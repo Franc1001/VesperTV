@@ -847,6 +847,17 @@ class AppConstants {
   /// so a run with nothing due doesn't start a Flutter engine.
   static const String keyContentUpdatesNextDue = 'vesper_content_next_due';
 
+  /// Playlist Manager > Update content at a set time (Android, off by
+  /// default): "HH:mm", absent = off. One household setting: synced, so
+  /// every device of the sync updates then (`ContentTimeAlarm.kt`, read
+  /// natively). Older builds ignore it.
+  static const String keyContentUpdateTime = 'vesper_content_update_time';
+
+  /// This device's 0-10 minutes after [keyContentUpdateTime], picked once:
+  /// four devices of one sync don't ask the provider at the same minute.
+  /// Device-only (never transferred, synced or backed up), read natively.
+  static const String keyContentTimeOffset = 'vesper_content_time_offset';
+
   /// Device-wide opt-in: choose a viewer after the splash, before startup routes
   /// or automatic playback. Backups retain it; transfers keep the target choice.
   static const String keyLaunchWithProfiles = 'vesper_launch_with_profiles';

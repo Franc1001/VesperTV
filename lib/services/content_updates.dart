@@ -11,6 +11,7 @@ import '../models/playlist_profile.dart';
 import '../utils/desktop_platform.dart';
 import 'box_in_use.dart';
 import 'catalog_database.dart';
+import 'content_update_time.dart';
 import 'epg_service.dart';
 import 'guide_runs_out.dart';
 import 'playlist_manager.dart';
@@ -57,10 +58,16 @@ class ContentUpdates {
 
   /// Schedules or cancels the hourly job. Called when the switch changes and
   /// at every launch (an update or a restore may have lost it).
+  /// Also arms (or cancels) Update content at a set time
+  /// ([ContentUpdateTime]) from the saved time: at every launch, when the
+  /// setting changes here or arrives through sync.
   static Future<void> schedule(StorageService storage) async {
     if (!supported) return;
     try {
       await saveNextDue(storage, force: true);
+      if (storage.getContentUpdateTime() != null) {
+        await ContentUpdateTime.offsetOf(storage);
+      }
       await channel
           .invokeMethod<void>('schedule', {'on': storage.getContentUpdates()});
     } catch (e) {
@@ -74,6 +81,7 @@ class ContentUpdates {
   static Future<void> cancelForMusicOnly() async {
     if (!supported) return;
     try {
+      // The set-time alarm reads Music only natively and stays off.
       await channel.invokeMethod<void>('schedule', {'on': false});
       debugPrint('ContentUpdates: off while Music only is on');
     } catch (e) {
@@ -158,12 +166,46 @@ class ContentUpdates {
   /// (`stopped(in_use)`; a stopped pass is not a full sync, the next hourly
   /// check carries on). Off screen (box asleep, another app in front): as
   /// before.
+  ///
+  /// [setTime]: Update content at a set time: every playlist that updates on
+  /// a schedule and the guide, due or not ([ContentUpdateRunner.force]),
+  /// through [syncAllPlaylists]. The same in-use rules (the native side
+  /// tries again later). Runs one at a time: an hourly check and a set-time
+  /// run arriving together go one after the other.
   @visibleForTesting
   static Future<ContentUpdateOutcome> runInApp({
     required StorageService storage,
     required Future<bool> Function() refreshGuide,
     required Future<(int, int)> Function(bool Function() stop) syncPlaylists,
+    Future<(int, int)> Function(bool Function() stop)? syncAllPlaylists,
     bool onScreen = false,
+    bool setTime = false,
+    String? Function()? inUse,
+  }) {
+    final previous = _inAppRun;
+    final run = previous
+        .then((_) => _runInApp(
+              storage: storage,
+              refreshGuide: refreshGuide,
+              syncPlaylists: setTime
+                  ? (syncAllPlaylists ?? syncPlaylists)
+                  : syncPlaylists,
+              onScreen: onScreen,
+              setTime: setTime,
+              inUse: inUse,
+            ));
+    _inAppRun = run.then((_) {}, onError: (_) {});
+    return run;
+  }
+
+  static Future<void> _inAppRun = Future.value();
+
+  static Future<ContentUpdateOutcome> _runInApp({
+    required StorageService storage,
+    required Future<bool> Function() refreshGuide,
+    required Future<(int, int)> Function(bool Function() stop) syncPlaylists,
+    required bool onScreen,
+    required bool setTime,
     String? Function()? inUse,
   }) async {
     final busy = inUse ?? BoxInUse.current;
@@ -193,8 +235,10 @@ class ContentUpdates {
       refreshGuide: refreshGuide,
       syncPlaylists: () => syncPlaylists(() => stopReason() != null),
       stopReason: stopReason,
+      force: setTime,
     ).run();
-    debugPrint('ContentUpdates: ${onScreen ? 'on screen, not in use' : 'in the app'} '
+    debugPrint('ContentUpdates: ${setTime ? 'set time, ' : ''}'
+        '${onScreen ? 'on screen, not in use' : 'in the app'} '
         '${outcome.describe()} '
         'took=${DateTime.now().difference(started).inSeconds}s');
     await saveNextDue(storage);
@@ -232,6 +276,7 @@ class ContentUpdates {
     required StorageService storage,
     required Future<bool> Function() refreshGuide,
     required Future<(int, int)> Function(bool Function() stop) syncPlaylists,
+    Future<(int, int)> Function(bool Function() stop)? syncAllPlaylists,
   }) {
     if (screenChecksSupported) {
       _storage = storage;
@@ -253,11 +298,14 @@ class ContentUpdates {
       if (call.method != 'runInApp') throw MissingPluginException();
       final args = call.arguments;
       final onScreen = args is Map && args['onScreen'] == true;
+      final setTime = args is Map && args['setTime'] == true;
       return (await runInApp(
         storage: storage,
         refreshGuide: refreshGuide,
         syncPlaylists: syncPlaylists,
+        syncAllPlaylists: syncAllPlaylists,
         onScreen: onScreen,
+        setTime: setTime,
       ))
           .toJson();
     });
@@ -504,8 +552,13 @@ class ContentUpdateRunner {
     required this.syncPlaylists,
     this.prepare,
     this.stopReason,
+    this.force = false,
     DateTime Function()? now,
   }) : now = now ?? DateTime.now;
+
+  /// Update content at a set time: the guide and every playlist that
+  /// updates on a schedule ([ContentDue.playlists]), due or not.
+  final bool force;
 
   final StorageService storage;
   final Future<bool> Function() refreshGuide;
@@ -522,8 +575,12 @@ class ContentUpdateRunner {
 
   Future<ContentUpdateOutcome> run() async {
     final at = now();
-    final guideDue = ContentDue.guideDue(storage, at);
-    final playlistsDue = ContentDue.playlistsDue(storage, at);
+    final guideDue = force
+        ? ContentDue.guide(storage) != null
+        : ContentDue.guideDue(storage, at);
+    final playlistsDue = force
+        ? ContentDue.playlists(storage).length
+        : ContentDue.playlistsDue(storage, at);
     if (!guideDue && playlistsDue == 0) {
       return const ContentUpdateOutcome('nothing_due');
     }
@@ -562,7 +619,9 @@ class ContentUpdateRunner {
 /// connection per file for the whole process, which the app's engine
 /// reuses if it starts meanwhile.
 @pragma('vm:entry-point')
-void contentUpdateBackgroundMain() {
+void contentUpdateBackgroundMain([List<String> args = const []]) {
+  // "setTime": Update content at a set time (ContentTimeAlarm.kt).
+  final setTime = args.contains('setTime');
   // Provider errors may contain private URLs: nothing is printed, the job
   // reports only a fixed result and counts.
   runZonedGuarded(() async {
@@ -614,7 +673,11 @@ void contentUpdateBackgroundMain() {
           return service.refreshOnce(m.epgSources());
         },
         syncPlaylists: () => manager!.runDueCatalogSync(
-            stop: () => stopReason() != null, early: true, closedApp: true),
+            stop: () => stopReason() != null,
+            early: true,
+            closedApp: true,
+            all: setTime),
+        force: setTime,
       ).run();
       await ContentUpdates.saveNextDue(storage);
       await bridge.invokeMethod<void>('finish', outcome.toJson());

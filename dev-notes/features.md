@@ -2387,3 +2387,9 @@ computers; every call site is behind `kAppStoreBinary` (the compiler drops it on
   (All + Top stories) with a BREAKING tag for an hour (`NewsService.pinBreaking`, memory only).
 - Tests: test/news_test.dart (parser RSS / Atom / pictures, clustering, Watch live incl. an event-named channel with
   no guide, region picker + Google fallback, the tab's focus, the bundled bank).
+
+## Update content at a set time (2026-12-17, Claude, `claude/content-time`)
+
+Android: Playlist Manager > Updates > Update content at a set time (off by default): every playlist + the guide each
+day at that time, one household setting synced to every device (each 0-10 min later), waits while the box is in use;
+Vesper AI key `content_update_time` + action `update_content`. Details: dev-notes/closed-app-updates.md (last section).
