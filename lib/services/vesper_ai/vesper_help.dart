@@ -60,7 +60,10 @@ VesperTV tools act on the viewer's TV right now.
 $_overviewMusic- settings: read or change the app's settings (playback, startup, look and
   language, guide, tabs, Sports Trak); clear histories (searches and
   channels, Continue Watching, Media Hub, the watch list); update_guide
-  reloads the TV guide. action list first: only its keys can be set, with
+  reloads the TV guide; update_content = Update Content now (every
+  playlist + the guide). Daily updates at a set time: key
+  content_update_time (Android). Read topic "content_updates" first.
+  action list first: only its keys can be set, with
   set's changes array for several at once (one OK on the TV).
 Changes asked by an AI app may need the viewer to press OK on the TV; if
 they say no, the tool returns an error saying so. Kids / restricted profiles
@@ -495,6 +498,33 @@ Simkl has no position_min.
 
 Example "how far am I in my shows?": watched watchlist, then for a show
 the viewer names: watched episodes ref.''',
+  'content_updates': '''
+CONTENT UPDATES (tool settings)
+
+What "content" is: each playlist's catalog (Xtream logins' live TV, movies
+and shows; M3U links read again) and the TV guide. A playlist from a file
+never updates by itself.
+
+- update_content: Update Content now, every enabled playlist and the
+  guide, in the background (a big catalog takes minutes). Answers ran
+  (started / already_running / refused on a kids profile) and playlists:
+  each one's last_updated (ISO time, or "never") and updates_on_schedule.
+  Ask again later to see the new times.
+- content_update_time (key, Android only): "HH:mm" (24 h) or "off". Every
+  playlist and the guide update at that time each day, due or not, even
+  with the app closed. It is one setting for the whole household: every
+  device of the viewer's sync takes it, each a few minutes later (0-10
+  min, its own) so they don't hit the server together. While someone uses
+  the box (playing, Multiview, recording, V-Musik, the remote in the last
+  30 min) it waits and tries again every 15 min for 3 hours, then skips to
+  the next day. get gives last_updated per playlist and
+  guide_last_updated. Other platforms answer "Android only".
+- The usual schedule (each playlist's Update content every, the guide's
+  interval) keeps running beside it; a set-time run counts as the last
+  update, so it is not done again right after.
+
+Example "update my content at 04:30 every morning, my server refreshes at
+04:00": settings set key content_update_time value "04:30".''',
 };
 
 final _vesperHelpTool = VesperTool(
@@ -502,7 +532,7 @@ final _vesperHelpTool = VesperTool(
   description: 'The manual for VesperTV\'s tools: what they can do, their '
       'rules and limits, with examples. Topics: "overview", '
       '"playlist_editor", "epg_matching", "sports", "music", "profiles", '
-      '"watched". '
+      '"watched", "content_updates". '
       'Read the topic before playlist_editor, epg_matching, game_channel, '
       'profiles, parental or making music playlists.',
   schema: {

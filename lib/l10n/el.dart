@@ -6570,6 +6570,10 @@ const Map<String, String> kEl = {
   'This event starts at {time}.': 'Αυτή η εκδήλωση ξεκινά στις {time}.',
   'This event starts tomorrow at {time}.': 'Αυτή η εκδήλωση ξεκινά αύριο στις {time}.',
   'This event starts on {date} at {time}.': 'Αυτή η εκδήλωση ξεκινά {date} στις {time}.',
+  // Update content at a set time (ContentUpdateTime).
+  'Update content at a set time': 'Ενημέρωση σε συγκεκριμένη ώρα',
+  'Every playlist and the guide update at this time each day, on every device of your sync (a few minutes apart). Off: only on the schedule above.': 'Κάθε λίστα και ο οδηγός ενημερώνονται αυτή την ώρα κάθε μέρα, σε όλες τις συσκευές του συγχρονισμού σας (με λίγα λεπτά διαφορά). Ανενεργό: μόνο με το παραπάνω πρόγραμμα.',
+  'No set time': 'Χωρίς συγκεκριμένη ώρα',
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

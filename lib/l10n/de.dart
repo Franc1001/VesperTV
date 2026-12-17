@@ -6502,6 +6502,10 @@ const Map<String, String> kDe = {
   'This event starts at {time}.': 'Dieses Event beginnt um {time}.',
   'This event starts tomorrow at {time}.': 'Dieses Event beginnt morgen um {time}.',
   'This event starts on {date} at {time}.': 'Dieses Event beginnt am {date} um {time}.',
+  // Update content at a set time (ContentUpdateTime).
+  'Update content at a set time': 'Zu einer festen Uhrzeit aktualisieren',
+  'Every playlist and the guide update at this time each day, on every device of your sync (a few minutes apart). Off: only on the schedule above.': 'Jede Playlist und der Programmführer werden jeden Tag zu dieser Uhrzeit aktualisiert, auf allen Geräten deiner Synchronisierung (ein paar Minuten versetzt). Aus: nur nach dem Zeitplan oben.',
+  'No set time': 'Keine feste Uhrzeit',
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

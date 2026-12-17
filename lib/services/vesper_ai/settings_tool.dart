@@ -26,7 +26,15 @@ class _AiSetting {
     this.nextStart = false,
     this.shown,
     this.parse,
+    this.kind,
+    this.extra,
   });
+
+  /// The `type` list / get give, when not one of the usual ones.
+  final String? kind;
+
+  /// More for list / get ([_contentTimeExtra]: each playlist's last update).
+  final Map<String, Object?> Function(VesperToolbox box)? extra;
 
   final String key;
   final String section;
@@ -471,6 +479,33 @@ final List<_AiSetting> _aiSettings = [
       (b) => b.prefs.contentUpdates,
       (b, on) => b.prefs.setContentUpdates(on),
       androidOnly: true),
+  // Critical (Discord): "update my content at 04:30 every morning".
+  _AiSetting(
+      'content_update_time',
+      'startup',
+      'Update content at a set time',
+      'Every playlist and the guide update at this time each day, on every '
+          'device of the sync (each a few minutes apart), even with the app '
+          'closed. "HH:mm" (24 h) or "off". Android only.',
+      androidOnly: true,
+      kind: 'time',
+      parse: (raw) {
+        try {
+          return ContentUpdateTime.normalize(raw) ?? 'off';
+        } on FormatException {
+          throw VesperToolError('content_update_time is a time like "04:30" '
+              'or "off".');
+        }
+      },
+      shown: (v) => v == 'off'
+          ? tr('No set time')
+          : ContentUpdateTime.label('$v'),
+      read: (b) => b.storage.getContentUpdateTime() ?? 'off',
+      write: (b, v) async {
+        await b.storage.setContentUpdateTime(v == 'off' ? null : '$v');
+        await ContentUpdates.schedule(b.storage);
+      },
+      extra: _contentTimeExtra),
   _switch(
       'launch_with_profiles',
       'startup',
@@ -1214,6 +1249,12 @@ _AiSetting _settingFor(String key) {
   for (final s in _visibleSettings) {
     if (s.key == k) return s;
   }
+  for (final s in _aiSettings) {
+    if (s.key == k && s.androidOnly) {
+      throw VesperToolError('$k is Android only: this device doesn\'t have '
+          'it.');
+    }
+  }
   throw VesperToolError('Unknown setting "$key". Call action list for the '
       'keys.');
 }
@@ -1265,7 +1306,7 @@ Map<String, Object?> _describeSetting(VesperToolbox box, _AiSetting s) => {
       'name': s.label,
       'value': s.read(box),
       if (s.isSwitch) 'type': 'switch',
-      if (s.parse != null) 'type': 'layout',
+      if (s.parse != null) 'type': s.kind ?? 'layout',
       if (s.choices case final choices?) ...{
         'type': 'choice',
         'choices': [for (final c in choices) c.$1],
@@ -1278,7 +1319,66 @@ Map<String, Object?> _describeSetting(VesperToolbox box, _AiSetting s) => {
       },
       'about': s.about,
       if (s.nextStart) 'applies': 'at the next app start',
+      ...?s.extra?.call(box),
     };
+
+/// Each playlist's last full update, for content_update_time and
+/// update_content (ISO times; "never").
+List<Map<String, Object?>> _playlistUpdates(VesperToolbox box) => [
+      for (final p in box.storage.getPlaylists())
+        if (p.enabled)
+          {
+            'playlist': p.name,
+            'last_updated':
+                box.storage.getLastFullSyncAt(p.id)?.toIso8601String() ??
+                    'never',
+            'updates_on_schedule':
+                p.isXtream || ContentDue.updatesOnSchedule(p),
+          }
+    ];
+
+Map<String, Object?> _contentTimeExtra(VesperToolbox box) => {
+      'last_updated': _playlistUpdates(box),
+      'guide_last_updated':
+          box.storage.getEpgLastUpdated()?.toIso8601String() ?? 'never',
+    };
+
+/// update_content: Update Content now for every enabled playlist + the
+/// guide, behind the app (no TV question, like update_guide).
+Map<String, Object?> _updateContentNow(VesperToolbox box) {
+  final playlists = _playlistUpdates(box);
+  if (box.restrictedViewer) {
+    return {
+      'ran': 'refused',
+      'note': 'This is a kids profile: it cannot update content.',
+      'playlists': playlists,
+    };
+  }
+  if (box.playlist.fullSyncRunning) {
+    return {
+      'ran': 'already_running',
+      'note': 'A content update is already running.',
+      'playlists': playlists,
+    };
+  }
+  if (!box.epg.isLoading) {
+    unawaited(box.epg.refreshAll().catchError(
+        (Object e) => debugPrint('Vesper: update_content guide failed: $e')));
+  }
+  unawaited(box.playlist
+      .runDueCatalogSync(all: true)
+      .then((r) =>
+          debugPrint('Vesper: update_content synced ${r.$1} of ${r.$2}'))
+      .catchError(
+          (Object e) => debugPrint('Vesper: update_content failed: $e')));
+  return {
+    'ran': 'started',
+    'note': 'Every playlist and the guide update in the background; a big '
+        'catalog can take several minutes. Ask again later for the new '
+        'last_updated times.',
+    'playlists': playlists,
+  };
+}
 
 /// What `clear` can empty, for the model.
 const _clearTargets = {
@@ -1442,15 +1542,25 @@ final _settingsTool = VesperTool(
       'values, choices), get one, or set one or several (playback, startup, '
       'look and language, guide, tabs, Sports Trak). Also clear histories '
       '(recent searches and channels, Continue Watching and saved progress, '
-      'Media Hub Recently watched, the watch list) and update_guide (reload '
-      'the TV guide now). Call list first: only its keys can be set. Profiles, '
+      'Media Hub Recently watched, the watch list), update_guide (reload '
+      'the TV guide now) and update_content (Update Content now: every '
+      'playlist and the guide; answers each playlist\'s last update). Daily '
+      'updates at a set time: key content_update_time. Call list first: only '
+      'its keys can be set. Profiles, '
       'the PIN, playlists and the AI settings themselves are not here.',
   schema: {
     'type': 'object',
     'properties': {
       'action': {
         'type': 'string',
-        'enum': ['list', 'get', 'set', 'clear', 'update_guide'],
+        'enum': [
+          'list',
+          'get',
+          'set',
+          'clear',
+          'update_guide',
+          'update_content'
+        ],
       },
       'section': {
         'type': 'string',
@@ -1464,7 +1574,7 @@ final _settingsTool = VesperTool(
       'value': {
         'type': 'string',
         'description': 'For set: "true" / "false" for a switch, one of its '
-            'choices, or a number.',
+            'choices, a number, or a time ("04:30" / "off").',
       },
       'changes': {
         'type': 'array',
@@ -1520,7 +1630,10 @@ final _settingsTool = VesperTool(
           'note': 'The guide reloads in the background; a big guide can take '
               'a few minutes.',
         };
+      case 'update_content':
+        return _updateContentNow(box);
     }
-    throw VesperToolError('action is list, get, set, clear or update_guide.');
+    throw VesperToolError(
+        'action is list, get, set, clear, update_guide or update_content.');
   },
 );
