@@ -794,9 +794,19 @@ class _ArchiveScreenState extends State<ArchiveScreen>
       _revealFocusedAfterLayout(fresh, i);
     }
 
-    // No backdrop: the card stays a poster until its trailer really plays.
+    // The trailer starts (after [CardTrailerSlot.widenAfter] at rest, or
+    // later once found): the card widens then, with its backdrop when that
+    // is in; without one it stays a poster until the trailer really plays.
     _armCardTrailer(row, i, onPlaying: () {
       if (_expandedCard == null && _videoHost?.$3 == id) widen(null);
+    }, onStart: () {
+      if (_expandedCard != null || still() == null) return;
+      final art = _wideArt;
+      if (art != null && art.result == true) {
+        widen(art.url);
+      } else {
+        _setVideoHost((row.key, i, id));
+      }
     });
     // Computers: a click opens the card wide at once (owner, 2026-11-19);
     // the keyboard keeps the remote's 2 s rest.
@@ -817,15 +827,15 @@ class _ArchiveScreenState extends State<ArchiveScreen>
       _wideArt = load();
     });
 
-    // With card trailers on, the card widens after 0.5 s like ARVIO's (its
-    // trailer then plays from 1 s); without them the 2 s rest stays. Either
-    // way only once its backdrop is in (LOG-Y7F953: an empty box first on a
-    // Fire Stick); one that can't load keeps the poster, unless the card's
-    // trailer needs the room.
-    _widePreviewTimer =
-        Timer(Duration(milliseconds: _cardTrailersOn ? 500 : 2000), () {
+    // The 2 s rest, card trailers on or off (a trailer ready earlier widens
+    // the card at its start, above: never before
+    // [CardTrailerSlot.widenAfter]; 0.5 s made every card on a D-pad pace
+    // widen and shrink). Only once its backdrop is in (LOG-Y7F953: an empty
+    // box first on a Fire Stick); one that can't load keeps the poster,
+    // unless the card's trailer needs the room.
+    _widePreviewTimer = Timer(wideRest, () {
       _widePreviewTimer = null;
-      if (still() == null) return;
+      if (_expandedCard != null || still() == null) return;
       _wideArtTimer?.cancel();
       _wideArtTimer = null;
       final art = _wideArt ??= load();
@@ -851,7 +861,8 @@ class _ArchiveScreenState extends State<ArchiveScreen>
   /// Looks the focused card's trailer up after a short rest (fast scrolling
   /// asks nothing), so the file is ready when the card widens; the player
   /// starts after 1 s on the card ([CardTrailerSlot]).
-  void _armCardTrailer(ArchiveRow row, int i, {VoidCallback? onPlaying}) {
+  void _armCardTrailer(ArchiveRow row, int i,
+      {VoidCallback? onPlaying, VoidCallback? onStart}) {
     if (!_cardTrailersOn) {
       _cardTrailer.stop();
       return;
@@ -868,8 +879,12 @@ class _ArchiveScreenState extends State<ArchiveScreen>
             _lastIndex[row.key] == i &&
             _focusedRowKey == row.key,
         find: () => CardTrailer.findIn(context, meta, source),
-        onPlaying: onPlaying);
+        onPlaying: onPlaying,
+        onStart: onStart);
   }
+
+  /// How long a card rests before it widens for its backdrop.
+  static const wideRest = Duration(seconds: 2);
 
   void _revealFocusedAfterLayout(ArchiveRow row, int i) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
