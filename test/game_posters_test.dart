@@ -1,17 +1,21 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nox_iptv/models/channel.dart';
 import 'package:nox_iptv/models/sports.dart';
+import 'package:nox_iptv/services/catalog_database.dart';
 import 'package:nox_iptv/services/epg_database.dart';
 import 'package:nox_iptv/services/epg_service.dart';
 import 'package:nox_iptv/services/guide_games.dart';
+import 'package:nox_iptv/services/playlist_manager.dart';
 import 'package:nox_iptv/services/storage_service.dart';
 import 'package:nox_iptv/services/xmltv_parser.dart';
 import 'package:nox_iptv/utils/constants.dart';
 import 'package:nox_iptv/utils/time_format.dart';
 import 'package:nox_iptv/widgets/game_poster.dart';
+import 'package:nox_iptv/widgets/programme_art_view.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -226,11 +230,21 @@ void main() {
           GuideGames.during(
               [g], g.start.subtract(const Duration(minutes: 30)), g.start),
           isEmpty);
-      // A programme starting long after the tip-off.
+      // The top-of-the-hour block after the tip-off: the game.
       expect(
           GuideGames.during([g], g.start.add(const Duration(hours: 1)),
               g.start.add(const Duration(hours: 2))),
+          [g]);
+      // The post-game show.
+      expect(
+          GuideGames.during([g], g.start.add(const Duration(hours: 3)),
+              g.start.add(const Duration(hours: 4))),
           isEmpty);
+      // A long sports block starting hours before.
+      expect(
+          GuideGames.during([g], g.start.subtract(const Duration(hours: 3)),
+              g.start.add(const Duration(hours: 3))),
+          [g]);
     });
   });
 
@@ -244,7 +258,9 @@ void main() {
     });
 
     Future<void> pump(WidgetTester tester,
-        {String? image, Map<String, Object> prefs = const {}}) async {
+        {String? image,
+        Map<String, Object> prefs = const {},
+        bool playlist = false}) async {
       SharedPreferences.setMockInitialValues(prefs);
       storage = StorageService();
       await storage.init();
@@ -257,6 +273,9 @@ void main() {
         providers: [
           Provider<StorageService>.value(value: storage),
           ChangeNotifierProvider<EpgService>.value(value: _Epg(storage, image)),
+          if (playlist)
+            ChangeNotifierProvider<PlaylistManager>.value(
+                value: PlaylistManager(storage, CatalogDatabase())),
         ],
         child: MaterialApp(
           home: Center(
@@ -333,6 +352,40 @@ void main() {
       await tester.pump();
       expect(find.byType(ProgrammeImageFill), findsNothing);
       expect(find.byType(GamePoster), findsOneWidget);
+    });
+
+    testWidgets('TMDB waits for the game lookup, and shows after a miss',
+        (tester) async {
+      final answer = Completer<SportsGame?>();
+      final before = GuideGames.debugFind;
+      GuideGames.debugFind = (_, __, ___) => answer.future;
+      addTearDown(() => GuideGames.debugFind = before);
+      await pump(tester, playlist: true);
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      // Looking: neither the poster nor TMDB's picture.
+      expect(find.byType(ProgrammeArtBuilder), findsNothing);
+      expect(find.text('logo'), findsOneWidget);
+      answer.complete(null);
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      expect(find.byType(ProgrammeArtBuilder), findsOneWidget);
+      expect(find.byType(GamePoster), findsNothing);
+    });
+
+    testWidgets('a lookup that finds the game: the poster, never TMDB',
+        (tester) async {
+      final before = GuideGames.debugFind;
+      GuideGames.debugFind = (_, __, ___) async => _bullsJazz();
+      addTearDown(() => GuideGames.debugFind = before);
+      await pump(tester, playlist: true);
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      expect(find.byType(GamePoster), findsOneWidget);
+      expect(find.byType(ProgrammeArtBuilder), findsNothing);
     });
   });
 }

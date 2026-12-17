@@ -9,6 +9,8 @@ import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:provider/provider.dart';
 
+import '../services/channel_name_events.dart';
+
 import '../models/channel.dart';
 import '../services/box_in_use.dart';
 import '../services/archive_playback_sources.dart';
@@ -4013,7 +4015,10 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(friendlyPlaybackError(error),
+                // An event channel opened before its event: when it starts.
+                Text(
+                    eventNotStartedMessage(_currentChannel.name, error) ??
+                        friendlyPlaybackError(error),
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: Colors.white)),
                 const SizedBox(height: 12),

@@ -6545,6 +6545,9 @@ const Map<String, String> kEl = {
       "Ανάγνωση φωναχτά",
   "Stop reading":
       "Διακοπή ανάγνωσης",
+  'This event starts at {time}.': 'Αυτή η εκδήλωση ξεκινά στις {time}.',
+  'This event starts tomorrow at {time}.': 'Αυτή η εκδήλωση ξεκινά αύριο στις {time}.',
+  'This event starts on {date} at {time}.': 'Αυτή η εκδήλωση ξεκινά {date} στις {time}.',
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

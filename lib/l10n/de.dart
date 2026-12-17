@@ -6477,6 +6477,9 @@ const Map<String, String> kDe = {
       "Vorlesen",
   "Stop reading":
       "Vorlesen beenden",
+  'This event starts at {time}.': 'Dieses Event beginnt um {time}.',
+  'This event starts tomorrow at {time}.': 'Dieses Event beginnt morgen um {time}.',
+  'This event starts on {date} at {time}.': 'Dieses Event beginnt am {date} um {time}.',
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

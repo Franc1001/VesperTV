@@ -8,6 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+
+import '../services/channel_name_events.dart';
 import 'package:video_player_hdr/video_player_hdr.dart';
 
 import '../models/channel.dart';
@@ -167,7 +169,11 @@ class VideoPlayerPane extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(friendlyPlaybackError(playback.error!),
+              // An event channel opened before its event: when it starts,
+              // not the provider's 404.
+              Text(
+                  eventNotStartedMessage(channel.name, playback.error!) ??
+                      friendlyPlaybackError(playback.error!),
                   textAlign: TextAlign.center),
               if (linkedChannel != null) ...[
                 const SizedBox(height: 16),

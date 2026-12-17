@@ -363,8 +363,16 @@
     "id": "0a9b547bef48ff80",
     "category": "Live TV",
     "title": "Game posters and the guide's own pictures",
-    "answer": "When nothing plays, the preview box shows the programme's picture. A guide that comes with its own programme pictures (like Teamarr's game posters) shows those first. For a game Sports Trak knows is on that channel, VesperTV draws a poster in the teams' colours: both logos, the league, the start time or the score (hidden with Hide scores), and the matchup. Otherwise TMDB's picture, if you have a key. Recordings on the Dispatcharr server get the same pictures on their cards. No game posters with Sports Trak turned off.",
+    "answer": "When nothing plays, the preview box shows the programme's picture. A guide that comes with its own programme pictures (like Teamarr's game posters) shows those first. For a game Sports Trak knows is on that channel, VesperTV draws a poster in the teams' colours: both logos, the league, the start time or the score (hidden with Hide scores), and the matchup. Otherwise TMDB's picture, if you have a key. Resting on a programme in the full-video guide opens its details card: the guide's picture or the game's poster shows there too. Recordings on the Dispatcharr server get the same pictures on their cards. No game posters with Sports Trak turned off.",
     "controls": "Rest on a programme in the guide",
+    "url": "https://vespertv.app/remote.html#Live%20TV"
+  },
+  {
+    "id": "a09c4bb02127b138",
+    "category": "Live TV",
+    "title": "When an event starts",
+    "answer": "Event channels named with their time (\"NHL 02: Islanders vs. Avalanche @ 16 Dec 08:30 PM ET\") often send nothing until the event starts. Opened too early, the player says \"This event starts at 8:30 PM\" (your time, \"tomorrow\" or the day when it isn't today) instead of an error, and doesn't keep retrying. Open the channel again at that time.",
+    "controls": "OK on an event channel before its event",
     "url": "https://vespertv.app/remote.html#Live%20TV"
   },
   {

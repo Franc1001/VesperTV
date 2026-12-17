@@ -6593,6 +6593,9 @@ const Map<String, String> kFr = {
       "Lire à voix haute",
   "Stop reading":
       "Arrêter la lecture",
+  'This event starts at {time}.': 'Cet événement commence à {time}.',
+  'This event starts tomorrow at {time}.': 'Cet événement commence demain à {time}.',
+  'This event starts on {date} at {time}.': 'Cet événement commence le {date} à {time}.',
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

@@ -242,6 +242,16 @@ class StreamOpenCheck {
     }
   }
 
+  /// The HTTP status the provider answered for [player]'s stream (the same
+  /// address, within the last [_shownFor]), or null.
+  static int? statusFor(Object player) {
+    final a = _answers[player];
+    final opened = _opened[player];
+    if (a == null || opened == null || a.uri != opened.uri) return null;
+    if (DateTime.now().difference(a.at) > _shownFor) return null;
+    return a.answer.status;
+  }
+
   /// The refusal message for [player]'s stream, when the provider refused
   /// that same address within the last [_shownFor].
   static String? viewerMessageFor(Object player) {

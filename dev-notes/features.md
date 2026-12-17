@@ -1651,6 +1651,32 @@ cards keep TMDB only). The guide's details card and the player's live info card 
   shows, after 350 ms at rest; one lookup at a time, the newest request wins; answers (misses too) kept per channel +
   start, 64 of them; a live / upcoming game is asked again after a minute (the score), others after 15.
 Tests: test/game_posters_test.dart (14). Not checked on a device.
+**Round 2 (owner on box 1341: never a poster, TMDB's "NBA Basketball" league logo on every NBA game):**
+- Two causes, both reproduced in test/game_poster_lookup_test.dart with the real matcher. (1) `matchDay`'s default
+  `limit` 8 (Sports Trak's cards): with 8+ channels naming the game, the viewer's own team channel ("US: NBA ATLANTA HAWKS
+  FHD", guide "NBA Basketball") was cut; the lookup asks `GuideGames.matchLimit` 80. (2) `_dateInName` read "@ 16 Dec
+  08:30 PM ET" as Dec 8 (month + the HOUR), so the owner's NHL event slots failed the date check: in Sports Trak too.
+  Now the number after the month is a time when two digits follow it and then no digit (bugs-and-fixes row).
+- `during`: a game starting before the programme ends whose first 3 h reach into it (a block starting at the top of the
+  hour after the puck drop, a long block starting hours before); the pre-game show ending at the start and a post-game
+  show aren't.
+- TMDB waits: while the game lookup hasn't answered (`GuideGames.answered`), the slot keeps the place's own look, never
+  TMDB's picture (a game's guide title, "NBA Basketball", has one); a failed lookup answers "no game" (TMDB then).
+- Send log `GamePoster: <channel> <time>: found NBA Hawks at Heat` / why not (no game at that time (N that day), not
+  matched to this channel (game: N other channels), Sports Trak off, not in the days Sports Trak loads, lookup failed).
+- The full-video guide's details card (`_GuideRowDetails`, TV + phones) shows the guide's picture or the game's poster
+  (`ProgrammePictureBuilder(tmdb: false)`), 16:9 at the card's height (<= 40 % of its width) left of the words.
+- Tests set `GuideGames.debugFind` (none) and `settle` 0 in flutter_test_config.dart.
+
+### Event channels before their event (2026-12-16, same branch)
+Owner's log: NHL 02 / NHL 04 answered 404 at 18:33 for their 20:30 / 21:00 ET games (the provider sends nothing until
+the event). `eventNotStartedMessage` (channel_name_events.dart): an event channel's name with a start in the future
+(`parseChannelNameEvent`) + HTTP 404 / 410 or an empty answer = "This event starts at {time}." / "...tomorrow at
+{time}." / "...on {date} at {time}." (viewer's time, 12/24 h) instead of the error, on Android's error screen
+(player_controls.dart) and the mpv player's (`_tvErrorView`). Android's player already gives up on a 404 at once
+(`isGoneError`); mpv's `DesktopLiveRecovery._trouble` stops reconnecting once `StreamOpenCheck.statusFor` has the
+provider's 404 for such a channel (the first try may still go: the provider's answer comes after mpv's failure).
+3 strings x 8. test/event_not_started_test.dart.
 
 ## Home Continue Watching: one row or two (2026-12-08, Claude, `claude/home-continue-merge`)
 Owner (via Julius): one row is the default again (the look before 2026-12-06); two rows are a choice. Settings >

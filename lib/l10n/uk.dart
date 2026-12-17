@@ -6401,6 +6401,9 @@ const Map<String, String> kUk = {
       "Прочитати вголос",
   "Stop reading":
       "Зупинити читання",
+  'This event starts at {time}.': 'Ця подія починається о {time}.',
+  'This event starts tomorrow at {time}.': 'Ця подія починається завтра о {time}.',
+  'This event starts on {date} at {time}.': 'Ця подія починається {date} о {time}.',
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

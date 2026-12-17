@@ -17314,6 +17314,9 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
                     child: _GuideRowDetails(
                       key: ValueKey(gapRow),
                       program: _detailsProgram!,
+                      channel: gapRow < widget.channels.length
+                          ? widget.channels[gapRow]
+                          : null,
                     ),
                   ),
                 ),
@@ -17843,9 +17846,15 @@ class _GuideDetailsGrow extends ValueNotifier<double> {
 /// while it airs, and as many description lines as the gap holds.
 /// [_TimelineGuideState._detailsHeightFor] sizes the gap for this layout.
 class _GuideRowDetails extends StatefulWidget {
-  const _GuideRowDetails({super.key, required this.program});
+  const _GuideRowDetails(
+      {super.key, required this.program, this.channel});
 
   final EpgProgram program;
+
+  /// Its row's channel: the programme's picture from the guide, or the
+  /// game Sports Trak knows it shows ([ProgrammePictureBuilder], no TMDB),
+  /// left of the words.
+  final Channel? channel;
 
   @override
   State<_GuideRowDetails> createState() => _GuideRowDetailsState();
@@ -17868,24 +17877,7 @@ class _GuideRowDetailsState extends State<_GuideRowDetails> {
     final program = widget.program;
     final scheme = Theme.of(context).colorScheme;
     final small = _compactUi;
-    const shadows = [Shadow(color: Colors.black, blurRadius: 4)];
-    final now = DateTime.now();
-    final live = program.isNowPlaying(now);
-    final total = program.stop.difference(program.start).inSeconds;
-    final ratio = total <= 0
-        ? 0.0
-        : (now.difference(program.start).inSeconds / total).clamp(0.0, 1.0);
-    final left = (program.stop.difference(now).inSeconds / 60).ceil();
-    final description = (program.description ?? '').trim();
-    // Own line heights: the theme's taller default made the title + times
-    // 2 px higher than [_TimelineGuideState._detailsHeightFor]'s gap in
-    // Compact UI with no description (the time line was cut).
-    final lineStyle = TextStyle(
-        color: Colors.white70,
-        fontSize: small ? 11 : 12,
-        height: 1.25,
-        shadows: GlassBlur.shadows(shadows));
-    final descStyle = lineStyle.copyWith(height: 1.3);
+    final words = _words(program);
     return AnimatedOpacity(
       opacity: _shown ? 1 : 0,
       duration: const Duration(milliseconds: 160),
@@ -17897,7 +17889,65 @@ class _GuideRowDetailsState extends State<_GuideRowDetails> {
           border: Border.all(color: scheme.primary.withValues(alpha: 0.55)),
           borderRadius: BorderRadius.circular(6),
         ),
-        child: Column(
+        child: ProgrammePictureBuilder(
+          channel: widget.channel,
+          start: program.start,
+          stop: program.stop,
+          title: program.title,
+          tmdb: false,
+          builder: (context, picture) => _withPicture(picture, words),
+        ),
+      ),
+    );
+  }
+
+  /// The picture (16:9, the card's height) left of [words].
+  Widget _withPicture(ProgrammePicture? picture, Widget words) {
+    final Widget? art = switch (picture) {
+      ProgrammePicture(imageUrl: final url?) =>
+        ProgrammeImageFill(url: url, fallback: const SizedBox.shrink()),
+      ProgrammePicture(game: final game?) => GamePoster(game: game),
+      _ => null,
+    };
+    if (art == null) return words;
+    return LayoutBuilder(builder: (context, box) {
+      final h = box.maxHeight.isFinite ? box.maxHeight : 90.0;
+      return Row(children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: SizedBox(
+              width: math.min(h * 16 / 9, box.maxWidth * 0.4),
+              height: h,
+              child: art),
+        ),
+        const SizedBox(width: 10),
+        Expanded(child: words),
+      ]);
+    });
+  }
+
+  Widget _words(EpgProgram program) {
+    final small = _compactUi;
+    // Own line heights: the theme's taller default made the title + times
+    // 2 px higher than [_TimelineGuideState._detailsHeightFor]'s gap in
+    // Compact UI with no description (the time line was cut).
+    const shadows = [Shadow(color: Colors.black, blurRadius: 4)];
+    final scheme = Theme.of(context).colorScheme;
+    final now = DateTime.now();
+    final live = program.isNowPlaying(now);
+    final total = program.stop.difference(program.start).inSeconds;
+    final ratio = total <= 0
+        ? 0.0
+        : (now.difference(program.start).inSeconds / total).clamp(0.0, 1.0);
+    final left = (program.stop.difference(now).inSeconds / 60).ceil();
+    final description = (program.description ?? '').trim();
+    final lineStyle = TextStyle(
+        color: Colors.white70,
+        fontSize: small ? 11 : 12,
+        height: 1.25,
+        shadows: GlassBlur.shadows(shadows));
+    final descStyle = lineStyle.copyWith(height: 1.3);
+    return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -17963,9 +18013,7 @@ class _GuideRowDetailsState extends State<_GuideRowDetails> {
               ),
             ],
           ],
-        ),
-      ),
-    );
+        );
   }
 }
 
