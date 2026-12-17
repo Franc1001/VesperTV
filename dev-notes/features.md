@@ -2393,3 +2393,18 @@ computers; every call site is behind `kAppStoreBinary` (the compiler drops it on
 Android: Playlist Manager > Updates > Update content at a set time (off by default): every playlist + the guide each
 day at that time, one household setting synced to every device (each 0-10 min later), waits while the box is in use;
 Vesper AI key `content_update_time` + action `update_content`. Details: dev-notes/closed-app-updates.md (last section).
+
+## AI apps add sources + keep only some countries (2026-12-17, Claude, `claude/ai-add-source`)
+
+Owner: "add this playlist <creds> and remove all non US and CA groups". Tool `add_source`
+(vesper_ai/add_source_tool.dart): list (never a password) / add kind xtream (server + user + pass, or a get.php /
+player_api.php link), m3u (a get.php link goes through its Xtream login), jellyfin / emby, silo (profile + pin),
+plex (a plex.tv/link code, then action status), addons (manifest links; not in App Store builds). A remote app
+asks on the TV; an Xtream login is tried (`XtreamApiService.authenticate`) before anything is saved, then Add
+Playlist's steps (addPlaylist + loadPlaylist, removed again on an error), the answer waits up to 60 s for the live
+groups; Movies / TV Shows warm up 90 s later (`addSourceWarmDelay`) so a hide in the next call is left out.
+Refusals: wrong_login / expired / not_reachable, secrets taken out of the words. Duplicates: same host + user or
+link. Kids profiles refused. No remove. groups hide `keep_prefixes` (+ `no_tag` keep / hide, `playlist`,
+`dry_run`): `groupHasPrefix` per tag, `groupCountryTag` (2-3 letters + a separator) for "no tag"; one TV question,
+one `setGroupsHidden` per playlist. vesper_help topic `add_source`; remote.html row; 5 strings x 8.
+test/vesper_add_source_tool_test.dart (10). Not run against real providers / servers.

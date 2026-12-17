@@ -6444,6 +6444,12 @@ const Map<String, String> kPl = {
   'Update content at a set time': 'Aktualizuj o stałej godzinie',
   'Every playlist and the guide update at this time each day, on every device of your sync (a few minutes apart). Off: only on the schedule above.': 'Każda playlista i przewodnik aktualizują się codziennie o tej godzinie, na każdym urządzeniu Twojej synchronizacji (w odstępie kilku minut). Wyłączone: tylko według harmonogramu powyżej.',
   'No set time': 'Bez stałej godziny',
+  // AI apps add sources (add_source) and keep only some countries.
+  'An AI app wants to add the playlist {name} ({host}).': 'Aplikacja AI chce dodać playlistę {name} ({host}).',
+  'An AI app wants to add the media server {host}.': 'Aplikacja AI chce dodać serwer multimediów {host}.',
+  'An AI app wants to sign in to Plex on this TV.': 'Aplikacja AI chce zalogować się do Plex na tym telewizorze.',
+  'An AI app wants to add {count} Media Hub add-ons.': 'Aplikacja AI chce dodać {count} dodatków do Media Hub.',
+  'An AI app wants to hide {count} groups of {playlist}.': 'Aplikacja AI chce ukryć {count} grup z {playlist}.',
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

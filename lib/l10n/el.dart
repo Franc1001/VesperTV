@@ -6574,6 +6574,12 @@ const Map<String, String> kEl = {
   'Update content at a set time': 'Ενημέρωση σε συγκεκριμένη ώρα',
   'Every playlist and the guide update at this time each day, on every device of your sync (a few minutes apart). Off: only on the schedule above.': 'Κάθε λίστα και ο οδηγός ενημερώνονται αυτή την ώρα κάθε μέρα, σε όλες τις συσκευές του συγχρονισμού σας (με λίγα λεπτά διαφορά). Ανενεργό: μόνο με το παραπάνω πρόγραμμα.',
   'No set time': 'Χωρίς συγκεκριμένη ώρα',
+  // AI apps add sources (add_source) and keep only some countries.
+  'An AI app wants to add the playlist {name} ({host}).': 'Μια εφαρμογή ΤΝ θέλει να προσθέσει τη λίστα {name} ({host}).',
+  'An AI app wants to add the media server {host}.': 'Μια εφαρμογή ΤΝ θέλει να προσθέσει τον διακομιστή πολυμέσων {host}.',
+  'An AI app wants to sign in to Plex on this TV.': 'Μια εφαρμογή ΤΝ θέλει να συνδεθεί στο Plex σε αυτή την τηλεόραση.',
+  'An AI app wants to add {count} Media Hub add-ons.': 'Μια εφαρμογή ΤΝ θέλει να προσθέσει {count} πρόσθετα στο Media Hub.',
+  'An AI app wants to hide {count} groups of {playlist}.': 'Μια εφαρμογή ΤΝ θέλει να κρύψει {count} ομάδες της λίστας {playlist}.',
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
