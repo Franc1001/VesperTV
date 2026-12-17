@@ -31,10 +31,13 @@ class ProfilesHereScreen extends StatelessWidget {
       BuildContext context, String id, bool shown) async {
     final viewers = context.read<ViewerProfileService>();
     if (await viewers.setShownHere(id, shown)) return;
-    TopNotice.show(viewers.whyNotHide(id) == 'active'
-        ? tr(
-            'The profile in use stays on this device. Switch to another one first.')
-        : tr('At least one profile stays on this device.'));
+    final why = viewers.whyNotHide(id);
+    TopNotice.show(why == 'locked'
+        ? tr('Locked by the mother ship.')
+        : why == 'active'
+            ? tr(
+                'The profile in use stays on this device. Switch to another one first.')
+            : tr('At least one profile stays on this device.'));
   }
 
   @override

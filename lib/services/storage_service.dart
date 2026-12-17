@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
+import 'package:flutter/foundation.dart'
+    show debugPrint, setEquals, visibleForTesting;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,6 +15,7 @@ import 'profile_photos.dart';
 import 'local_playlist_files.dart';
 import 'm3u_refusal.dart';
 import 'playlist_user_agent.dart';
+import 'sync_device_choice.dart';
 import 'sync_profile_match.dart' show syncProfileNameKey;
 import '../utils/adult_groups.dart';
 import '../utils/app_store.dart';
@@ -3414,6 +3416,11 @@ class StorageService {
     AppConstants.keyWallpaperOnProfiles,
     // Synced only ([_syncable]): which server THIS sync lives on.
     AppConstants.keySyncHome,
+    // Synced only too: what each device of THIS sync uses, its mother
+    // ship; and this device's own place on it (device-only).
+    AppConstants.keySyncDevicePrefix,
+    AppConstants.keySyncMothership,
+    AppConstants.keySyncOwnSlot,
     // WireGuard files hold private keys: imported on each device, never
     // carried anywhere (not even in a backup file).
     AppConstants.keyWireGuardTunnels,
@@ -3744,6 +3751,8 @@ class StorageService {
 
   static bool _syncable(String key) =>
       key == AppConstants.keySyncHome ||
+      key == AppConstants.keySyncMothership ||
+      key.startsWith(AppConstants.keySyncDevicePrefix) ||
       (_transferable(key) && !_syncSkipExact.contains(key));
 
   /// Keys cloud sync may write while the app runs: the ones
@@ -3794,6 +3803,9 @@ class StorageService {
     AppConstants.keyHomeCategories,
     // Read by the sync engine itself (SyncEngine.movedElsewhere).
     AppConstants.keySyncHome,
+    // Read by CloudSyncService before every sync (What this device syncs).
+    AppConstants.keySyncDevicePrefix,
+    AppConstants.keySyncMothership,
   ];
 
   /// Cloud sync's view of the setup (`SyncData`, cloud_sync.dart): the
@@ -3917,17 +3929,46 @@ class StorageService {
     }
     await Future.wait(writes);
     await _followActiveViewer(before);
+    // The mother ship changed this device's profiles: the fallback key
+    // follows.
+    final own = getSyncOwnSlot();
+    if (own != null &&
+        (changed.containsKey('${AppConstants.keySyncDevicePrefix}$own') ||
+            removed.contains('${AppConstants.keySyncDevicePrefix}$own'))) {
+      await _keepProfilesHiddenKey(getProfilesHiddenHere());
+    }
     await _followHiddenHere(before);
   }
 
   /// The profiles this device doesn't offer ([AppConstants
   /// .keyProfilesHiddenHere]); ids of profiles that no longer exist are
   /// left in (harmless, and a join's rename follows them).
-  Set<String> getProfilesHiddenHere() =>
-      (_prefs.getStringList(AppConstants.keyProfilesHiddenHere) ?? const [])
-          .toSet();
+  /// While this device syncs, its entry on the sync ([getSyncDeviceChoice])
+  /// holds them (the mother ship may change them); the device-only key is
+  /// kept in step as the fallback (sync off, an entry not written yet).
+  Set<String> getProfilesHiddenHere() {
+    final own = getSyncOwnSlot();
+    final entry = own == null ? null : getSyncDeviceChoice(own);
+    return entry?.profilesHidden ??
+        (_prefs.getStringList(AppConstants.keyProfilesHiddenHere) ?? const [])
+            .toSet();
+  }
 
   Future<void> setProfilesHiddenHere(Set<String> ids) async {
+    final own = getSyncOwnSlot();
+    final entry = own == null ? null : getSyncDeviceChoice(own);
+    if (own != null && entry != null && !setEquals(entry.profilesHidden, ids)) {
+      await setSyncDeviceChoice(
+          own,
+          entry.copyWith(
+              profilesHidden: ids,
+              by: own,
+              at: DateTime.now().millisecondsSinceEpoch));
+    }
+    await _keepProfilesHiddenKey(ids);
+  }
+
+  Future<void> _keepProfilesHiddenKey(Set<String> ids) async {
     if (ids.isEmpty) {
       await _prefs.remove(AppConstants.keyProfilesHiddenHere);
     } else {
@@ -3937,6 +3978,62 @@ class StorageService {
     // A hidden profile's game reminders / goal alerts stop here, a shown
     // one's start again (planned from now on: none replayed).
     onSportsNotificationsChanged?.call();
+  }
+
+  // ------------------------------------------- What each device uses (sync)
+
+  /// This device's place on the sync it is on (`syncDeviceSlot`), null when
+  /// it doesn't sync. Device-only.
+  String? getSyncOwnSlot() => _prefs.getString(AppConstants.keySyncOwnSlot);
+
+  Future<void> setSyncOwnSlot(String? slot) => slot == null
+      ? _prefs.remove(AppConstants.keySyncOwnSlot)
+      : _prefs.setString(AppConstants.keySyncOwnSlot, slot);
+
+  SyncDeviceChoice? getSyncDeviceChoice(String slot) => SyncDeviceChoice.decode(
+      _prefs.getString('${AppConstants.keySyncDevicePrefix}$slot'));
+
+  /// Every device's entry, by slot.
+  Map<String, SyncDeviceChoice> getSyncDeviceChoices() => {
+        for (final key in _prefs.getKeys())
+          if (key.startsWith(AppConstants.keySyncDevicePrefix))
+            if (SyncDeviceChoice.decode(_prefs.getString(key)) case final c?)
+              key.substring(AppConstants.keySyncDevicePrefix.length): c,
+      };
+
+  Future<void> setSyncDeviceChoice(String slot, SyncDeviceChoice? choice) {
+    final key = '${AppConstants.keySyncDevicePrefix}$slot';
+    return choice == null
+        ? _prefs.remove(key)
+        : _prefs.setString(key, choice.encode());
+  }
+
+  /// The mother ship locked this device's choices (and this device isn't
+  /// the mother ship): its parts and Profiles on this device can't change
+  /// here.
+  bool syncChoiceLockedHere() {
+    final own = getSyncOwnSlot();
+    if (own == null) return false;
+    return (getSyncDeviceChoice(own)?.locked ?? false) &&
+        getSyncMothership()?.slot != own;
+  }
+
+  SyncMothership? getSyncMothership() =>
+      SyncMothership.decode(_prefs.getString(AppConstants.keySyncMothership));
+
+  Future<void> setSyncMothership(SyncMothership? ship) => ship == null
+      ? _prefs.remove(AppConstants.keySyncMothership)
+      : _prefs.setString(AppConstants.keySyncMothership, ship.encode());
+
+  /// Sync stopped on this device: the entries belong to that sync.
+  Future<void> clearSyncDeviceChoices() async {
+    for (final key in _prefs.getKeys().toList()) {
+      if (key.startsWith(AppConstants.keySyncDevicePrefix) ||
+          key == AppConstants.keySyncMothership) {
+        await _prefs.remove(key);
+      }
+    }
+    await setSyncOwnSlot(null);
   }
 
   /// The profiles this device offers: every profile but the hidden ones, the

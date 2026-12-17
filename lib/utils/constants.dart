@@ -1041,6 +1041,10 @@ class AppConstants {
   /// Which device is the mother ship: JSON {id: deviceId, at: ms}. Synced.
   static const String keySyncMothership = 'vesper_sync_mothership';
 
+  /// This device's place on the sync it is on (the slot Devices on this sync
+  /// shows): which [keySyncDevicePrefix] entry is its own. Device-only.
+  static const String keySyncOwnSlot = 'vesper_sync_own_slot';
+
   /// UI language for the whole device (not per viewer): 'auto' follows the
   /// system language, or a language code ('en', 'fr', 'es', 'it'). See lib/l10n/l10n.dart.
   static const String keyLanguage = 'vesper_language';

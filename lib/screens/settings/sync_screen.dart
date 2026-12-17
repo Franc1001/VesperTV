@@ -28,6 +28,9 @@ import '../../widgets/pin_pad.dart';
 import '../../widgets/settings_scaffold.dart';
 import '../../widgets/tv_menu_tile.dart';
 import '../../widgets/tv_text_field_gate.dart';
+import '../../services/sync_parts.dart';
+import '../../widgets/top_notice_overlay.dart';
+import '../../widgets/tv_switch_list_tile.dart';
 import 'profiles_here_screen.dart';
 import 'transfer_screen.dart' show TransferCodeKey;
 
@@ -280,13 +283,13 @@ class _SyncScreenState extends State<SyncScreen> {
     final dispatcharr = home == null ? sync.dispatcharrHome() : null;
     // Two or more profiles: which ones this device offers.
     final viewers = context.watch<ViewerProfileService?>();
-    final profilesHere =
-        viewers != null && ProfilesHereScreen.offered(viewers);
+    final profilesHere = viewers != null && ProfilesHereScreen.offered(viewers);
     final ids = on
         ? [
             if (restart) 'restart',
             'now',
             'devices',
+            if (sync.ownSlot != null) 'this-device',
             if (profilesHere) 'profiles-here',
             if (canMove) 'move',
             if (dispatcharr != null) 'move-dispatcharr',
@@ -402,8 +405,17 @@ class _SyncScreenState extends State<SyncScreen> {
                               if (!sync.syncing) await sync.syncNow();
                             })),
                     _devicesTile(),
+                    if (sync.ownSlot != null)
+                      _tile(
+                          'this-device',
+                          Icons.tune,
+                          tr('What this device syncs'),
+                          () => _run('this-device',
+                              () => SyncDeviceScreen.openOwn(context))),
                     if (profilesHere)
-                      _tile('profiles-here', Icons.people_outline,
+                      _tile(
+                          'profiles-here',
+                          Icons.people_outline,
                           tr('Profiles on this device'),
                           () => _run('profiles-here',
                               () => ProfilesHereScreen.open(context))),
@@ -662,6 +674,22 @@ class _SyncDevicesScreenState extends State<_SyncDevicesScreen> {
         _ => Icons.devices_other,
       };
 
+  /// OK on a device: what it syncs (its own page for this device); another
+  /// one's page offers Remove. Without a sync (refused for the limit),
+  /// Remove at once.
+  Future<void> _open(SyncDeviceSlot d) async {
+    final sync = context.read<CloudSyncService>();
+    if (sync.status != SyncStatus.on || sync.ownSlot == null) {
+      return _remove(d);
+    }
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => SyncDeviceScreen(
+            slot: d.id,
+            name: d.you ? tr('This device') : _name(d),
+            onRemove: d.you ? null : () => _remove(d))));
+    if (mounted) setState(() {});
+  }
+
   Future<void> _remove(SyncDeviceSlot d) async {
     if (d.you || _busy) return;
     final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(
@@ -764,10 +792,19 @@ class _SyncDevicesScreenState extends State<_SyncDevicesScreen> {
                             : tr('Last synced: {time}', {
                                 'time': TimeFormat.dateTime(d.seen.toLocal())
                               }),
+                        if (sync.mothership?.slot == d.id) tr('Mother ship'),
+                        if (sync.choiceOf(d.id).off.isNotEmpty)
+                          tr('Keeps its own: {parts}', {
+                            'parts': [
+                              for (final p in SyncPart.values)
+                                if (sync.choiceOf(d.id).off.contains(p))
+                                  syncPartText(p).$1
+                            ].join(', ')
+                          }),
                         if (d.label == null)
                           tr('Its name shows once it has VesperTV 1.0.74 or newer.'),
                       ].join('\n'),
-                      onTap: () => unawaited(_remove(d)),
+                      onTap: () => unawaited(_open(d)),
                     ),
                   if (_busy) const LinearProgressIndicator(),
                   if (_error != null) ...[
@@ -1233,6 +1270,277 @@ class _SyncJoinScreenState extends State<_SyncJoinScreen> {
                 title: tr('Join sync'),
                 onTap: _submit),
           ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// The name and one line of help of each part (What this device syncs).
+(String, String) syncPartText(SyncPart part) => switch (part) {
+      SyncPart.playlists => (
+          tr('Playlists & guide'),
+          tr('Your playlists, their guides, channel links and content updates.')
+        ),
+      SyncPart.favourites => (
+          tr('Favourites & groups'),
+          tr('Favourites, hidden and own groups, group colours and channel order.')
+        ),
+      SyncPart.history => (
+          tr('Watch history'),
+          tr('Where you stopped, Continue Watching, the watch list and recent searches.')
+        ),
+      SyncPart.appearance => (
+          tr('Appearance'),
+          tr('The look, tabs, Home rows, the guide and every setting not listed here.')
+        ),
+      SyncPart.playback => (
+          tr('Playback'),
+          tr('Audio and subtitle choices, the player, Multiview and startup.')
+        ),
+      SyncPart.mediaHub => (
+          tr('Media Hub'),
+          tr('Media Hub sources, rows and favourites, and your TMDB key.')
+        ),
+      SyncPart.sports => (
+          tr('Sports Trak'),
+          tr('Leagues, My Teams, channel picks and alerts.')
+        ),
+      SyncPart.music => (
+          tr('V-Musik'),
+          tr('Your music library and V-Musik settings.')
+        ),
+    };
+
+/// Settings > Sync > What this device syncs, and Devices on this sync > a
+/// device (owner, 2026-12-17: "select a device and toggle what is being
+/// sync for it and directly on the device also ... a Mother ship device
+/// that can control all"). A part that is off keeps that device's own copy
+/// (SyncEngine.skipKey). The device changes its own unless the mother ship
+/// locked it; the mother ship changes any device and locks it.
+class SyncDeviceScreen extends StatefulWidget {
+  const SyncDeviceScreen(
+      {super.key, required this.slot, required this.name, this.onRemove});
+
+  /// The device's place (Devices on this sync's id).
+  final String slot;
+  final String name;
+
+  /// Another device: Remove it from the sync (Devices on this sync).
+  final Future<void> Function()? onRemove;
+
+  static Future<void> openOwn(BuildContext context) async {
+    final sync = context.read<CloudSyncService>();
+    final slot = sync.ownSlot;
+    if (slot == null) return;
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => SyncDeviceScreen(slot: slot, name: tr('This device'))));
+  }
+
+  @override
+  State<SyncDeviceScreen> createState() => _SyncDeviceScreenState();
+}
+
+class _SyncDeviceScreenState extends State<SyncDeviceScreen> {
+  final _back = FocusNode();
+  final _nodes = <String, FocusNode>{};
+  FocusNode _node(String id) => _nodes.putIfAbsent(id, FocusNode.new);
+
+  @override
+  void dispose() {
+    _back.dispose();
+    for (final n in _nodes.values) {
+      n.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<bool> _confirm(String title, String detail) async =>
+      await Navigator.of(context).push<bool>(MaterialPageRoute(
+          builder: (_) => _SyncConfirmScreen(title: title, detail: detail))) ??
+      false;
+
+  bool get _own => widget.slot == context.read<CloudSyncService>().ownSlot;
+
+  String _lockedText(CloudSyncService sync) {
+    final ship = sync.mothership;
+    final shipName = ship == null ? '' : sync.choiceOf(ship.slot).name;
+    return shipName.isEmpty
+        ? tr('Locked by the mother ship.')
+        : tr('Locked by the mother ship ({name}).', {'name': shipName});
+  }
+
+  void _refused(CloudSyncService sync) => TopNotice.show(_own
+      ? _lockedText(sync)
+      : tr('Only the mother ship can change another device.'));
+
+  Future<void> _togglePart(
+      CloudSyncService sync, SyncPart part, bool on) async {
+    if (!sync.canEdit(widget.slot)) return _refused(sync);
+    final off = {...sync.choiceOf(widget.slot).off};
+    if (on) {
+      final name = syncPartText(part).$1;
+      final ok = await _confirm(
+          tr('Sync {part} again', {'part': name}),
+          _own
+              ? tr(
+                  'This device\'s own {part} will be replaced by the synced one.',
+                  {
+                      'part': name
+                    })
+              : tr(
+                  'The own {part} of {device} will be replaced by the synced one.',
+                  {'part': name, 'device': widget.name}));
+      if (!ok || !mounted) return;
+      off.remove(part);
+    } else {
+      off.add(part);
+    }
+    await sync.setPartsOff(widget.slot, off);
+  }
+
+  Future<void> _toggleProfile(CloudSyncService sync,
+      ViewerProfileService viewers, String id, bool shown) async {
+    if (!sync.canEdit(widget.slot)) return _refused(sync);
+    final hidden = {...sync.choiceOf(widget.slot).profilesHidden};
+    if (shown) {
+      hidden.remove(id);
+    } else {
+      hidden.add(id);
+      if (viewers.profiles.every((p) => hidden.contains(p.id))) {
+        TopNotice.show(tr('At least one profile stays on {device}.',
+            {'device': widget.name}));
+        return;
+      }
+    }
+    await sync.setProfilesHiddenOn(widget.slot, hidden);
+  }
+
+  Future<void> _makeMothership(CloudSyncService sync) async {
+    final pin = context.read<ParentalPin>();
+    final ok = pin.isSet
+        ? await promptForPin(context)
+        : await _confirm(tr('Make this the mother ship'),
+            tr('The mother ship can change what every device syncs and lock it. Each device can still change its own unless it is locked.'));
+    if (!ok || !mounted) return;
+    await sync.makeMothership();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sync = context.watch<CloudSyncService>();
+    final viewers = context.watch<ViewerProfileService?>();
+    final choice = sync.choiceOf(widget.slot);
+    final own = widget.slot == sync.ownSlot;
+    final editable = sync.canEdit(widget.slot);
+    final showProfiles = viewers != null && viewers.profiles.length > 1;
+    final ids = [
+      for (final p in SyncPart.values) 'part-${p.id}',
+      if (showProfiles && own) 'profiles-here',
+      if (showProfiles && !own)
+        for (final p in viewers.profiles) 'profile-${p.id}',
+      if (!own && sync.isMothership) 'lock',
+      if (own && !sync.isMothership) 'mothership',
+      if (widget.onRemove != null) 'remove',
+    ];
+    return withTvThemeIfNeeded(
+      context,
+      (context) => _SyncNavigation(
+        nodes: [_back, for (final id in ids) _node(id)],
+        child: SettingsScaffold(
+          title: own
+              ? tr('What this device syncs')
+              : tr('What {device} syncs', {'device': widget.name}),
+          backFocusNode: _back,
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                    tr('A part that is off keeps the device\'s own copy: it isn\'t sent to your other devices and their changes don\'t arrive there. Profiles, the parental PIN and sync itself always sync.'),
+                    style: const TextStyle(color: Colors.white70)),
+                if (own && sync.isMothership) ...[
+                  const SizedBox(height: 8),
+                  Text(tr('This device is the mother ship'),
+                      style: TextStyle(
+                          color: Theme.of(context).colorScheme.primary,
+                          fontWeight: FontWeight.w600)),
+                ],
+                if (!editable) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                      own
+                          ? _lockedText(sync)
+                          : tr(
+                              'Only the mother ship can change another device.'),
+                      style: TextStyle(
+                          color: Theme.of(context).colorScheme.primary,
+                          fontWeight: FontWeight.w600)),
+                ],
+                const SizedBox(height: 12),
+                for (final p in SyncPart.values)
+                  TvSwitchListTile(
+                    key: ValueKey('sync-part-${p.id}'),
+                    focusNode: _node('part-${p.id}'),
+                    title: Text(syncPartText(p).$1),
+                    subtitle: Text([
+                      syncPartText(p).$2,
+                      if (p == SyncPart.playlists && choice.off.contains(p))
+                        tr('Favourites, groups and history then only match playlists added the same way on each device.'),
+                    ].join('\n')),
+                    value: !choice.off.contains(p),
+                    onChanged: (on) => unawaited(_togglePart(sync, p, on)),
+                  ),
+                if (showProfiles && own)
+                  TvMenuTile(
+                      focusNode: _node('profiles-here'),
+                      icon: Icons.people_outline,
+                      title: tr('Profiles on this device'),
+                      onTap: () => unawaited(ProfilesHereScreen.open(context))),
+                if (showProfiles && !own) ...[
+                  const SizedBox(height: 16),
+                  Text(tr('Profiles on {device}', {'device': widget.name}),
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  for (final p in viewers.profiles)
+                    TvSwitchListTile(
+                      key: ValueKey('sync-profile-${p.id}'),
+                      focusNode: _node('profile-${p.id}'),
+                      title: Text(p.displayName),
+                      value: !choice.profilesHidden.contains(p.id),
+                      onChanged: (on) =>
+                          unawaited(_toggleProfile(sync, viewers, p.id, on)),
+                    ),
+                ],
+                if (!own && sync.isMothership)
+                  TvSwitchListTile(
+                    key: const ValueKey('sync-lock'),
+                    focusNode: _node('lock'),
+                    title: Text(tr('Lock this device\'s choices')),
+                    subtitle: Text(tr('It can\'t change them itself.')),
+                    value: choice.locked,
+                    onChanged: (on) =>
+                        unawaited(sync.setLocked(widget.slot, on)),
+                  ),
+                if (own && !sync.isMothership)
+                  TvMenuTile(
+                      key: const ValueKey('sync-mothership'),
+                      focusNode: _node('mothership'),
+                      icon: Icons.hub_outlined,
+                      title: tr('Make this the mother ship'),
+                      onTap: () => unawaited(_makeMothership(sync))),
+                if (widget.onRemove != null)
+                  TvMenuTile(
+                      focusNode: _node('remove'),
+                      icon: Icons.link_off,
+                      title: tr('Remove {name}', {'name': widget.name}),
+                      onTap: () async {
+                        await widget.onRemove!();
+                        if (context.mounted) Navigator.of(context).maybePop();
+                      }),
+              ],
+            ),
+          ),
         ),
       ),
     );

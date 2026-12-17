@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 
 import '../models/viewer_profile.dart';
 import '../widgets/pin_pad.dart';
@@ -59,6 +60,19 @@ class ViewerProfileService extends ChangeNotifier {
   /// Profiles this device doesn't offer ([shownProfiles]).
   late Set<String> _hiddenHere;
 
+  /// The sync's mother ship locked this device's choices: Profiles on this
+  /// device can't change here.
+  bool get lockedHere => _storage.syncChoiceLockedHere();
+
+  /// The sync brought this device's entry (the mother ship changed
+  /// Profiles on this device): read it again.
+  void reloadHiddenHere() {
+    final next = _storage.getProfilesHiddenHere();
+    if (setEquals(next, _hiddenHere)) return;
+    _hiddenHere = next;
+    notifyListeners();
+  }
+
   /// The profiles a viewer can pick on this device (Who is watching?, Home's
   /// profiles row, the switcher, Vesper AI): [profiles] minus the ones
   /// hidden here, the one in use always, never empty. [profiles] stays for
@@ -78,6 +92,7 @@ class ViewerProfileService extends ChangeNotifier {
   /// Why [id] can't be hidden here now, or null when it can: the profile in
   /// use, or the last one shown.
   String? whyNotHide(String id) {
+    if (lockedHere) return 'locked';
     if (id == _activeId) return 'active';
     final others = shownProfiles.where((p) => p.id != id);
     return others.isEmpty ? 'last' : null;
@@ -86,6 +101,7 @@ class ViewerProfileService extends ChangeNotifier {
   /// Shows or hides [id] on this device only (never synced). Hiding is
   /// refused ([whyNotHide]): false then.
   Future<bool> setShownHere(String id, bool shown) async {
+    if (lockedHere) return false;
     if (shown) {
       if (!_hiddenHere.contains(id)) return true;
       _hiddenHere = {..._hiddenHere}..remove(id);

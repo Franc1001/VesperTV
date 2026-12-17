@@ -404,3 +404,50 @@ each device chooses locally which profiles it offers.
 - Tests: test/profiles_here_test.dart (10), vesper_profiles_tool_test (+1). Not done: a Home-row widget test (Home
   reads the same `shownProfiles`).
 
+
+## What each device uses: parts + the mother ship (Part 2, 2026-12-17, `claude/sync-device-choice`)
+
+Owner: "select a device and toggle what is being sync for it and directly on the device also ... a Mother ship
+device that can control all and each device can also change their own". Plan: C:/Users/aarse/sync-choice-plan/PLAN.md.
+
+- **Parts** (`lib/services/sync_parts.dart`): playlists, favourites, history, appearance, playback, media_hub, sports,
+  music (ids are saved: never rename). `syncPartOf(key)`: longest matching prefix in `_partPrefixes` (per-viewer /
+  per-playlist forms match too); no match = Appearance, so a new key never silently stops syncing. Always synced
+  (`syncPartOf` = null): profiles, the PIN (+ fail count / lock), `keySyncHome`, the device entries and the mother ship.
+  A new key that belongs to another part: add its prefix there (Appearance is the default, not a list).
+- **Engine** (`SyncEngine.skipKey`, cloud_sync.dart): a skipped key reads as the server's value (the base's while the
+  server lacks it) before the stamps and after the fetch, so the device never stamps, uploads or removes it, and the
+  write loop never writes it (log `Sync: N key(s) passed through (parts off)`). Held keys of an off part are dropped,
+  pending stamps too. The base saved is the merged (= server) values as always. #29 safe: a key missing here reads as
+  the server's, never as a removal. `takeSynced(keys)`: a part back on holds its differing keys like a join's
+  (`SyncState.deferred`), so the next sync writes the server's copy (or the cold start does: `applyHeld`); a key only
+  this device has is removed. Tests: test/sync_parts_test.dart (17).
+- **Entries**: `vesper_sync_device_<slot>` (slot = `syncDeviceSlot(deviceId)`, the id Devices on this sync shows)
+  = `SyncDeviceChoice` JSON {name, off, profilesHidden, locked, by, at}; `vesper_sync_mothership` = {id: slot, at}. Both
+  synced only (in `_transferSkipPrefixes`, let through by `_syncable` like `keySyncHome`) and live keys. One key per device:
+  two devices editing different devices never conflict; one entry = last write wins. This device's slot is
+  `vesper_sync_own_slot` (device-only, cleared by Stop syncing with every entry). No entry = everything on, no profile
+  hidden (older builds). The first successful sync writes this device's entry once (`_seedOwnChoice`), Part 1's
+  device-only hidden profiles in it; `StorageService.getProfilesHiddenHere` reads the entry first and keeps the old key in
+  step as the fallback (sync off). Removing a device in Devices on this sync removes its entry (and the mother ship if it
+  was).
+- **CloudSyncService**: `_followOwnChoice` reads this device's entry into `engine.skipKey` when the engine is made (so
+  `applyHeldBeforeLoad` at a cold start already skips: tested), before every sync and after it; a part that went from
+  off to on (here, or the mother ship's entry arriving) runs `takeSynced` + one more round. A part the mother ship turns
+  OFF takes effect from the device's next sync (the sync that brings the entry still writes that part once).
+  `canEdit(slot)` = the mother ship, or the device itself unless locked. `makeMothership` (the page asks the parental PIN
+  when set, else a confirm). Send log `Sync: parts off here: ...`.
+- **Playlists & guide off** (The Prez's question, chose the note): favourites / hides / order keys carry playlist ids;
+  with Playlists off a device keeps its own list, so a playlist added separately there has another id and the other
+  parts' entries don't match it. The join remap (`matchSyncJoin`) is NOT kept running for them. Nothing is deleted
+  either way: removing a playlist only changes `keyPlaylists` + `keyPlaylistsOff` (both Playlists, passed through);
+  favourites of unknown ids just sit there. The switch says so. Test: sync_device_choice_test "Playlists off here".
+- **UI** (sync_screen.dart): Sync > What this device syncs (`SyncDeviceScreen`: 8 switches with one line each, the
+  warning before a part comes back, Profiles on this device, Make this the mother ship); Devices on this sync: OK on a
+  device = its page (read-only unless the mother ship; Lock this device's choices; Remove), rows say Mother ship and
+  "Keeps its own: ...". Profiles on this device refuses changes while locked.
+- Tests: sync_device_choice_test (8, phone service + a box engine on the local relay: entry seeded, part off both ways,
+  cold-start held key, the mother ship turning a part back on, lock + take over, Playlists off deletes nothing,
+  remove / stop), sync_device_screen_test (5).
+- Not done: a mother ship removing a profile from a device that uses it right now waits for that device's own rules
+  (the profile in use always shows); no tvOS-specific UI check (shared Dart, not run on a device).

@@ -21,6 +21,8 @@ import 'play_on_tv/play_on_tv_protocol.dart'
 import '../utils/constants.dart';
 import '../utils/desktop_platform.dart' show isAppleTv;
 import 'storage_service.dart';
+import 'sync_device_choice.dart';
+import 'sync_parts.dart';
 import 'sync_merge.dart'
     show SyncSnapshot, keepSyncListWhenMissing, syncViewerIds;
 import 'tuliprox.dart' show Tuliprox;
@@ -298,6 +300,14 @@ class CloudSyncService extends ChangeNotifier {
     if (existing != null) return existing;
     _store ??= FileSyncStore(
         '${(await getApplicationSupportDirectory()).path}/cloud_sync.json');
+    final engine = _newEngine();
+    // Before anything syncs (the launch's held keys included): the parts
+    // this device keeps to itself.
+    await _followOwnChoice(engine, take: false);
+    return engine;
+  }
+
+  SyncEngine _newEngine() {
     return _engine = SyncEngine(_store!, _StorageSyncData(_storage),
         newestFirst: isHistoryKey,
         keepWhenMissing: (key) {
@@ -489,11 +499,146 @@ class CloudSyncService extends ChangeNotifier {
     try {
       await client.removeDevice(slot);
       debugPrint('Sync: removed a device from this sync');
+      // Its entry goes too (and the mother ship's place, if it held it).
+      await _storage.setSyncDeviceChoice(slot, null);
+      if (_storage.getSyncMothership()?.slot == slot) {
+        await _storage.setSyncMothership(null);
+      }
+      noteLocalChange();
     } on SyncRevoked {
       await _onRevokedOutsideSync();
     } finally {
       client.close();
     }
+  }
+
+  // ------------------------------------------------ What each device uses
+
+  /// The parts this device keeps to itself, as the engine uses them now.
+  Set<SyncPart> _partsOff = const {};
+  Set<SyncPart> get partsOff => _partsOff;
+
+  /// A round run by [_syncOnce] for a part the mother ship turned back on.
+  bool _followingChoice = false;
+
+  /// This device's place on the sync (Devices on this sync's id); null when
+  /// it doesn't sync.
+  String? get ownSlot => _storage.getSyncOwnSlot();
+
+  /// [slot]'s entry; none = everything on, no profile hidden.
+  SyncDeviceChoice choiceOf(String slot) =>
+      _storage.getSyncDeviceChoice(slot) ?? const SyncDeviceChoice();
+
+  SyncMothership? get mothership => _storage.getSyncMothership();
+
+  /// This device is the mother ship.
+  bool get isMothership {
+    final own = ownSlot;
+    return own != null && mothership?.slot == own;
+  }
+
+  /// Whether this device may change [slot]'s parts / profiles: the mother
+  /// ship any device's, a device its own unless the mother ship locked it.
+  bool canEdit(String slot) =>
+      isMothership || (slot == ownSlot && !choiceOf(slot).locked);
+
+  /// Takes this device's place and parts from storage into the engine.
+  /// [take]: a part turned back on (here or by the mother ship) takes the
+  /// synced copy ([SyncEngine.takeSynced]); true when one did.
+  Future<bool> _followOwnChoice(SyncEngine engine, {bool take = true}) async {
+    final state = await engine.store.load();
+    final id = state?.deviceId;
+    final slot = id == null ? null : syncDeviceSlot(id);
+    if (slot != _storage.getSyncOwnSlot()) {
+      await _storage.setSyncOwnSlot(slot);
+    }
+    final off = slot == null
+        ? const <SyncPart>{}
+        : (_storage.getSyncDeviceChoice(slot)?.off ?? const <SyncPart>{});
+    final before = _partsOff;
+    if (setEquals(before, off) && (engine.skipKey == null) == off.isEmpty) {
+      return false;
+    }
+    _partsOff = Set.unmodifiable(off);
+    engine.skipKey = syncSkipFor(off);
+    debugPrint('Sync: parts off here: '
+        '${off.isEmpty ? 'none' : [for (final p in off) p.id].join(', ')}');
+    final on = before.difference(off);
+    if (!take || on.isEmpty) return false;
+    final n = await engine.takeSynced((k) => on.contains(syncPartOf(k)));
+    return n > 0;
+  }
+
+  /// After a sync: this device's entry, once (the Devices list names it,
+  /// the mother ship can change it). Profiles on this device come from the
+  /// device-only key Part 1 kept.
+  Future<void> _seedOwnChoice() async {
+    final own = ownSlot;
+    if (own == null || _storage.getSyncDeviceChoice(own) != null) return;
+    await _storage.setSyncDeviceChoice(
+        own,
+        SyncDeviceChoice(
+            name: await deviceName() ?? '',
+            profilesHidden: _storage.getProfilesHiddenHere(),
+            by: own,
+            at: DateTime.now().millisecondsSinceEpoch));
+    noteLocalChange();
+  }
+
+  Future<SyncDeviceChoice> _entryFor(String slot) async {
+    final now = choiceOf(slot);
+    if (slot == ownSlot && now.name.isEmpty) {
+      return now.copyWith(
+          name: await deviceName() ?? '', by: now.by, at: now.at);
+    }
+    return now;
+  }
+
+  Future<void> _writeChoice(
+      String slot,
+      SyncDeviceChoice Function(SyncDeviceChoice c, String by, int at)
+          change) async {
+    final own = ownSlot;
+    if (own == null) return;
+    final next = change(
+        await _entryFor(slot), own, DateTime.now().millisecondsSinceEpoch);
+    await _storage.setSyncDeviceChoice(slot, next);
+    if (slot == own) {
+      final engine = await _ensureEngine();
+      await _followOwnChoice(engine);
+    }
+    notifyListeners();
+    if (_status == SyncStatus.on) unawaited(syncNow());
+  }
+
+  /// What [slot] keeps to itself ([canEdit] first). On this device, a part
+  /// turned back on takes the synced copy (the page warns first).
+  Future<void> setPartsOff(String slot, Set<SyncPart> off) =>
+      _writeChoice(slot, (c, by, at) => c.copyWith(off: off, by: by, at: at));
+
+  /// Profiles another device doesn't offer (the mother ship). This device's
+  /// own go through ViewerProfileService.setShownHere.
+  Future<void> setProfilesHiddenOn(String slot, Set<String> ids) =>
+      _writeChoice(
+          slot, (c, by, at) => c.copyWith(profilesHidden: ids, by: by, at: at));
+
+  /// The mother ship locks / unlocks [slot]'s choices.
+  Future<void> setLocked(String slot, bool locked) async {
+    if (!isMothership) return;
+    await _writeChoice(
+        slot, (c, by, at) => c.copyWith(locked: locked, by: by, at: at));
+  }
+
+  /// This device becomes the mother ship (the page asks the parental PIN,
+  /// or a confirm without one).
+  Future<void> makeMothership() async {
+    final own = ownSlot;
+    if (own == null) return;
+    await _storage.setSyncMothership(
+        SyncMothership(own, DateTime.now().millisecondsSinceEpoch));
+    debugPrint('Sync: this device is the mother ship');
+    notifyListeners();
+    if (_status == SyncStatus.on) unawaited(syncNow());
   }
 
   /// Joins the sync that refused this device again, once a place is free.
@@ -601,6 +746,9 @@ class CloudSyncService extends ChangeNotifier {
   /// data stays, the other devices keep syncing.
   Future<void> stop() async {
     await (await _ensureEngine()).stop(leave: true);
+    await _storage.clearSyncDeviceChoices();
+    _partsOff = const {};
+    _engine?.skipKey = null;
     _status = SyncStatus.off;
     _server = null;
     _refusal = null;
@@ -758,6 +906,7 @@ class CloudSyncService extends ChangeNotifier {
     final watch = Stopwatch()..start();
     try {
       engine.deviceLabel = await _deviceLabel();
+      await _followOwnChoice(engine);
       // Checked per key when the merge decides, so a sync that started
       // before the services loaded still holds what they now own.
       final result = await PerfDiagnostics.task(
@@ -781,6 +930,17 @@ class CloudSyncService extends ChangeNotifier {
       if (_appLoaded && result.applied.isNotEmpty) {
         onApplied?.call(result.applied);
       }
+      // The mother ship changed this device's parts: a part back on takes
+      // the synced copy now (one more round).
+      if (await _followOwnChoice(engine) && !_followingChoice) {
+        _followingChoice = true;
+        try {
+          return result.pulled + (await _syncOnce(pushLocal: pushLocal) ?? 0);
+        } finally {
+          _followingChoice = false;
+        }
+      }
+      await _seedOwnChoice();
       return result.pulled;
     } on SyncRevoked {
       debugPrint('Sync: code was reset on another device');

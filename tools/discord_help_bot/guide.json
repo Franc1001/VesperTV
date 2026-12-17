@@ -2475,7 +2475,7 @@
     "id": "6f16c535afa49a8d",
     "category": "Sync",
     "title": "See which devices sync and free a place",
-    "answer": "A sync takes up to 4 devices. Devices on this sync lists each one with its name and when it last synced; OK on another device and Remove frees its place at once (it stops syncing, and keeps what's on it). A device that was told the sync is full shows the list too, under the message: remove one there and it joins. Names show from VesperTV 1.0.74; older devices appear as \"A device without a name\". The names are encrypted with your sync code: our server can't read them.",
+    "answer": "A sync takes up to 4 devices. Devices on this sync lists each one with its name, when it last synced, which one is the mother ship and the parts it keeps to itself. OK on a device opens what it syncs; on another device, Remove frees its place at once (it stops syncing, and keeps what's on it). A device that was told the sync is full shows the list too, under the message: remove one there and it joins. Names show from VesperTV 1.0.74; older devices appear as \"A device without a name\". The names are encrypted with your sync code: our server can't read them.",
     "controls": "Settings > Backup & devices > Sync > Devices on this sync",
     "url": "https://vespertv.app/remote.html#Sync"
   },
@@ -2563,8 +2563,24 @@
     "id": "8633df6a7bfccb86",
     "category": "Sync",
     "title": "Only some profiles on this device",
-    "answer": "With two profiles or more, pick which ones this device offers in \"Who is watching?\", on Home and in the profile switcher: untick a profile to leave it out here. It stays in the sync on your other devices, and its favourites and watch history keep syncing. Hidden profiles show under Not on this device in Settings > Profiles: Show here brings one back. The profile in use and the last one shown can't be hidden (switch to another profile first). With one profile shown, Launch with profiles selector has nothing to ask and opens that profile (a locked profile still asks its PIN). A profile made on another device shows here from the next start. Deleting a profile still deletes it on every device. This choice is this device's own: it is never synced, transferred or backed up.",
+    "answer": "With two profiles or more, pick which ones this device offers in \"Who is watching?\", on Home and in the profile switcher: untick a profile to leave it out here. It stays in the sync on your other devices, and its favourites and watch history keep syncing. Hidden profiles show under Not on this device in Settings > Profiles: Show here brings one back. The profile in use and the last one shown can't be hidden (switch to another profile first). With one profile shown, Launch with profiles selector has nothing to ask and opens that profile (a locked profile still asks its PIN). A profile made on another device shows here from the next start. Deleting a profile still deletes it on every device. This choice is this device's own: it is never transferred or backed up. While the device syncs, the mother ship can change it too (What this device syncs).",
     "controls": "Settings > Profiles > Profiles on this device (also in Settings > Backup & devices > Sync)",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
+    "id": "a3cb1a93f809e021",
+    "category": "Sync",
+    "title": "Choose what each device syncs",
+    "answer": "Eight parts, all on: Playlists & guide, Favourites & groups, Watch history, Appearance (the look, tabs, Home rows, the guide and every setting not in another part), Playback, Media Hub, Sports Trak and V-Musik. Turn a part off and this device keeps its own copy: nothing of it goes to your other devices, their changes to it don't arrive here, and nothing is ever deleted on another device because of it. Bigger posters on the TV and smaller ones on the phone: turn Appearance off on one of them. Profiles, the parental PIN and sync itself always sync. Turning a part back on asks first: this device's own copy is replaced by the synced one (some of it after a restart). With Playlists & guide off, favourites, groups and history only match playlists that were added the same way on each device. A part turned off elsewhere takes effect at that device's next sync.",
+    "controls": "Settings > Backup & devices > Sync > What this device syncs",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
+    "id": "fe3643560a5d7257",
+    "category": "Sync",
+    "title": "One device that sets up all the others",
+    "answer": "The mother ship changes what every device syncs and which profiles it offers, from Devices on this sync > a device, and can lock a device so it can't change its choices itself (a household rule, not a security lock). Without a mother ship, or on a device that isn't locked, each device changes its own. Becoming the mother ship asks the parental PIN when one is set, or a confirm. Other devices see another device's choices but can't change them.",
+    "controls": "Settings > Backup & devices > Sync > What this device syncs > Make this the mother ship",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {

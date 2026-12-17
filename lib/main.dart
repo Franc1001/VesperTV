@@ -1669,6 +1669,10 @@ class _NoxIptvAppState extends State<NoxIptvApp>
         if (keys.contains(AppConstants.keyContentUpdateTime)) {
           unawaited(ContentUpdates.schedule(_storage));
         }
+        // The mother ship changed Profiles on this device.
+        if (keys.any((k) => k.startsWith(AppConstants.keySyncDevicePrefix))) {
+          _viewerProfileService.reloadHiddenHere();
+        }
       };
       _cloudSync.startAutomatic();
       if (syncBehindLaunch) {
