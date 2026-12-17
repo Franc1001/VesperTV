@@ -9,6 +9,7 @@ import 'package:media_kit/media_kit.dart';
 
 import '../l10n/l10n.dart';
 import '../models/channel.dart';
+import 'channel_name_events.dart';
 import '../models/playlist_profile.dart';
 import 'aether/hdr_streams.dart' show HdrChannels, MpvVideoFacts;
 import 'aether/player_engine.dart' show PlayerEngine, isAetherPlayer;
@@ -362,6 +363,20 @@ class DesktopLiveRecovery {
     _errorCheck?.cancel();
     final channel = _channel;
     if (channel == null || (_retry?.isActive ?? false)) return;
+    // An event channel opened before its event: the provider answers 404
+    // until it starts (owner's log, 2026-12-16). Say when, and stop: no
+    // reconnect loop against a channel that has nothing yet.
+    final code = StreamOpenCheck.statusFor(player);
+    final notYet = code == null
+        ? null
+        : eventNotStartedMessage(channel.name, 'HTTP $code');
+    if (notYet != null) {
+      debugPrint('DesktopLive: "${channel.name}" answered HTTP $code before '
+          'its event starts: no reconnect');
+      _recovering = false;
+      status.value = notYet;
+      return;
+    }
     _attempt++;
     _recovering = true;
     _troubleAt ??= DateTime.now();

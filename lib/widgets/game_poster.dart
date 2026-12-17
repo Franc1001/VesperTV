@@ -190,9 +190,14 @@ class ProgrammePictureBuilder extends StatefulWidget {
     required this.title,
     required this.builder,
     this.logo = false,
+    this.tmdb = true,
   });
 
   final Channel? channel;
+
+  /// False: TMDB's picture isn't asked (the guide's details card: the
+  /// guide's picture or the game only).
+  final bool tmdb;
   final DateTime? start, stop;
   final String? title;
   final bool logo;
@@ -268,10 +273,13 @@ class _ProgrammePictureBuilderState extends State<ProgrammePictureBuilder> {
     return ListenableBuilder(
       listenable: GuideGames.instance,
       builder: (context, _) {
-        final game = _game(context);
+        final (game, waiting) = _game(context);
         if (game != null) {
           return widget.builder(context, ProgrammePicture.game(game));
         }
+        // Not known yet whether it is a game: no TMDB picture meanwhile (a
+        // game's guide title, "NBA Basketball", has one: the league logo).
+        if (waiting || !widget.tmdb) return widget.builder(context, null);
         return ProgrammeArtBuilder(
           title: widget.title,
           logo: widget.logo,
@@ -282,23 +290,31 @@ class _ProgrammePictureBuilderState extends State<ProgrammePictureBuilder> {
     );
   }
 
-  SportsGame? _game(BuildContext context) {
+  /// The game known for the programme, and whether its lookup is still to
+  /// come (only when one can run).
+  (SportsGame?, bool) _game(BuildContext context) {
     final channel = widget.channel;
     final start = widget.start;
     final stop = widget.stop;
     final storage = context.read<StorageService?>();
     if (channel == null || start == null || stop == null || storage == null) {
-      return null;
+      return (null, false);
     }
     // Sports Trak off: no games anywhere (as Home, Multiview, the launcher).
-    if (storage.getSportsOff()) return null;
+    if (storage.getSportsOff()) return (null, false);
+    final games = GuideGames.instance;
     final playlist = context.read<PlaylistManager?>();
     final epg = context.read<EpgService?>();
-    if (playlist != null && epg != null) {
-      GuideGames.instance.want(channel, start, stop,
+    final canLook = playlist != null && epg != null && channel.isLive;
+    if (canLook) {
+      games.want(channel, start, stop,
           storage: storage, playlist: playlist, epg: epg);
     }
-    return GuideGames.instance.peek(channel.id, start);
+    final game = games.peek(channel.id, start);
+    return (
+      game,
+      game == null && canLook && !games.answered(channel.id, start)
+    );
   }
 }
 

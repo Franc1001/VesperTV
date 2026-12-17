@@ -6603,6 +6603,9 @@ const Map<String, String> kIt = {
   'Swipe to move, tap for OK': 'Scorri per muoverti, tocca per OK',
   "This channel's protection (DRM) couldn't be opened on this device, so its picture can't play. Check that your playlist's keys for it are current; if another app plays it here, please report it with a photo of the technical details below.":
       "La protezione (DRM) di questo canale non si è potuta aprire su questo dispositivo, quindi la sua immagine non può essere riprodotta. Controlla che le chiavi della tua playlist per questo canale siano aggiornate; se un'altra app lo riproduce qui, segnalalo con una foto dei dettagli tecnici qui sotto.",
+  'This event starts at {time}.': 'Questo evento inizia alle {time}.',
+  'This event starts tomorrow at {time}.': 'Questo evento inizia domani alle {time}.',
+  'This event starts on {date} at {time}.': 'Questo evento inizia il {date} alle {time}.',
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

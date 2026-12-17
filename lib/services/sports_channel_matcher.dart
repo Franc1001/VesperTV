@@ -1283,12 +1283,18 @@ class SportsChannelMatcher {
     final m1 = RegExp(
             r' (jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]* (\d{1,2})(?:st|nd|rd|th)? ')
         .firstMatch(norm);
-    if (m1 != null) {
-      return (month: _months[m1.group(1)]!, day: int.parse(m1.group(2)!));
-    }
     final m2 = RegExp(
             r' (\d{1,2})(?:st|nd|rd|th)? (jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]* ')
         .firstMatch(norm);
+    // "@ 16 Dec 08:30 PM ET" (owner's NHL event slots, 2026-12-16): "Dec 08"
+    // is the month and the HOUR; the day is before the month. The number
+    // after the month is a time when two digits (the minutes) follow it and
+    // then no digit ("Oct 13 10:00 PM" stays October 13).
+    if (m1 != null &&
+        !(m2 != null &&
+            RegExp(r'^ \d{2} (?!\d)').hasMatch(norm.substring(m1.end - 1)))) {
+      return (month: _months[m1.group(1)]!, day: int.parse(m1.group(2)!));
+    }
     if (m2 != null) {
       return (month: _months[m2.group(2)]!, day: int.parse(m2.group(1)!));
     }
