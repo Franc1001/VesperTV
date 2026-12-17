@@ -1534,6 +1534,17 @@ class SyncEngine {
   /// sync call (Devices on this sync); null = none.
   String? deviceLabel;
 
+  /// Keys this device passes through ("What this device syncs": a part
+  /// turned off here, `syncSkipFor`); null = none. Such a key is read as
+  /// the server's value (the base's while the server lacks it), so this
+  /// device never shows a change of its own for it: it never uploads it,
+  /// never removes it on the server and never makes another device delete
+  /// it (#29). Other devices' changes to it are not written here either:
+  /// this device keeps its own copy. The saved base holds the merged
+  /// (= server) values, as for any key. Turning a part back on: call
+  /// [takeSynced] with its keys (after this no longer skips them).
+  bool Function(String key)? skipKey;
+
   /// Starts syncing with a new secret (first device) or a linked/recovered
   /// one (joining device). The next [sync] does the work. [deviceId] keeps
   /// this device's id (Reset sync code); null = a new one. [server]: where
@@ -1735,8 +1746,9 @@ class SyncEngine {
   Future<bool> hasLocalChanges() async {
     final state = await store.load();
     if (state == null) return false;
-    final local = _effectiveLocal(state, await data.exportForSync());
     final base = state.base?.values ?? const {};
+    final local = _passThrough(
+        _effectiveLocal(state, await data.exportForSync()), null, base);
     for (final key in {...local.keys, ...base.keys}) {
       if (!syncValuesEqual(local[key], base[key])) return true;
     }
@@ -1774,6 +1786,63 @@ class SyncEngine {
       }
     }
     return out;
+  }
+
+  /// [local] with each [skipKey] key read as [remote]'s value, or [base]'s
+  /// while [remote] (null = not fetched yet) lacks it; neither holds it =
+  /// left out. A pass-through key never differs from what the server sends.
+  Map<String, Object?> _passThrough(Map<String, Object?> local,
+      Map<String, Object?>? remote, Map<String, Object?>? base) {
+    final skip = skipKey;
+    if (skip == null) return local;
+    final keys = {
+      ...local.keys,
+      ...?remote?.keys,
+      ...?base?.keys,
+    }.where(skip);
+    if (keys.isEmpty) return local;
+    final out = {...local};
+    for (final k in keys) {
+      final v = remote != null && remote.containsKey(k) ? remote[k] : base?[k];
+      if (v == null) {
+        out.remove(k);
+      } else {
+        out[k] = v;
+      }
+    }
+    return out;
+  }
+
+  /// A part turned back on here takes the synced copy: each of its [keys]
+  /// that differs from the last merged snapshot (the base) is held like a
+  /// join's key ([SyncState.deferred]), so the next sync reads it as
+  /// unchanged here and writes the server's value over this device's own
+  /// copy (a key only this device has is removed), or keeps it held for the
+  /// cold start when it can't be written while the app runs. Nothing is
+  /// uploaded for them. [skipKey] must no longer skip them. Returns how many
+  /// keys will be replaced.
+  Future<int> takeSynced(bool Function(String key) keys) async {
+    final running = _running;
+    if (running != null) await running;
+    final state = await store.load();
+    final base = state?.base;
+    if (state == null || base == null) return 0;
+    final local = await data.exportForSync();
+    final held = <String, Object?>{
+      for (final k in {...local.keys, ...base.values.keys})
+        if (keys(k) && !syncValuesEqual(local[k], base.values[k])) k: local[k],
+    };
+    if (held.isEmpty) return 0;
+    await store.save(state.copyWith(
+      deferred: {...state.deferred, ...held},
+      pending: {
+        for (final e in state.pending.entries)
+          if (!held.containsKey(e.key)) e.key: e.value
+      },
+    ));
+    debugPrint('Sync: ${held.length} key(s) take the synced copy '
+        '(part back on)');
+    return held.length;
   }
 
   /// [remote] as the merge reads it: each [keepWhenServerMissing] key the
@@ -1828,9 +1897,12 @@ class SyncEngine {
           lastSync: state.lastSync);
     }
     final local = await data.exportForSync();
+    final skip = skipKey;
     // Read with every held key, edited ones included (their edit goes on
-    // top of the base's value, see [_effectiveLocal]).
-    final effective = _effectiveLocal(state, local);
+    // top of the base's value, see [_effectiveLocal]); keys passed through
+    // ([skipKey]) as the base's value: no change of ours to stamp.
+    final effective =
+        _passThrough(_effectiveLocal(state, local), null, state.base?.values);
     // Held keys the user has since edited here are ordinary changes now
     // (rebased in [effective]). The saved state keeps them held until a
     // round completes: saved trimmed, a round cut short (network, busy,
@@ -1838,12 +1910,24 @@ class SyncEngine {
     // change, and other devices' entries looked removed (one star on a
     // just-linked TV after a failed sync emptied the other TV's
     // favourites, 2026-11-20).
+    // A held key of a part turned off here is dropped: this device keeps
+    // its own copy.
     final deferred = {
       for (final e in state.deferred.entries)
-        if (syncValuesEqual(local[e.key], e.value)) e.key: e.value
+        if (syncValuesEqual(local[e.key], e.value) &&
+            (skip == null || !skip(e.key)))
+          e.key: e.value
     };
     state = state.copyWith(
-        pending: stampLocalChanges(state.base, effective, state.pending,
+        pending: stampLocalChanges(
+            state.base,
+            effective,
+            skip == null
+                ? state.pending
+                : {
+                    for (final e in state.pending.entries)
+                      if (!skip(e.key)) e.key: e.value
+                  },
             _now().millisecondsSinceEpoch));
     await store.save(state);
 
@@ -1880,10 +1964,12 @@ class SyncEngine {
         final base = remote.version == 0 && !offline ? null : state.base;
         final pendingJoin = deferred.containsKey(AppConstants.keyPlaylists) ||
             deferred.containsKey(AppConstants.keyViewerProfiles);
-        final matched = base == null || pendingJoin
+        final joined = base == null || pendingJoin
             ? matchSyncJoin(effective, remoteSnap.values, source: local)
             : effective;
-        final remapped = !syncValuesEqual(matched, effective);
+        final remapped = !syncValuesEqual(joined, effective);
+        // Passed-through keys read as the server sends them.
+        final matched = _passThrough(joined, remoteSnap.values, base?.values);
         final merged = mergeSync(
             base: base,
             local: matched,
@@ -1907,16 +1993,24 @@ class SyncEngine {
         final changed = <String, Object?>{};
         final removed = <String>{};
         final hold = <String, Object?>{};
+        var passed = 0;
         for (final key in {...merged.values.keys, ...local.keys}) {
           final v = merged.values[key];
           if (syncValuesEqual(v, local[key])) continue;
-          if (holdJoin || (applyNow != null && !applyNow(key))) {
+          if (skip != null && skip(key)) {
+            // This device keeps its own copy.
+            passed++;
+          } else if (holdJoin || (applyNow != null && !applyNow(key))) {
             hold[key] = local[key];
           } else if (v == null) {
             removed.add(key);
           } else {
             changed[key] = v;
           }
+        }
+
+        if (passed > 0) {
+          debugPrint('Sync: $passed key(s) passed through (parts off)');
         }
 
         // Upload first: losing the race (412) then leaves nothing half

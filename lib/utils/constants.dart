@@ -1033,6 +1033,14 @@ class AppConstants {
   /// never transferred or backed up.
   static const String keySyncHome = 'vesper_sync_home';
 
+  /// What each device of the sync uses: `<prefix><deviceId>` = JSON {name,
+  /// off: [part ids], profilesHidden: [profile ids], locked, by, at}
+  /// (SyncDeviceChoice). Synced (any device may show / edit another's).
+  static const String keySyncDevicePrefix = 'vesper_sync_device_';
+
+  /// Which device is the mother ship: JSON {id: deviceId, at: ms}. Synced.
+  static const String keySyncMothership = 'vesper_sync_mothership';
+
   /// UI language for the whole device (not per viewer): 'auto' follows the
   /// system language, or a language code ('en', 'fr', 'es', 'it'). See lib/l10n/l10n.dart.
   static const String keyLanguage = 'vesper_language';
