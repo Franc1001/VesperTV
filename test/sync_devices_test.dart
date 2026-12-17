@@ -21,8 +21,7 @@ class _MemoryStore implements SyncStore {
 
 class _Device implements SyncData {
   _Device(String name, {String kind = 'tv'})
-      : label =
-            SyncDeviceLabel(name: name, kind: kind, app: '1.0.74').encode();
+      : label = SyncDeviceLabel(name: name, kind: kind, app: '1.0.74').encode();
   final String label;
   final values = <String, Object?>{};
   final store = _MemoryStore();
@@ -38,8 +37,7 @@ class _Device implements SyncData {
       ..addAll(changed);
   }
 
-  Future<SyncClient> client() async => SyncClient.forSecret(
-      store.state!.secret,
+  Future<SyncClient> client() async => SyncClient.forSecret(store.state!.secret,
       deviceId: store.state!.deviceId);
 }
 
@@ -108,8 +106,7 @@ void main() {
     expect(byName['Living room TV']!.you, isTrue);
     expect(byName['Pixel 9']!.you, isFalse);
     expect(byName['Pixel 9']!.label!.kind, 'phone');
-    expect(
-        byName['Pixel 9']!.id, syncDeviceSlot(phone.store.state!.deviceId!));
+    expect(byName['Pixel 9']!.id, syncDeviceSlot(phone.store.state!.deviceId!));
     // The server only ever saw ciphertext.
     for (final f in vault!.listSync().whereType<File>()) {
       final text = String.fromCharCodes(f.readAsBytesSync());
@@ -118,8 +115,7 @@ void main() {
     }
   });
 
-  test('a removed device stops at its next sync; its place is free',
-      () async {
+  test('a removed device stops at its next sync; its place is free', () async {
     if (relay == null) return markTestSkipped('python not found');
     final secret = newSyncSecret();
     final a = _Device('A'), b = _Device('B');
@@ -150,8 +146,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final storage = StorageService();
     await storage.init();
-    CloudSyncService.describe = () async =>
-        const SyncDeviceLabel(name: 'New phone', kind: 'phone');
+    CloudSyncService.describe =
+        () async => const SyncDeviceLabel(name: 'New phone', kind: 'phone');
     final service = CloudSyncService(storage, store: _MemoryStore());
     await service.init();
     await expectLater(service.joinWithRecoveryCode(syncRecoveryCode(secret)),
@@ -200,15 +196,52 @@ void main() {
     expect(store.state, isNull);
   });
 
-  test('device names: the model alone when it carries the maker', () {
+  test('device names: the name given in Android settings wins over the model',
+      () {
+    String pick(String? g) => pickSyncDeviceName(g, 'Formuler', 'Z11 Pro MAX',
+        fallback: 'Android TV');
+    expect(pick('Living room box'), 'Living room box');
+    expect(pick('  Basement  '), 'Basement');
+    // The factory default is not a choice.
+    expect(pick('Z11 Pro MAX'), 'Formuler Z11 Pro MAX');
+    expect(pick('Formuler Z11 Pro MAX'), 'Formuler Z11 Pro MAX');
+    expect(pick('formuler z11pro max'), 'Formuler Z11 Pro MAX');
+    // None / blank / unreadable.
+    expect(pick(null), 'Formuler Z11 Pro MAX');
+    expect(pick('   '), 'Formuler Z11 Pro MAX');
     expect(
-        syncDeviceName('onn', 'onn 4K Pro Streaming Device', fallback: 'x'),
+        pickSyncDeviceName(null, '', '', fallback: 'Android TV'), 'Android TV');
+    expect(pick('x' * 60).length, 40);
+    // A generic name says less than the model.
+    for (final g in [
+      'Android TV',
+      'Google TV',
+      'smart tv',
+      'TV Box',
+      'Fire TV'
+    ]) {
+      expect(pick(g), 'Formuler Z11 Pro MAX', reason: g);
+    }
+    // Amazon's account-made names carry a first name: never shown.
+    for (final g in [
+      "Alex's Fire TV",
+      'Alex\u2019s 2nd Fire TV Stick',
+      "Sam's Fire TV Cube"
+    ]) {
+      expect(pick(g), 'Formuler Z11 Pro MAX', reason: g);
+    }
+    expect(pick("Alex's den"), "Alex's den");
+    // A cut never splits an emoji.
+    expect(pick('${'a' * 39}👨‍👩‍👧 end'), '${'a' * 39}👨‍👩‍👧');
+  });
+
+  test('device names: the model alone when it carries the maker', () {
+    expect(syncDeviceName('onn', 'onn 4K Pro Streaming Device', fallback: 'x'),
         'onn 4K Pro Streaming Device');
     expect(syncDeviceName('homatics', 'Box R 4K Plus', fallback: 'x'),
         'Homatics Box R 4K Plus');
     expect(syncDeviceName('', '', fallback: 'Android TV'), 'Android TV');
-    expect(
-        const SyncDeviceLabel(name: 'x', kind: 'tv', app: '1.0.74').encode(),
+    expect(const SyncDeviceLabel(name: 'x', kind: 'tv', app: '1.0.74').encode(),
         '{"n":"x","k":"tv","a":"1.0.74"}');
     expect(SyncDeviceLabel.decode('{"n":"Fire TV"}')?.kind, 'other');
     expect(SyncDeviceLabel.decode('garbage'), isNull);
