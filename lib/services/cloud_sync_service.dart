@@ -430,6 +430,7 @@ class CloudSyncService extends ChangeNotifier {
   /// First device: a new sync from this device's data.
   Future<void> setUp() async {
     final engine = await _ensureEngine();
+    await _forgetChoices();
     await engine.start(newSyncSecret());
     _status = SyncStatus.on;
     await syncNow();
@@ -460,6 +461,7 @@ class CloudSyncService extends ChangeNotifier {
   Future<void> _join(List<int> secret, {SyncServer? server}) async {
     final engine = await _ensureEngine();
     server ??= await _tuliproxHolding(secret);
+    await _forgetChoices();
     await engine.start(secret, server: server);
     _server = server;
     _refusal = null;
@@ -574,15 +576,42 @@ class CloudSyncService extends ChangeNotifier {
   /// device-only key Part 1 kept.
   Future<void> _seedOwnChoice() async {
     final own = ownSlot;
-    if (own == null || _storage.getSyncDeviceChoice(own) != null) return;
+    if (own == null) return;
+    final entry = _storage.getSyncDeviceChoice(own);
+    if (entry != null && entry.profilesHidden != null) return;
+    // No entry yet, or one the mother ship wrote first (profiles not
+    // known): Part 1's key fills them in (read before the entry exists:
+    // getProfilesHiddenHere falls back to it while they're unknown).
+    final hidden = _storage.getProfilesHiddenHere();
+    final now = DateTime.now().millisecondsSinceEpoch;
     await _storage.setSyncDeviceChoice(
         own,
-        SyncDeviceChoice(
-            name: await deviceName() ?? '',
-            profilesHidden: _storage.getProfilesHiddenHere(),
-            by: own,
-            at: DateTime.now().millisecondsSinceEpoch));
+        entry == null
+            ? SyncDeviceChoice(
+                name: await deviceName() ?? '',
+                profilesHidden: hidden,
+                by: own,
+                at: now)
+            : entry.copyWith(profilesHidden: hidden, by: own, at: now));
     noteLocalChange();
+  }
+
+  /// This device leaves a sync (stopped, removed, revoked, refused) or
+  /// starts / joins one: the entries belong to the old sync and must never
+  /// go up into another one. [keepOwn]: Reset sync code keeps this device's
+  /// own entry (same place, new code); the others' entries go.
+  Future<void> _forgetChoices({bool keepOwn = false}) async {
+    final own = keepOwn ? _storage.getSyncOwnSlot() : null;
+    final mine = own == null ? null : _storage.getSyncDeviceChoice(own);
+    await _storage.clearSyncDeviceChoices();
+    if (own != null && mine != null) {
+      await _storage.setSyncOwnSlot(own);
+      await _storage.setSyncDeviceChoice(own, mine);
+    }
+    if (!keepOwn) {
+      _partsOff = const {};
+      _engine?.skipKey = null;
+    }
   }
 
   Future<SyncDeviceChoice> _entryFor(String slot) async {
@@ -690,6 +719,7 @@ class CloudSyncService extends ChangeNotifier {
   Future<void> _onRevokedOutsideSync() async {
     if (_status != SyncStatus.on) return;
     await (await _ensureEngine()).stop();
+    await _forgetChoices();
     _status = SyncStatus.revoked;
     notifyListeners();
   }
@@ -726,6 +756,7 @@ class CloudSyncService extends ChangeNotifier {
       }
     }
     final secret = newSyncSecret();
+    await _forgetChoices(keepOwn: true);
     await engine.start(secret, deviceId: old?.deviceId);
     _server = null;
     _refusal = null;
@@ -746,9 +777,7 @@ class CloudSyncService extends ChangeNotifier {
   /// data stays, the other devices keep syncing.
   Future<void> stop() async {
     await (await _ensureEngine()).stop(leave: true);
-    await _storage.clearSyncDeviceChoices();
-    _partsOff = const {};
-    _engine?.skipKey = null;
+    await _forgetChoices();
     _status = SyncStatus.off;
     _server = null;
     _refusal = null;
@@ -945,6 +974,7 @@ class CloudSyncService extends ChangeNotifier {
     } on SyncRevoked {
       debugPrint('Sync: code was reset on another device');
       await engine.stop();
+      await _forgetChoices();
       _status = SyncStatus.revoked;
       return null;
     } on SyncDeviceLimit catch (e) {
@@ -958,11 +988,13 @@ class CloudSyncService extends ChangeNotifier {
               server: state.server
             );
       await engine.stop();
+      await _forgetChoices();
       _status = SyncStatus.full;
       return null;
     } on SyncRemoved {
       debugPrint('Sync: removed on another device');
       await engine.stop();
+      await _forgetChoices();
       _status = SyncStatus.removed;
       _refused = null;
       return null;

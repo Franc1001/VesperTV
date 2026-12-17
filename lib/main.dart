@@ -1687,6 +1687,8 @@ class _NoxIptvAppState extends State<NoxIptvApp>
       _playlistManager.addListener(_cloudSync.noteLocalChange);
       _archiveService.addListener(_cloudSync.noteLocalChange);
       _playbackService.addListener(_cloudSync.noteLocalChange);
+      // Profiles on this device lives in this device's sync entry.
+      _viewerProfileService.addListener(_cloudSync.noteLocalChange);
       _syncLifecycle = AppLifecycleListener(onResume: () {
         _cloudSync.onResumed();
         Tuliprox.instance.onResumed();

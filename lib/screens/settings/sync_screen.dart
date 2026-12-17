@@ -1402,7 +1402,7 @@ class _SyncDeviceScreenState extends State<SyncDeviceScreen> {
   Future<void> _toggleProfile(CloudSyncService sync,
       ViewerProfileService viewers, String id, bool shown) async {
     if (!sync.canEdit(widget.slot)) return _refused(sync);
-    final hidden = {...sync.choiceOf(widget.slot).profilesHidden};
+    final hidden = {...?sync.choiceOf(widget.slot).profilesHidden};
     if (shown) {
       hidden.remove(id);
     } else {
@@ -1507,7 +1507,7 @@ class _SyncDeviceScreenState extends State<SyncDeviceScreen> {
                       key: ValueKey('sync-profile-${p.id}'),
                       focusNode: _node('profile-${p.id}'),
                       title: Text(p.displayName),
-                      value: !choice.profilesHidden.contains(p.id),
+                      value: !(choice.profilesHidden?.contains(p.id) ?? false),
                       onChanged: (on) =>
                           unawaited(_toggleProfile(sync, viewers, p.id, on)),
                     ),

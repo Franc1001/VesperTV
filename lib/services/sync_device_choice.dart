@@ -16,7 +16,7 @@ class SyncDeviceChoice {
   const SyncDeviceChoice({
     this.name = '',
     this.off = const {},
-    this.profilesHidden = const {},
+    this.profilesHidden,
     this.locked = false,
     this.by = '',
     this.at = 0,
@@ -29,8 +29,11 @@ class SyncDeviceChoice {
   /// Parts this device keeps to itself (SyncEngine.skipKey).
   final Set<SyncPart> off;
 
-  /// Profiles this device doesn't offer (Profiles on this device).
-  final Set<String> profilesHidden;
+  /// Profiles this device doesn't offer (Profiles on this device); null =
+  /// not known yet: only the device itself fills it in (from Part 1's
+  /// device-only key), so an entry the mother ship wrote first never
+  /// shows profiles that device had hidden (Monkey's review).
+  final Set<String>? profilesHidden;
 
   /// The mother ship locked it: the device itself can't change it.
   final bool locked;
@@ -62,7 +65,8 @@ class SyncDeviceChoice {
           for (final p in SyncPart.values)
             if (off.contains(p)) p.id
         ],
-        'profilesHidden': profilesHidden.toList()..sort(),
+        if (profilesHidden case final ids?)
+          'profilesHidden': ids.toList()..sort(),
         if (locked) 'locked': true,
         'by': by,
         'at': at,
@@ -87,7 +91,9 @@ class SyncDeviceChoice {
           for (final id in strings(m['off']))
             if (SyncPart.byId(id) case final p?) p
         },
-        profilesHidden: strings(m['profilesHidden']).toSet(),
+        profilesHidden: m.containsKey('profilesHidden')
+            ? strings(m['profilesHidden']).toSet()
+            : null,
         locked: m['locked'] == true,
         by: m['by'] is String ? m['by'] as String : '',
         at: m['at'] is num ? (m['at'] as num).toInt() : 0,

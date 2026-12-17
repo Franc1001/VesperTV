@@ -449,5 +449,14 @@ device that can control all and each device can also change their own". Plan: C:
 - Tests: sync_device_choice_test (8, phone service + a box engine on the local relay: entry seeded, part off both ways,
   cold-start held key, the mother ship turning a part back on, lock + take over, Playlists off deletes nothing,
   remove / stop), sync_device_screen_test (5).
+- **The Monkey's review (fixed):** an entry's `profilesHidden` is null until that device itself fills it from Part 1's
+  key (`_seedOwnChoice`, also when the mother ship wrote the entry first), so a mother ship's write never shows profiles
+  the device had hidden; `getProfilesHiddenHere` falls back to the old key while it's null. Every way of leaving or
+  starting a sync (stop, revoked, removed, refused for the limit, set up, join) clears the entries (`_forgetChoices`;
+  Reset sync code keeps only this device's own), so another sync never gets a ghost entry, lock or mother ship. Profiles
+  on this device changes reach the sync within the 2-minute change window (ViewerProfileService -> noteLocalChange).
+- **Known limits:** the sync that brings "part X off" from the mother ship still writes X once with the old setting
+  (fixing it means reading the entry from the pulled snapshot before the merge). When the mother ship turns a part back
+  on for a device, that device's own copy is replaced without a question on it (the warning shows on the mother ship).
 - Not done: a mother ship removing a profile from a device that uses it right now waits for that device's own rules
   (the profile in use always shows); no tvOS-specific UI check (shared Dart, not run on a device).

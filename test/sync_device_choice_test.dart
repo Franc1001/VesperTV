@@ -348,6 +348,52 @@ void main() {
       expect((box.values[fav] as Map)['v'], ['pl1::a']);
     });
 
+    test(
+        'an entry the mother ship wrote first never shows profiles this '
+        'device hid (Part 1)', () async {
+      if (relay == null) return markTestSkipped('python not found');
+      await pair();
+      final own = phone.ownSlot!;
+      // The mother ship writes an entry with a part off and no profiles in
+      // it (it never saw the phone's own).
+      final prefs = await SharedPreferences.getInstance();
+      await box.engine.sync();
+      box.values[AppConstants.keySyncMothership] =
+          s(SyncMothership(box.slot, 2).encode());
+      await boxWrites(
+          entryKey(own),
+          s(SyncDeviceChoice(off: const {SyncPart.music}, by: box.slot, at: 9)
+              .encode()));
+      await phone.syncNow();
+      expect(storage.getProfilesHiddenHere(), {'kid'});
+      expect(prefs.getStringList(AppConstants.keyProfilesHiddenHere), ['kid']);
+      final entry = phone.choiceOf(own);
+      expect(entry.profilesHidden, {'kid'}, reason: 'filled in by the phone');
+      expect(entry.off, {SyncPart.music});
+    });
+
+    test('joining another sync never takes the old sync\'s entries along',
+        () async {
+      if (relay == null) return markTestSkipped('python not found');
+      await pair();
+      await storage.setSyncDeviceChoice(
+          'ghost', const SyncDeviceChoice(locked: true, by: 'x', at: 1));
+      await storage.setSyncMothership(const SyncMothership('ghost', 1));
+      // Removed from the sync on another device, then linked to a new one.
+      final other = _Device();
+      final secret = newSyncSecret();
+      await other.engine.start(secret);
+      await other.engine.sync();
+      await phone.joinWithRecoveryCode(syncRecoveryCode(secret));
+      await phone.syncNow();
+      await other.engine.sync();
+      expect(other.values.containsKey(entryKey('ghost')), isFalse);
+      expect(other.values.containsKey(AppConstants.keySyncMothership), isFalse);
+      expect(storage.getSyncDeviceChoice('ghost'), isNull);
+      // Its own new entry went up instead.
+      expect(other.values.containsKey(entryKey(phone.ownSlot!)), isTrue);
+    });
+
     test('removing a device takes its entry; stopping clears them here',
         () async {
       if (relay == null) return markTestSkipped('python not found');
