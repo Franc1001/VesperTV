@@ -6623,6 +6623,7 @@ const Map<String, String> kFr = {
   'Every playlist and the guide update at this time each day, on every device of your sync (a few minutes apart). Off: only on the schedule above.': 'Chaque liste et le guide se mettent à jour à cette heure chaque jour, sur tous les appareils de votre synchronisation (à quelques minutes d\'intervalle). Désactivé : seulement selon le calendrier ci-dessus.',
   'No set time': 'Pas d\'heure fixe',
   // Sync: what each device syncs, the mother ship.
+  "Its profiles show here once it has synced with this version of VesperTV.": "Ses profils s'affichent ici dès qu'il s'est synchronisé avec cette version de VesperTV.",
   "Your playlists, their guides, channel links and content updates.": "Vos listes, leurs guides, les liens de chaînes et les mises à jour du contenu.",
   "Favourites & groups": "Favoris et groupes",
   "Favourites, hidden and own groups, group colours and channel order.": "Favoris, groupes masqués et personnels, couleurs des groupes et ordre des chaînes.",

@@ -1402,6 +1402,12 @@ class _SyncDeviceScreenState extends State<SyncDeviceScreen> {
   Future<void> _toggleProfile(CloudSyncService sync,
       ViewerProfileService viewers, String id, bool shown) async {
     if (!sync.canEdit(widget.slot)) return _refused(sync);
+    // Not known until that device has synced once since the update: a
+    // change made now would show the profiles it hides itself.
+    if (sync.choiceOf(widget.slot).profilesHidden == null) {
+      TopNotice.show(_profilesUnknown);
+      return;
+    }
     final hidden = {...?sync.choiceOf(widget.slot).profilesHidden};
     if (shown) {
       hidden.remove(id);
@@ -1415,6 +1421,9 @@ class _SyncDeviceScreenState extends State<SyncDeviceScreen> {
     }
     await sync.setProfilesHiddenOn(widget.slot, hidden);
   }
+
+  String get _profilesUnknown => tr(
+      'Its profiles show here once it has synced with this version of VesperTV.');
 
   Future<void> _makeMothership(CloudSyncService sync) async {
     final pin = context.read<ParentalPin>();
@@ -1502,6 +1511,9 @@ class _SyncDeviceScreenState extends State<SyncDeviceScreen> {
                   const SizedBox(height: 16),
                   Text(tr('Profiles on {device}', {'device': widget.name}),
                       style: const TextStyle(fontWeight: FontWeight.w600)),
+                  if (choice.profilesHidden == null)
+                    Text(_profilesUnknown,
+                        style: const TextStyle(color: Colors.white70)),
                   for (final p in viewers.profiles)
                     TvSwitchListTile(
                       key: ValueKey('sync-profile-${p.id}'),

@@ -6431,6 +6431,7 @@ const Map<String, String> kUk = {
   'Every playlist and the guide update at this time each day, on every device of your sync (a few minutes apart). Off: only on the schedule above.': 'Кожен плейлист і програма передач оновлюються щодня в цей час на всіх пристроях вашої синхронізації (з різницею в кілька хвилин). Вимкнено: лише за розкладом вище.',
   'No set time': 'Без визначеного часу',
   // Sync: what each device syncs, the mother ship.
+  "Its profiles show here once it has synced with this version of VesperTV.": "Його профілі з'являться тут, щойно він синхронізується з цією версією VesperTV.",
   "Your playlists, their guides, channel links and content updates.": "Ваші плейлисти, їхні телегіди, зв'язки каналів і оновлення вмісту.",
   "Favourites & groups": "Обране й групи",
   "Favourites, hidden and own groups, group colours and channel order.": "Обране, приховані й власні групи, кольори груп і порядок каналів.",

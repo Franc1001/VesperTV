@@ -6445,6 +6445,7 @@ const Map<String, String> kPl = {
   'Every playlist and the guide update at this time each day, on every device of your sync (a few minutes apart). Off: only on the schedule above.': 'Każda playlista i przewodnik aktualizują się codziennie o tej godzinie, na każdym urządzeniu Twojej synchronizacji (w odstępie kilku minut). Wyłączone: tylko według harmonogramu powyżej.',
   'No set time': 'Bez stałej godziny',
   // Sync: what each device syncs, the mother ship.
+  "Its profiles show here once it has synced with this version of VesperTV.": "Jego profile pojawią się tu, gdy zsynchronizuje się z tą wersją VesperTV.",
   "Your playlists, their guides, channel links and content updates.": "Twoje playlisty, ich przewodniki, powiązania kanałów i aktualizacje treści.",
   "Favourites & groups": "Ulubione i grupy",
   "Favourites, hidden and own groups, group colours and channel order.": "Ulubione, ukryte i własne grupy, kolory grup i kolejność kanałów.",

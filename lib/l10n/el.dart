@@ -6575,6 +6575,7 @@ const Map<String, String> kEl = {
   'Every playlist and the guide update at this time each day, on every device of your sync (a few minutes apart). Off: only on the schedule above.': 'Κάθε λίστα και ο οδηγός ενημερώνονται αυτή την ώρα κάθε μέρα, σε όλες τις συσκευές του συγχρονισμού σας (με λίγα λεπτά διαφορά). Ανενεργό: μόνο με το παραπάνω πρόγραμμα.',
   'No set time': 'Χωρίς συγκεκριμένη ώρα',
   // Sync: what each device syncs, the mother ship.
+  "Its profiles show here once it has synced with this version of VesperTV.": "Τα προφίλ της εμφανίζονται εδώ μόλις συγχρονιστεί με αυτή την έκδοση του VesperTV.",
   "Your playlists, their guides, channel links and content updates.": "Οι λίστες σας, οι οδηγοί τους, οι συνδέσεις καναλιών και οι ενημερώσεις περιεχομένου.",
   "Favourites & groups": "Αγαπημένα και ομάδες",
   "Favourites, hidden and own groups, group colours and channel order.": "Αγαπημένα, κρυφές και δικές σας ομάδες, χρώματα ομάδων και σειρά καναλιών.",

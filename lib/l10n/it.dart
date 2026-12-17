@@ -6611,6 +6611,7 @@ const Map<String, String> kIt = {
   'Every playlist and the guide update at this time each day, on every device of your sync (a few minutes apart). Off: only on the schedule above.': 'Ogni playlist e la guida si aggiornano a quest\'ora ogni giorno, su tutti i dispositivi della tua sincronizzazione (a pochi minuti di distanza). Disattivato: solo secondo la pianificazione qui sopra.',
   'No set time': 'Nessun orario fisso',
   // Sync: what each device syncs, the mother ship.
+  "Its profiles show here once it has synced with this version of VesperTV.": "I suoi profili compaiono qui quando si sarà sincronizzato con questa versione di VesperTV.",
   "Your playlists, their guides, channel links and content updates.": "Le tue playlist, le loro guide, i collegamenti dei canali e gli aggiornamenti dei contenuti.",
   "Favourites & groups": "Preferiti e gruppi",
   "Favourites, hidden and own groups, group colours and channel order.": "Preferiti, gruppi nascosti e personali, colori dei gruppi e ordine dei canali.",

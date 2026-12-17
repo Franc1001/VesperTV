@@ -603,10 +603,13 @@ class CloudSyncService extends ChangeNotifier {
   Future<void> _forgetChoices({bool keepOwn = false}) async {
     final own = keepOwn ? _storage.getSyncOwnSlot() : null;
     final mine = own == null ? null : _storage.getSyncDeviceChoice(own);
+    final ship = _storage.getSyncMothership();
     await _storage.clearSyncDeviceChoices();
-    if (own != null && mine != null) {
+    if (own != null) {
       await _storage.setSyncOwnSlot(own);
-      await _storage.setSyncDeviceChoice(own, mine);
+      if (mine != null) await _storage.setSyncDeviceChoice(own, mine);
+      // A mother ship that resets the code stays the mother ship.
+      if (ship?.slot == own) await _storage.setSyncMothership(ship);
     }
     if (!keepOwn) {
       _partsOff = const {};
