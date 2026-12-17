@@ -164,10 +164,10 @@ class _HubFolderScreenState extends State<HubFolderScreen> {
     return before != null;
   }
 
-  /// Card [i] of [row] opens wide after two seconds of focus (0.5 s with
-  /// card trailers, whose player starts at 1 s), when the page is in front,
-  /// once a backdrop is in ([WideCardArt]); without one, once its trailer
-  /// plays.
+  /// Card [i] of [row] opens wide after two seconds of focus, or when its
+  /// trailer starts (never before [CardTrailerSlot.widenAfter]: like the
+  /// Media Hub rows), when the page is in front, once a backdrop is in
+  /// ([WideCardArt]); without one, once its trailer plays.
   void _armWide(ArchiveRow row, int i) {
     _wideTimer?.cancel();
     _wideTimer = null;
@@ -205,6 +205,15 @@ class _HubFolderScreenState extends State<HubFolderScreen> {
           // No backdrop: a poster until its trailer really plays.
           onPlaying: () {
             if (_expanded == null && _videoHost?.$3 == meta.id) widen(null);
+          },
+          onStart: () {
+            if (_expanded != null || !still()) return;
+            final art = _wideArt;
+            if (art != null && art.result == true) {
+              widen(art.url);
+            } else {
+              _setVideoHost((row.key, i, meta.id));
+            }
           });
     } else {
       _cardTrailer.stop();
@@ -223,9 +232,9 @@ class _HubFolderScreenState extends State<HubFolderScreen> {
       _wideArt = load();
     });
 
-    _wideTimer = Timer(Duration(milliseconds: trailers ? 500 : 2000), () {
+    _wideTimer = Timer(const Duration(seconds: 2), () {
       _wideTimer = null;
-      if (!still()) return;
+      if (_expanded != null || !still()) return;
       _wideArtTimer?.cancel();
       _wideArtTimer = null;
       final art = _wideArt ??= load();

@@ -297,7 +297,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump();
     expect(_focused(tester).wideWidth, isNull, reason: 'nothing to show yet');
-    await tester.pump(const Duration(milliseconds: 500));
+    // The trailer starts at 1.2 s (CardTrailerSlot.widenAfter).
+    await tester.pump(const Duration(milliseconds: 650));
     await tester.pump();
     await tester.pump();
     expect(video.created, hasLength(1), reason: 'the hidden video loads');
