@@ -2744,7 +2744,7 @@
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
-    "id": "4b790ae678dd9d94",
+    "id": "7600c7c02a602a78",
     "category": "Sync",
     "title": "Sync device limit: 6 devices",
     "answer": "Each sync on VesperTV's server supports 6 devices in total; on your own Tuliprox or Dispatcharr there is no limit. Link codes and the recovery code all lead to the same sync, so generating another code does not reset the count. A household also counts its profiles' own syncs in the same 6: each device once, plus the TVs of other homes a profile is shared to. If you see “This sync already has 6 devices” or “Your sync is at its limit of 6 devices”, remove one in Sync > Devices (or open Sync > Advanced on one linked device and choose Stop syncing on this device), then try again. A device unused for 30 days frees its place automatically. A device returning after losing its place needs to link again if the sync is full.",
