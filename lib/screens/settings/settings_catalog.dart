@@ -94,6 +94,7 @@ import 'speed_test_screen.dart';
 import 'sports_country_settings_screen.dart';
 import 'support_screen.dart';
 import 'sync_screen.dart';
+import 'sync/profile_sync_screens.dart';
 import 'tmdb_settings_screen.dart';
 import 'trackers_screen.dart';
 import 'transfer_screen.dart';
@@ -319,6 +320,7 @@ class SettingsCatalog {
     'sync_join',
     'sync_add',
     'sync_this_device',
+    'sync_profiles',
     'sync_devices',
     'sync_advanced',
     'transfer',
@@ -2786,6 +2788,14 @@ class SettingsCatalog {
                   subtitle:
                       tr('What this device syncs and which profiles it shows.'),
                   page: (_) => const SyncScreen(page: SyncPage.thisDevice)),
+            if (viewers != null)
+              SettingsLink(
+                  id: 'sync_profiles',
+                  icon: Icons.people_alt_outlined,
+                  title: tr('Profiles'),
+                  subtitle: tr(
+                      'Each person\'s favourites, history and look, and the devices they use.'),
+                  page: (_) => const SyncProfilesScreen()),
             SettingsLink(
                 id: 'sync_devices',
                 icon: Icons.devices_other,

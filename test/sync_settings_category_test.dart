@@ -7,7 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nox_iptv/screens/settings/settings_menu_screen.dart';
 import 'package:nox_iptv/screens/settings/sync_screen.dart';
 import 'package:nox_iptv/services/app_preferences.dart';
+import 'package:nox_iptv/services/catalog_database.dart';
 import 'package:nox_iptv/services/cloud_sync_service.dart';
+import 'package:nox_iptv/services/playback_service.dart';
+import 'package:nox_iptv/services/playlist_manager.dart';
+import 'package:nox_iptv/services/viewer_profile_service.dart';
 import 'package:nox_iptv/services/parental_pin.dart';
 import 'package:nox_iptv/services/storage_service.dart';
 import 'package:nox_iptv/widgets/setting_row.dart';
@@ -47,7 +51,9 @@ const _haveCode = 'I have a code from another device';
 
 void main() {
   Future<_Sync> pump(WidgetTester tester,
-      {SyncStatus state = SyncStatus.off, String? slot}) async {
+      {SyncStatus state = SyncStatus.off,
+      String? slot,
+      bool profiles = false}) async {
     tester.view.physicalSize = const Size(1920, 1080);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -61,8 +67,12 @@ void main() {
       ..slot = slot
       ..last = DateTime.now().subtract(const Duration(minutes: 2));
     addTearDown(sync.dispose);
+    final playlist = PlaylistManager(storage, CatalogDatabase());
+    final viewers = ViewerProfileService(
+        storage, playlist, PlaybackService(storage, playlist));
     await tester.pumpWidget(MultiProvider(
       providers: [
+        if (profiles) ChangeNotifierProvider.value(value: viewers),
         Provider.value(value: storage),
         ChangeNotifierProvider.value(value: prefs),
         ChangeNotifierProvider<CloudSyncService>.value(value: sync),
@@ -142,6 +152,20 @@ void main() {
             of: find.byElementPredicate((e) => identical(e, focused)),
             matching: row(_question)),
         findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('on, with profiles: a Profiles row after This device',
+      (tester) async {
+    await pump(tester, state: SyncStatus.on, slot: 'a', profiles: true);
+    await openSync(tester);
+    final profilesRows = find.descendant(
+        of: find.byType(SettingRow),
+        matching: find.text(
+            "Each person's favourites, history and look, and the devices they use."));
+    expect(profilesRows, findsOneWidget);
+    expect(tester.getTopLeft(profilesRows).dy,
+        greaterThan(tester.getTopLeft(row('This device')).dy));
     expect(tester.takeException(), isNull);
   });
 

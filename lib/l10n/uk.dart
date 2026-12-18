@@ -6527,6 +6527,61 @@ const Map<String, String> kUk = {
       "Обидва пристрої залишаються актуальними. На іншому пристрої: Налаштування > Синхронізація > Додати пристрій, потім введіть його код тут.",
   "Sync keeps your playlists, favourites, settings and where you stopped the same on every device you link. Add one later with its code in Settings > Sync.":
       "Синхронізація тримає плейлисти, обране, налаштування й місце, де ви зупинилися, однаковими на кожному пов'язаному пристрої. Додайте пристрій пізніше за його кодом у Налаштування > Синхронізація.",
+  // Settings > Sync > Profiles (2026-12-17).
+  "a device":
+      "пристрій",
+  "Update VesperTV on {names} first":
+      "Спершу оновіть VesperTV на: {names}",
+  "Syncs with the household":
+      "Синхронізується з родиною",
+  "Its own sync · not synced yet on this device":
+      "Власна синхронізація · на цьому пристрої ще не синхронізовано",
+  "Its own sync · {time}":
+      "Власна синхронізація · {time}",
+  "Its own sync":
+      "Власна синхронізація",
+  "Its own sync · on 1 device":
+      "Власна синхронізація · на 1 пристрої",
+  "Its own sync · on {n} devices":
+      "Власна синхронізація · на {n} пристроях",
+  "Each person's favourites, history and look, and the devices they use.":
+      "Обране, історія та вигляд кожної людини, а також пристрої, якими вона користується.",
+  "Sync {name} with the household again":
+      "Знову синхронізувати {name} з родиною",
+  "{name}'s favourites, history and look go back into the household's sync. Their own sync ends on every device.":
+      "Обране, історія та вигляд {name} повертаються до синхронізації родини. Власна синхронізація завершується на кожному пристрої.",
+  "Give {name} their own sync":
+      "Надати {name} власну синхронізацію",
+  "{name}'s favourites, history and look will sync on their own. {name}'s devices join it by themselves.":
+      "Обране, історія та вигляд {name} синхронізуватимуться окремо. Пристрої {name} приєднаються самі.",
+  "The devices {name} uses, and what each one syncs for them.":
+      "Пристрої, якими користується {name}, і що кожен із них синхронізує для цієї людини.",
+  "Their settings go back into the household's sync.":
+      "Налаштування повертаються до синхронізації родини.",
+  "Their favourites, history and look sync on their own.":
+      "Обране, історія та вигляд синхронізуються окремо.",
+  "{name}'s devices":
+      "Пристрої {name}",
+  "The devices that show {name}. OK on one: what it syncs for {name}.":
+      "Пристрої, що показують {name}. OK на одному: що він синхронізує для {name}.",
+  "this device":
+      "цьому пристрої",
+  "Off for everyone on this device":
+      "Вимкнено для всіх на цьому пристрої",
+  "Change this on that device, or from the mother ship":
+      "Змініть це на тому пристрої або з корабля-матки",
+  "{name}'s own {part} on {device} will be replaced by the synced one.":
+      "Власне «{part}» {name} на {device} буде замінено синхронізованим.",
+  "Remove {name} from this device":
+      "Вилучити {name} з цього пристрою",
+  "Remove {name} from {device}":
+      "Вилучити {name} з {device}",
+  "{name} no longer shows on {device}. Their settings stay in the sync and on their other devices.":
+      "{name} більше не показується на {device}. Налаштування залишаються в синхронізації та на інших пристроях.",
+  "{name} on {device}":
+      "{name} на {device}",
+  "A part that is off keeps {name}'s own copy on {device}: it isn't sent to {name}'s other devices and their changes don't arrive there.":
+      "Вимкнена частина зберігає власну копію {name} на {device}: її не надсилають на інші пристрої {name}, і їхні зміни туди не надходять.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

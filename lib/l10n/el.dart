@@ -6671,6 +6671,61 @@ const Map<String, String> kEl = {
       "Και οι δύο συσκευές μένουν ενημερωμένες. Στην άλλη συσκευή: Ρυθμίσεις > Συγχρονισμός > Προσθήκη συσκευής και μετά πληκτρολογήστε τον κωδικό εδώ.",
   "Sync keeps your playlists, favourites, settings and where you stopped the same on every device you link. Add one later with its code in Settings > Sync.":
       "Ο συγχρονισμός κρατά τις λίστες, τα αγαπημένα, τις ρυθμίσεις και το σημείο όπου σταματήσατε ίδια σε κάθε συνδεδεμένη συσκευή. Προσθέστε μία αργότερα με τον κωδικό της στις Ρυθμίσεις > Συγχρονισμός.",
+  // Settings > Sync > Profiles (2026-12-17).
+  "a device":
+      "μια συσκευή",
+  "Update VesperTV on {names} first":
+      "Ενημερώστε πρώτα το VesperTV σε: {names}",
+  "Syncs with the household":
+      "Συγχρονίζεται με το νοικοκυριό",
+  "Its own sync · not synced yet on this device":
+      "Δικός του συγχρονισμός · δεν έχει συγχρονιστεί ακόμα σε αυτή τη συσκευή",
+  "Its own sync · {time}":
+      "Δικός του συγχρονισμός · {time}",
+  "Its own sync":
+      "Δικός του συγχρονισμός",
+  "Its own sync · on 1 device":
+      "Δικός του συγχρονισμός · σε 1 συσκευή",
+  "Its own sync · on {n} devices":
+      "Δικός του συγχρονισμός · σε {n} συσκευές",
+  "Each person's favourites, history and look, and the devices they use.":
+      "Τα αγαπημένα, το ιστορικό και η εμφάνιση κάθε ατόμου, και οι συσκευές που χρησιμοποιεί.",
+  "Sync {name} with the household again":
+      "Συγχρονισμός του {name} ξανά με το νοικοκυριό",
+  "{name}'s favourites, history and look go back into the household's sync. Their own sync ends on every device.":
+      "Τα αγαπημένα, το ιστορικό και η εμφάνιση του {name} επιστρέφουν στον συγχρονισμό του νοικοκυριού. Ο δικός του συγχρονισμός τελειώνει σε κάθε συσκευή.",
+  "Give {name} their own sync":
+      "Δώστε στο {name} δικό του συγχρονισμό",
+  "{name}'s favourites, history and look will sync on their own. {name}'s devices join it by themselves.":
+      "Τα αγαπημένα, το ιστορικό και η εμφάνιση του {name} θα συγχρονίζονται χωριστά. Οι συσκευές του {name} συνδέονται μόνες τους.",
+  "The devices {name} uses, and what each one syncs for them.":
+      "Οι συσκευές που χρησιμοποιεί το {name} και τι συγχρονίζει η καθεμία γι' αυτό.",
+  "Their settings go back into the household's sync.":
+      "Οι ρυθμίσεις του επιστρέφουν στον συγχρονισμό του νοικοκυριού.",
+  "Their favourites, history and look sync on their own.":
+      "Τα αγαπημένα, το ιστορικό και η εμφάνισή του συγχρονίζονται χωριστά.",
+  "{name}'s devices":
+      "Συσκευές του {name}",
+  "The devices that show {name}. OK on one: what it syncs for {name}.":
+      "Οι συσκευές που εμφανίζουν το {name}. OK σε μία: τι συγχρονίζει για το {name}.",
+  "this device":
+      "αυτή τη συσκευή",
+  "Off for everyone on this device":
+      "Ανενεργό για όλους σε αυτή τη συσκευή",
+  "Change this on that device, or from the mother ship":
+      "Αλλάξτε το σε εκείνη τη συσκευή ή από το μητρικό σκάφος",
+  "{name}'s own {part} on {device} will be replaced by the synced one.":
+      "Το δικό του {part} του {name} σε {device} θα αντικατασταθεί από το συγχρονισμένο.",
+  "Remove {name} from this device":
+      "Αφαίρεση του {name} από αυτή τη συσκευή",
+  "Remove {name} from {device}":
+      "Αφαίρεση του {name} από {device}",
+  "{name} no longer shows on {device}. Their settings stay in the sync and on their other devices.":
+      "Το {name} δεν εμφανίζεται πια σε {device}. Οι ρυθμίσεις του μένουν στον συγχρονισμό και στις άλλες συσκευές του.",
+  "{name} on {device}":
+      "{name} σε {device}",
+  "A part that is off keeps {name}'s own copy on {device}: it isn't sent to {name}'s other devices and their changes don't arrive there.":
+      "Ένα μέρος που είναι ανενεργό κρατά το δικό αντίγραφο του {name} σε {device}: δεν στέλνεται στις άλλες συσκευές του {name} και οι αλλαγές τους δεν φτάνουν εκεί.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

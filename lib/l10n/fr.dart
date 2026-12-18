@@ -6719,6 +6719,61 @@ const Map<String, String> kFr = {
       "Les deux appareils restent à jour. Sur l'autre appareil : Paramètres > Synchronisation > Ajouter un appareil, puis saisissez son code ici.",
   "Sync keeps your playlists, favourites, settings and where you stopped the same on every device you link. Add one later with its code in Settings > Sync.":
       "La synchronisation garde vos listes, favoris, réglages et l'endroit où vous vous êtes arrêté identiques sur chaque appareil associé. Ajoutez-en un plus tard avec son code dans Paramètres > Synchronisation.",
+  // Settings > Sync > Profiles (2026-12-17).
+  "a device":
+      "un appareil",
+  "Update VesperTV on {names} first":
+      "Mettez d'abord VesperTV à jour sur {names}",
+  "Syncs with the household":
+      "Se synchronise avec le foyer",
+  "Its own sync · not synced yet on this device":
+      "Sa propre synchronisation · pas encore synchronisé sur cet appareil",
+  "Its own sync · {time}":
+      "Sa propre synchronisation · {time}",
+  "Its own sync":
+      "Sa propre synchronisation",
+  "Its own sync · on 1 device":
+      "Sa propre synchronisation · sur 1 appareil",
+  "Its own sync · on {n} devices":
+      "Sa propre synchronisation · sur {n} appareils",
+  "Each person's favourites, history and look, and the devices they use.":
+      "Les favoris, l'historique et l'apparence de chaque personne, et les appareils qu'elle utilise.",
+  "Sync {name} with the household again":
+      "Synchroniser de nouveau {name} avec le foyer",
+  "{name}'s favourites, history and look go back into the household's sync. Their own sync ends on every device.":
+      "Les favoris, l'historique et l'apparence de {name} reviennent dans la synchronisation du foyer. Sa propre synchronisation prend fin sur chaque appareil.",
+  "Give {name} their own sync":
+      "Donner à {name} sa propre synchronisation",
+  "{name}'s favourites, history and look will sync on their own. {name}'s devices join it by themselves.":
+      "Les favoris, l'historique et l'apparence de {name} se synchroniseront à part. Les appareils de {name} la rejoignent d'eux-mêmes.",
+  "The devices {name} uses, and what each one syncs for them.":
+      "Les appareils qu'utilise {name}, et ce que chacun synchronise pour cette personne.",
+  "Their settings go back into the household's sync.":
+      "Ses réglages reviennent dans la synchronisation du foyer.",
+  "Their favourites, history and look sync on their own.":
+      "Ses favoris, son historique et son apparence se synchronisent à part.",
+  "{name}'s devices":
+      "Appareils de {name}",
+  "The devices that show {name}. OK on one: what it syncs for {name}.":
+      "Les appareils qui affichent {name}. OK sur l'un d'eux : ce qu'il synchronise pour {name}.",
+  "this device":
+      "cet appareil",
+  "Off for everyone on this device":
+      "Désactivé pour tout le monde sur cet appareil",
+  "Change this on that device, or from the mother ship":
+      "Modifiez-le sur cet appareil-là, ou depuis le vaisseau mère",
+  "{name}'s own {part} on {device} will be replaced by the synced one.":
+      "{part} de {name} sur {device} sera remplacé par la version synchronisée.",
+  "Remove {name} from this device":
+      "Retirer {name} de cet appareil",
+  "Remove {name} from {device}":
+      "Retirer {name} de {device}",
+  "{name} no longer shows on {device}. Their settings stay in the sync and on their other devices.":
+      "{name} ne s'affiche plus sur {device}. Ses réglages restent dans la synchronisation et sur ses autres appareils.",
+  "{name} on {device}":
+      "{name} sur {device}",
+  "A part that is off keeps {name}'s own copy on {device}: it isn't sent to {name}'s other devices and their changes don't arrive there.":
+      "Une partie désactivée garde la copie de {name} sur {device} : elle n'est pas envoyée aux autres appareils de {name} et leurs changements n'y arrivent pas.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

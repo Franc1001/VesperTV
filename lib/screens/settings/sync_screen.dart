@@ -32,6 +32,7 @@ import '../../services/sync_parts.dart';
 import '../../widgets/top_notice_overlay.dart';
 import '../../widgets/tv_switch_list_tile.dart';
 import 'profiles_here_screen.dart';
+import 'sync/profile_sync_screens.dart';
 import 'transfer_screen.dart' show TransferCodeKey;
 
 String _syncDeviceLimitText() => tr(
@@ -208,6 +209,25 @@ Future<void> openSyncAddDevice(BuildContext context) async {
     TopNotice.show(_serverProblemText(e, sync.server));
   }
 }
+
+/// "2 min ago", "3 h ago", or the date (a profile's own sync too).
+String syncAge(DateTime at) => _syncAge(at);
+
+/// What a failed sync action says ([TransferException], a server that
+/// refused, the device limit); null for anything else.
+String? syncErrorText(Object error, CloudSyncService sync) => switch (error) {
+      SyncDeviceLimit() => _syncDeviceLimitText(),
+      TransferException e => _syncError(e, server: sync.server),
+      SyncServerRefused e => _serverProblemText(e, sync.server),
+      _ => null,
+    };
+
+/// One sentence on what happens, Cancel focused; true = go ahead.
+Future<bool> confirmSync(
+        BuildContext context, String title, String detail) async =>
+    await Navigator.of(context).push<bool>(MaterialPageRoute(
+        builder: (_) => _SyncConfirmScreen(title: title, detail: detail))) ??
+    false;
 
 /// Settings > Sync > Devices.
 Widget syncDevicesPage() => const _SyncDevicesScreen();
@@ -492,6 +512,7 @@ class _SyncScreenState extends State<SyncScreen> {
               'now',
               'link',
               if (thisDevice) 'this-device-page',
+              if (viewers != null) 'profiles',
               'devices',
               'advanced',
             ]
@@ -610,6 +631,18 @@ class _SyncScreenState extends State<SyncScreen> {
                         'What this device syncs and which profiles it shows.'),
                     () => unawaited(
                         _open('this-device-page', SyncPage.thisDevice))),
+              if (viewers != null)
+                _tile(
+                    'profiles',
+                    Icons.people_alt_outlined,
+                    tr('Profiles'),
+                    subtitle: tr(
+                        'Each person\'s favourites, history and look, and the devices they use.'),
+                    () => _run(
+                        'profiles',
+                        () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                                builder: (_) => const SyncProfilesScreen())))),
               _devicesTile(),
               _tile(
                   'advanced',
@@ -753,7 +786,7 @@ class _SyncScreenState extends State<SyncScreen> {
     ];
     return withTvThemeIfNeeded(
       context,
-      (context) => _SyncNavigation(
+      (context) => SyncNavigation(
         nodes: [_back, for (final id in ids) _node(id)],
         child: SettingsScaffold(
           title: _title,
@@ -810,8 +843,8 @@ Future<void> openSyncJoin(NavigatorState nav) async {
 
 /// Explicit traversal also includes the header Back button. Non-lazy content
 /// keeps every destination mounted; ensureVisible uses an immediate jump.
-class _SyncNavigation extends StatelessWidget {
-  const _SyncNavigation({required this.nodes, required this.child});
+class SyncNavigation extends StatelessWidget {
+  const SyncNavigation({super.key, required this.nodes, required this.child});
   final List<FocusNode> nodes;
   final Widget child;
 
@@ -986,7 +1019,7 @@ class _SyncDevicesScreenState extends State<_SyncDevicesScreen> {
     final devices = slots?.devices ?? const <SyncDeviceSlot>[];
     return withTvThemeIfNeeded(
       context,
-      (context) => _SyncNavigation(
+      (context) => SyncNavigation(
         nodes: [
           _back,
           for (final d in devices) _row(d.id),
@@ -1099,7 +1132,7 @@ class _SyncWhereScreenState extends State<_SyncWhereScreen> {
   @override
   Widget build(BuildContext context) => withTvThemeIfNeeded(
         context,
-        (context) => _SyncNavigation(
+        (context) => SyncNavigation(
           nodes: [_back, _tuliprox, _relay],
           child: SettingsScaffold(
             title: tr('Where should the sync live?'),
@@ -1155,7 +1188,7 @@ class _SyncConfirmScreenState extends State<_SyncConfirmScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => _SyncNavigation(
+  Widget build(BuildContext context) => SyncNavigation(
         nodes: [_back, _cancel, _confirm],
         child: SettingsScaffold(
           title: widget.title,
@@ -1222,7 +1255,7 @@ class _SyncCodeScreenState extends State<_SyncCodeScreen> {
     final remaining = link?.expires.difference(DateTime.now()).inSeconds ?? 0;
     final active = link == null || remaining > 0;
     final code = widget.recovery ?? link!.code;
-    return _SyncNavigation(
+    return SyncNavigation(
       nodes: [_back, _done],
       child: SettingsScaffold(
         title: link == null ? tr('Recovery code') : tr('Add a device'),
@@ -1418,7 +1451,7 @@ class _SyncJoinScreenState extends State<_SyncJoinScreen> {
       '0',
       'ok'
     ];
-    return _SyncNavigation(
+    return SyncNavigation(
       nodes: order,
       child: SettingsScaffold(
         title: tr('I have a code'),
@@ -1709,7 +1742,7 @@ class _SyncDeviceScreenState extends State<SyncDeviceScreen> {
     ];
     return withTvThemeIfNeeded(
       context,
-      (context) => _SyncNavigation(
+      (context) => SyncNavigation(
         nodes: [_back, for (final id in ids) _node(id)],
         child: SettingsScaffold(
           title: own

@@ -2584,6 +2584,22 @@
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
+    "id": "b3485f5bdd40fdf0",
+    "category": "Sync",
+    "title": "A sync of their own for each person",
+    "answer": "Profiles shows one card per profile: Syncs with the household, or Its own sync with how many devices show it. Open one (a Kids profile, or a profile locked with the PIN, asks the PIN first) and choose Give (name) their own sync: their favourites, watch history and look then sync on their own, and every device of the household that shows that profile joins it by itself. Sync (name) with the household again puts them back. Both ask first, with Cancel focused. While a device of the household still has an older VesperTV, the page says Update VesperTV on (that device) first instead.",
+    "controls": "Settings > Sync > Profiles > a profile",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
+    "id": "a7502c8457be17a3",
+    "category": "Sync",
+    "title": "What each device syncs for one person",
+    "answer": "Devices lists the devices that show the profile, this one first. OK on one shows the eight parts for that profile on that device: turn one off and that device keeps its own copy of it for that person. A part the whole device keeps to itself (Sync > This device) shows off, with Off for everyone on this device. A device can change these for a profile it shows, unless the mother ship locked it; otherwise the page says Change this on that device, or from the mother ship. Turning a part back on asks first: the synced copy replaces that device's own. Remove (name) from this device takes the profile off that device (asks first); its settings stay in the sync and on the other devices.",
+    "controls": "Settings > Sync > Profiles > a profile > Devices > a device",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
     "id": "18dc697391130d01",
     "category": "Sync",
     "title": "Sync on your own Tuliprox: no device limit",
