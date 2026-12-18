@@ -14,6 +14,10 @@ import '../utils/constants.dart';
 
 /// Profile settings saved under one key.
 const Set<String> profileKeyNames = {
+  // Profile-first sync step 8: stored with an explicit viewer id
+  // (StorageService.getProfilePin / getProfileGuardians), not through _vk.
+  AppConstants.keyProfilePin,
+  AppConstants.keyProfileGuardians,
   AppConstants.keyFavoriteSeries,
   AppConstants.keyFavorites,
   AppConstants.keyGuideViewMode,

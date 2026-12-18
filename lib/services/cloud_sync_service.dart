@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'dart:io';
 
@@ -9,12 +10,15 @@ import 'package:flutter/widgets.dart'
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../l10n/l10n.dart';
 import '../models/playlist_profile.dart';
+import '../models/viewer_profile.dart';
 import 'cloud_sync.dart';
 import 'profile_sync.dart';
-import 'cloud_transfer.dart' show CloudTransfer, VaultKeys;
+import 'cloud_transfer.dart'
+    show CloudTransfer, VaultKeys, downloadCloudTransfer, uploadCloudTransfer;
 import 'device_memory_service.dart' show DeviceTypeService;
-import 'device_transfer.dart' show TransferException;
+import 'device_transfer.dart' show TransferError, TransferException;
 import 'dispatcharr.dart' show Dispatcharr;
 import 'perf_diagnostics.dart';
 import 'play_on_tv/play_on_tv_protocol.dart'
@@ -318,13 +322,7 @@ class CloudSyncService extends ChangeNotifier {
   Future<SyncEngine> _ensureEngine() async {
     final existing = _engine;
     if (existing != null) return existing;
-    if (_store == null || _supportDir == null) {
-      try {
-        _supportDir ??= (await getApplicationSupportDirectory()).path;
-      } catch (_) {
-        _supportDir ??= ''; // No platform folder (tests give their stores).
-      }
-    }
+    if (_store == null) await _ensureSupportDir();
     _store ??= FileSyncStore('$_supportDir/cloud_sync.json');
     final engine = _newEngine();
     // Before anything syncs (the launch's held keys included): the parts
@@ -354,7 +352,7 @@ class CloudSyncService extends ChangeNotifier {
 
   /// The profiles with their own sync: this device's note and the server's.
   Set<String> _profileSyncViewers(Map<String, Object?> serverValues) => {
-        ..._storage.getProfileSyncs().keys,
+        ..._storage.profilesOutOfHousehold(),
         ...?profileSyncViewersIn(
             serverValues[AppConstants.keySyncProfileSyncs]),
       };
@@ -749,6 +747,23 @@ class CloudSyncService extends ChangeNotifier {
           deviceOff: choice.off,
           canEdit: canEditProfileOn(d.id, viewerId)));
     }
+    // TVs of other homes it was shared to.
+    if (hasOwnSync(viewerId)) {
+      try {
+        for (final d in await _sharedDevices(
+            viewerId, {for (final h in slots.devices) h.id})) {
+          out.add(ProfileDevice(
+              slot: d,
+              off: const {},
+              deviceOff: const {},
+              canEdit: false,
+              sharedTo: true));
+        }
+      } catch (e) {
+        debugPrint('ProfileSync: couldn\'t list the TVs '
+            '${_profileLabel(viewerId)} is shared to ($e)');
+      }
+    }
     out.sort((a, b) => a.slot.you
         ? -1
         : b.slot.you
@@ -759,7 +774,25 @@ class CloudSyncService extends ChangeNotifier {
 
   /// Takes [viewerId] off [slot] (Profiles on that device): it stops showing
   /// there at that device's next sync.
-  Future<void> removeProfileFrom(String slot, String viewerId) {
+  Future<void> removeProfileFrom(String slot, String viewerId,
+      {bool sharedTo = false}) async {
+    if (sharedTo) {
+      // A TV of another home: its place on the profile's sync is freed, and
+      // it takes the profile off at its next sync.
+      final link = _storage.getProfileSyncs()[viewerId];
+      if (link == null) return;
+      final client =
+          await SyncClient.forSecret(link.secret, server: link.server);
+      try {
+        await client.removeDevice(slot);
+        debugPrint('ProfileSync: ${_profileLabel(viewerId)} removed from a '
+            'TV it was shared to');
+      } finally {
+        client.close();
+      }
+      notifyListeners();
+      return;
+    }
     final hidden = {...?choiceOf(slot).profilesHidden, viewerId};
     return setProfilesHiddenOn(slot, hidden);
   }
@@ -913,7 +946,18 @@ class CloudSyncService extends ChangeNotifier {
   /// [pushLocal]: see [SyncEngine.sync] (false only before the services
   /// load, [syncBeforeLoad]).
   Future<int> syncNow({bool pushLocal = true}) async {
-    final pulled = await _syncFollowing(pushLocal: pushLocal);
+    var pulled = await _syncFollowing(pushLocal: pushLocal);
+    // Profiles shared here from another home sync on their own, with this
+    // TV's own sync off (or refused): the household round didn't run them.
+    if (_status != SyncStatus.on && _storage.getGuestProfileIds().isNotEmpty) {
+      pulled += await _syncProfiles(
+          pushLocal: pushLocal,
+          guestsOnly: true,
+          applyNow: (key) =>
+              !_appLoaded ||
+              _isFileKey(key) ||
+              StorageService.isLiveSyncKey(key));
+    }
     if (_sendAfterSync) {
       _sendAfterSync = false;
       unawaited(_sendUnsent());
@@ -1184,6 +1228,7 @@ class CloudSyncService extends ChangeNotifier {
     final older = await devicesWithoutProfileSyncs();
     if (older.isNotEmpty) throw ProfileSyncNotReady(older);
     final household = await (await _ensureEngine()).store.load();
+    await _ensureSupportDir();
     final secret = newSyncSecret();
     final engine = _profileEngineFor(viewerId);
     await engine.start(secret, deviceId: household?.deviceId, server: _server);
@@ -1229,13 +1274,24 @@ class CloudSyncService extends ChangeNotifier {
   /// household's note that show here. Leaves the ones it no longer does.
   /// Returns how many settings other devices changed here.
   Future<int> _syncProfiles(
-      {required bool pushLocal, bool Function(String key)? applyNow}) async {
-    final links = _storage.getProfileSyncs();
+      {required bool pushLocal,
+      bool Function(String key)? applyNow,
+      bool guestsOnly = false}) async {
+    final guests = _storage.getGuestProfileLinks();
+    final links = {
+      if (!guestsOnly) ..._storage.getProfileSyncs(),
+      ...guests,
+    };
+    if (links.isEmpty && _profileEngines.isEmpty) return 0;
+    await _ensureSupportDir();
     for (final id in _profileEngines.keys.toList()) {
-      if (!links.containsKey(id)) await _stopProfile(id, leave: true);
+      if (!links.containsKey(id) && !(guestsOnly && !guests.containsKey(id))) {
+        await _stopProfile(id, leave: true);
+      }
     }
     if (links.isEmpty) return 0;
-    final household = await _engine?.store.load();
+    final household =
+        _status == SyncStatus.on ? await _engine?.store.load() : null;
     final hidden = _storage.getProfilesHiddenHere();
     final known = {
       AppConstants.mainViewerId,
@@ -1243,7 +1299,8 @@ class CloudSyncService extends ChangeNotifier {
     };
     var pulled = 0;
     for (final MapEntry(key: id, value: link) in links.entries) {
-      if (hidden.contains(id) || !known.contains(id)) {
+      final guest = guests.containsKey(id);
+      if (!guest && (hidden.contains(id) || !known.contains(id))) {
         if (_profileEngines.containsKey(id) ||
             await _profileStoreOf(id).load() != null) {
           await _stopProfile(id, leave: true);
@@ -1279,6 +1336,8 @@ class CloudSyncService extends ChangeNotifier {
         _profileError.remove(id);
         if (result == null) continue;
         pulled += result.pulled;
+        // Its playlists or other settings wait for the next start.
+        if (_appLoaded && result.deferred > 0) _restartNeeded = true;
         if (result.pulled > 0 || result.pushed) {
           debugPrint('ProfileSync: ${_profileLabel(id)}: ${result.pulled} in, '
               '${result.deferred} held, '
@@ -1297,15 +1356,238 @@ class CloudSyncService extends ChangeNotifier {
       } on SyncRevoked catch (e) {
         _profileError[id] = e;
         await engine.stop();
+        // Shared here and its key changed (Stop sharing): it leaves.
+        if (guest) await _endGuest(id);
       } on SyncRemoved catch (e) {
         _profileError[id] = e;
         await engine.stop();
+        // Shared here and its owner removed this TV.
+        if (guest) await _endGuest(id);
       } catch (e) {
         debugPrint('ProfileSync: ${_profileLabel(id)} failed ($e)');
         _profileError[id] = e;
       }
     }
     return pulled;
+  }
+
+  /// This device syncs, or a profile is shared here from another home.
+  bool get _anySync =>
+      _status == SyncStatus.on || _storage.getGuestProfileIds().isNotEmpty;
+
+  /// Profiles came or went on this TV outside the Profiles screens (one
+  /// shared here was added or ended): main.dart reloads ViewerProfileService.
+  VoidCallback? onProfilesChanged;
+
+  /// [viewerId] was shared to this TV from another home.
+  bool isSharedHere(String viewerId) => _storage.isGuestProfile(viewerId);
+
+  /// A code (16 digits + QR, 10 minutes, once) another home's TV types to
+  /// add [viewerId] ([addSharedProfile]). Gives the profile its own sync
+  /// first when it has none (throws what [giveOwnSync] throws). Only
+  /// [viewerId] goes there: nothing of the household or the other profiles.
+  Future<CloudTransfer> shareProfile(String viewerId) async {
+    // A Kids profile on another home's TV is guarded by its own PIN only
+    // (that home doesn't know this one's).
+    final kid = _storage
+        .getViewerProfiles()
+        .any((p) => p.id == viewerId && p.isRestricted);
+    if (kid && _storage.getProfilePin(viewerId) == null) {
+      throw const ProfileSyncNeedsPin();
+    }
+    if (!hasOwnSync(viewerId)) await giveOwnSync(viewerId);
+    final link = _storage.getProfileSyncs()[viewerId];
+    if (link == null) throw StateError('No profile sync');
+    return uploadCloudTransfer({
+      's': base64Url.encode(link.secret),
+      if (link.server != null) 'server': link.server!.toJson(),
+    }, kSyncLinkLifetime, kind: kProfileShareKind, once: true);
+  }
+
+  /// Adds the profile another home shared ([shareProfile]'s code) to this
+  /// TV, as its own profile here (a new id: every home's first profile is
+  /// Main). It never enters this TV's household sync. Throws
+  /// [TransferException] (`notFound` = wrong or expired code), the sync's
+  /// errors ([SyncDeviceLimit] when that profile is on its 4 devices).
+  /// Returns the new profile.
+  Future<ViewerProfile> addSharedProfile(String code) async {
+    final data = await downloadCloudTransfer(code, kind: kProfileShareKind);
+    final ProfileSyncLink link;
+    try {
+      link = ProfileSyncLink(
+          secret: base64Url.decode(data['s'] as String),
+          server: SyncServer.fromJson(data['server']));
+      if (link.secret.length != kSyncSecretLength) {
+        throw const FormatException();
+      }
+    } catch (_) {
+      throw const TransferException(TransferError.invalid);
+    }
+    for (final MapEntry(key: id, value: other)
+        in _storage.getGuestProfileLinks().entries) {
+      if (listEquals(other.secret, link.secret)) {
+        return _storage.getViewerProfiles().firstWhere((p) => p.id == id);
+      }
+    }
+    await _ensureSupportDir();
+    final id =
+        'g${newSyncDeviceId().replaceAll(RegExp('[^A-Za-z0-9]'), '').substring(0, 10).toLowerCase()}';
+    final placeholder = ViewerProfile(
+        id: id,
+        name: tr('Shared profile'),
+        colorIndex: 1,
+        isRestricted: false,
+        createdAt: DateTime.now());
+    await _storage.addGuestProfile(placeholder, link);
+    final household =
+        _status == SyncStatus.on ? await _engine?.store.load() : null;
+    final engine = _profileEngineFor(id);
+    try {
+      await engine.start(link.secret,
+          deviceId: household?.deviceId, server: link.server);
+      engine.deviceLabel = await _deviceLabel();
+      await engine.sync();
+    } catch (e) {
+      await _stopProfile(id, leave: true);
+      await _storage.removeGuestProfile(id);
+      rethrow;
+    }
+    _profileLastSync[id] = DateTime.now();
+    debugPrint('ProfileSync: ${_profileLabel(id)} shared to this TV');
+    onProfilesChanged?.call();
+    notifyListeners();
+    return _storage.getViewerProfiles().firstWhere((p) => p.id == id);
+  }
+
+  /// Takes a profile shared from another home off this TV (its settings
+  /// here go with it; nothing changes in its home).
+  Future<void> removeSharedProfile(String viewerId) async {
+    if (!_storage.isGuestProfile(viewerId)) return;
+    await _stopProfile(viewerId, leave: true);
+    await _endGuest(viewerId);
+  }
+
+  Future<void> _endGuest(String viewerId) async {
+    await _storage.removeGuestProfile(viewerId);
+    _profileEngines.remove(viewerId);
+    debugPrint('ProfileSync: ${_profileLabel(viewerId)} left this TV');
+    onProfilesChanged?.call();
+    notifyListeners();
+  }
+
+  /// Stop sharing / Change this profile's key: [viewerId]'s sync moves to a
+  /// new key. Its own devices follow by themselves (the household's note);
+  /// every TV it was shared to is cut off (its copy goes at its next sync)
+  /// and needs a new code. Only from a device of [viewerId]'s household.
+  Future<void> changeProfileKey(String viewerId) async {
+    final links = _storage.getProfileSyncs();
+    final old = links[viewerId];
+    if (old == null || _status != SyncStatus.on) return;
+    final household = await (await _ensureEngine()).store.load();
+    final engine = _profileEngineFor(viewerId);
+    final secret = newSyncSecret();
+    await engine.stop();
+    await engine.start(secret,
+        deviceId: household?.deviceId, server: old.server);
+    engine.deviceLabel = await _deviceLabel();
+    await engine.sync();
+    await _storage.setProfileSyncs({
+      ...links,
+      viewerId: ProfileSyncLink(
+          secret: secret,
+          server: old.server,
+          by: ownSlot ?? '',
+          at: DateTime.now().millisecondsSinceEpoch),
+    });
+    // The household's devices learn the new key first; then the old one
+    // ends (a TV it was shared to reads it as revoked).
+    await syncNow();
+    final client = await SyncClient.forSecret(old.secret, server: old.server);
+    try {
+      await client.revoke();
+    } catch (e) {
+      debugPrint('ProfileSync: the old key of ${_profileLabel(viewerId)} '
+          'couldn\'t be ended now ($e)');
+    } finally {
+      client.close();
+    }
+    debugPrint('ProfileSync: ${_profileLabel(viewerId)} has a new key');
+    notifyListeners();
+  }
+
+  // ------------------------------------------------------------- guardians
+
+  /// [viewerId]'s identity on every TV: its own sync's id (or the one of the
+  /// profile shared here); null when it has none (a guardian needs one).
+  Future<String?> profileSyncId(String viewerId) async {
+    final link = _storage.getProfileSyncs()[viewerId] ??
+        _storage.getGuestProfileLinks()[viewerId];
+    return link == null ? null : (await VaultKeys.fromMaster(link.secret)).id;
+  }
+
+  /// The guardians of Kids profile [kidId]: their sync ids and names.
+  List<({String id, String name})> guardiansOf(String kidId) =>
+      _storage.getProfileGuardians(kidId);
+
+  /// Makes [guardianId] (a profile of this TV with its own sync) a guardian
+  /// of [kidId]: on any TV, with [guardianId] in use, the kid's page opens
+  /// without the PIN. Gives [guardianId] its own sync first when needed.
+  Future<void> addGuardian(String kidId, String guardianId) async {
+    if (!hasOwnSync(guardianId) && !isSharedHere(guardianId)) {
+      await giveOwnSync(guardianId);
+    }
+    final id = await profileSyncId(guardianId);
+    if (id == null) return;
+    final name = _storage
+            .getViewerProfiles()
+            .where((p) => p.id == guardianId)
+            .firstOrNull
+            ?.name ??
+        '';
+    await _storage.setProfileGuardians(kidId, [
+      for (final g in guardiansOf(kidId))
+        if (g.id != id) g,
+      (id: id, name: name),
+    ]);
+    noteLocalChange();
+    notifyListeners();
+  }
+
+  Future<void> removeGuardian(String kidId, String guardianSyncId) async {
+    await _storage.setProfileGuardians(kidId, [
+      for (final g in guardiansOf(kidId))
+        if (g.id != guardianSyncId) g,
+    ]);
+    noteLocalChange();
+    notifyListeners();
+  }
+
+  /// The profile in use is a guardian of [kidId]: its page (what it may
+  /// see, its PIN, its key) opens without the PIN.
+  Future<bool> activeIsGuardianOf(String kidId) async {
+    final guardians = guardiansOf(kidId);
+    if (guardians.isEmpty) return false;
+    final id = await profileSyncId(_storage.getActiveViewerId());
+    return id != null && guardians.any((g) => g.id == id);
+  }
+
+  /// The devices on [viewerId]'s own sync that aren't in this household (a
+  /// TV it was shared to). Throws [TransferException].
+  Future<List<SyncDeviceSlot>> _sharedDevices(
+      String viewerId, Set<String> household) async {
+    final link = _storage.getProfileSyncs()[viewerId];
+    if (link == null) return const [];
+    final state = await _profileEngineFor(viewerId).store.load();
+    final client = await SyncClient.forSecret(link.secret,
+        deviceId: state?.deviceId, server: link.server);
+    try {
+      return [
+        for (final d in (await client.devices()).devices)
+          if (!household.contains(d.id)) d,
+      ];
+    } finally {
+      client.close();
+    }
   }
 
   /// A key a profile sync wrote, as [onApplied] knows it (this device's name).
@@ -1320,8 +1602,18 @@ class CloudSyncService extends ChangeNotifier {
       _profileStore?.call(viewerId) ??
       FileSyncStore('${_supportDir ?? ''}/cloud_sync_profile_$viewerId.json');
 
-  /// The app support folder, read once by [_ensureEngine]'s first caller.
+  /// The app support folder: read when a sync file is first needed (a
+  /// test giving its own stores never asks the platform for it).
   String? _supportDir;
+
+  Future<void> _ensureSupportDir() async {
+    if (_supportDir != null || _profileStore != null) return;
+    try {
+      _supportDir = (await getApplicationSupportDirectory()).path;
+    } catch (_) {
+      _supportDir = '';
+    }
+  }
 
   SyncEngine _profileEngineFor(String viewerId) => _profileEngines[viewerId] ??=
       SyncEngine(_profileStoreOf(viewerId), ProfileSyncData(_storage, viewerId),
@@ -1351,10 +1643,14 @@ class CloudSyncService extends ChangeNotifier {
   /// This device stopped syncing, left the household or joined another: the
   /// profile syncs went with it ([leave]: their places are freed too).
   Future<void> _forgetProfileSyncs({bool leave = false}) async {
+    if (_profileEngines.isEmpty && _storage.getProfileSyncs().isEmpty) return;
+    await _ensureSupportDir();
+    final guests = _storage.getGuestProfileIds();
     for (final id in {
       ..._profileEngines.keys,
       ..._storage.getProfileSyncs().keys,
     }) {
+      if (guests.contains(id)) continue;
       if (_profileEngines.containsKey(id) ||
           await _profileStoreOf(id).load() != null) {
         await _stopProfile(id, leave: leave);
@@ -1364,7 +1660,13 @@ class CloudSyncService extends ChangeNotifier {
   }
 
   Future<void> _applyHeldProfiles() async {
-    for (final id in _storage.getProfileSyncs().keys) {
+    final ids = {
+      ..._storage.getProfileSyncs().keys,
+      ..._storage.getGuestProfileIds(),
+    };
+    if (ids.isEmpty) return;
+    await _ensureSupportDir();
+    for (final id in ids) {
       final engine = _profileEngineFor(id);
       if (await engine.store.load() == null) continue;
       final result = await engine.applyHeld();
@@ -1457,7 +1759,7 @@ class CloudSyncService extends ChangeNotifier {
   /// After the launch (main.dart, past StartupQuiet): sends what
   /// [syncBeforeLoad] left pending, if anything.
   Future<void> pushPending() async {
-    if (_status != SyncStatus.on) return;
+    if (!_anySync) return;
     final engine = await _ensureEngine();
     if (await PerfDiagnostics.task('sync', engine.hasLocalChanges) ||
         await _profilesHaveChanges()) {
@@ -1488,7 +1790,7 @@ class CloudSyncService extends ChangeNotifier {
   /// just before leaving waited for this device's next launch (owner's
   /// phone, LOG-3C4VEC: a playlist turned on never reached the TV).
   Future<void> _sendOnLeaving() async {
-    if (_status != SyncStatus.on) return;
+    if (!_anySync) return;
     if (_syncing) {
       // It may have read the settings before the change: looked at again
       // when it ends.
@@ -1503,7 +1805,7 @@ class CloudSyncService extends ChangeNotifier {
   /// One sync if something here differs from what was last agreed with the
   /// server.
   Future<void> _sendUnsent() async {
-    if (_status != SyncStatus.on) return;
+    if (!_anySync) return;
     try {
       final engine = await _ensureEngine();
       // Asked here rather than "is the timer waiting": a change whose sync
@@ -1547,7 +1849,7 @@ class CloudSyncService extends ChangeNotifier {
   /// Something the user owns may have changed (favourites, positions…):
   /// syncs within [_changeEvery] if it really differs from the server's.
   void noteLocalChange() {
-    if (_status != SyncStatus.on || _changeTimer != null) return;
+    if (!_anySync || _changeTimer != null) return;
     final last = _lastAttempt;
     final wait = last == null
         ? const Duration(seconds: 10)

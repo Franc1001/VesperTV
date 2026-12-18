@@ -1660,6 +1660,9 @@ class _NoxIptvAppState extends State<NoxIptvApp>
       // reload as a profile switch, no network); the rest waits for the
       // next launch. Their notifications mean the user may have changed
       // something worth sending.
+      // A profile shared to this TV from another home came or went.
+      _cloudSync.onProfilesChanged =
+          () => unawaited(_viewerProfileService.reloadProfiles());
       _cloudSync.onApplied = (keys) {
         _playlistManager.applyActiveViewer();
         unawaited(_playbackService.reloadForViewer());

@@ -60,6 +60,25 @@ class ViewerProfileService extends ChangeNotifier {
   /// Profiles this device doesn't offer ([shownProfiles]).
   late Set<String> _hiddenHere;
 
+  /// Profiles came or went outside the Profiles screens: one shared to this
+  /// TV from another home was added, or its home stopped sharing it
+  /// (CloudSyncService.onProfilesChanged). The one in use gone = the first
+  /// profile this device offers.
+  Future<void> reloadProfiles() async {
+    _profiles = _storage.getViewerProfiles();
+    if (!_profiles.any((p) => p.id == _activeId)) {
+      final here =
+          _profiles.where((p) => !_hiddenHere.contains(p.id)).firstOrNull;
+      await _playbackService.stop();
+      _activeId = here?.id ?? ViewerProfile.mainId;
+      await _storage.setActiveViewerId(_activeId);
+      _playlistManager.applyActiveViewer();
+      await _playbackService.reloadForViewer();
+      _onViewerChanged?.call();
+    }
+    notifyListeners();
+  }
+
   /// The sync's mother ship locked this device's choices: Profiles on this
   /// device can't change here.
   bool get lockedHere => _storage.syncChoiceLockedHere();

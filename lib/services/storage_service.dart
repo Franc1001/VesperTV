@@ -15,6 +15,7 @@ import 'profile_photos.dart';
 import 'local_playlist_files.dart';
 import 'm3u_refusal.dart';
 import 'playlist_user_agent.dart';
+import 'profile_keys.dart' show localProfileKey;
 import 'profile_sync.dart' show ProfileSyncLink;
 import 'sync_device_choice.dart';
 import 'sync_profile_match.dart' show syncProfileNameKey;
@@ -3379,6 +3380,8 @@ class StorageService {
   static const _transferSkipPrefixes = [
     // Profiles on this device: each device picks its own.
     AppConstants.keyProfilesHiddenHere,
+    // Profiles shared to this TV from another home: their keys are theirs.
+    AppConstants.keyGuestProfiles,
     // News: the site's feed list (a cache) and the Breaking news already
     // shown on this device.
     AppConstants.keyNewsBank,
@@ -3828,12 +3831,15 @@ class StorageService {
     if (playlists is Map && playlists['v'] is String) {
       try {
         final list = jsonDecode(playlists['v'] as String);
-        if (list is List && list.any(LocalPlaylistFiles.isDeviceOnlyEntry)) {
+        final own = profilesOutOfHousehold();
+        bool leftOut(Object? e) =>
+            LocalPlaylistFiles.isDeviceOnlyEntry(e) || _ownedBy(e, own);
+        if (list is List && list.any(leftOut)) {
           out[AppConstants.keyPlaylists] = {
             't': 's',
             'v': jsonEncode([
               for (final e in list)
-                if (!LocalPlaylistFiles.isDeviceOnlyEntry(e)) e,
+                if (!leftOut(e)) e,
             ]),
           };
         }
@@ -3842,6 +3848,76 @@ class StorageService {
       }
     }
     return out;
+  }
+
+  /// A playlist list entry that belongs to one of [viewers] (profiles with
+  /// their own sync: it travels in theirs, profile_sync.dart).
+  static bool _ownedBy(Object? entry, Set<String> viewers) =>
+      viewers.isNotEmpty &&
+      entry is Map &&
+      entry['owner'] is String &&
+      viewers.contains(entry['owner']);
+
+  /// The playlists that belong to [viewerId], for that profile's own sync:
+  /// the list entries without their owner (another device may know the
+  /// profile by another id). Device-only file playlists never go. Null when
+  /// there are none.
+  String? profilePlaylistsFor(String viewerId) {
+    final saved = _prefs.getString(AppConstants.keyPlaylists);
+    if (saved == null) return null;
+    try {
+      final list = jsonDecode(saved);
+      if (list is! List) return null;
+      final mine = [
+        for (final e in list)
+          if (e is Map &&
+              e['owner'] == viewerId &&
+              !LocalPlaylistFiles.isDeviceOnlyEntry(e))
+            {...e}..remove('owner'),
+      ];
+      return mine.isEmpty ? null : jsonEncode(mine);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// [viewerId]'s playlists as its own sync holds them ([json] null = none):
+  /// replaces this device's entries that belong to it (its file playlists
+  /// stay), an entry with the same id becomes the profile's.
+  Future<void> setProfilePlaylists(String viewerId, String? json) async {
+    List<Object?> incoming = const [];
+    if (json != null) {
+      try {
+        final list = jsonDecode(json);
+        if (list is List) incoming = list;
+      } on FormatException {
+        return;
+      }
+    }
+    final ids = {
+      for (final e in incoming)
+        if (e is Map) e['id'],
+    };
+    List<Object?> saved = const [];
+    try {
+      final list =
+          jsonDecode(_prefs.getString(AppConstants.keyPlaylists) ?? '[]');
+      if (list is List) saved = list;
+    } on FormatException {
+      return;
+    }
+    final next = [
+      for (final e in saved)
+        if (!(e is Map &&
+            (ids.contains(e['id']) ||
+                (e['owner'] == viewerId &&
+                    !LocalPlaylistFiles.isDeviceOnlyEntry(e)))))
+          e,
+      for (final e in incoming)
+        if (e is Map && e['id'] is String) {...e, 'owner': viewerId},
+    ];
+    if (jsonEncode(next) == jsonEncode(saved)) return;
+    await _prefs.setString(AppConstants.keyPlaylists, jsonEncode(next));
   }
 
   /// [changed] / [removed] with this device's file playlists put back into
@@ -3856,13 +3932,19 @@ class StorageService {
     if (!changed.containsKey(key) && !removed.contains(key)) {
       return (changed, removed);
     }
+    // The profiles with their own sync: this device's note and one coming
+    // in with these changes (their playlists are in their own syncs).
+    final own = {
+      ...profilesOutOfHousehold(),
+      if (changed[AppConstants.keySyncProfileSyncs] case {'v': final String v})
+        ...ProfileSyncLink.decodeAll(v).keys,
+    };
     final mine = <Map>[];
     try {
       final saved = jsonDecode(_prefs.getString(key) ?? '[]');
       if (saved is List) {
-        mine.addAll(saved.whereType<Map>().where(
-              LocalPlaylistFiles.isDeviceOnlyEntry,
-            ));
+        mine.addAll(saved.whereType<Map>().where((e) =>
+            LocalPlaylistFiles.isDeviceOnlyEntry(e) || _ownedBy(e, own)));
       }
     } on FormatException {
       return (changed, removed);
@@ -4177,7 +4259,14 @@ class StorageService {
 
   /// Always at least one entry (Main) — an install that's never configured
   /// any other viewer simply hasn't written this key yet.
-  List<ViewerProfile> getViewerProfiles() {
+  /// The household's profiles, then the ones shared to this TV from
+  /// another home ([getGuestProfileIds]).
+  List<ViewerProfile> getViewerProfiles() => [
+        ..._householdProfiles(),
+        for (final g in _guests()) g.profile,
+      ];
+
+  List<ViewerProfile> _householdProfiles() {
     final raw = _prefs.getString(AppConstants.keyViewerProfiles);
     if (raw == null || raw.isEmpty) return [ViewerProfile.main()];
     try {
@@ -4191,11 +4280,185 @@ class StorageService {
     }
   }
 
-  Future<void> setViewerProfiles(List<ViewerProfile> profiles) =>
-      _prefs.setString(
-        AppConstants.keyViewerProfiles,
-        jsonEncode(profiles.map((p) => p.toJson()).toList()),
-      );
+  /// Shared profiles go to their own device-only list (a rename stays on
+  /// this TV; one left out is no longer here), the rest to the household's.
+  Future<void> setViewerProfiles(List<ViewerProfile> profiles) async {
+    final guests = _guests();
+    if (guests.isNotEmpty) {
+      final byId = {for (final p in profiles) p.id: p};
+      await _setGuests([
+        for (final g in guests)
+          if (byId[g.id] case final p?) (id: g.id, profile: p, link: g.link),
+      ]);
+      // A shared profile deleted here: its playlists go with it (left
+      // behind they'd belong to nobody, and go up into this household).
+      for (final g in guests) {
+        if (!byId.containsKey(g.id)) await setProfilePlaylists(g.id, null);
+      }
+    }
+    final ids = {for (final g in guests) g.id};
+    await _prefs.setString(
+      AppConstants.keyViewerProfiles,
+      jsonEncode([
+        for (final p in profiles)
+          if (!ids.contains(p.id)) p.toJson(),
+      ]),
+    );
+  }
+
+  // --------------------------------------------- profiles from another home
+
+  List<({String id, ViewerProfile profile, ProfileSyncLink link})> _guests() {
+    final raw = _prefs.getString(AppConstants.keyGuestProfiles);
+    if (raw == null || raw.isEmpty) return const [];
+    try {
+      final list = jsonDecode(raw);
+      if (list is! List) return const [];
+      return [
+        for (final e in list)
+          if (e is Map &&
+              e['profile'] is Map &&
+              ProfileSyncLink.fromJson(e['link']) != null)
+            () {
+              final p = ViewerProfile.fromJson(
+                  (e['profile'] as Map).cast<String, dynamic>());
+              return (
+                id: p.id,
+                profile: p,
+                link: ProfileSyncLink.fromJson(e['link'])!
+              );
+            }(),
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<void> _setGuests(
+          List<({String id, ViewerProfile profile, ProfileSyncLink link})>
+              guests) =>
+      guests.isEmpty
+          ? _prefs.remove(AppConstants.keyGuestProfiles)
+          : _prefs.setString(
+              AppConstants.keyGuestProfiles,
+              jsonEncode([
+                for (final g in guests)
+                  {'profile': g.profile.toJson(), 'link': g.link.toJson()},
+              ]));
+
+  /// The profiles shared to this TV from another home: viewer id -> its
+  /// sync (profile_sync.dart).
+  Map<String, ProfileSyncLink> getGuestProfileLinks() =>
+      {for (final g in _guests()) g.id: g.link};
+
+  Set<String> getGuestProfileIds() => {for (final g in _guests()) g.id};
+
+  bool isGuestProfile(String viewerId) =>
+      _guests().any((g) => g.id == viewerId);
+
+  /// Adds (or replaces) a profile shared from another home.
+  Future<void> addGuestProfile(ViewerProfile profile, ProfileSyncLink link) =>
+      _setGuests([
+        for (final g in _guests())
+          if (g.id != profile.id) g,
+        (id: profile.id, profile: profile, link: link),
+      ]);
+
+  /// The shared profile's details as its own sync sends them (name, colour,
+  /// kids or not, locked or not): the TV it is shared to shows them.
+  Future<void> setGuestProfileRecord(
+      String viewerId, Map<String, Object?> record) async {
+    final guests = _guests();
+    final g = guests.where((g) => g.id == viewerId).firstOrNull;
+    if (g == null) return;
+    final next = ViewerProfile.fromJson({
+      ...g.profile.toJson(),
+      if (record['name'] is String && (record['name'] as String).isNotEmpty)
+        'name': record['name'],
+      if (record['colorIndex'] is int) 'colorIndex': record['colorIndex'],
+      if (record['isRestricted'] is bool)
+        'isRestricted': record['isRestricted'],
+      if (record['isLocked'] is bool) 'isLocked': record['isLocked'],
+    });
+    if (jsonEncode(next.toJson()) == jsonEncode(g.profile.toJson())) return;
+    await _setGuests([
+      for (final o in guests)
+        o.id == viewerId ? (id: o.id, profile: next, link: o.link) : o,
+    ]);
+  }
+
+  /// A shared profile leaves this TV: its entry, its settings and its
+  /// playlists.
+  Future<void> removeGuestProfile(String viewerId) async {
+    final guests = _guests();
+    if (!guests.any((g) => g.id == viewerId)) return;
+    await _setGuests([
+      for (final g in guests)
+        if (g.id != viewerId) g,
+    ]);
+    await setProfilePlaylists(viewerId, null);
+    await deleteViewerData(viewerId);
+  }
+
+  /// The profiles whose settings and playlists stay out of this device's
+  /// household sync: the ones with their own sync, and the ones shared here
+  /// from another home.
+  Set<String> profilesOutOfHousehold() =>
+      {...getProfileSyncs().keys, ...getGuestProfileIds()};
+
+  /// [viewerId]'s own PIN (a Kids profile's, AppConstants.keyProfilePin);
+  /// null = none (the household's PIN applies).
+  Map<String, dynamic>? getProfilePin(String viewerId) {
+    final raw =
+        _prefs.getString(localProfileKey(AppConstants.keyProfilePin, viewerId));
+    if (raw == null) return null;
+    try {
+      return jsonDecode(raw) as Map<String, dynamic>;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> setProfilePin(String viewerId, Map<String, dynamic>? record) {
+    final key = localProfileKey(AppConstants.keyProfilePin, viewerId);
+    return record == null
+        ? _prefs.remove(key)
+        : _prefs.setString(key, jsonEncode(record));
+  }
+
+  /// [viewerId]'s guardians (AppConstants.keyProfileGuardians): each a
+  /// profile's own sync id with the name it had.
+  List<({String id, String name})> getProfileGuardians(String viewerId) {
+    final raw = _prefs
+        .getString(localProfileKey(AppConstants.keyProfileGuardians, viewerId));
+    if (raw == null) return const [];
+    try {
+      final list = jsonDecode(raw);
+      if (list is! List) return const [];
+      return [
+        for (final e in list)
+          if (e is Map && e['id'] is String)
+            (
+              id: e['id'] as String,
+              name: e['name'] is String ? e['name'] as String : ''
+            ),
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<void> setProfileGuardians(
+      String viewerId, List<({String id, String name})> guardians) {
+    final key = localProfileKey(AppConstants.keyProfileGuardians, viewerId);
+    return guardians.isEmpty
+        ? _prefs.remove(key)
+        : _prefs.setString(
+            key,
+            jsonEncode([
+              for (final g in guardians) {'id': g.id, 'name': g.name},
+            ]));
+  }
 
   /// `{v, salt, hash}` — see `ParentalPin` for how this is produced/checked.
   /// Null means no PIN has ever been set (no restricted profile exists yet).

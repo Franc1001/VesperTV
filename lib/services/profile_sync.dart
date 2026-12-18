@@ -24,6 +24,10 @@ import 'sync_parts.dart';
 /// the profile's settings leaving the household as removals and delete them.
 const String kProfileSyncFeature = 'profile-sync';
 
+/// The kind of a Share on another TV code (cloud_transfer.dart's sealed
+/// envelope): never read as a Transfer or a sync link.
+const String kProfileShareKind = 'profile-share';
+
 /// One profile's own sync, as the household's note holds it
 /// ([AppConstants.keySyncProfileSyncs]).
 class ProfileSyncLink {
@@ -113,11 +117,31 @@ class ProfileSyncData implements SyncData {
   final String viewerId;
 
   @override
-  Future<Map<String, Object?>> exportForSync() async => {
-        for (final e in storage.exportForSync().entries)
-          if (profileKeyOwner(e.key) == viewerId)
-            canonicalProfileKey(e.key): e.value,
+  Future<Map<String, Object?>> exportForSync() async {
+    final out = <String, Object?>{
+      for (final e in storage.exportForSync().entries)
+        if (profileKeyOwner(e.key) == viewerId)
+          canonicalProfileKey(e.key): e.value,
+    };
+    final playlists = storage.profilePlaylistsFor(viewerId);
+    if (playlists != null) {
+      out[AppConstants.keyProfilePlaylists] = {'t': 's', 'v': playlists};
+    }
+    final me =
+        storage.getViewerProfiles().where((p) => p.id == viewerId).firstOrNull;
+    if (me != null) {
+      out[AppConstants.keyProfileRecord] = {
+        't': 's',
+        'v': jsonEncode({
+          'name': me.name,
+          'colorIndex': me.colorIndex,
+          'isRestricted': me.isRestricted,
+          if (me.isLocked) 'isLocked': true,
+        }),
       };
+    }
+    return out;
+  }
 
   /// Whether [key] (a profile sync's name) may be written here.
   static bool _accepts(String key) =>
@@ -125,14 +149,36 @@ class ProfileSyncData implements SyncData {
 
   @override
   Future<void> applySyncChanges(
-          Map<String, Object?> changed, Set<String> removed) =>
-      storage.applySyncChanges({
-        for (final e in changed.entries)
-          if (_accepts(e.key)) localProfileKey(e.key, viewerId): e.value,
-      }, {
-        for (final key in removed)
-          if (_accepts(key)) localProfileKey(key, viewerId),
-      });
+      Map<String, Object?> changed, Set<String> removed) async {
+    // A TV this profile is shared to shows its details as they come (a
+    // household device has them in the household's list of profiles).
+    if (changed[AppConstants.keyProfileRecord] case {'v': final String v}) {
+      if (storage.isGuestProfile(viewerId)) {
+        try {
+          final record = jsonDecode(v);
+          if (record is Map) {
+            await storage.setGuestProfileRecord(
+                viewerId, record.cast<String, Object?>());
+          }
+        } on FormatException {
+          // A newer build's form: kept as it is here.
+        }
+      }
+    }
+    const lists = AppConstants.keyProfilePlaylists;
+    if (changed[lists] case {'v': final String v}) {
+      await storage.setProfilePlaylists(viewerId, v);
+    } else if (removed.contains(lists)) {
+      await storage.setProfilePlaylists(viewerId, null);
+    }
+    await storage.applySyncChanges({
+      for (final e in changed.entries)
+        if (_accepts(e.key)) localProfileKey(e.key, viewerId): e.value,
+    }, {
+      for (final key in removed)
+        if (_accepts(key)) localProfileKey(key, viewerId),
+    });
+  }
 }
 
 /// A device of the household is on a version that doesn't know profile
@@ -151,7 +197,8 @@ class ProfileDevice {
       {required this.slot,
       required this.off,
       required this.deviceOff,
-      required this.canEdit});
+      required this.canEdit,
+      this.sharedTo = false});
 
   /// The device (name, kind, last seen, this device or not).
   final SyncDeviceSlot slot;
@@ -165,4 +212,16 @@ class ProfileDevice {
 
   /// Whether this device may change [off] there.
   final bool canEdit;
+
+  /// A TV of another home the profile is shared to (Remove takes it off
+  /// there: `removeProfileFrom(..., sharedTo: true)`).
+  final bool sharedTo;
+}
+
+/// A Kids profile needs its own PIN before it is shared to another home's
+/// TV (that home doesn't know this one's PIN).
+class ProfileSyncNeedsPin implements Exception {
+  const ProfileSyncNeedsPin();
+  @override
+  String toString() => 'ProfileSyncNeedsPin';
 }
