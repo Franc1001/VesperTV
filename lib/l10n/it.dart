@@ -6799,8 +6799,10 @@ const Map<String, String> kIt = {
       "Passa a {name}",
   "{name} is on this TV now.":
       "{name} è ora su questa TV.",
-  "That profile is already on 4 devices. Remove it from one of them first.":
-      "Quel profilo è già su 4 dispositivi. Rimuovilo prima da uno di essi.",
+  "That profile is already on {max} devices. Remove it from one of them first.":
+      "Quel profilo è già su {max} dispositivi. Rimuovilo prima da uno di essi.",
+  "Your sync is at its limit of {max} devices. Remove one in Devices to make room.":
+      "La tua sincronizzazione ha raggiunto il limite di {max} dispositivi. Rimuovine uno in Dispositivi per fare spazio.",
   "That code is wrong or has expired. Ask for a new one on the other TV.":
       "Il codice è sbagliato o scaduto. Chiedine uno nuovo sull'altra TV.",
   "Add the profile":

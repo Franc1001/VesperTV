@@ -147,9 +147,9 @@ class SyncDeviceLimit implements Exception {
   final int max;
 }
 
-/// Most devices one sync takes (the relay's `SYNC_MAX_DEVICES`); used
-/// when its answer doesn't say.
-const int kSyncMaxDevices = 4;
+/// Most devices one sync takes (the relay's `SYNC_MAX_DEVICES`: 10 since
+/// 2026-12-18, 4 before); used when its answer doesn't say.
+const int kSyncMaxDevices = 10;
 
 /// Another device removed this one in Devices on this sync: it stops
 /// syncing (linked again, it gets a new id and a place).

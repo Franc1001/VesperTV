@@ -24,6 +24,56 @@ import 'sync_parts.dart';
 /// the profile's settings leaving the household as removals and delete them.
 const String kProfileSyncFeature = 'profile-sync';
 
+/// Most devices one household takes on VesperTV's server, counted across
+/// its own sync and every profile sync it owns (owner, 2026-12-18). The
+/// relay limits each sync on its own (`SYNC_MAX_DEVICES`) and can't tell
+/// they belong together (by design), so the app keeps this one. A sync on
+/// the viewer's own Tuliprox / Dispatcharr has no limit.
+const int kHouseholdMaxDevices = 10;
+
+/// Giving a profile its own sync, sharing a profile to another TV or adding
+/// a device would take the household past [max] devices ([devices] = how
+/// many it has now). Caught as a [SyncDeviceLimit] everywhere.
+class SyncHouseholdFull extends SyncDeviceLimit {
+  const SyncHouseholdFull(super.max, this.devices);
+  final int devices;
+  @override
+  String toString() => 'SyncHouseholdFull($devices of $max devices)';
+}
+
+/// How many devices a household's syncs hold together, each physical device
+/// once: [slots] = the places of the household's sync and of every profile
+/// sync it owns. A household device uses its household id on the profile
+/// syncs it joins (the same relay place), and a device listening for Play
+/// on TV seals the same Play on TV id in every label: places sharing either
+/// are one device. A TV of another home a profile is shared to counts on
+/// top (the extra devices a profile sync has beyond the household's own).
+int householdDeviceCount(Iterable<SyncDeviceSlot> slots) {
+  final groups = <({Set<String> ids, Set<String> plays})>[];
+  for (final d in slots) {
+    final play = d.label?.playId;
+    final hits = [
+      for (final g in groups)
+        if (g.ids.contains(d.id) || (play != null && g.plays.contains(play))) g,
+    ];
+    final merged =
+        (ids: <String>{d.id}, plays: <String>{if (play != null) play});
+    for (final g in hits) {
+      merged.ids.addAll(g.ids);
+      merged.plays.addAll(g.plays);
+      groups.remove(g);
+    }
+    groups.add(merged);
+  }
+  return groups.length;
+}
+
+/// Whether [adding] more devices fit a household that has [count]: always
+/// on the viewer's own server ([server] not null), else up to
+/// [kHouseholdMaxDevices].
+bool householdHasRoom(int count, {int adding = 1, SyncServer? server}) =>
+    server != null || count + adding <= kHouseholdMaxDevices;
+
 /// The kind of a Share on another TV code (cloud_transfer.dart's sealed
 /// envelope): never read as a Transfer or a sync link.
 const String kProfileShareKind = 'profile-share';

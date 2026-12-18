@@ -2623,7 +2623,7 @@ const Map<String, String> kPl = {
   "Link code": "Kod połączenia",
   "Join sync": "Dołącz do synchronizacji",
   "This sync already has {max} devices. Stop syncing on one of them, then try again. A device unused for 30 days frees its place on its own.":
-      "Ta synchronizacja ma już {max} urządzenia. Zatrzymaj synchronizację na jednym z nich i spróbuj ponownie. Urządzenie nieużywane przez 30 dni samo zwalnia miejsce.",
+      "Ta synchronizacja ma już {max} urządzeń. Zatrzymaj synchronizację na jednym z nich i spróbuj ponownie. Urządzenie nieużywane przez 30 dni samo zwalnia miejsce.",
   "Resetting the sync code removes all your encrypted data from the server. Every other device stops syncing and must be linked again with a new code. Save the new recovery code.":
       "Zresetowanie kodu synchronizacji usuwa wszystkie Twoje zaszyfrowane dane z serwera. Każde inne urządzenie przestaje się synchronizować i trzeba je połączyć ponownie nowym kodem. Zapisz nowy kod odzyskiwania.",
   "This code works for one device, once. Create a new code to link another device.":
@@ -6633,8 +6633,10 @@ const Map<String, String> kPl = {
       "Przełącz na {name}",
   "{name} is on this TV now.":
       "{name} jest teraz na tym telewizorze.",
-  "That profile is already on 4 devices. Remove it from one of them first.":
-      "Ten profil jest już na 4 urządzeniach. Najpierw usuń go z jednego z nich.",
+  "That profile is already on {max} devices. Remove it from one of them first.":
+      "Ten profil jest już na {max} urządzeniach. Najpierw usuń go z jednego z nich.",
+  "Your sync is at its limit of {max} devices. Remove one in Devices to make room.":
+      "Twoja synchronizacja osiągnęła limit {max} urządzeń. Usuń jedno w sekcji Urządzenia, aby zrobić miejsce.",
   "That code is wrong or has expired. Ask for a new one on the other TV.":
       "Ten kod jest błędny lub wygasł. Poproś o nowy na drugim telewizorze.",
   "Add the profile":

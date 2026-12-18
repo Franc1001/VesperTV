@@ -2459,7 +2459,7 @@
     "id": "bfde88b415bc9d45",
     "category": "Sync",
     "title": "Add another device with a link code",
-    "answer": "On a device that already syncs, choose Add a device. Enter its 16-digit link code under I have a code from another device on the other device; the QR contains the same code as text. Each link code is single-use: it works once, for one device, and expires after 10 minutes. Its first download uses it up. Create a new link code for each additional device; an expired or already used code needs a new one. Use the Sync code screen, not Transfer > Receive. All link codes and the recovery code share the same limit of 4 devices per sync; another code does not reset that count. If both devices already have the same server and username or M3U URL, sync matches that playlist so favourites and watch positions line up.",
+    "answer": "On a device that already syncs, choose Add a device. Enter its 16-digit link code under I have a code from another device on the other device; the QR contains the same code as text. Each link code is single-use: it works once, for one device, and expires after 10 minutes. Its first download uses it up. Create a new link code for each additional device; an expired or already used code needs a new one. Use the Sync code screen, not Transfer > Receive. All link codes and the recovery code share the same limit of 10 devices per sync on VesperTV's server (no limit on your own Tuliprox or Dispatcharr); another code does not reset that count. If both devices already have the same server and username or M3U URL, sync matches that playlist so favourites and watch positions line up.",
     "controls": "Settings > Sync > Add a device; other device > I have a code from another device",
     "url": "https://vespertv.app/remote.html#Sync"
   },
@@ -2483,7 +2483,7 @@
     "id": "6f16c535afa49a8d",
     "category": "Sync",
     "title": "See which devices sync and free a place",
-    "answer": "A sync takes up to 4 devices. Devices lists each one with its name, when it last synced, which one is the mother ship and the parts it keeps to itself. OK on a device opens what it syncs; on another device, Remove frees its place at once (it stops syncing, and keeps what's on it). A device that was told the sync is full shows the list too, under the message: remove one there and it joins. Names show from VesperTV 1.0.74; older devices appear as \"A device without a name\". The names are encrypted with your sync code: our server can't read them.",
+    "answer": "A sync takes up to 10 devices on VesperTV's server (no limit on your own Tuliprox or Dispatcharr). Devices lists each one with its name, when it last synced, which one is the mother ship and the parts it keeps to itself. OK on a device opens what it syncs; on another device, Remove frees its place at once (it stops syncing, and keeps what's on it). A device that was told the sync is full shows the list too, under the message: remove one there and it joins. Names show from VesperTV 1.0.74; older devices appear as \"A device without a name\". The names are encrypted with your sync code: our server can't read them.",
     "controls": "Settings > Sync > Devices",
     "url": "https://vespertv.app/remote.html#Sync"
   },
@@ -2611,7 +2611,7 @@
     "id": "35a18d99aff2c4c5",
     "category": "Sync",
     "title": "Take your profile to a TV in another home",
-    "answer": "At a friend's or a holiday home, your own favourites, history and look on their TV, without their playlists or their other profiles coming to yours. On your device, open Settings > Sync, the Profiles tab, your profile's Change how (name) syncs, and choose Share on another TV (not there? A device on the sync has an older VesperTV: the page names it): it shows a 16-digit code for 10 minutes, once. On the other TV: Settings > Sync > Add a profile from another home, type the code, and switch to it. Only that profile goes there. Your profile's Devices then lists that TV as Shared to another home: OK on it removes the profile from that TV. Change (name)'s key cuts off every TV it was shared to at once (your own devices keep working). On the other TV, the profile's page says Shared from another home and has Remove from this TV.",
+    "answer": "At a friend's or a holiday home, your own favourites, history and look on their TV, without their playlists or their other profiles coming to yours. On your device, open Settings > Sync, the Profiles tab, your profile's Change how (name) syncs, and choose Share on another TV (not there? A device on the sync has an older VesperTV: the page names it): it shows a 16-digit code for 10 minutes, once. On the other TV: Settings > Sync > Add a profile from another home, type the code, and switch to it. Only that profile goes there. Your profile's Devices then lists that TV as Shared to another home: OK on it removes the profile from that TV. Change (name)'s key cuts off every TV it was shared to at once (your own devices keep working). On the other TV, the profile's page says Shared from another home and has Remove from this TV. On VesperTV's server a household's syncs take up to 10 devices together (its own sync and its profiles' syncs: each device once, plus each TV of another home a profile is shared to; no limit on your own Tuliprox or Dispatcharr): at 10, Share on another TV and Add a device say Your sync is at its limit of 10 devices: remove one in Devices first.",
     "controls": "Settings > Sync > the Profiles tab > Change how (name) syncs > Share on another TV",
     "url": "https://vespertv.app/remote.html#Sync"
   },
@@ -2635,7 +2635,7 @@
     "id": "18dc697391130d01",
     "category": "Sync",
     "title": "Sync on your own Tuliprox: no device limit",
-    "answer": "If one of your playlists comes from a Tuliprox server (3.3.215 or newer) and its owner turned on Vesper sync for your user, the sync can live there instead of on VesperTV's server, with no limit on devices. Setting up sync asks where to keep it; a sync that already runs shows Move the sync to your Tuliprox server under Advanced. Everything keeps syncing, every playlist, Tuliprox or not: the server only stores your data sealed and can't read it. Your other devices follow at their next sync, and a new device you link gets the Tuliprox sign-in with the link code, so it doesn't need that playlist first. Devices on VesperTV 1.0.74 or older stay on the old copy until they're updated. Sync > Devices then shows how many devices sync, with no limit. If the server turns Vesper sync off, refuses the sign-in or runs out of room, Sync says so: choose Move the sync back to VesperTV's server (up to 4 devices).",
+    "answer": "If one of your playlists comes from a Tuliprox server (3.3.215 or newer) and its owner turned on Vesper sync for your user, the sync can live there instead of on VesperTV's server, with no limit on devices. Setting up sync asks where to keep it; a sync that already runs shows Move the sync to your Tuliprox server under Advanced. Everything keeps syncing, every playlist, Tuliprox or not: the server only stores your data sealed and can't read it. Your other devices follow at their next sync, and a new device you link gets the Tuliprox sign-in with the link code, so it doesn't need that playlist first. Devices on VesperTV 1.0.74 or older stay on the old copy until they're updated. Sync > Devices then shows how many devices sync, with no limit. If the server turns Vesper sync off, refuses the sign-in or runs out of room, Sync says so: choose Move the sync back to VesperTV's server (up to 10 devices).",
     "controls": "Settings > Sync > Advanced > Move the sync to your Tuliprox server",
     "url": "https://vespertv.app/remote.html#Sync"
   },
@@ -2675,7 +2675,7 @@
     "id": "2a126a580d7c1c5b",
     "category": "Sync",
     "title": "Stop syncing on this device",
-    "answer": "Confirm Stop syncing on this device to unlink only this device. Your local setup stays, and other devices keep syncing. If this device can reach the server, stopping also frees its place among the 4 devices. This is different from Reset sync code, which requires other devices to link again.",
+    "answer": "Confirm Stop syncing on this device to unlink only this device. Your local setup stays, and other devices keep syncing. If this device can reach the server, stopping also frees its place among the 10 devices. This is different from Reset sync code, which requires other devices to link again.",
     "controls": "Sync > Advanced > Stop syncing on this device",
     "url": "https://vespertv.app/remote.html#Sync"
   },
@@ -2688,10 +2688,10 @@
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
-    "id": "d0540e5ac4eb3385",
+    "id": "4b790ae678dd9d94",
     "category": "Sync",
-    "title": "Sync device limit: 4 devices",
-    "answer": "Each sync supports 4 devices in total. Link codes and the recovery code all lead to the same sync, so generating another code does not reset the count. If you see “This sync already has 4 devices”, open Sync > Advanced on one linked device and choose Stop syncing on this device, then try linking again. A device unused for 30 days frees its place automatically. A device returning after losing its place needs to link again if the sync is full.",
+    "title": "Sync device limit: 10 devices",
+    "answer": "Each sync on VesperTV's server supports 10 devices in total; on your own Tuliprox or Dispatcharr there is no limit. Link codes and the recovery code all lead to the same sync, so generating another code does not reset the count. A household also counts its profiles' own syncs in the same 10: each device once, plus the TVs of other homes a profile is shared to. If you see “This sync already has 10 devices” or “Your sync is at its limit of 10 devices”, remove one in Sync > Devices (or open Sync > Advanced on one linked device and choose Stop syncing on this device), then try again. A device unused for 30 days frees its place automatically. A device returning after losing its place needs to link again if the sync is full.",
     "controls": "Sync > Advanced > Stop syncing on one linked device",
     "url": "https://vespertv.app/remote.html#Sync"
   },

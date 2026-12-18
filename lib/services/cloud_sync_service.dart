@@ -915,9 +915,13 @@ class CloudSyncService extends ChangeNotifier {
 
   /// A 16-digit code (10 minutes) for linking another device; null when
   /// this device doesn't sync.
+  /// Throws [SyncHouseholdFull] when the household already has
+  /// [kHouseholdMaxDevices] devices across its syncs (the new device would
+  /// join its profiles' syncs too).
   Future<CloudTransfer?> createLinkCode() async {
     final state = await (await _ensureEngine()).store.load();
     if (state == null) return null;
+    await _checkHouseholdRoom(adding: 1, what: 'Add a device');
     return uploadSyncLink(state.secret, server: state.server);
   }
 
@@ -1280,6 +1284,10 @@ class CloudSyncService extends ChangeNotifier {
           '== Sync lists them)');
       throw ProfileSyncNotReady(older);
     }
+    // Its devices are the household's own: none comes on top, but a
+    // household already past the cap gives no more syncs.
+    await _checkHouseholdRoom(
+        adding: 0, what: 'Giving ${_profileLabel(viewerId)} its own sync');
     // The other devices' latest changes to the profile first: this device's
     // copy becomes the profile's sync.
     await syncNow();
@@ -1499,9 +1507,29 @@ class CloudSyncService extends ChangeNotifier {
     if (kid && _storage.getProfilePin(viewerId) == null) {
       throw const ProfileSyncNeedsPin();
     }
+    // The other home's TV is one more device of this household's syncs.
+    await _checkHouseholdRoom(
+        adding: 1, what: 'Sharing ${_profileLabel(viewerId)}');
     if (!hasOwnSync(viewerId)) await giveOwnSync(viewerId);
     final link = _storage.getProfileSyncs()[viewerId];
     if (link == null) throw StateError('No profile sync');
+    // And one more on the profile's own sync: its server's limit (none on
+    // the viewer's own server).
+    if (link.server == null) {
+      SyncDeviceSlots? slots;
+      try {
+        slots = await _profileSyncSlots(viewerId, link);
+      } catch (e) {
+        // Not listed now: the server refuses the TV itself when it's full.
+        debugPrint('ProfileSync: ${_profileLabel(viewerId)}\'s devices not '
+            'listed ($e)');
+      }
+      if (slots != null && slots.devices.length >= slots.max) {
+        debugPrint('ProfileSync: ${_profileLabel(viewerId)}\'s sync is full '
+            '(${slots.max} devices): no share code');
+        throw SyncDeviceLimit(slots.max);
+      }
+    }
     return uploadCloudTransfer({
       's': base64Url.encode(link.secret),
       if (link.server != null) 'server': link.server!.toJson(),
@@ -1512,7 +1540,8 @@ class CloudSyncService extends ChangeNotifier {
   /// TV, as its own profile here (a new id: every home's first profile is
   /// Main). It never enters this TV's household sync. Throws
   /// [TransferException] (`notFound` = wrong or expired code), the sync's
-  /// errors ([SyncDeviceLimit] when that profile is on its 4 devices).
+  /// errors ([SyncDeviceLimit] when that profile's sync is full: its
+  /// server's limit).
   /// Returns the new profile.
   Future<ViewerProfile> addSharedProfile(String code) async {
     final data = await downloadCloudTransfer(code, kind: kProfileShareKind);
@@ -1681,17 +1710,68 @@ class CloudSyncService extends ChangeNotifier {
       String viewerId, Set<String> household) async {
     final link = _storage.getProfileSyncs()[viewerId];
     if (link == null) return const [];
-    final state = await _profileEngineFor(viewerId).store.load();
+    return [
+      for (final d in (await _profileSyncSlots(viewerId, link)).devices)
+        if (!household.contains(d.id)) d,
+    ];
+  }
+
+  /// The places on [viewerId]'s own sync and its server's limit. Throws
+  /// [TransferException].
+  Future<SyncDeviceSlots> _profileSyncSlots(
+      String viewerId, ProfileSyncLink link) async {
+    final state = await _profileStoreOf(viewerId).load();
     final client = await SyncClient.forSecret(link.secret,
         deviceId: state?.deviceId, server: link.server);
     try {
-      return [
-        for (final d in (await client.devices()).devices)
-          if (!household.contains(d.id)) d,
-      ];
+      return await client.devices();
     } finally {
       client.close();
     }
+  }
+
+  // ------------------------------------------------- Household device cap
+
+  /// How many devices this household's syncs hold together, each physical
+  /// device once ([householdDeviceCount]): the household's own places and
+  /// those of every profile sync it owns on VesperTV's server. Null = no
+  /// limit to keep: the sync is off or lives on the viewer's own Tuliprox /
+  /// Dispatcharr. A profile sync that can't be listed now is left out.
+  /// Throws [TransferException] when the household's own list fails.
+  Future<int?> householdDevices() async {
+    if (_status != SyncStatus.on || _server != null) return null;
+    final all = [...(await devices()).devices];
+    for (final MapEntry(key: id, value: link)
+        in _storage.getProfileSyncs().entries) {
+      if (link.server != null) continue;
+      try {
+        all.addAll((await _profileSyncSlots(id, link)).devices);
+      } catch (e) {
+        debugPrint('Sync: ${_profileLabel(id)}\'s devices not counted ($e)');
+      }
+    }
+    return householdDeviceCount(all);
+  }
+
+  /// Throws [SyncHouseholdFull] when [adding] more devices would take the
+  /// household past [kHouseholdMaxDevices]. A list that fails lets it go
+  /// (the cap is there against abuse; the server still has its own limit).
+  Future<void> _checkHouseholdRoom(
+      {required int adding, required String what}) async {
+    final int? count;
+    try {
+      count = await householdDevices();
+    } on TransferException catch (e) {
+      debugPrint('Sync: household devices not counted for $what ($e)');
+      return;
+    }
+    if (count == null ||
+        householdHasRoom(count, adding: adding, server: _server)) {
+      return;
+    }
+    debugPrint('Sync: $what refused: the household has $count of '
+        '$kHouseholdMaxDevices devices');
+    throw SyncHouseholdFull(kHouseholdMaxDevices, count);
   }
 
   /// A key a profile sync wrote, as [onApplied] knows it (this device's name).
