@@ -7076,6 +7076,11 @@ const Map<String, String> kEl = {
       "Δεν μπορεί να αναιρεθεί.",
   "Erase":
       "Διαγραφή",
+  // Settings > Appearance > Look > Deep blue (2026-12-18).
+  "Deep blue":
+      "Βαθύ μπλε",
+  "The original look on a deep night-sky blue with golden stars, and now and then a shooting star. Turns Frost theme and OLED black off. Just for this profile.":
+      "Η αρχική εμφάνιση σε βαθύ μπλε νυχτερινού ουρανού με χρυσά αστέρια και, πού και πού, ένα πεφταστέρι. Απενεργοποιεί το Θέμα παγωμένου γυαλιού και το Μαύρο OLED. Μόνο για αυτό το προφίλ.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

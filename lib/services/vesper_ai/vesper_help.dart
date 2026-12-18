@@ -521,6 +521,10 @@ Main example, "clean up my movies into the services they stream on":
 1. my_groups tab movies action sort_by_service (no category = the whole
    section; services omitted = every subscription service). Nothing starts:
    it answers the title count, how many have a TMDB id and an estimate.
+   Titles without one (most providers give none) are found on TMDB by
+   their name and year first: only a sure match counts (the same title or
+   original title, the year within one); the estimate counts those
+   searches.
 2. Tell the viewer, with the estimate: "This may take several minutes or
    hours depending on your list size" (it runs at about 40 titles a second;
    titles looked up in the last 30 days are instant). Ask whether to hide
@@ -530,14 +534,16 @@ Main example, "clean up my movies into the services they stream on":
 3. Only when the viewer agrees: the same call with confirm true. The app
    does the work while VesperTV is open (a pill on the TV shows it); after
    a restart it carries on by itself.
-4. action job_status: done / total, found per group, titles without a TMDB
-   id (skipped), the time left, state running / paused / waiting / done.
+4. action job_status: done / total, found per group, matched_by_name (no
+   TMDB id from the provider, found by name + year), not_found_on_tmdb (no
+   sure match: they go to "Not on a streaming service"), unknown (TMDB
+   didn't answer), the time left, state running / paused / waiting / done.
    job_stop stops it; the groups keep what was added.
 What the sort makes: one group per service (names made one brand: Netflix
 with ads = Netflix, Amazon Prime Video = Prime Video, Paramount+ Amazon
 Channel = Paramount+...), largest first; services with fewer than
 min_titles (default 10) titles go into "Other services"; titles on no
-service or without a TMDB id go into "Not on a streaming service" (last),
+service or not found on TMDB go into "Not on a streaming service" (last),
 so nothing is lost. A title on several services is in each. Run it again
 on the same section to refresh: titles that left a service leave its
 group; nothing is ever deleted from the catalog. Sort the whole section
@@ -553,9 +559,10 @@ Doing it yourself (small catalogs, or titles without a TMDB id):
   Work category by category; a big catalog takes many pages.
 - streaming: refs (up to 100): each title's subscription services in the
   viewer's country (offers ["rent", "buy", "free"] for more), from TMDB's
-  watch providers (data by JustWatch). No TMDB id: say so per title (judge
-  from your own knowledge); no TMDB key: judge on your own or ask the viewer
-  to add one (Settings > TMDB key).
+  watch providers (data by JustWatch). A title without a TMDB id is found
+  by name + year first (matched_by_name); not_found_on_tmdb: no sure match,
+  judge from your own knowledge; no TMDB key: judge on your own or ask the
+  viewer to add one (Settings > TMDB key).
 - create a group, add refs (up to 500 a call; one OK on the TV per call for
   remote apps), remove, rename, delete, order (refs first), move (a group
   up / down / top / bottom), list (groups with counts; with group: its

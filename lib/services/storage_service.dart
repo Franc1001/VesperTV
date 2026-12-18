@@ -2239,6 +2239,18 @@ class StorageService {
   Future<void> setFrostTheme(bool value) =>
       _prefs.setBool(_vk(AppConstants.keyFrostTheme), value);
 
+  /// See [AppConstants.keyDeepBlue].
+  bool getDeepBlue() => _prefs.getBool(_vk(AppConstants.keyDeepBlue)) ?? false;
+  Future<void> setDeepBlue(bool value) =>
+      _prefs.setBool(_vk(AppConstants.keyDeepBlue), value);
+
+  /// See [AppConstants.keyDeepBlueBefore]: '' = nothing to put back.
+  String getDeepBlueBefore() =>
+      _prefs.getString(_vk(AppConstants.keyDeepBlueBefore)) ?? '';
+  Future<void> setDeepBlueBefore(String value) => value.isEmpty
+      ? _prefs.remove(_vk(AppConstants.keyDeepBlueBefore))
+      : _prefs.setString(_vk(AppConstants.keyDeepBlueBefore), value);
+
   /// See [AppConstants.keyOledBeforeFrost].
   bool getOledBeforeFrost() =>
       _prefs.getBool(_vk(AppConstants.keyOledBeforeFrost)) ?? false;

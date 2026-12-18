@@ -101,12 +101,64 @@ class AppPreferences extends ChangeNotifier {
   /// off until loaded.
   bool frostTheme = false;
 
+  /// Settings > Appearance > Look > Deep blue (`DeepBlue`): the original
+  /// look on a night-sky blue with golden stars. Per viewer, off until
+  /// loaded. Never with Frost or OLED black ([deepBlueOn]).
+  bool deepBlue = false;
+
+  /// Deep blue as it shows: on, and neither Frost nor OLED black.
+  bool get deepBlueOn => deepBlue && !frostTheme && !oledBlack;
+
+  /// Deep blue on turns Frost / OLED black off and remembers which; off puts
+  /// it back (like Frost over OLED black).
+  void setDeepBlue(bool value) {
+    deepBlue = value;
+    _storage.setDeepBlue(value);
+    if (value) {
+      final before = frostTheme
+          ? 'frost'
+          : oledBlack
+              ? 'oled'
+              : '';
+      if (frostTheme) {
+        frostTheme = false;
+        _storage.setFrostTheme(false);
+      }
+      if (oledBlack) {
+        oledBlack = false;
+        _storage.setOledBlack(false);
+      }
+      _storage.setDeepBlueBefore(before);
+    } else {
+      final before = _storage.getDeepBlueBefore();
+      if (before == 'frost') {
+        frostTheme = true;
+        _storage.setFrostTheme(true);
+      } else if (before == 'oled') {
+        oledBlack = true;
+        _storage.setOledBlack(true);
+      }
+      _storage.setDeepBlueBefore('');
+    }
+    notifyListeners();
+  }
+
+  /// Frost / OLED black turned on while Deep blue is on: Deep blue goes off
+  /// (nothing to put back).
+  void _deepBlueOff() {
+    if (!deepBlue) return;
+    deepBlue = false;
+    _storage.setDeepBlue(false);
+    _storage.setDeepBlueBefore('');
+  }
+
   /// Frost and OLED black never show together (OLED black hid Frost: the
   /// owner turned Frost on and saw nothing, 2026-12-15). Frost on turns OLED
   /// black off and remembers it was on; Frost off puts it back.
   void setFrostTheme(bool value) {
     frostTheme = value;
     _storage.setFrostTheme(value);
+    if (value) _deepBlueOff();
     if (value && oledBlack) {
       oledBlack = false;
       _storage.setOledBlack(false);
@@ -869,6 +921,7 @@ class AppPreferences extends ChangeNotifier {
     columnLines = _storage.getColumnLines();
     oledBlack = _storage.getOledBlack();
     frostTheme = _storage.getFrostTheme();
+    deepBlue = _storage.getDeepBlue();
     guideTextColor = _storage.getGuideTextColor();
     nowPlayingTagColor = _storage.getNowPlayingTagColor();
     frostedTabBar = _storage.getFrostedTabBar();
@@ -970,6 +1023,7 @@ class AppPreferences extends ChangeNotifier {
     columnLines = _storage.getColumnLines();
     oledBlack = _storage.getOledBlack();
     frostTheme = _storage.getFrostTheme();
+    deepBlue = _storage.getDeepBlue();
     guideTextColor = _storage.getGuideTextColor();
     nowPlayingTagColor = _storage.getNowPlayingTagColor();
     frostedTabBar = _storage.getFrostedTabBar();
@@ -1113,6 +1167,7 @@ class AppPreferences extends ChangeNotifier {
     oledBlack = value;
     _storage.setOledBlack(value);
     _storage.setOledBeforeFrost(false);
+    if (value) _deepBlueOff();
     if (value && frostTheme) {
       frostTheme = false;
       _storage.setFrostTheme(false);

@@ -607,6 +607,17 @@ final List<_AiSetting> _aiSettings = [
           '(this profile).',
       (b) => b.prefs.frostTheme,
       (b, on) => b.prefs.setFrostTheme(on)),
+  // Owner, 2026-12-18 (utils/deep_blue.dart).
+  _switch(
+      'deep_blue',
+      'look',
+      'Deep blue',
+      'The original look (not Frost) with the black made a deep night-sky '
+          'blue, golden stars and now and then a shooting star, on the TV '
+          'home, Home and Settings. Turns Frost and OLED black off; off puts '
+          'back the one it turned off (this profile).',
+      (b) => b.prefs.deepBlue,
+      (b, on) => b.prefs.setDeepBlue(on)),
   // Owner, 2026-12-11: the guide's writing, like Settings.
   _AiSetting(
       'guide_text_color',

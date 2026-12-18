@@ -20,6 +20,8 @@ import '../utils/frost_look.dart';
 import '../widgets/frost_bake.dart';
 import '../widgets/frost_glass.dart';
 import '../utils/oled_black.dart';
+import '../utils/deep_blue.dart';
+import '../widgets/deep_blue_backdrop.dart';
 import '../utils/name_order.dart';
 import '../utils/refined_finish.dart';
 import 'dart:async';
@@ -419,6 +421,9 @@ class _TvHomeScreenState extends State<TvHomeScreen>
 
   /// Frost theme on for this screen (set in [build], see [FrostScope]).
   bool _frost = false;
+
+  /// Deep blue on for this build (`AppPreferences.deepBlueOn`).
+  bool _deepBlue = false;
   bool _frostWarmed = false;
 
   /// Frost: the backdrop and the panels lying still on it as one picture
@@ -8358,6 +8363,9 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     // list pages sit on the same glass panels (_phoneFrostPage), nothing
     // baked (_frostBake is off on _compact).
     _frost = prefs.frostTheme && !prefs.oledBlack;
+    // Deep blue (utils/deep_blue.dart): the original look on a night sky,
+    // never with Frost or OLED black.
+    _deepBlue = prefs.deepBlueOn;
     // The glass images made now, the first frame, not on a remote press.
     if (_frost && !_frostWarmed) {
       _frostWarmed = true;
@@ -8366,12 +8374,15 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     final built = TimedSubtree('home',
         child: OledBlack(
             on: prefs.oledBlack,
-            child: FrostScope(
+            child: DeepBlue(
+              on: _deepBlue,
+              child: FrostScope(
                 on: _frost,
                 child: FrostBakeScope(
                     bake: _frostBake,
                     child: PerfDiagnostics.timedSync(
-                        'homeBuild', () => _build(context))))));
+                        'homeBuild', () => _build(context)))),
+            )));
     PerfDiagnostics.part('homeMake', sw.elapsedMicroseconds);
     _lastBuilt = built;
     if (isAppleTv) {
@@ -8546,7 +8557,13 @@ class _TvHomeScreenState extends State<TvHomeScreen>
                                   bake: _frostBake,
                                   primary: prefs.palette.primary,
                                   secondary: prefs.palette.secondary))
-                          : const SettingsGradientBackground())),
+                          // Deep blue: the night sky; none under the
+                          // full-video guide (the video is the background).
+                          : _deepBlue
+                              ? (_fullVideo
+                                  ? const SizedBox.expand()
+                                  : const DeepBlueBackdrop())
+                              : const SettingsGradientBackground())),
               if (_fullVideo)
                 Positioned.fill(
                   child: ColoredBox(
@@ -13427,7 +13444,9 @@ class _SelectableRowState extends State<_SelectableRow> {
     // tinted/outlined treatment instead.
     final isPlaying = widget.selected && !_focused;
     // OLED black: no wash behind a row the remote isn't on.
-    final unfocusedColor = isPlaying || OledBlack.of(context)
+    // Deep blue too: the rows read like the guide's channel names.
+    final unfocusedColor =
+        isPlaying || OledBlack.of(context) || DeepBlue.of(context)
         ? Colors.transparent
         : Colors.white.withValues(alpha: 0.04);
     // Focus style Quiet (FocusLook): tint + off-white outline + white text
@@ -13993,7 +14012,11 @@ class _GroupRowState extends State<_GroupRow> {
     // grey slabs; owner's photo, 2026-11-30).
     // OLED black: none behind a row the remote isn't on either.
     final backgroundColor =
-        (_focused || widget.selected || OledBlack.of(context) || frost)
+        (_focused ||
+                widget.selected ||
+                OledBlack.of(context) ||
+                DeepBlue.of(context) ||
+                frost)
             ? Colors.transparent
             : Colors.white
                 .withValues(alpha: GlassBlur.cheapShadows ? 0.02 : 0.04);
@@ -19621,12 +19644,20 @@ class _ProgramBlockState extends State<_ProgramBlock> {
                                 ? (quiet ? FocusLook.tint : null)
                                 : widget.isNow
                                     ? (widget.translucent
-                                        ? Colors.black.withValues(
+                                        ? (DeepBlue.of(context)
+                                                ? DeepBlue.panel
+                                                : Colors.black)
+                                            .withValues(
                                             alpha: guideNowFillAlpha(
                                                 context
                                                     .read<AppPreferences>()
                                                     .guideOverlayOpacity))
-                                        : Colors.black87)
+                                        // Deep blue: a see-through navy,
+                                        // not a black box (owner's 1354
+                                        // photo).
+                                        : DeepBlue.of(context)
+                                            ? DeepBlue.panelFill
+                                            : Colors.black87)
                                     : Colors.white.withValues(alpha: 0.06),
                             // Same real diagonal sheen as `_SelectableRow`'s own focus
                             // fix — see its doc comment for why a flat `black87` fill

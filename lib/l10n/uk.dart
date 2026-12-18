@@ -6932,6 +6932,11 @@ const Map<String, String> kUk = {
       "Це не можна скасувати.",
   "Erase":
       "Стерти",
+  // Settings > Appearance > Look > Deep blue (2026-12-18).
+  "Deep blue":
+      "Глибокий синій",
+  "The original look on a deep night-sky blue with golden stars, and now and then a shooting star. Turns Frost theme and OLED black off. Just for this profile.":
+      "Початковий вигляд на глибокому синьому нічному небі із золотими зірками та час від часу падаючою зіркою. Вимикає тему «Іній» і Чорний OLED. Лише для цього профілю.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

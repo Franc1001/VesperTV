@@ -14,6 +14,8 @@ import 'dart:math' as math;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../utils/deep_blue.dart';
+import '../widgets/deep_blue_backdrop.dart';
 import 'package:flutter/services.dart';
 import 'package:media_kit_video/media_kit_video.dart'
     show NoVideoControls, Video;
@@ -2537,9 +2539,14 @@ class _HomeScreenState extends State<HomeScreen> {
     // Phones too since 2026-12-17 (owner: "frost over the selected home
     // wallpaper").
     final frost = prefs.frostTheme && !prefs.oledBlack;
+    // Deep blue (utils/deep_blue.dart): the night sky under the cards' art
+    // and the wallpaper, in place of black.
+    final deepBlue = prefs.deepBlueOn;
     return Scaffold(
       backgroundColor: Colors.black,
-      body: FrostScope(
+      body: DeepBlue(
+        on: deepBlue,
+        child: FrostScope(
         on: frost,
         child: Focus(
         focusNode: _emptyFocus,
@@ -2556,7 +2563,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     primary: prefs.palette.primary,
                     secondary: prefs.palette.secondary),
               )
-            else
+            else ...[
+            if (deepBlue) const DeepBlueBackdrop(),
             RepaintBoundary(
               child: ListenableBuilder(
                 listenable: Listenable.merge([_focusTick, _spotUp]),
@@ -2571,6 +2579,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     cut: NativeVideoSurface.active && _miniChannelId() != null),
               ),
             ),
+            ],
             AnimatedOpacity(
               opacity: _switching ? 0 : 1,
               duration: const Duration(milliseconds: 220),
@@ -2851,7 +2860,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-      ),
+      )),
     );
   }
 
