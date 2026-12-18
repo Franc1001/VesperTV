@@ -6582,6 +6582,51 @@ const Map<String, String> kUk = {
       "{name} на {device}",
   "A part that is off keeps {name}'s own copy on {device}: it isn't sent to {name}'s other devices and their changes don't arrive there.":
       "Вимкнена частина зберігає власну копію {name} на {device}: її не надсилають на інші пристрої {name}, і їхні зміни туди не надходять.",
+  // Settings > Sync > Profiles: sharing (2026-12-17).
+  "Shared profile":
+      "Спільний профіль",
+  "Shared from another home":
+      "Поширено з іншого дому",
+  "Change {name}'s key":
+      "Змінити ключ {name}",
+  "Every TV {name} was shared to stops getting {name}'s favourites and history. {name}'s own devices keep working.":
+      "Кожен телевізор, якому поширено {name}, перестає отримувати обране та історію {name}. Пристрої {name} працюють далі.",
+  "Remove from this TV":
+      "Вилучити з цього телевізора",
+  "{name} leaves this TV. Nothing changes in {name}'s own home.":
+      "{name} зникає з цього телевізора. У домі {name} нічого не змінюється.",
+  "Its settings here go with it. Nothing changes in its own home.":
+      "Його налаштування тут зникають разом із ним. У його домі нічого не змінюється.",
+  "Share on another TV":
+      "Поширити на інший телевізор",
+  "Show a code for a TV in another home: only {name} goes there.":
+      "Показати код для телевізора в іншому домі: туди потрапить лише {name}.",
+  "Stops sharing with every other home's TV at once.":
+      "Одразу припиняє поширення на телевізори інших домів.",
+  "Remove {name} from that TV":
+      "Вилучити {name} з того телевізора",
+  "That TV stops getting {name}'s favourites and history. Sharing again needs a new code.":
+      "Той телевізор перестає отримувати обране та історію {name}. Щоб поширити знову, потрібен новий код.",
+  "Shared to another home":
+      "Поширено в інший дім",
+  "Add a profile from another home":
+      "Додати профіль з іншого дому",
+  "Someone shared their profile with this TV: type its code.":
+      "Хтось поширив свій профіль на цей телевізор: введіть його код.",
+  "On the other TV: Settings > Sync > Add a profile from another home, then type this code.":
+      "На іншому телевізорі: Налаштування > Синхронізація > Додати профіль з іншого дому, потім введіть цей код.",
+  "Switch to {name}":
+      "Перейти до {name}",
+  "{name} is on this TV now.":
+      "{name} тепер на цьому телевізорі.",
+  "That profile is already on 4 devices. Remove it from one of them first.":
+      "Цей профіль уже на 4 пристроях. Спершу вилучіть його з одного з них.",
+  "That code is wrong or has expired. Ask for a new one on the other TV.":
+      "Код неправильний або застарів. Попросіть новий на іншому телевізорі.",
+  "Type the 16-digit code shown on the other home's TV (its Settings > Sync > Profiles > a profile > Share on another TV).":
+      "Введіть 16-значний код, показаний на телевізорі іншого дому (Налаштування > Синхронізація > Профілі > профіль > Поширити на інший телевізор).",
+  "Add the profile":
+      "Додати профіль",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

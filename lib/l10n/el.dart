@@ -6726,6 +6726,51 @@ const Map<String, String> kEl = {
       "{name} σε {device}",
   "A part that is off keeps {name}'s own copy on {device}: it isn't sent to {name}'s other devices and their changes don't arrive there.":
       "Ένα μέρος που είναι ανενεργό κρατά το δικό αντίγραφο του {name} σε {device}: δεν στέλνεται στις άλλες συσκευές του {name} και οι αλλαγές τους δεν φτάνουν εκεί.",
+  // Settings > Sync > Profiles: sharing (2026-12-17).
+  "Shared profile":
+      "Κοινόχρηστο προφίλ",
+  "Shared from another home":
+      "Κοινοποιήθηκε από άλλο σπίτι",
+  "Change {name}'s key":
+      "Αλλαγή κλειδιού του {name}",
+  "Every TV {name} was shared to stops getting {name}'s favourites and history. {name}'s own devices keep working.":
+      "Κάθε τηλεόραση στην οποία κοινοποιήθηκε το {name} σταματά να λαμβάνει τα αγαπημένα και το ιστορικό του {name}. Οι συσκευές του {name} συνεχίζουν να λειτουργούν.",
+  "Remove from this TV":
+      "Αφαίρεση από αυτή την τηλεόραση",
+  "{name} leaves this TV. Nothing changes in {name}'s own home.":
+      "Το {name} φεύγει από αυτή την τηλεόραση. Τίποτα δεν αλλάζει στο σπίτι του {name}.",
+  "Its settings here go with it. Nothing changes in its own home.":
+      "Οι ρυθμίσεις του εδώ φεύγουν μαζί του. Τίποτα δεν αλλάζει στο σπίτι του.",
+  "Share on another TV":
+      "Κοινοποίηση σε άλλη τηλεόραση",
+  "Show a code for a TV in another home: only {name} goes there.":
+      "Εμφανίστε έναν κωδικό για τηλεόραση άλλου σπιτιού: μόνο το {name} πηγαίνει εκεί.",
+  "Stops sharing with every other home's TV at once.":
+      "Σταματά αμέσως την κοινοποίηση σε τηλεοράσεις άλλων σπιτιών.",
+  "Remove {name} from that TV":
+      "Αφαίρεση του {name} από εκείνη την τηλεόραση",
+  "That TV stops getting {name}'s favourites and history. Sharing again needs a new code.":
+      "Εκείνη η τηλεόραση σταματά να λαμβάνει τα αγαπημένα και το ιστορικό του {name}. Για νέα κοινοποίηση χρειάζεται νέος κωδικός.",
+  "Shared to another home":
+      "Κοινοποιήθηκε σε άλλο σπίτι",
+  "Add a profile from another home":
+      "Προσθήκη προφίλ από άλλο σπίτι",
+  "Someone shared their profile with this TV: type its code.":
+      "Κάποιος κοινοποίησε το προφίλ του σε αυτή την τηλεόραση: πληκτρολογήστε τον κωδικό.",
+  "On the other TV: Settings > Sync > Add a profile from another home, then type this code.":
+      "Στην άλλη τηλεόραση: Ρυθμίσεις > Συγχρονισμός > Προσθήκη προφίλ από άλλο σπίτι και μετά πληκτρολογήστε αυτόν τον κωδικό.",
+  "Switch to {name}":
+      "Αλλαγή σε {name}",
+  "{name} is on this TV now.":
+      "Το {name} είναι τώρα σε αυτή την τηλεόραση.",
+  "That profile is already on 4 devices. Remove it from one of them first.":
+      "Αυτό το προφίλ είναι ήδη σε 4 συσκευές. Αφαιρέστε το πρώτα από μία.",
+  "That code is wrong or has expired. Ask for a new one on the other TV.":
+      "Ο κωδικός είναι λάθος ή έχει λήξει. Ζητήστε νέο στην άλλη τηλεόραση.",
+  "Type the 16-digit code shown on the other home's TV (its Settings > Sync > Profiles > a profile > Share on another TV).":
+      "Πληκτρολογήστε τον 16ψήφιο κωδικό που δείχνει η τηλεόραση του άλλου σπιτιού (Ρυθμίσεις > Συγχρονισμός > Προφίλ > ένα προφίλ > Κοινοποίηση σε άλλη τηλεόραση).",
+  "Add the profile":
+      "Προσθήκη του προφίλ",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

@@ -6631,7 +6631,7 @@ const Map<String, String> kDe = {
   "{name}'s favourites, history and look will sync on their own. {name}'s devices join it by themselves.":
       "Favoriten, Verlauf und Aussehen von {name} werden eigenständig synchronisiert. Die Geräte von {name} treten von selbst bei.",
   "The devices {name} uses, and what each one syncs for them.":
-      "Die Geräte, die {name} nutzt, und was jedes davon für {name} synchronisiert.",
+      "Die Geräte, die {name} nutzt, und was jedes davon für diese Person synchronisiert.",
   "Their settings go back into the household's sync.":
       "Die Einstellungen kommen zurück in die Synchronisierung des Haushalts.",
   "Their favourites, history and look sync on their own.":
@@ -6658,6 +6658,51 @@ const Map<String, String> kDe = {
       "{name} auf {device}",
   "A part that is off keeps {name}'s own copy on {device}: it isn't sent to {name}'s other devices and their changes don't arrive there.":
       "Ein ausgeschalteter Teil behält die eigene Kopie von {name} auf {device}: Sie wird nicht an die anderen Geräte von {name} gesendet und deren Änderungen kommen dort nicht an.",
+  // Settings > Sync > Profiles: sharing (2026-12-17).
+  "Shared profile":
+      "Geteiltes Profil",
+  "Shared from another home":
+      "Aus einem anderen Zuhause geteilt",
+  "Change {name}'s key":
+      "Schlüssel von {name} ändern",
+  "Every TV {name} was shared to stops getting {name}'s favourites and history. {name}'s own devices keep working.":
+      "Jeder Fernseher, mit dem {name} geteilt wurde, bekommt die Favoriten und den Verlauf von {name} nicht mehr. Die Geräte von {name} funktionieren weiter.",
+  "Remove from this TV":
+      "Von diesem Fernseher entfernen",
+  "{name} leaves this TV. Nothing changes in {name}'s own home.":
+      "{name} verlässt diesen Fernseher. Im Zuhause von {name} ändert sich nichts.",
+  "Its settings here go with it. Nothing changes in its own home.":
+      "Seine Einstellungen hier gehen mit. In seinem Zuhause ändert sich nichts.",
+  "Share on another TV":
+      "Auf einem anderen Fernseher teilen",
+  "Show a code for a TV in another home: only {name} goes there.":
+      "Einen Code für einen Fernseher in einem anderen Zuhause zeigen: Nur {name} kommt dorthin.",
+  "Stops sharing with every other home's TV at once.":
+      "Beendet das Teilen mit den Fernsehern anderer Zuhause auf einmal.",
+  "Remove {name} from that TV":
+      "{name} von jenem Fernseher entfernen",
+  "That TV stops getting {name}'s favourites and history. Sharing again needs a new code.":
+      "Jener Fernseher bekommt die Favoriten und den Verlauf von {name} nicht mehr. Erneutes Teilen braucht einen neuen Code.",
+  "Shared to another home":
+      "Mit einem anderen Zuhause geteilt",
+  "Add a profile from another home":
+      "Profil aus einem anderen Zuhause hinzufügen",
+  "Someone shared their profile with this TV: type its code.":
+      "Jemand hat sein Profil mit diesem Fernseher geteilt: gib den Code ein.",
+  "On the other TV: Settings > Sync > Add a profile from another home, then type this code.":
+      "Auf dem anderen Fernseher: Einstellungen > Synchronisierung > Profil aus einem anderen Zuhause hinzufügen, dann diesen Code eingeben.",
+  "Switch to {name}":
+      "Zu {name} wechseln",
+  "{name} is on this TV now.":
+      "{name} ist jetzt auf diesem Fernseher.",
+  "That profile is already on 4 devices. Remove it from one of them first.":
+      "Dieses Profil ist schon auf 4 Geräten. Entferne es zuerst von einem davon.",
+  "That code is wrong or has expired. Ask for a new one on the other TV.":
+      "Der Code ist falsch oder abgelaufen. Lass dir auf dem anderen Fernseher einen neuen zeigen.",
+  "Type the 16-digit code shown on the other home's TV (its Settings > Sync > Profiles > a profile > Share on another TV).":
+      "Gib den 16-stelligen Code ein, den der Fernseher im anderen Zuhause zeigt (Einstellungen > Synchronisierung > Profile > ein Profil > Auf einem anderen Fernseher teilen).",
+  "Add the profile":
+      "Profil hinzufügen",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

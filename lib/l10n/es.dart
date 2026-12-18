@@ -6751,6 +6751,51 @@ const Map<String, String> kEs = {
       "{name} en {device}",
   "A part that is off keeps {name}'s own copy on {device}: it isn't sent to {name}'s other devices and their changes don't arrive there.":
       "Una parte desactivada conserva la copia propia de {name} en {device}: no se envía a los otros dispositivos de {name} y sus cambios no llegan ahí.",
+  // Settings > Sync > Profiles: sharing (2026-12-17).
+  "Shared profile":
+      "Perfil compartido",
+  "Shared from another home":
+      "Compartido desde otro hogar",
+  "Change {name}'s key":
+      "Cambiar la clave de {name}",
+  "Every TV {name} was shared to stops getting {name}'s favourites and history. {name}'s own devices keep working.":
+      "Cada TV con la que se compartió {name} deja de recibir los favoritos y el historial de {name}. Los dispositivos de {name} siguen funcionando.",
+  "Remove from this TV":
+      "Quitar de esta TV",
+  "{name} leaves this TV. Nothing changes in {name}'s own home.":
+      "{name} sale de esta TV. Nada cambia en el hogar de {name}.",
+  "Its settings here go with it. Nothing changes in its own home.":
+      "Sus ajustes aquí se van con él. Nada cambia en su hogar.",
+  "Share on another TV":
+      "Compartir en otra TV",
+  "Show a code for a TV in another home: only {name} goes there.":
+      "Muestra un código para una TV de otro hogar: solo {name} va allí.",
+  "Stops sharing with every other home's TV at once.":
+      "Deja de compartir con las TV de los demás hogares a la vez.",
+  "Remove {name} from that TV":
+      "Quitar a {name} de esa TV",
+  "That TV stops getting {name}'s favourites and history. Sharing again needs a new code.":
+      "Esa TV deja de recibir los favoritos y el historial de {name}. Para volver a compartir hace falta un código nuevo.",
+  "Shared to another home":
+      "Compartido con otro hogar",
+  "Add a profile from another home":
+      "Añadir un perfil de otro hogar",
+  "Someone shared their profile with this TV: type its code.":
+      "Alguien compartió su perfil con esta TV: escribe su código.",
+  "On the other TV: Settings > Sync > Add a profile from another home, then type this code.":
+      "En la otra TV: Ajustes > Sincronización > Añadir un perfil de otro hogar y escribe este código.",
+  "Switch to {name}":
+      "Cambiar a {name}",
+  "{name} is on this TV now.":
+      "{name} ya está en esta TV.",
+  "That profile is already on 4 devices. Remove it from one of them first.":
+      "Ese perfil ya está en 4 dispositivos. Quítalo primero de uno de ellos.",
+  "That code is wrong or has expired. Ask for a new one on the other TV.":
+      "Ese código es incorrecto o ha caducado. Pide uno nuevo en la otra TV.",
+  "Type the 16-digit code shown on the other home's TV (its Settings > Sync > Profiles > a profile > Share on another TV).":
+      "Escribe el código de 16 dígitos que muestra la TV del otro hogar (Ajustes > Sincronización > Perfiles > un perfil > Compartir en otra TV).",
+  "Add the profile":
+      "Añadir el perfil",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

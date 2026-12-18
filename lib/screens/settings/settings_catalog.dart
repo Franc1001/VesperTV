@@ -321,6 +321,7 @@ class SettingsCatalog {
     'sync_add',
     'sync_this_device',
     'sync_profiles',
+    'sync_add_profile',
     'sync_devices',
     'sync_advanced',
     'transfer',
@@ -2796,6 +2797,7 @@ class SettingsCatalog {
                   subtitle: tr(
                       'Each person\'s favourites, history and look, and the devices they use.'),
                   page: (_) => const SyncProfilesScreen()),
+            if (viewers != null) _addProfileRow(),
             SettingsLink(
                 id: 'sync_devices',
                 icon: Icons.devices_other,
@@ -2836,11 +2838,19 @@ class SettingsCatalog {
                 subtitle:
                     tr('Another device already syncs: join it with its code.'),
                 page: (_) => syncJoinPage()),
+            if (viewers != null) _addProfileRow(),
           ],
         ]),
       ],
     );
   }
+
+  SettingsLink _addProfileRow() => SettingsLink(
+      id: 'sync_add_profile',
+      icon: Icons.person_add_alt,
+      title: tr('Add a profile from another home'),
+      subtitle: tr('Someone shared their profile with this TV: type its code.'),
+      page: (_) => syncAddProfilePage());
 
   // ----------------------------------------------------------------- devices
 

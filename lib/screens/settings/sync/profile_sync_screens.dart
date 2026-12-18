@@ -106,6 +106,7 @@ class _SyncProfilesScreenState extends State<SyncProfilesScreen> {
   }
 
   String _line(CloudSyncService sync, String id) {
+    if (sync.isSharedHere(id)) return tr('Shared from another home');
     if (!sync.hasOwnSync(id)) return tr('Syncs with the household');
     final n = _devices[id];
     if (n == null) return tr('Its own sync');
@@ -178,6 +179,9 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
   final _back = FocusNode();
   final _devices = FocusNode();
   final _switch = FocusNode();
+  final _share = FocusNode();
+  final _key = FocusNode();
+  final _removeShared = FocusNode();
   bool _busy = false;
   String? _error;
 
@@ -192,7 +196,10 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
 
   Future<void> _loadOlder() async {
     final sync = context.read<CloudSyncService>();
-    if (sync.hasOwnSync(widget.viewerId)) return;
+    if (sync.hasOwnSync(widget.viewerId) ||
+        sync.isSharedHere(widget.viewerId)) {
+      return;
+    }
     try {
       final older = await sync.devicesWithoutProfileSyncs();
       if (mounted) setState(() => _older = older);
@@ -204,19 +211,52 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
 
   @override
   void dispose() {
-    _back.dispose();
-    _devices.dispose();
-    _switch.dispose();
+    for (final n in [_back, _devices, _switch, _share, _key, _removeShared]) {
+      n.dispose();
+    }
     super.dispose();
   }
 
   void _focusLater(FocusNode node) =>
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && node.context != null) node.requestFocus();
+        if (!mounted) return;
+        if (node.context != null) {
+          node.requestFocus();
+        } else if (_devices.context != null) {
+          _devices.requestFocus();
+        } else {
+          _back.requestFocus();
+        }
       });
 
-  Future<void> _toggle(String name) async {
+  /// Runs [action] with the progress bar; says what went wrong.
+  Future<void> _act(FocusNode after, Future<void> Function() action) async {
     if (_busy) return;
+    final sync = context.read<CloudSyncService>();
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await action();
+    } on ProfileSyncNotReady catch (e) {
+      if (mounted) setState(() => _older = e.devices);
+    } catch (e) {
+      final text = syncErrorText(e, sync);
+      if (text == null) rethrow;
+      if (mounted) setState(() => _error = text);
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+        // The button may have turned into the update line: Devices then.
+        _focusLater((_older?.isNotEmpty ?? false) && after == _switch
+            ? _devices
+            : after);
+      }
+    }
+  }
+
+  Future<void> _toggle(String name) async {
     final sync = context.read<CloudSyncService>();
     final own = sync.hasOwnSync(widget.viewerId);
     final ok = own
@@ -231,31 +271,49 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
             tr('{name}\'s favourites, history and look will sync on their own. {name}\'s devices join it by themselves.',
                 {'name': name}));
     if (!ok || !mounted) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
+    await _act(_switch, () async {
       if (own) {
         await sync.returnToHousehold(widget.viewerId);
       } else {
         await sync.giveOwnSync(widget.viewerId);
       }
-    } on ProfileSyncNotReady catch (e) {
-      if (mounted) setState(() => _older = e.devices);
-    } catch (e) {
-      final text = syncErrorText(e, sync);
-      if (text == null) rethrow;
-      if (mounted) setState(() => _error = text);
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-        // The button may have turned into the update line: Devices then.
-        _focusLater(_switch.context != null && (_older?.isEmpty ?? true)
-            ? _switch
-            : _devices);
-      }
-    }
+    });
+  }
+
+  Future<void> _shareIt() => _act(_share, () async {
+        final sync = context.read<CloudSyncService>();
+        final link = await sync.shareProfile(widget.viewerId);
+        if (!mounted) return;
+        await showProfileShareCode(context, link);
+      });
+
+  Future<void> _changeKey(String name) async {
+    final ok = await confirmSync(
+        context,
+        tr('Change {name}\'s key', {'name': name}),
+        tr('Every TV {name} was shared to stops getting {name}\'s favourites and history. {name}\'s own devices keep working.',
+            {'name': name}));
+    if (!ok || !mounted) return;
+    await _act(
+        _key,
+        () =>
+            context.read<CloudSyncService>().changeProfileKey(widget.viewerId));
+  }
+
+  Future<void> _removeHere(String name) async {
+    final ok = await confirmSync(
+        context,
+        tr('Remove from this TV'),
+        tr('{name} leaves this TV. Nothing changes in {name}\'s own home.',
+            {'name': name}));
+    if (!ok || !mounted) return;
+    final sync = context.read<CloudSyncService>();
+    final viewers = context.read<ViewerProfileService>();
+    await _act(_removeShared, () async {
+      await sync.removeSharedProfile(widget.viewerId);
+      await viewers.reloadProfiles();
+      if (mounted) Navigator.of(context).maybePop();
+    });
   }
 
   @override
@@ -265,12 +323,22 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
     final profile =
         viewers.profiles.where((p) => p.id == widget.viewerId).firstOrNull;
     final name = profile?.displayName ?? '';
+    final shared = sync.isSharedHere(widget.viewerId);
     final own = sync.hasOwnSync(widget.viewerId);
-    final older = own ? const <String>[] : (_older ?? const <String>[]);
+    final older =
+        own || shared ? const <String>[] : (_older ?? const <String>[]);
+    final nodes = shared
+        ? [_back, _removeShared]
+        : [
+            _back,
+            _devices,
+            if (older.isEmpty) ...[_switch, _share],
+            if (own) _key,
+          ];
     return withTvThemeIfNeeded(
       context,
       (context) => SyncNavigation(
-        nodes: [_back, _devices, if (older.isEmpty) _switch],
+        nodes: nodes,
         child: SettingsScaffold(
           title: name,
           backFocusNode: _back,
@@ -284,51 +352,88 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
                     ProfilePortrait(profile: profile, width: 44, height: 58),
                     const SizedBox(width: 16),
                     Expanded(
-                      child: Text(profileSyncLine(sync, widget.viewerId),
+                      child: Text(
+                          shared
+                              ? tr('Shared from another home')
+                              : profileSyncLine(sync, widget.viewerId),
                           style: const TextStyle(
                               fontSize: 18, fontWeight: FontWeight.w600)),
                     ),
                   ]),
                 const SizedBox(height: 16),
-                TvMenuTile(
-                  key: const ValueKey('sync-profile-devices'),
-                  focusNode: _devices,
-                  autofocus: true,
-                  icon: Icons.devices_other,
-                  title: tr('Devices'),
-                  subtitle: tr(
-                      'The devices {name} uses, and what each one syncs for them.',
-                      {'name': name}),
-                  onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                          builder: (_) => SyncProfileDevicesScreen(
-                              viewerId: widget.viewerId))),
-                ),
-                if (older.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                    child: Text(_updateFirst(older),
-                        key: const ValueKey('sync-profile-update-first'),
-                        style: TextStyle(
-                            color: Theme.of(context).colorScheme.primary,
-                            fontWeight: FontWeight.w600)),
-                  )
-                else
+                if (shared)
                   TvMenuTile(
-                    key: const ValueKey('sync-profile-switch'),
-                    focusNode: _switch,
-                    icon: own ? Icons.group_outlined : Icons.person_outline,
-                    title: own
-                        ? tr('Sync {name} with the household again',
-                            {'name': name})
-                        : tr('Give {name} their own sync', {'name': name}),
-                    subtitle: own
-                        ? tr(
-                            'Their settings go back into the household\'s sync.')
-                        : tr(
-                            'Their favourites, history and look sync on their own.'),
-                    onTap: () => unawaited(_toggle(name)),
+                    key: const ValueKey('sync-profile-remove-shared'),
+                    focusNode: _removeShared,
+                    autofocus: true,
+                    icon: Icons.person_remove_outlined,
+                    title: tr('Remove from this TV'),
+                    subtitle: tr(
+                        'Its settings here go with it. Nothing changes in its own home.'),
+                    onTap: () => unawaited(_removeHere(name)),
+                  )
+                else ...[
+                  TvMenuTile(
+                    key: const ValueKey('sync-profile-devices'),
+                    focusNode: _devices,
+                    autofocus: true,
+                    icon: Icons.devices_other,
+                    title: tr('Devices'),
+                    subtitle: tr(
+                        'The devices {name} uses, and what each one syncs for them.',
+                        {'name': name}),
+                    onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                            builder: (_) => SyncProfileDevicesScreen(
+                                viewerId: widget.viewerId))),
                   ),
+                  if (older.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                      child: Text(_updateFirst(older),
+                          key: const ValueKey('sync-profile-update-first'),
+                          style: TextStyle(
+                              color: Theme.of(context).colorScheme.primary,
+                              fontWeight: FontWeight.w600)),
+                    )
+                  else ...[
+                    TvMenuTile(
+                      key: const ValueKey('sync-profile-switch'),
+                      focusNode: _switch,
+                      icon: own ? Icons.group_outlined : Icons.person_outline,
+                      title: own
+                          ? tr('Sync {name} with the household again',
+                              {'name': name})
+                          : tr('Give {name} their own sync', {'name': name}),
+                      subtitle: own
+                          ? tr(
+                              'Their settings go back into the household\'s sync.')
+                          : tr(
+                              'Their favourites, history and look sync on their own.'),
+                      onTap: () => unawaited(_toggle(name)),
+                    ),
+                    TvMenuTile(
+                      key: const ValueKey('sync-profile-share'),
+                      focusNode: _share,
+                      icon: Icons.qr_code_2,
+                      title: tr('Share on another TV'),
+                      subtitle: tr(
+                          'Show a code for a TV in another home: only {name} goes there.',
+                          {'name': name}),
+                      onTap: () => unawaited(_shareIt()),
+                    ),
+                  ],
+                  if (own)
+                    TvMenuTile(
+                      key: const ValueKey('sync-profile-key'),
+                      focusNode: _key,
+                      icon: Icons.key,
+                      title: tr('Change {name}\'s key', {'name': name}),
+                      subtitle: tr(
+                          'Stops sharing with every other home\'s TV at once.'),
+                      onTap: () => unawaited(_changeKey(name)),
+                    ),
+                ],
                 if (_busy) const LinearProgressIndicator(),
                 if (_error != null)
                   Padding(
@@ -416,14 +521,39 @@ class _SyncProfileDevicesScreenState extends State<SyncProfileDevicesScreen> {
       ? tr('This device')
       : d.slot.label?.name ?? tr('A device without a name');
 
-  IconData _icon(ProfileDevice d) => switch (d.slot.label?.kind) {
-        'tv' => Icons.tv,
-        'phone' => Icons.smartphone,
-        'computer' => Icons.computer,
-        _ => Icons.devices_other,
-      };
+  IconData _icon(ProfileDevice d) => d.sharedTo
+      ? Icons.tv
+      : switch (d.slot.label?.kind) {
+          'tv' => Icons.tv,
+          'phone' => Icons.smartphone,
+          'computer' => Icons.computer,
+          _ => Icons.devices_other,
+        };
 
-  Future<void> _open(ProfileDevice d) async {
+  /// A TV of another home: no parts, only Remove (asks first).
+  Future<void> _removeShared(ProfileDevice d, String name) async {
+    final ok = await confirmSync(
+        context,
+        tr('Remove {name} from that TV', {'name': name}),
+        tr('That TV stops getting {name}\'s favourites and history. Sharing again needs a new code.',
+            {'name': name}));
+    if (!ok || !mounted) return;
+    final sync = context.read<CloudSyncService>();
+    setState(() => _busy = true);
+    try {
+      await sync.removeProfileFrom(d.slot.id, widget.viewerId, sharedTo: true);
+    } catch (e) {
+      final text = syncErrorText(e, sync);
+      if (text == null) rethrow;
+      if (mounted) setState(() => _error = text);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+    if (mounted && _error == null) await _load();
+  }
+
+  Future<void> _open(ProfileDevice d, String name) async {
+    if (d.sharedTo) return _removeShared(d, name);
     await Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => SyncProfileDeviceScreen(
             viewerId: widget.viewerId,
@@ -470,29 +600,33 @@ class _SyncProfileDevicesScreenState extends State<SyncProfileDevicesScreen> {
                     focusNode: _row(d.slot.id),
                     icon: _icon(d),
                     title: _name(d),
-                    subtitle: [
-                      if (!d.slot.you)
-                        tr('Last synced: {time}',
-                            {'time': syncAge(d.slot.seen)}),
-                      if ({
-                        ...sync.choiceOf(d.slot.id).offFor[widget.viewerId] ??
-                            d.off,
-                        ...d.deviceOff
-                      }.isNotEmpty)
-                        tr('Keeps its own: {parts}', {
-                          'parts': [
-                            for (final p in SyncPart.values)
-                              if (d.deviceOff.contains(p) ||
-                                  (sync
-                                              .choiceOf(d.slot.id)
-                                              .offFor[widget.viewerId] ??
-                                          d.off)
-                                      .contains(p))
-                                syncPartText(p).$1
-                          ].join(', ')
-                        }),
-                    ].join('\n'),
-                    onTap: () => unawaited(_open(d)),
+                    subtitle: d.sharedTo
+                        ? tr('Shared to another home')
+                        : [
+                            if (!d.slot.you)
+                              tr('Last synced: {time}',
+                                  {'time': syncAge(d.slot.seen)}),
+                            if ({
+                              ...sync
+                                      .choiceOf(d.slot.id)
+                                      .offFor[widget.viewerId] ??
+                                  d.off,
+                              ...d.deviceOff
+                            }.isNotEmpty)
+                              tr('Keeps its own: {parts}', {
+                                'parts': [
+                                  for (final p in SyncPart.values)
+                                    if (d.deviceOff.contains(p) ||
+                                        (sync
+                                                    .choiceOf(d.slot.id)
+                                                    .offFor[widget.viewerId] ??
+                                                d.off)
+                                            .contains(p))
+                                      syncPartText(p).$1
+                                ].join(', ')
+                              }),
+                          ].join('\n'),
+                    onTap: () => unawaited(_open(d, name)),
                   ),
                 if (_busy) const LinearProgressIndicator(),
                 if (_error != null) ...[

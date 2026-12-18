@@ -235,6 +235,14 @@ Widget syncDevicesPage() => const _SyncDevicesScreen();
 /// Settings > Sync > I have a code from another device.
 Widget syncJoinPage() => const _SyncJoinScreen();
 
+/// Settings > Sync > Add a profile from another home.
+Widget syncAddProfilePage() => const _SyncJoinScreen(profile: true);
+
+/// A profile's Share on another TV: the one-time code + its QR.
+Future<void> showProfileShareCode(BuildContext context, CloudTransfer link) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => _SyncCodeScreen(link: link, share: true)));
+
 /// Settings > Sync > This device is offered: what it syncs (it has its place
 /// on the sync) or which profiles it shows (2+ profiles).
 bool syncThisDeviceOffered(
@@ -512,11 +520,16 @@ class _SyncScreenState extends State<SyncScreen> {
               'now',
               'link',
               if (thisDevice) 'this-device-page',
-              if (viewers != null) 'profiles',
+              if (viewers != null) ...['profiles', 'add-profile'],
               'devices',
               'advanced',
             ]
-          : [if (sync.canListDevices) 'devices', 'question', 'join'],
+          : [
+              if (sync.canListDevices) 'devices',
+              'question',
+              'join',
+              if (viewers != null) 'add-profile',
+            ],
       SyncPage.start => ['justMe', 'household', 'join'],
       SyncPage.thisDevice => [
           if (sync.ownSlot != null) 'this-device',
@@ -643,6 +656,7 @@ class _SyncScreenState extends State<SyncScreen> {
                         () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                                 builder: (_) => const SyncProfilesScreen())))),
+              if (viewers != null) _addProfileTile(),
               _devicesTile(),
               _tile(
                   'advanced',
@@ -660,6 +674,7 @@ class _SyncScreenState extends State<SyncScreen> {
                   subtitle: tr('Answer one question to start syncing.'),
                   () => unawaited(_open('question', SyncPage.start))),
               _joinTile(),
+              if (viewers != null) _addProfileTile(),
             ],
           ],
         SyncPage.start => [
@@ -801,6 +816,16 @@ class _SyncScreenState extends State<SyncScreen> {
       ),
     );
   }
+
+  Widget _addProfileTile() => _tile(
+      'add-profile',
+      Icons.person_add_alt,
+      tr('Add a profile from another home'),
+      subtitle: tr('Someone shared their profile with this TV: type its code.'),
+      () => _run(
+          'add-profile',
+          () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const _SyncJoinScreen(profile: true)))));
 
   Widget _joinTile() => _tile(
       'join',
@@ -1217,10 +1242,16 @@ class _SyncConfirmScreenState extends State<_SyncConfirmScreen> {
 }
 
 class _SyncCodeScreen extends StatefulWidget {
-  const _SyncCodeScreen({this.recovery, this.link, this.first = false});
+  const _SyncCodeScreen(
+      {this.recovery, this.link, this.first = false, this.share = false});
   final String? recovery;
   final CloudTransfer? link;
   final bool first;
+
+  /// A profile shared to another home's TV ([showProfileShareCode]): its
+  /// own words, and a QR of the plain code (a phone's camera must never
+  /// open it as a sync link).
+  final bool share;
 
   @override
   State<_SyncCodeScreen> createState() => _SyncCodeScreenState();
@@ -1258,7 +1289,11 @@ class _SyncCodeScreenState extends State<_SyncCodeScreen> {
     return SyncNavigation(
       nodes: [_back, _done],
       child: SettingsScaffold(
-        title: link == null ? tr('Recovery code') : tr('Add a device'),
+        title: link == null
+            ? tr('Recovery code')
+            : widget.share
+                ? tr('Share on another TV')
+                : tr('Add a device'),
         backFocusNode: _back,
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -1266,8 +1301,11 @@ class _SyncCodeScreenState extends State<_SyncCodeScreen> {
             Text(link == null
                 ? tr(
                     'Save this code. It\'s the only way back in if you lose all your devices. We can\'t recover it.')
-                : tr(
-                    'On the other device, open Settings > Sync > I have a code from another device.')),
+                : widget.share
+                    ? tr(
+                        'On the other TV: Settings > Sync > Add a profile from another home, then type this code.')
+                    : tr(
+                        'On the other device, open Settings > Sync > I have a code from another device.')),
             if (link != null) ...[
               const SizedBox(height: 12),
               Text(
@@ -1300,15 +1338,18 @@ class _SyncCodeScreenState extends State<_SyncCodeScreen> {
               ColoredBox(
                   color: Colors.white,
                   child: Builder(builder: (context) {
-                    final data = link == null ? code : syncLinkUrl(code);
+                    final data =
+                        link == null || widget.share ? code : syncLinkUrl(code);
                     return QrImageView(
                         key: ValueKey('sync-qr:$data'), data: data, size: 180);
                   })),
               if (link != null) ...[
                 const SizedBox(height: 8),
-                Text(tr('Sync a phone? Scan the QR code'),
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
-                const SizedBox(height: 8),
+                if (!widget.share) ...[
+                  Text(tr('Sync a phone? Scan the QR code'),
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 8),
+                ],
                 Text(tr('Expires in {time}', {
                   'time':
                       '${remaining ~/ 60}:${(remaining % 60).toString().padLeft(2, '0')}'
@@ -1333,7 +1374,11 @@ class _SyncCodeScreenState extends State<_SyncCodeScreen> {
 }
 
 class _SyncJoinScreen extends StatefulWidget {
-  const _SyncJoinScreen({this.initialCode});
+  const _SyncJoinScreen({this.initialCode, this.profile = false});
+
+  /// Add a profile from another home: its 16-digit share code, then the
+  /// offer to switch to it.
+  final bool profile;
 
   /// From a scanned QR ([openSyncLink]): filled in, Join focused.
   final String? initialCode;
@@ -1369,6 +1414,7 @@ class _SyncJoinScreenState extends State<_SyncJoinScreen> {
       _error = null;
     });
     final sync = context.read<CloudSyncService>();
+    if (widget.profile) return _addProfile(sync);
     try {
       if (_recovery) {
         if (!await sync.joinWithRecoveryCode(_controller.text)) {
@@ -1393,6 +1439,42 @@ class _SyncJoinScreenState extends State<_SyncJoinScreen> {
       if (mounted) {
         setState(() => _busy = false);
         _join.requestFocus();
+      }
+    }
+  }
+
+  Future<void> _addProfile(CloudSyncService sync) async {
+    final viewers = context.read<ViewerProfileService?>();
+    try {
+      final profile = await sync.addSharedProfile(_clean);
+      await viewers?.reloadProfiles();
+      if (!mounted) return;
+      final name = profile.displayName;
+      final nav = Navigator.of(context);
+      final go = viewers != null &&
+          await confirmSync(context, tr('Switch to {name}', {'name': name}),
+              tr('{name} is on this TV now.', {'name': name}));
+      if (!mounted) return;
+      if (go) await viewers.switchTo(context, profile.id);
+      // A switch can rebuild the screens under this one: only a page still
+      // here closes itself.
+      if (mounted) nav.pop();
+    } on SyncDeviceLimit {
+      if (mounted) {
+        setState(() => _error = tr(
+            'That profile is already on 4 devices. Remove it from one of them first.'));
+      }
+    } on TransferException catch (e) {
+      if (mounted) {
+        setState(() => _error = e.kind == TransferError.notFound
+            ? tr(
+                'That code is wrong or has expired. Ask for a new one on the other TV.')
+            : _syncError(e, server: sync.server));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+        if (_join.context != null) _join.requestFocus();
       }
     }
   }
@@ -1436,7 +1518,13 @@ class _SyncJoinScreenState extends State<_SyncJoinScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final order = [_back, _mode, _field, if (!_recovery) ..._keys, _join];
+    final order = [
+      _back,
+      if (!widget.profile) _mode,
+      _field,
+      if (!_recovery) ..._keys,
+      _join
+    ];
     const labels = [
       '1',
       '2',
@@ -1454,34 +1542,40 @@ class _SyncJoinScreenState extends State<_SyncJoinScreen> {
     return SyncNavigation(
       nodes: order,
       child: SettingsScaffold(
-        title: tr('I have a code'),
+        title: widget.profile
+            ? tr('Add a profile from another home')
+            : tr('I have a code'),
         backFocusNode: _back,
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(_recovery
-                ? tr('Enter your 26-character recovery code')
-                : widget.initialCode != null
-                    ? tr(
-                        'Join the sync of the device that showed this code? From then on both keep the same playlists, favourites and settings.')
-                    : tr(
-                        'Enter the 16-digit link code shown on the other device')),
-            TvMenuTile(
-                focusNode: _mode,
-                icon: Icons.swap_horiz,
-                title: _recovery
-                    ? tr('Use a link code')
-                    : tr('Use a recovery code'),
-                onTap: () {
-                  if (_busy) return;
-                  setState(() {
-                    _recovery = !_recovery;
-                    _controller.clear();
-                    _error = null;
-                  });
-                  _field.requestFocus();
-                }),
+            Text(widget.profile
+                ? tr(
+                    'Type the 16-digit code shown on the other home\'s TV (its Settings > Sync > Profiles > a profile > Share on another TV).')
+                : _recovery
+                    ? tr('Enter your 26-character recovery code')
+                    : widget.initialCode != null
+                        ? tr(
+                            'Join the sync of the device that showed this code? From then on both keep the same playlists, favourites and settings.')
+                        : tr(
+                            'Enter the 16-digit link code shown on the other device')),
+            if (!widget.profile)
+              TvMenuTile(
+                  focusNode: _mode,
+                  icon: Icons.swap_horiz,
+                  title: _recovery
+                      ? tr('Use a link code')
+                      : tr('Use a recovery code'),
+                  onTap: () {
+                    if (_busy) return;
+                    setState(() {
+                      _recovery = !_recovery;
+                      _controller.clear();
+                      _error = null;
+                    });
+                    _field.requestFocus();
+                  }),
             TvTextFieldGate(
                 focusNode: _field,
                 builder: (context, readOnly) => TextField(
@@ -1506,9 +1600,11 @@ class _SyncJoinScreenState extends State<_SyncJoinScreen> {
                               LengthLimitingTextInputFormatter(16)
                             ],
                       decoration: InputDecoration(
-                          labelText: _recovery
-                              ? tr('Recovery code')
-                              : tr('Link code')),
+                          labelText: widget.profile
+                              ? tr('Code')
+                              : _recovery
+                                  ? tr('Recovery code')
+                                  : tr('Link code')),
                       onChanged: (_) => setState(() => _error = null),
                       onSubmitted: (_) => _join.requestFocus(),
                     )),
@@ -1554,8 +1650,8 @@ class _SyncJoinScreenState extends State<_SyncJoinScreen> {
             TvMenuTile(
                 focusNode: _join,
                 autofocus: widget.initialCode != null,
-                icon: Icons.sync,
-                title: tr('Join sync'),
+                icon: widget.profile ? Icons.person_add_alt : Icons.sync,
+                title: widget.profile ? tr('Add the profile') : tr('Join sync'),
                 onTap: _submit),
           ]),
         ),

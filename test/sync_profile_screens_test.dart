@@ -9,6 +9,11 @@ import 'package:nox_iptv/services/app_preferences.dart';
 import 'package:nox_iptv/services/catalog_database.dart';
 import 'package:nox_iptv/services/cloud_sync.dart';
 import 'package:nox_iptv/services/cloud_sync_service.dart';
+import 'package:nox_iptv/services/cloud_transfer.dart';
+import 'package:nox_iptv/services/device_transfer.dart';
+import 'package:nox_iptv/models/viewer_profile.dart';
+import 'package:nox_iptv/screens/settings/sync_screen.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:nox_iptv/services/parental_pin.dart';
 import 'package:nox_iptv/services/playback_service.dart';
 import 'package:nox_iptv/services/playlist_manager.dart';
@@ -65,6 +70,16 @@ class _Sync extends CloudSyncService {
 
   @override
   Future<List<ProfileDevice>> profileDevices(String viewerId) async => [
+        if (sharedTv)
+          ProfileDevice(
+              slot: SyncDeviceSlot(
+                  id: 'away',
+                  seen: DateTime(2026, 11),
+                  label: const SyncDeviceLabel(name: 'Grandma TV')),
+              off: const {},
+              deviceOff: const {},
+              canEdit: false,
+              sharedTo: true),
         ProfileDevice(
             slot: SyncDeviceSlot(id: 'me', seen: DateTime(2026, 12), you: true),
             off: const {},
@@ -96,9 +111,51 @@ class _Sync extends CloudSyncService {
   }
 
   @override
-  Future<void> removeProfileFrom(String slot, String viewerId) async {
+  Future<void> removeProfileFrom(String slot, String viewerId,
+      {bool sharedTo = false}) async {
     removed.add((slot, viewerId));
+    if (sharedTo) removedShared.add(slot);
     notifyListeners();
+  }
+
+  final removedShared = <String>[];
+  final sharedHere = <String>{};
+  final keys = <String>[];
+  final shares = <String>[];
+  final removedHere = <String>[];
+  bool sharedTv = false;
+  ViewerProfile? toAdd;
+  String? added;
+  bool badCode = false;
+
+  @override
+  bool isSharedHere(String viewerId) => sharedHere.contains(viewerId);
+
+  @override
+  Future<CloudTransfer> shareProfile(String viewerId) async {
+    if (notReady) throw const ProfileSyncNotReady(['Den TV', '']);
+    shares.add(viewerId);
+    own.add(viewerId);
+    notifyListeners();
+    return CloudTransfer(
+        '1234567890123456', DateTime.now().add(const Duration(minutes: 10)));
+  }
+
+  @override
+  Future<void> changeProfileKey(String viewerId) async => keys.add(viewerId);
+
+  @override
+  Future<void> removeSharedProfile(String viewerId) async {
+    removedHere.add(viewerId);
+    sharedHere.remove(viewerId);
+    notifyListeners();
+  }
+
+  @override
+  Future<ViewerProfile> addSharedProfile(String code) async {
+    if (badCode) throw const TransferException(TransferError.notFound);
+    added = code;
+    return toAdd!;
   }
 }
 
@@ -293,6 +350,119 @@ void main() {
     expect(sync.removed, [('box', bellaId())]);
     // Back on Bella's devices.
     expect(find.text("Bella's devices"), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Share on another TV: the code, its own words, a plain QR',
+      (tester) async {
+    await pump(tester);
+    await tap(tester, 'Bella');
+    await tap(tester, 'Share on another TV');
+    expect(sync.shares, [bellaId()]);
+    expect(
+        find.text(
+            'On the other TV: Settings > Sync > Add a profile from another home, then type this code.'),
+        findsOneWidget);
+    expect(
+        find.byKey(const ValueKey('sync-qr:1234567890123456')), findsOneWidget);
+    expect(find.byType(QrImageView), findsOneWidget);
+    expect(find.text('Sync a phone? Scan the QR code'), findsNothing);
+    expect(focused(tester, 'Done'), isTrue);
+    await tap(tester, 'Done');
+    // Sharing gave Bella her own sync: the key row now shows.
+    expect(tile("Change Bella's key"), findsOneWidget);
+    expect(focused(tester, 'Share on another TV'), isTrue);
+  });
+
+  testWidgets('Share waits for older devices like Give does', (tester) async {
+    await pump(tester);
+    sync.notReady = true;
+    await tap(tester, 'Bella');
+    await tap(tester, 'Share on another TV');
+    expect(
+        find.text('Update VesperTV on Den TV, a device first'), findsOneWidget);
+    expect(tile('Share on another TV'), findsNothing);
+    expect(focused(tester, 'Devices'), isTrue);
+  });
+
+  testWidgets("Change Bella's key asks first, Cancel focused", (tester) async {
+    await pump(tester, bellaOwn: true);
+    await tap(tester, 'Bella');
+    await tap(tester, "Change Bella's key");
+    expect(
+        find.text(
+            "Every TV Bella was shared to stops getting Bella's favourites and history. Bella's own devices keep working."),
+        findsOneWidget);
+    expect(focused(tester, 'Cancel'), isTrue);
+    await tap(tester, 'Cancel');
+    expect(sync.keys, isEmpty);
+    await tap(tester, "Change Bella's key");
+    await tap(tester, "Change Bella's key");
+    expect(sync.keys, [bellaId()]);
+  });
+
+  testWidgets('a profile shared here: only Remove from this TV',
+      (tester) async {
+    await pump(tester);
+    sync.sharedHere.add(bellaId());
+    sync.notifyListeners();
+    await tester.pumpAndSettle();
+    expect(find.text('Shared from another home'), findsOneWidget);
+    await tap(tester, 'Bella');
+    expect(find.text('Shared from another home'), findsOneWidget);
+    expect(tile('Devices'), findsNothing);
+    expect(tile('Give Bella their own sync'), findsNothing);
+    expect(tile('Share on another TV'), findsNothing);
+    expect(focused(tester, 'Remove from this TV'), isTrue);
+    await tap(tester, 'Remove from this TV');
+    expect(focused(tester, 'Cancel'), isTrue);
+    await tap(tester, 'Remove from this TV');
+    expect(sync.removedHere, [bellaId()]);
+    // Back on Profiles.
+    expect(find.text('Profiles'), findsOneWidget);
+  });
+
+  testWidgets('Devices: a TV of another home has only Remove from that TV',
+      (tester) async {
+    await pump(tester, bellaOwn: true);
+    sync.sharedTv = true;
+    await tap(tester, 'Bella');
+    await tap(tester, 'Devices');
+    expect(find.text('Shared to another home'), findsOneWidget);
+    await tap(tester, 'Grandma TV');
+    expect(find.text('Remove Bella from that TV'), findsWidgets);
+    expect(focused(tester, 'Cancel'), isTrue);
+    await tap(tester, 'Remove Bella from that TV');
+    expect(sync.removedShared, ['away']);
+    expect(find.text("Bella's devices"), findsOneWidget);
+  });
+
+  testWidgets('Add a profile from another home: the code, then switch to it',
+      (tester) async {
+    await pump(tester, home: syncAddProfilePage());
+    sync.toAdd = viewers.profiles.firstWhere((p) => p.name == 'Bella');
+    expect(find.text('Add a profile from another home'), findsOneWidget);
+    expect(tile('Use a recovery code'), findsNothing);
+    // OK opens the gated field on a TV, then type.
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '1234567890123456');
+    sync.badCode = true;
+    await tap(tester, 'Add the profile');
+    expect(
+        find.text(
+            'That code is wrong or has expired. Ask for a new one on the other TV.'),
+        findsOneWidget);
+    sync.badCode = false;
+    await tap(tester, 'Add the profile');
+    expect(sync.added, '1234567890123456');
+    expect(find.text('Bella is on this TV now.'), findsOneWidget);
+    expect(focused(tester, 'Cancel'), isTrue);
+    await tester.tap(tile('Switch to Bella').last);
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(viewers.active.name, 'Bella');
     expect(tester.takeException(), isNull);
   });
 }
