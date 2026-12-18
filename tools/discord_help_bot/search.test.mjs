@@ -62,7 +62,7 @@ test('unknown and instruction-injection queries do not invent an answer', () => 
 test('sync answers cover setup, recovery, reset and expiry', () => {
   const cases = [
     ['sync without account', 'Set up sync without an account'],
-    ['link another device to sync', 'Link another device to sync'],
+    ['add another device to sync', 'Add another device with a link code'],
     ['what syncs between devices', 'What syncs between devices'],
     ['show sync recovery code', 'Show or use a sync recovery code'],
     ['lost sync recovery code', 'Lost sync recovery code'],
@@ -97,7 +97,7 @@ test('sync device limits, single-use links and reset wipe return the current pol
     assert.match(answer, /Stop syncing on this device/);
   }
   const link = guideReply(entries, 'single use link code').content;
-  assert.equal(searchGuide(entries, 'single use link code')[0]?.entry.title, 'Link another device to sync');
+  assert.equal(searchGuide(entries, 'single use link code')[0]?.entry.title, 'Add another device with a link code');
   assert.match(link, /single-use: it works once, for one device/);
   assert.match(link, /10 minutes/);
   const reset = guideReply(entries, 'reset sync code').content;

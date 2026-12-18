@@ -61,7 +61,8 @@ class _Sync extends CloudSyncService {
 }
 
 void main() {
-  Future<_Sync> pump(WidgetTester tester, {SyncServer? where}) async {
+  Future<_Sync> pump(WidgetTester tester,
+      {SyncServer? where, SyncPage page = SyncPage.advanced}) async {
     tester.view.physicalSize = const Size(1280, 720);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -79,7 +80,7 @@ void main() {
         ChangeNotifierProvider.value(value: prefs),
         Provider.value(value: ParentalPin(storage)),
       ],
-      child: MaterialApp(theme: ThemeData.dark(), home: const SyncScreen()),
+      child: MaterialApp(theme: ThemeData.dark(), home: SyncScreen(page: page)),
     ));
     await tester.pumpAndSettle();
     return sync;
@@ -139,7 +140,7 @@ void main() {
   });
 
   testWidgets('moved back on its own: said once on the screen', (tester) async {
-    final sync = await pump(tester);
+    final sync = await pump(tester, page: SyncPage.home);
     sync.back = (
       from: _disp,
       why: const SyncServerRefused(SyncServerProblem.tooBig,
@@ -155,13 +156,13 @@ void main() {
 
   testWidgets('on Dispatcharr: a refused key is said in Dispatcharr words',
       (tester) async {
-    final sync = await pump(tester, where: _disp);
+    final sync = await pump(tester, where: _disp, page: SyncPage.home);
     sync.refusal = const SyncServerRefused(SyncServerProblem.signIn);
     sync.notifyListeners();
     await tester.pumpAndSettle();
     expect(find.textContaining('refused the sign-in VesperTV keeps'),
         findsOneWidget);
-    await tap(tester, 'Devices on this sync');
+    await tap(tester, 'Devices');
     expect(
         find.text('2 devices on this sync. Your Dispatcharr server has no '
             'device limit. Each device shows when it last sent a change.'),

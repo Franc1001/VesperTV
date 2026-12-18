@@ -28,6 +28,9 @@ import '../../services/external_player.dart';
 import '../../services/launcher_channels.dart';
 import '../../services/launcher_search.dart';
 import '../../services/playback_service.dart';
+import '../../services/cloud_sync_service.dart';
+import '../../services/app_restart.dart';
+import '../../services/viewer_profile_service.dart';
 import '../../services/play_on_tv/play_on_tv.dart';
 import '../../services/playlist_manager.dart';
 import '../../services/home_rows.dart';
@@ -312,6 +315,12 @@ class SettingsCatalog {
     'auto_start',
     'ask_before_exit',
     'sync',
+    'sync_restart',
+    'sync_join',
+    'sync_add',
+    'sync_this_device',
+    'sync_devices',
+    'sync_advanced',
     'transfer',
     'backup',
     'updates',
@@ -331,7 +340,7 @@ class SettingsCatalog {
         for (final c in categories)
           if (c.id == 'vesper')
             c
-          else if (const {'appearance', 'profiles', 'devices', 'help'}
+          else if (const {'appearance', 'profiles', 'sync', 'devices', 'help'}
               .contains(c.id))
             SettingsCategory(
               id: c.id,
@@ -477,6 +486,7 @@ class SettingsCatalog {
       if (!kAppStoreBinary && NewsService.instance != null)
         newsSettingsCategory(prefs, NewsService.instance!, refresh),
       _profiles(prefs),
+      _sync(),
       if (RecordingService.downloadsSupported)
         _recordings()
       else if (RecordingService.networkBrowseOnly)
@@ -1456,12 +1466,12 @@ class SettingsCatalog {
                 help:
                     '${tr("How the player's PiP plays over other apps. Automatic: VesperTV's own window when the box allows Display over other apps, else Android's picture in picture. Google TV's home screen hides VesperTV's window: pick Android's picture in picture there.")} '
                     '${tr('On this box: {style}.', {
-                  'style': switch (TvPip.instance.styleNow) {
-                    TvPipStyle.system => tr("Android's picture in picture"),
-                    TvPipStyle.window => tr("VesperTV's window"),
-                    _ => tr('No PiP'),
-                  }
-                })}',
+                      'style': switch (TvPip.instance.styleNow) {
+                        TvPipStyle.system => tr("Android's picture in picture"),
+                        TvPipStyle.window => tr("VesperTV's window"),
+                        _ => tr('No PiP'),
+                      }
+                    })}',
                 options: [
                   SettingsOption(TvPipStyle.automatic.name, tr('Automatic')),
                   SettingsOption(
@@ -2726,6 +2736,102 @@ class SettingsCatalog {
   static bool get _recordingsTab =>
       RecordingService.supported || RecordingService.serverRecordingsOnly;
 
+  // -------------------------------------------------------------------- sync
+
+  /// Sync, its own category (owner, 2026-12-17: "intuitive for someone that
+  /// doesn't really know what they're doing"). Off: one question and I have a
+  /// code; on: the status (OK = Sync now), Add a device, This device,
+  /// Devices, Advanced. The first row is `sync` either way (search, links).
+  SettingsCategory _sync() {
+    final sync = context.watch<CloudSyncService?>();
+    final viewers = context.watch<ViewerProfileService?>();
+    final on = sync?.status == SyncStatus.on;
+    final status = sync == null ? null : syncStatusText(sync);
+    return SettingsCategory(
+      id: 'sync',
+      icon: Icons.sync,
+      title: tr('Sync'),
+      description: tr(
+          'Keep your playlists, favourites, settings and where you stopped the same on every device. No account needed.'),
+      sections: [
+        SettingsSection([
+          if (on) ...[
+            if (sync!.restartNeeded)
+              SettingsAction(
+                  id: 'sync_restart',
+                  icon: Icons.restart_alt,
+                  title: tr('Restart now'),
+                  subtitle: tr(
+                      'Your playlists and sources from your other devices are ready. Restart VesperTV to load them.'),
+                  run: (_) => restartApp()),
+            SettingsAction(
+                id: 'sync',
+                icon: Icons.sync,
+                title: status!.title,
+                subtitle: status.detail,
+                help: tr('Press OK to sync now.'),
+                run: syncNowFromSettings),
+            SettingsAction(
+                id: 'sync_add',
+                icon: Icons.add_to_queue,
+                title: tr('Add a device'),
+                subtitle:
+                    tr('Show a code to type or scan on the other device.'),
+                run: openSyncAddDevice),
+            if (syncThisDeviceOffered(sync, viewers))
+              SettingsLink(
+                  id: 'sync_this_device',
+                  icon: Icons.tune,
+                  title: tr('This device'),
+                  subtitle:
+                      tr('What this device syncs and which profiles it shows.'),
+                  page: (_) => const SyncScreen(page: SyncPage.thisDevice)),
+            SettingsLink(
+                id: 'sync_devices',
+                icon: Icons.devices_other,
+                title: tr('Devices'),
+                subtitle: tr(
+                    'Every device on this sync. Remove one you no longer use.'),
+                page: (_) => syncDevicesPage()),
+            SettingsLink(
+                id: 'sync_advanced',
+                icon: Icons.settings_outlined,
+                title: tr('Advanced'),
+                subtitle: tr(
+                    'Where the sync is stored, the recovery code, reset and stop.'),
+                page: (_) => const SyncScreen(page: SyncPage.advanced)),
+          ] else ...[
+            // Refused for the device limit: make room first.
+            if (sync?.canListDevices ?? false)
+              SettingsLink(
+                  id: 'sync_devices',
+                  icon: Icons.devices_other,
+                  title: tr('Devices'),
+                  subtitle: tr('Remove one to make room for this device.'),
+                  page: (_) => syncDevicesPage()),
+            SettingsLink(
+                id: 'sync',
+                icon: Icons.people_outline,
+                title: tr('Who uses VesperTV on this device?'),
+                subtitle:
+                    status?.detail == null || sync?.status == SyncStatus.off
+                        ? tr('Answer one question to start syncing.')
+                        : status!.detail,
+                help: status?.detail,
+                page: (_) => const SyncScreen(page: SyncPage.start)),
+            SettingsLink(
+                id: 'sync_join',
+                icon: Icons.input,
+                title: tr('I have a code from another device'),
+                subtitle:
+                    tr('Another device already syncs: join it with its code.'),
+                page: (_) => syncJoinPage()),
+          ],
+        ]),
+      ],
+    );
+  }
+
   // ----------------------------------------------------------------- devices
 
   SettingsCategory _devices() => SettingsCategory(
@@ -2739,13 +2845,6 @@ class SettingsCatalog {
                 'Move your whole setup to another device, keep a backup of it, and update VesperTV.'),
         sections: [
           SettingsSection([
-            SettingsLink(
-                id: 'sync',
-                icon: Icons.sync,
-                title: tr('Sync'),
-                subtitle: tr(
-                    'Keep your setup and watch progress together across devices'),
-                page: (_) => const SyncScreen()),
             SettingsLink(
                 id: 'transfer',
                 icon: Icons.devices,

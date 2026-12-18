@@ -6604,6 +6604,73 @@ const Map<String, String> kEl = {
   "It can't change them itself.": "Δεν μπορεί να τις αλλάξει μόνη της.",
   "Mother ship": "Μητρικό σκάφος",
   "Keeps its own: {parts}": "Κρατά τα δικά της: {parts}",
+  // Settings > Sync, its own category (2026-12-17).
+  "Sync is off":
+      "Ο συγχρονισμός είναι ανενεργός",
+  "Sync is full":
+      "Ο συγχρονισμός είναι πλήρης",
+  "Syncing…":
+      "Συγχρονισμός…",
+  "The last sync didn't go through":
+      "Ο τελευταίος συγχρονισμός δεν ολοκληρώθηκε",
+  "Waiting for the internet":
+      "Αναμονή για σύνδεση στο διαδίκτυο",
+  "In sync · {time}":
+      "Συγχρονισμένο · {time}",
+  "Every device on this sync. Remove one you no longer use.":
+      "Όλες οι συσκευές αυτού του συγχρονισμού. Αφαιρέστε όποια δεν χρησιμοποιείτε πια.",
+  "Who uses VesperTV on this device?":
+      "Ποιος χρησιμοποιεί το VesperTV σε αυτή τη συσκευή;",
+  "Send this device's changes and get the others' now.":
+      "Στείλτε τώρα τις αλλαγές αυτής της συσκευής και λάβετε των άλλων.",
+  "Add a device":
+      "Προσθήκη συσκευής",
+  "Show a code to type or scan on the other device.":
+      "Εμφανίστε έναν κωδικό για πληκτρολόγηση ή σάρωση στην άλλη συσκευή.",
+  "What this device syncs and which profiles it shows.":
+      "Τι συγχρονίζει αυτή η συσκευή και ποια προφίλ εμφανίζει.",
+  "Where the sync is stored, the recovery code, reset and stop.":
+      "Πού αποθηκεύεται ο συγχρονισμός, ο κωδικός ανάκτησης, επαναφορά και διακοπή.",
+  "Answer one question to start syncing.":
+      "Απαντήστε σε μία ερώτηση για να ξεκινήσει ο συγχρονισμός.",
+  "Just me":
+      "Μόνο εγώ",
+  "Only you use VesperTV here. Your setup follows you to your other devices.":
+      "Μόνο εσείς χρησιμοποιείτε το VesperTV εδώ. Οι ρυθμίσεις σας σας ακολουθούν στις άλλες συσκευές σας.",
+  "My household":
+      "Το νοικοκυριό μου",
+  "Several people use VesperTV here. Everyone's profiles follow to your other devices.":
+      "Πολλά άτομα χρησιμοποιούν το VesperTV εδώ. Τα προφίλ όλων πηγαίνουν στις άλλες συσκευές σας.",
+  "Turn off a part this device keeps to itself.":
+      "Απενεργοποιήστε ένα μέρος που αυτή η συσκευή κρατά για τον εαυτό της.",
+  "Which profiles this device shows.":
+      "Ποια προφίλ εμφανίζει αυτή η συσκευή.",
+  "Where the sync is stored":
+      "Πού αποθηκεύεται ο συγχρονισμός",
+  "The way back in if you lose all your devices. Keep it somewhere safe.":
+      "Ο τρόπος επιστροφής αν χάσετε όλες τις συσκευές σας. Φυλάξτε τον σε ασφαλές μέρος.",
+  "Every other device stops syncing until you add it again.":
+      "Όλες οι άλλες συσκευές σταματούν τον συγχρονισμό μέχρι να τις προσθέσετε ξανά.",
+  "I have a code from another device":
+      "Έχω κωδικό από άλλη συσκευή",
+  "Another device already syncs: join it with its code.":
+      "Μια άλλη συσκευή συγχρονίζεται ήδη: συνδεθείτε με τον κωδικό της.",
+  "On the other device, open Settings > Sync > I have a code from another device.":
+      "Στην άλλη συσκευή, ανοίξτε Ρυθμίσεις > Συγχρονισμός > Έχω κωδικό από άλλη συσκευή.",
+  "This code works for one device, once. Create a new code to add another device.":
+      "Αυτός ο κωδικός ισχύει για μία συσκευή, μία φορά. Δημιουργήστε νέο κωδικό για να προσθέσετε άλλη συσκευή.",
+  "Sync is on. Your recovery code is in Settings > Sync > Advanced.":
+      "Ο συγχρονισμός είναι ενεργός. Ο κωδικός ανάκτησης βρίσκεται στις Ρυθμίσεις > Συγχρονισμός > Για προχωρημένους.",
+  "This device can change what every device syncs.":
+      "Αυτή η συσκευή μπορεί να αλλάξει τι συγχρονίζει κάθε συσκευή.",
+  "Keep your playlists, favourites, settings and where you stopped the same on every device. No account needed.":
+      "Κρατήστε τις λίστες, τα αγαπημένα, τις ρυθμίσεις και το σημείο όπου σταματήσατε ίδια σε κάθε συσκευή. Χωρίς λογαριασμό.",
+  "Press OK to sync now.":
+      "Πατήστε OK για συγχρονισμό τώρα.",
+  "Both devices stay up to date. On the other device: Settings > Sync > Add a device, then enter its code here.":
+      "Και οι δύο συσκευές μένουν ενημερωμένες. Στην άλλη συσκευή: Ρυθμίσεις > Συγχρονισμός > Προσθήκη συσκευής και μετά πληκτρολογήστε τον κωδικό εδώ.",
+  "Sync keeps your playlists, favourites, settings and where you stopped the same on every device you link. Add one later with its code in Settings > Sync.":
+      "Ο συγχρονισμός κρατά τις λίστες, τα αγαπημένα, τις ρυθμίσεις και το σημείο όπου σταματήσατε ίδια σε κάθε συνδεδεμένη συσκευή. Προσθέστε μία αργότερα με τον κωδικό της στις Ρυθμίσεις > Συγχρονισμός.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

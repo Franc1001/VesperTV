@@ -104,13 +104,144 @@ String _serverProblemText(SyncServerRefused refusal, SyncServer? server) {
   };
 }
 
-/// Settings > Device & data > Sync. The app owns lifecycle and live apply;
-/// this route only observes the service and performs explicit user actions.
+/// "In sync · 2 min ago": how long ago, in words ([TimeFormat] past a day).
+String _syncAge(DateTime at, {DateTime? now}) {
+  final d = (now ?? DateTime.now()).difference(at);
+  if (d.inMinutes < 1) return tr('just now');
+  if (d.inMinutes < 60) return tr('{n} min ago', {'n': d.inMinutes});
+  if (d.inHours < 24) return tr('{n} h ago', {'n': d.inHours});
+  return TimeFormat.dateTime(at.toLocal());
+}
+
+/// The sync's state in a few words: Settings > Sync's first row and the
+/// top of the Sync page. [detail]: one more line (where it is kept, why the
+/// last sync failed), or null.
+({String title, String? detail}) syncStatusText(CloudSyncService sync,
+    {DateTime? now}) {
+  switch (sync.status) {
+    case SyncStatus.off:
+      return (
+        title: tr('Sync is off'),
+        detail: tr(
+            'Keep your setup and watch progress together across devices. No account needed.'),
+      );
+    case SyncStatus.revoked:
+      return (
+        title: tr('Sync is off'),
+        detail: tr(
+            'The sync code was reset on another device. Link this device again.'),
+      );
+    case SyncStatus.removed:
+      return (
+        title: tr('Sync is off'),
+        detail: tr(
+            'Another device removed this one from the sync. Link it again to sync.'),
+      );
+    case SyncStatus.full:
+      return (title: tr('Sync is full'), detail: _syncDeviceLimitText());
+    case SyncStatus.on:
+      break;
+  }
+  final home = sync.server;
+  final where = home == null
+      ? tr('Kept on VesperTV\'s server (up to {max} devices).',
+          {'max': kSyncMaxDevices})
+      : home.dispatcharr
+          ? tr('Kept on your Dispatcharr server ({host}), no device limit.',
+              {'host': home.host})
+          : tr('Kept on your Tuliprox server ({host}), no device limit.',
+              {'host': home.host});
+  if (sync.syncing) return (title: tr('Syncing…'), detail: where);
+  if (sync.serverRefusal case final refusal?) {
+    return (
+      title: tr('The last sync didn\'t go through'),
+      detail: _serverProblemText(refusal, home),
+    );
+  }
+  if (sync.lastError case final error?) {
+    final offline = error.kind == TransferError.unreachable ||
+        error.kind == TransferError.noNetwork;
+    return (
+      title: offline
+          ? tr('Waiting for the internet')
+          : tr('The last sync didn\'t go through'),
+      detail: _syncError(error, server: home),
+    );
+  }
+  final last = sync.lastSync;
+  return (
+    title: last == null
+        ? tr('Not synced yet')
+        : tr('In sync · {time}', {'time': _syncAge(last, now: now)}),
+    detail: where,
+  );
+}
+
+/// Settings > Sync > the status row: OK = Sync now. A failure is said at the
+/// top of the screen (the row's own line says it too after the refresh).
+Future<void> syncNowFromSettings(BuildContext context) async {
+  final sync = context.read<CloudSyncService>();
+  if (sync.status != SyncStatus.on || sync.syncing) return;
+  try {
+    await sync.syncNow();
+  } on TransferException catch (e) {
+    TopNotice.show(_syncError(e, server: sync.server));
+  } on SyncServerRefused catch (e) {
+    TopNotice.show(_serverProblemText(e, sync.server));
+  }
+}
+
+/// Settings > Sync > Add a device: a one-time code + QR, Done focused.
+Future<void> openSyncAddDevice(BuildContext context) async {
+  final sync = context.read<CloudSyncService>();
+  if (sync.status != SyncStatus.on) return;
+  try {
+    final link = await sync.createLinkCode();
+    if (!context.mounted || link == null) return;
+    await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => _SyncCodeScreen(link: link)));
+  } on SyncDeviceLimit {
+    TopNotice.show(_syncDeviceLimitText());
+  } on TransferException catch (e) {
+    TopNotice.show(_syncError(e, server: sync.server));
+  } on SyncServerRefused catch (e) {
+    TopNotice.show(_serverProblemText(e, sync.server));
+  }
+}
+
+/// Settings > Sync > Devices.
+Widget syncDevicesPage() => const _SyncDevicesScreen();
+
+/// Settings > Sync > I have a code from another device.
+Widget syncJoinPage() => const _SyncJoinScreen();
+
+/// Settings > Sync > This device is offered: what it syncs (it has its place
+/// on the sync) or which profiles it shows (2+ profiles).
+bool syncThisDeviceOffered(
+        CloudSyncService sync, ViewerProfileService? viewers) =>
+    sync.status == SyncStatus.on &&
+    (sync.ownSlot != null ||
+        (viewers != null && ProfilesHereScreen.offered(viewers)));
+
+/// Who Set up sync is for (Settings > Sync > Who uses VesperTV on this
+/// device?). Both start the same sync today; profile syncs (plan step 7)
+/// will branch on it.
+enum SyncHousehold { justMe, household }
+
+/// The pages of Settings > Sync. [home]: the whole of it in one page (a
+/// scanned QR, First launch > From another device, Settings search); the
+/// Settings category opens the others itself.
+enum SyncPage { home, start, thisDevice, advanced }
+
+/// Settings > Sync. The app owns lifecycle and live apply; this route only
+/// observes the service and performs explicit user actions.
 class SyncScreen extends StatefulWidget {
-  const SyncScreen({super.key, this.notice});
+  const SyncScreen({super.key, this.notice, this.page = SyncPage.home});
 
   /// Shown first (a scanned QR on a device that already syncs).
   final String? notice;
+
+  final SyncPage page;
 
   @override
   State<SyncScreen> createState() => _SyncScreenState();
@@ -123,6 +254,14 @@ class _SyncScreenState extends State<SyncScreen> {
   String? _error;
   SyncStatus? _shown;
   bool _restartShown = false;
+
+  /// Where focus goes once an action ends (the row pressed, or the page's
+  /// first row when that one is gone).
+  String? _focusAfter;
+
+  /// This page has nothing left to show (Stop on Advanced, a sync set up
+  /// from the question): it closes once, back to where it was opened.
+  bool _leaving = false;
 
   /// Tuliprox servers of this device's playlists that keep the sync
   /// (Tuliprox 3.3.215+, uzumaki): Set up sync asks where, Move offers it.
@@ -149,36 +288,44 @@ class _SyncScreenState extends State<SyncScreen> {
         // A failed join changes status while its code-entry route is still
         // open. The banner underneath must not steal that route's focus.
         if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
-          _node(id).requestFocus();
+          (id.isEmpty ? _back : _node(id)).requestFocus();
         }
       });
 
+  /// What a failed action says on screen.
+  String? _errorText(Object error) => switch (error) {
+        SyncDeviceLimit() => _syncDeviceLimitText(),
+        TransferException e =>
+          _syncError(e, server: context.read<CloudSyncService>().server),
+        SyncServerRefused e => _serverProblemText(
+            e, _moving ?? context.read<CloudSyncService>().server),
+        _ => null,
+      };
+
   Future<void> _run(String returnTo, Future<void> Function() action) async {
     if (_busy) return;
+    final before = context.read<CloudSyncService>().status;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
       await action();
-    } on SyncDeviceLimit {
-      if (mounted) setState(() => _error = _syncDeviceLimitText());
+    } on SyncDeviceLimit catch (e) {
+      if (mounted) setState(() => _error = _errorText(e));
     } on TransferException catch (e) {
-      if (mounted) {
-        setState(() => _error =
-            _syncError(e, server: context.read<CloudSyncService>().server));
-      }
+      if (mounted) setState(() => _error = _errorText(e));
     } on SyncServerRefused catch (e) {
-      if (mounted) {
-        setState(() => _error = _serverProblemText(
-            e, _moving ?? context.read<CloudSyncService>().server));
-      }
+      if (mounted) setState(() => _error = _errorText(e));
     } finally {
       _moving = null;
       if (mounted) {
-        setState(() => _busy = false);
-        final status = context.read<CloudSyncService>().status;
-        _focus(status == SyncStatus.on ? returnTo : 'setup');
+        // The sync turned on or off meanwhile: the page's first row.
+        final same = context.read<CloudSyncService>().status == before;
+        setState(() {
+          _busy = false;
+          _focusAfter = same ? returnTo : '';
+        });
       }
     }
   }
@@ -230,7 +377,8 @@ class _SyncScreenState extends State<SyncScreen> {
   Widget _devicesTile() => _tile(
       'devices',
       Icons.devices_other,
-      tr('Devices on this sync'),
+      tr('Devices'),
+      subtitle: tr('Every device on this sync. Remove one you no longer use.'),
       () => _run('devices', () async {
             await Navigator.of(context).push(MaterialPageRoute<void>(
                 builder: (_) => const _SyncDevicesScreen()));
@@ -252,12 +400,57 @@ class _SyncScreenState extends State<SyncScreen> {
           builder: (_) => _SyncConfirmScreen(title: title, detail: detail))) ??
       false;
 
-  Widget _tile(String id, IconData icon, String title, VoidCallback tap) =>
+  Future<void> _open(String id, SyncPage page) => _run(
+      id,
+      () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => SyncScreen(page: page))));
+
+  Future<void> _join(String id) => _run(
+      id,
+      () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const _SyncJoinScreen())));
+
+  /// Just me / My household: today's Set up sync, then straight to Add a
+  /// device with Done focused (the recovery code waits in Advanced).
+  Future<void> _setUp(SyncHousehold who) => _run(who.name, () async {
+        final sync = context.read<CloudSyncService>();
+        SyncServer? where;
+        if (_homes.isNotEmpty) {
+          final tuliprox = await Navigator.of(context).push<bool>(
+              MaterialPageRoute(
+                  builder: (_) => _SyncWhereScreen(home: _homes.first)));
+          if (tuliprox == null || !mounted) return;
+          if (tuliprox) where = _homes.first;
+        }
+        await sync.setUp();
+        Object? notMoved;
+        if (where != null) {
+          try {
+            await sync.moveTo(where);
+          } catch (e) {
+            notMoved = e;
+          }
+        }
+        if (!mounted) return;
+        // Synced on VesperTV's server: say why.
+        if (notMoved != null) {
+          final text = _errorText(notMoved);
+          if (text != null) TopNotice.show(text);
+        }
+        final link = await sync.createLinkCode();
+        if (link == null || !mounted) return;
+        await Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => _SyncCodeScreen(link: link, first: true)));
+      });
+
+  Widget _tile(String id, IconData icon, String title, VoidCallback tap,
+          {String? subtitle}) =>
       TvMenuTile(
         key: ValueKey('sync-$id'),
         focusNode: _node(id),
         icon: icon,
         title: title,
+        subtitle: subtitle,
         onTap: () {
           if (!_busy) tap();
         },
@@ -272,6 +465,13 @@ class _SyncScreenState extends State<SyncScreen> {
     super.dispose();
   }
 
+  String get _title => switch (widget.page) {
+        SyncPage.home => tr('Sync'),
+        SyncPage.start => tr('Who uses VesperTV on this device?'),
+        SyncPage.thisDevice => tr('This device'),
+        SyncPage.advanced => tr('Advanced'),
+      };
+
   @override
   Widget build(BuildContext context) {
     final sync = context.watch<CloudSyncService>();
@@ -284,251 +484,297 @@ class _SyncScreenState extends State<SyncScreen> {
     // Two or more profiles: which ones this device offers.
     final viewers = context.watch<ViewerProfileService?>();
     final profilesHere = viewers != null && ProfilesHereScreen.offered(viewers);
-    final ids = on
-        ? [
-            if (restart) 'restart',
-            'now',
-            'devices',
-            if (sync.ownSlot != null) 'this-device',
-            if (profilesHere) 'profiles-here',
-            if (canMove) 'move',
-            if (dispatcharr != null) 'move-dispatcharr',
-            'link',
-            'recovery',
-            'reset',
-            'stop'
-          ]
-        : [if (sync.canListDevices) 'devices', 'setup', 'join'];
-    if (_shown != sync.status || restart != _restartShown) {
-      _shown = sync.status;
-      _restartShown = restart;
-      _focus(ids.first);
+    final thisDevice = syncThisDeviceOffered(sync, viewers);
+    final ids = switch (widget.page) {
+      SyncPage.home => on
+          ? [
+              if (restart) 'restart',
+              'now',
+              'link',
+              if (thisDevice) 'this-device-page',
+              'devices',
+              'advanced',
+            ]
+          : [if (sync.canListDevices) 'devices', 'question', 'join'],
+      SyncPage.start => ['justMe', 'household', 'join'],
+      SyncPage.thisDevice => [
+          if (sync.ownSlot != null) 'this-device',
+          if (profilesHere) 'profiles-here',
+        ],
+      SyncPage.advanced => [
+          if (canMove) 'move',
+          if (dispatcharr != null) 'move-dispatcharr',
+          'recovery',
+          'reset',
+          'stop',
+        ],
+    };
+    final first = ids.firstOrNull ?? '';
+    // A sub-page whose rows need sync on, with sync now off (Stop), or the
+    // question once a sync is set up / joined: back to where it came from.
+    final done = switch (widget.page) {
+      SyncPage.home => false,
+      SyncPage.start => on && _error == null,
+      SyncPage.thisDevice || SyncPage.advanced => !on,
+    };
+    if (done && !_busy && !_leaving) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_leaving ||
+            !mounted ||
+            !(ModalRoute.of(context)?.isCurrent ?? false)) {
+          return;
+        }
+        _leaving = true;
+        Navigator.of(context).maybePop();
+      });
     }
+    if (_focusAfter case final after?) {
+      _focusAfter = null;
+      _focus(ids.contains(after) ? after : first);
+    } else if (_shown != sync.status || restart != _restartShown) {
+      _focus(first);
+    }
+    _shown = sync.status;
+    _restartShown = restart;
+    final status = syncStatusText(sync);
+    final accent = Theme.of(context).colorScheme.primary;
+    final children = <Widget>[
+      if (widget.notice != null) ...[
+        Text(widget.notice!,
+            style: TextStyle(color: accent, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 12),
+      ],
+      ...switch (widget.page) {
+        SyncPage.home => [
+            Text(status.title,
+                style:
+                    const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+            if (status.detail != null) ...[
+              const SizedBox(height: 4),
+              Text(status.detail!,
+                  style: const TextStyle(color: Colors.white70)),
+            ],
+            const SizedBox(height: 12),
+            Text(
+                tr('Some changes appear after you restart VesperTV. Profile photos stay on each device. Playlists imported from a file (USB drive, SD card or folder) do not sync: import the file on each device. Playlists added with a link or an Xtream login sync normally.'),
+                style: const TextStyle(color: Colors.white54)),
+            const SizedBox(height: 16),
+            if (restart) ...[
+              Text(
+                  tr('Your playlists and sources from your other devices are ready. Restart VesperTV to load them.'),
+                  style: TextStyle(color: accent, fontWeight: FontWeight.w600)),
+              _tile('restart', Icons.restart_alt, tr('Restart now'),
+                  () => unawaited(restartApp())),
+              const SizedBox(height: 16),
+            ],
+            if (on) ...[
+              if (sync.movedBack case final moved? when home == null) ...[
+                Text(
+                    tr(
+                        'The sync grew past what your Dispatcharr server ({host}) keeps for one app ({limit}), so it moved back to VesperTV\'s server. Your devices follow at their next sync.',
+                        {
+                          'host': moved.from.host,
+                          'limit': _kb(moved.why.limit),
+                        }),
+                    style: TextStyle(color: accent)),
+                const SizedBox(height: 8),
+              ],
+              _tile(
+                  'now',
+                  Icons.sync,
+                  tr('Sync now'),
+                  subtitle: tr(
+                      'Send this device\'s changes and get the others\' now.'),
+                  () => _run('now', () async {
+                        if (!sync.syncing) await sync.syncNow();
+                      })),
+              _tile(
+                  'link',
+                  Icons.add_to_queue,
+                  tr('Add a device'),
+                  subtitle:
+                      tr('Show a code to type or scan on the other device.'),
+                  () => _run('link', () async {
+                        final link = await sync.createLinkCode();
+                        if (!context.mounted || link == null) return;
+                        await Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                                builder: (_) => _SyncCodeScreen(link: link)));
+                      })),
+              if (thisDevice)
+                _tile(
+                    'this-device-page',
+                    Icons.tune,
+                    tr('This device'),
+                    subtitle: tr(
+                        'What this device syncs and which profiles it shows.'),
+                    () => unawaited(
+                        _open('this-device-page', SyncPage.thisDevice))),
+              _devicesTile(),
+              _tile(
+                  'advanced',
+                  Icons.settings_outlined,
+                  tr('Advanced'),
+                  subtitle: tr(
+                      'Where the sync is stored, the recovery code, reset and stop.'),
+                  () => unawaited(_open('advanced', SyncPage.advanced))),
+            ] else ...[
+              if (sync.canListDevices) _devicesTile(),
+              _tile(
+                  'question',
+                  Icons.people_outline,
+                  tr('Who uses VesperTV on this device?'),
+                  subtitle: tr('Answer one question to start syncing.'),
+                  () => unawaited(_open('question', SyncPage.start))),
+              _joinTile(),
+            ],
+          ],
+        SyncPage.start => [
+            Text(
+                tr('Keep your setup and watch progress together across devices. No account needed.'),
+                style: const TextStyle(color: Colors.white70)),
+            const SizedBox(height: 16),
+            _tile(
+                'justMe',
+                Icons.person_outline,
+                tr('Just me'),
+                subtitle: tr(
+                    'Only you use VesperTV here. Your setup follows you to your other devices.'),
+                () => unawaited(_setUp(SyncHousehold.justMe))),
+            _tile(
+                'household',
+                Icons.groups_outlined,
+                tr('My household'),
+                subtitle: tr(
+                    'Several people use VesperTV here. Everyone\'s profiles follow to your other devices.'),
+                () => unawaited(_setUp(SyncHousehold.household))),
+            _joinTile(),
+          ],
+        SyncPage.thisDevice => [
+            if (sync.ownSlot != null)
+              _tile(
+                  'this-device',
+                  Icons.tune,
+                  tr('What this device syncs'),
+                  subtitle: tr('Turn off a part this device keeps to itself.'),
+                  () => _run(
+                      'this-device', () => SyncDeviceScreen.openOwn(context))),
+            if (profilesHere)
+              _tile(
+                  'profiles-here',
+                  Icons.people_outline,
+                  tr('Profiles on this device'),
+                  subtitle: tr('Which profiles this device shows.'),
+                  () => _run(
+                      'profiles-here', () => ProfilesHereScreen.open(context))),
+          ],
+        SyncPage.advanced => [
+            if (on) ...[
+              Text(tr('Where the sync is stored'),
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 4),
+              Text(
+                  home == null
+                      ? tr('Kept on VesperTV\'s server (up to {max} devices).',
+                          {'max': kSyncMaxDevices})
+                      : home.dispatcharr
+                          ? tr(
+                              'Kept on your Dispatcharr server ({host}), no device limit.',
+                              {
+                                  'host': home.host
+                                })
+                          : tr(
+                              'Kept on your Tuliprox server ({host}), no device limit.',
+                              {'host': home.host}),
+                  style: const TextStyle(color: Colors.white54)),
+              if (sync.serverRefusal != null) ...[
+                const SizedBox(height: 8),
+                Text(_serverProblemText(sync.serverRefusal!, home),
+                    style:
+                        TextStyle(color: Theme.of(context).colorScheme.error)),
+              ],
+              const SizedBox(height: 8),
+              if (canMove) _moveTile(sync),
+              if (dispatcharr != null)
+                _moveTile(sync, dispatcharr: dispatcharr),
+              _tile(
+                  'recovery',
+                  Icons.key,
+                  tr('Show recovery code'),
+                  subtitle: tr(
+                      'The way back in if you lose all your devices. Keep it somewhere safe.'),
+                  () => _run('recovery', () async {
+                        if (!await _unlock() || !mounted) {
+                          return;
+                        }
+                        final code = await sync.recoveryCode();
+                        if (code != null) await _showCode(code);
+                      })),
+              _tile(
+                  'reset',
+                  Icons.lock_reset,
+                  tr('Reset sync code'),
+                  subtitle: tr(
+                      'Every other device stops syncing until you add it again.'),
+                  () => _run('reset', () async {
+                        if (!await _unlock() || !mounted) {
+                          return;
+                        }
+                        if (!await _confirm(tr('Reset sync code'),
+                            tr('Resetting the sync code removes all your encrypted data from the server. Every other device stops syncing and must be linked again with a new code. Save the new recovery code.'))) {
+                          return;
+                        }
+                        if (!mounted) return;
+                        await _showCode(await sync.resetCode(), first: true);
+                      })),
+              _tile(
+                  'stop',
+                  Icons.sync_disabled,
+                  tr('Stop syncing on this device'),
+                  subtitle: tr(
+                      'Your data stays on this device. Other devices keep syncing.'),
+                  () => _run('stop', () async {
+                        if (!await _confirm(tr('Stop syncing on this device'),
+                            tr('Your data stays on this device. Other devices keep syncing.'))) {
+                          return;
+                        }
+                        if (mounted) await sync.stop();
+                      })),
+            ],
+          ],
+      },
+      if (_busy || sync.syncing) const LinearProgressIndicator(),
+      if (_error != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Text(_error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error)),
+        ),
+    ];
     return withTvThemeIfNeeded(
       context,
       (context) => _SyncNavigation(
         nodes: [_back, for (final id in ids) _node(id)],
         child: SettingsScaffold(
-          title: tr('Sync'),
+          title: _title,
           backFocusNode: _back,
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (widget.notice != null) ...[
-                    Text(widget.notice!,
-                        style: TextStyle(
-                            color: Theme.of(context).colorScheme.primary,
-                            fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 12),
-                  ],
-                  Text(
-                      tr('Keep your setup and watch progress together across devices. No account needed.'),
-                      style: const TextStyle(color: Colors.white70)),
-                  const SizedBox(height: 12),
-                  Text(
-                      tr('Some changes appear after you restart VesperTV. Profile photos stay on each device. Playlists imported from a file (USB drive, SD card or folder) do not sync: import the file on each device. Playlists added with a link or an Xtream login sync normally.'),
-                      style: const TextStyle(color: Colors.white54)),
-                  if (sync.status == SyncStatus.full) ...[
-                    const SizedBox(height: 16),
-                    Text(_syncDeviceLimitText()),
-                    if (sync.canListDevices) _devicesTile(),
-                  ],
-                  if (sync.status == SyncStatus.removed) ...[
-                    const SizedBox(height: 16),
-                    Text(tr(
-                        'Another device removed this one from the sync. Link it again to sync.')),
-                  ],
-                  if (sync.status == SyncStatus.revoked) ...[
-                    const SizedBox(height: 16),
-                    Text(tr(
-                        'The sync code was reset on another device. Link this device again.')),
-                  ],
-                  const SizedBox(height: 16),
-                  if (restart) ...[
-                    Text(tr('Your playlists and sources from your other devices are ready. Restart VesperTV to load them.'),
-                        style: TextStyle(
-                            color: Theme.of(context).colorScheme.primary,
-                            fontWeight: FontWeight.w600)),
-                    _tile('restart', Icons.restart_alt, tr('Restart now'),
-                        () => unawaited(restartApp())),
-                    const SizedBox(height: 16),
-                  ],
-                  if (on) ...[
-                    Text(sync.lastSync == null
-                        ? tr('Not synced yet')
-                        : tr('Last sync: {time}', {
-                            'time':
-                                TimeFormat.dateTime(sync.lastSync!.toLocal())
-                          })),
-                    Text(
-                        home == null
-                            ? tr(
-                                'Kept on VesperTV\'s server (up to {max} devices).',
-                                {
-                                    'max': kSyncMaxDevices
-                                  })
-                            : home.dispatcharr
-                                ? tr(
-                                    'Kept on your Dispatcharr server ({host}), no device limit.',
-                                    {
-                                        'host': home.host
-                                      })
-                                : tr(
-                                    'Kept on your Tuliprox server ({host}), no device limit.',
-                                    {'host': home.host}),
-                        style: const TextStyle(color: Colors.white54)),
-                    if (sync.movedBack case final moved? when home == null) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                          tr(
-                              'The sync grew past what your Dispatcharr server ({host}) keeps for one app ({limit}), so it moved back to VesperTV\'s server. Your devices follow at their next sync.',
-                              {
-                                'host': moved.from.host,
-                                'limit': _kb(moved.why.limit),
-                              }),
-                          style: TextStyle(
-                              color: Theme.of(context).colorScheme.primary)),
-                    ],
-                    if (sync.serverRefusal != null) ...[
-                      const SizedBox(height: 8),
-                      Text(_serverProblemText(sync.serverRefusal!, home),
-                          style: TextStyle(
-                              color: Theme.of(context).colorScheme.error)),
-                    ],
-                    _tile(
-                        'now',
-                        Icons.sync,
-                        tr('Sync now'),
-                        () => _run('now', () async {
-                              if (!sync.syncing) await sync.syncNow();
-                            })),
-                    _devicesTile(),
-                    if (sync.ownSlot != null)
-                      _tile(
-                          'this-device',
-                          Icons.tune,
-                          tr('What this device syncs'),
-                          () => _run('this-device',
-                              () => SyncDeviceScreen.openOwn(context))),
-                    if (profilesHere)
-                      _tile(
-                          'profiles-here',
-                          Icons.people_outline,
-                          tr('Profiles on this device'),
-                          () => _run('profiles-here',
-                              () => ProfilesHereScreen.open(context))),
-                    if (canMove) _moveTile(sync),
-                    if (dispatcharr != null)
-                      _moveTile(sync, dispatcharr: dispatcharr),
-                    _tile(
-                        'link',
-                        Icons.add_to_queue,
-                        tr('Link a device'),
-                        () => _run('link', () async {
-                              final link = await sync.createLinkCode();
-                              if (!context.mounted || link == null) return;
-                              await Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                      builder: (_) =>
-                                          _SyncCodeScreen(link: link)));
-                            })),
-                    _tile(
-                        'recovery',
-                        Icons.key,
-                        tr('Show recovery code'),
-                        () => _run('recovery', () async {
-                              if (!await _unlock() || !mounted) {
-                                return;
-                              }
-                              final code = await sync.recoveryCode();
-                              if (code != null) await _showCode(code);
-                            })),
-                    _tile(
-                        'reset',
-                        Icons.lock_reset,
-                        tr('Reset sync code'),
-                        () => _run('reset', () async {
-                              if (!await _unlock() || !mounted) {
-                                return;
-                              }
-                              if (!await _confirm(tr('Reset sync code'),
-                                  tr('Resetting the sync code removes all your encrypted data from the server. Every other device stops syncing and must be linked again with a new code. Save the new recovery code.'))) {
-                                return;
-                              }
-                              if (!mounted) return;
-                              await _showCode(await sync.resetCode(),
-                                  first: true);
-                            })),
-                    _tile(
-                        'stop',
-                        Icons.sync_disabled,
-                        tr('Stop syncing on this device'),
-                        () => _run('stop', () async {
-                              if (!await _confirm(
-                                  tr('Stop syncing on this device'),
-                                  tr('Your data stays on this device. Other devices keep syncing.'))) {
-                                return;
-                              }
-                              if (mounted) await sync.stop();
-                            })),
-                  ] else ...[
-                    _tile(
-                        'setup',
-                        Icons.sync,
-                        tr('Set up sync'),
-                        () => _run('now', () async {
-                              SyncServer? where;
-                              if (_homes.isNotEmpty) {
-                                final tuliprox = await Navigator.of(context)
-                                    .push<bool>(MaterialPageRoute(
-                                        builder: (_) => _SyncWhereScreen(
-                                            home: _homes.first)));
-                                if (tuliprox == null || !mounted) return;
-                                if (tuliprox) where = _homes.first;
-                              }
-                              await sync.setUp();
-                              Object? notMoved;
-                              if (where != null) {
-                                try {
-                                  await sync.moveTo(where);
-                                } catch (e) {
-                                  notMoved = e;
-                                }
-                              }
-                              final code = await sync.recoveryCode();
-                              if (code != null) {
-                                await _showCode(code, first: true);
-                              }
-                              // Synced on VesperTV's server: say why.
-                              if (notMoved != null) throw notMoved;
-                            })),
-                    _tile(
-                        'join',
-                        Icons.input,
-                        tr('I have a code'),
-                        () => _run('now', () async {
-                              await Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                      builder: (_) => const _SyncJoinScreen()));
-                            })),
-                  ],
-                  if (_busy || sync.syncing) const LinearProgressIndicator(),
-                  if (_error != null || sync.lastError != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: Text(
-                          _error ?? _syncError(sync.lastError!, server: home),
-                          style: TextStyle(
-                              color: Theme.of(context).colorScheme.error)),
-                    ),
-                ]),
+                children: children),
           ),
         ),
       ),
     );
   }
+
+  Widget _joinTile() => _tile(
+      'join',
+      Icons.input,
+      tr('I have a code from another device'),
+      subtitle: tr('Another device already syncs: join it with its code.'),
+      () => unawaited(_join('join')));
 }
 
 /// A scanned Link a device QR ([SyncLinks]): Sync, and over it the join
@@ -979,7 +1225,7 @@ class _SyncCodeScreenState extends State<_SyncCodeScreen> {
     return _SyncNavigation(
       nodes: [_back, _done],
       child: SettingsScaffold(
-        title: link == null ? tr('Recovery code') : tr('Link a device'),
+        title: link == null ? tr('Recovery code') : tr('Add a device'),
         backFocusNode: _back,
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -988,12 +1234,20 @@ class _SyncCodeScreenState extends State<_SyncCodeScreen> {
                 ? tr(
                     'Save this code. It\'s the only way back in if you lose all your devices. We can\'t recover it.')
                 : tr(
-                    'On the other device, open Settings > Backup & devices > Sync > I have a code.')),
+                    'On the other device, open Settings > Sync > I have a code from another device.')),
             if (link != null) ...[
               const SizedBox(height: 12),
               Text(
-                  tr('This code works for one device, once. Create a new code to link another device.'),
+                  tr('This code works for one device, once. Create a new code to add another device.'),
                   style: const TextStyle(color: Colors.white70)),
+              // A sync just set up goes straight here: where its recovery
+              // code waits.
+              if (widget.first) ...[
+                const SizedBox(height: 8),
+                Text(
+                    tr('Sync is on. Your recovery code is in Settings > Sync > Advanced.'),
+                    style: const TextStyle(color: Colors.white70)),
+              ],
             ],
             const SizedBox(height: 20),
             if (active) ...[
@@ -1034,8 +1288,9 @@ class _SyncCodeScreenState extends State<_SyncCodeScreen> {
                 focusNode: _done,
                 autofocus: true,
                 icon: Icons.check,
-                title:
-                    widget.first ? tr('I saved my recovery code') : tr('Done'),
+                title: widget.first && link == null
+                    ? tr('I saved my recovery code')
+                    : tr('Done'),
                 onTap: () => Navigator.of(context).pop()),
           ]),
         ),
@@ -1475,6 +1730,8 @@ class _SyncDeviceScreenState extends State<SyncDeviceScreen> {
                       style: TextStyle(
                           color: Theme.of(context).colorScheme.primary,
                           fontWeight: FontWeight.w600)),
+                  Text(tr('This device can change what every device syncs.'),
+                      style: const TextStyle(color: Colors.white70)),
                 ],
                 if (!editable) ...[
                   const SizedBox(height: 8),
@@ -1540,6 +1797,8 @@ class _SyncDeviceScreenState extends State<SyncDeviceScreen> {
                       focusNode: _node('mothership'),
                       icon: Icons.hub_outlined,
                       title: tr('Make this the mother ship'),
+                      subtitle:
+                          tr('This device can change what every device syncs.'),
                       onTap: () => unawaited(_makeMothership(sync))),
                 if (widget.onRemove != null)
                   TvMenuTile(

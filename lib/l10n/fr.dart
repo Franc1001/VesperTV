@@ -6652,6 +6652,73 @@ const Map<String, String> kFr = {
   "It can't change them itself.": "Il ne peut pas les modifier lui-même.",
   "Mother ship": "Vaisseau mère",
   "Keeps its own: {parts}": "Garde les siens : {parts}",
+  // Settings > Sync, its own category (2026-12-17).
+  "Sync is off":
+      "La synchronisation est désactivée",
+  "Sync is full":
+      "La synchronisation est complète",
+  "Syncing…":
+      "Synchronisation…",
+  "The last sync didn't go through":
+      "La dernière synchronisation n'a pas abouti",
+  "Waiting for the internet":
+      "En attente d'Internet",
+  "In sync · {time}":
+      "Synchronisé · {time}",
+  "Every device on this sync. Remove one you no longer use.":
+      "Tous les appareils de cette synchronisation. Retirez celui que vous n'utilisez plus.",
+  "Who uses VesperTV on this device?":
+      "Qui utilise VesperTV sur cet appareil ?",
+  "Send this device's changes and get the others' now.":
+      "Envoyer les changements de cet appareil et recevoir ceux des autres maintenant.",
+  "Add a device":
+      "Ajouter un appareil",
+  "Show a code to type or scan on the other device.":
+      "Afficher un code à saisir ou à scanner sur l'autre appareil.",
+  "What this device syncs and which profiles it shows.":
+      "Ce que cet appareil synchronise et les profils qu'il affiche.",
+  "Where the sync is stored, the recovery code, reset and stop.":
+      "L'endroit où la synchronisation est conservée, le code de récupération, la réinitialisation et l'arrêt.",
+  "Answer one question to start syncing.":
+      "Répondez à une question pour commencer la synchronisation.",
+  "Just me":
+      "Moi seulement",
+  "Only you use VesperTV here. Your setup follows you to your other devices.":
+      "Vous êtes seul à utiliser VesperTV ici. Votre configuration vous suit sur vos autres appareils.",
+  "My household":
+      "Mon foyer",
+  "Several people use VesperTV here. Everyone's profiles follow to your other devices.":
+      "Plusieurs personnes utilisent VesperTV ici. Les profils de chacun suivent sur vos autres appareils.",
+  "Turn off a part this device keeps to itself.":
+      "Désactivez une partie que cet appareil garde pour lui.",
+  "Which profiles this device shows.":
+      "Les profils affichés sur cet appareil.",
+  "Where the sync is stored":
+      "Où la synchronisation est conservée",
+  "The way back in if you lose all your devices. Keep it somewhere safe.":
+      "Le moyen de revenir si vous perdez tous vos appareils. Gardez-le en lieu sûr.",
+  "Every other device stops syncing until you add it again.":
+      "Tous les autres appareils arrêtent la synchronisation jusqu'à ce que vous les ajoutiez de nouveau.",
+  "I have a code from another device":
+      "J'ai un code d'un autre appareil",
+  "Another device already syncs: join it with its code.":
+      "Un autre appareil se synchronise déjà : rejoignez-le avec son code.",
+  "On the other device, open Settings > Sync > I have a code from another device.":
+      "Sur l'autre appareil, ouvrez Paramètres > Synchronisation > J'ai un code d'un autre appareil.",
+  "This code works for one device, once. Create a new code to add another device.":
+      "Ce code fonctionne pour un seul appareil, une seule fois. Créez un nouveau code pour ajouter un autre appareil.",
+  "Sync is on. Your recovery code is in Settings > Sync > Advanced.":
+      "La synchronisation est activée. Votre code de récupération se trouve dans Paramètres > Synchronisation > Avancé.",
+  "This device can change what every device syncs.":
+      "Cet appareil peut changer ce que chaque appareil synchronise.",
+  "Keep your playlists, favourites, settings and where you stopped the same on every device. No account needed.":
+      "Gardez vos listes, favoris, réglages et l'endroit où vous vous êtes arrêté identiques sur chaque appareil. Aucun compte requis.",
+  "Press OK to sync now.":
+      "Appuyez sur OK pour synchroniser maintenant.",
+  "Both devices stay up to date. On the other device: Settings > Sync > Add a device, then enter its code here.":
+      "Les deux appareils restent à jour. Sur l'autre appareil : Paramètres > Synchronisation > Ajouter un appareil, puis saisissez son code ici.",
+  "Sync keeps your playlists, favourites, settings and where you stopped the same on every device you link. Add one later with its code in Settings > Sync.":
+      "La synchronisation garde vos listes, favoris, réglages et l'endroit où vous vous êtes arrêté identiques sur chaque appareil associé. Ajoutez-en un plus tard avec son code dans Paramètres > Synchronisation.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

@@ -2451,16 +2451,16 @@
     "id": "84dcb061f3168727",
     "category": "Sync",
     "title": "Set up sync without an account",
-    "answer": "Open Sync on your first device and choose Set up sync. No account, email or login is needed. Save the recovery code shown once, then choose I saved my recovery code. Your setup is encrypted on the device; the server stores only ciphertext and cannot read it.",
-    "controls": "Settings > Backup & devices > Sync > Set up sync",
+    "answer": "Open Settings > Sync on your first device and answer Who uses VesperTV on this device?: Just me or My household (both start the same sync for now). No account, email or login is needed. Sync turns on and Add a device shows a code for your next device right away. Your recovery code is in Sync > Advanced > Show recovery code: save it somewhere safe. Your setup is encrypted on the device; the server stores only ciphertext and cannot read it.",
+    "controls": "Settings > Sync > Who uses VesperTV on this device?",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
-    "id": "7954ed608bb73f76",
+    "id": "bfde88b415bc9d45",
     "category": "Sync",
-    "title": "Link another device to sync",
-    "answer": "On an already linked device, choose Link a device. Enter its 16-digit link code under I have a code on the other device; the QR contains the same code as text. Each link code is single-use: it works once, for one device, and expires after 10 minutes. Its first download uses it up. Create a new link code for each additional device; an expired or already used code needs a new one. Use the Sync code screen, not Transfer > Receive. All link codes and the recovery code share the same limit of 4 devices per sync; another code does not reset that count. If both devices already have the same server and username or M3U URL, sync matches that playlist so favourites and watch positions line up.",
-    "controls": "Sync > Link a device; other device > I have a code",
+    "title": "Add another device with a link code",
+    "answer": "On a device that already syncs, choose Add a device. Enter its 16-digit link code under I have a code from another device on the other device; the QR contains the same code as text. Each link code is single-use: it works once, for one device, and expires after 10 minutes. Its first download uses it up. Create a new link code for each additional device; an expired or already used code needs a new one. Use the Sync code screen, not Transfer > Receive. All link codes and the recovery code share the same limit of 4 devices per sync; another code does not reset that count. If both devices already have the same server and username or M3U URL, sync matches that playlist so favourites and watch positions line up.",
+    "controls": "Settings > Sync > Add a device; other device > I have a code from another device",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
@@ -2468,15 +2468,15 @@
     "category": "Sync",
     "title": "What syncs between devices",
     "answer": "Playlists, viewer profiles, favourites and their order, hidden groups and channels, own groups, watch positions, recently played / Continue Watching lists, Sports Trak preferences, Media Hub sources/favourites/resume/history and shared settings sync. Layout, enabled playlists on this box, playlist/guide caches, current viewer, PIN lockout and backup timers stay on this device. Profile photos do not sync in this first version. A playlist added from a file (Add Playlist › File, Import from storage) stays on its device: Sync leaves it out, Transfer and backups take it along. Continue Watching and Media Hub Recently watched merge newest first. Sync copies your setup, not channels or video files.",
-    "controls": "Settings > Backup & devices > Sync",
+    "controls": "Settings > Sync",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
     "id": "6f16c535afa49a8d",
     "category": "Sync",
     "title": "See which devices sync and free a place",
-    "answer": "A sync takes up to 4 devices. Devices on this sync lists each one with its name, when it last synced, which one is the mother ship and the parts it keeps to itself. OK on a device opens what it syncs; on another device, Remove frees its place at once (it stops syncing, and keeps what's on it). A device that was told the sync is full shows the list too, under the message: remove one there and it joins. Names show from VesperTV 1.0.74; older devices appear as \"A device without a name\". The names are encrypted with your sync code: our server can't read them.",
-    "controls": "Settings > Backup & devices > Sync > Devices on this sync",
+    "answer": "A sync takes up to 4 devices. Devices lists each one with its name, when it last synced, which one is the mother ship and the parts it keeps to itself. OK on a device opens what it syncs; on another device, Remove frees its place at once (it stops syncing, and keeps what's on it). A device that was told the sync is full shows the list too, under the message: remove one there and it joins. Names show from VesperTV 1.0.74; older devices appear as \"A device without a name\". The names are encrypted with your sync code: our server can't read them.",
+    "controls": "Settings > Sync > Devices",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
@@ -2555,8 +2555,8 @@
     "id": "8b2b16db2844665d",
     "category": "Sync",
     "title": "Sync now and last sync time",
-    "answer": "Last sync shows the time of the latest successful sync; Sync now requests another round. Check the error message if it cannot reach the server. Linked devices also sync while VesperTV is open and when it returns to the screen. Some setup and settings changes appear after a full restart. The first join of an existing playlist can also wait until restart to keep its identity and favourites together.",
-    "controls": "Sync > Sync now",
+    "answer": "The first row of Settings > Sync says how the sync is doing: In sync with how long ago it last worked, Waiting for the internet, or why the last sync didn't go through. OK on it syncs now. Linked devices also sync while VesperTV is open and when it returns to the screen. Some setup and settings changes appear after a full restart. The first join of an existing playlist can also wait until restart to keep its identity and favourites together.",
+    "controls": "Settings > Sync > the first row",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
@@ -2564,7 +2564,7 @@
     "category": "Sync",
     "title": "Only some profiles on this device",
     "answer": "With two profiles or more, pick which ones this device offers in \"Who is watching?\", on Home and in the profile switcher: untick a profile to leave it out here. It stays in the sync on your other devices, and its favourites and watch history keep syncing. Hidden profiles show under Not on this device in Settings > Profiles: Show here brings one back. The profile in use and the last one shown can't be hidden (switch to another profile first). With one profile shown, Launch with profiles selector has nothing to ask and opens that profile (a locked profile still asks its PIN). A profile made on another device shows here from the next start. Deleting a profile still deletes it on every device. This choice is this device's own: it is never transferred or backed up. While the device syncs, the mother ship can change it too (What this device syncs).",
-    "controls": "Settings > Profiles > Profiles on this device (also in Settings > Backup & devices > Sync)",
+    "controls": "Settings > Profiles > Profiles on this device (also in Settings > Sync > This device)",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
@@ -2572,46 +2572,46 @@
     "category": "Sync",
     "title": "Choose what each device syncs",
     "answer": "Eight parts, all on: Playlists & guide, Favourites & groups, Watch history, Appearance (the look, tabs, Home rows, the guide and every setting not in another part), Playback, Media Hub, Sports Trak and V-Musik. Turn a part off and this device keeps its own copy: nothing of it goes to your other devices, their changes to it don't arrive here, and nothing is ever deleted on another device because of it. Bigger posters on the TV and smaller ones on the phone: turn Appearance off on one of them. Profiles, the parental PIN and sync itself always sync. Turning a part back on asks first: this device's own copy is replaced by the synced one (some of it after a restart). With Playlists & guide off, favourites, groups and history only match playlists that were added the same way on each device. A part turned off elsewhere takes effect at that device's next sync.",
-    "controls": "Settings > Backup & devices > Sync > What this device syncs",
+    "controls": "Settings > Sync > This device > What this device syncs",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
     "id": "fe3643560a5d7257",
     "category": "Sync",
     "title": "One device that sets up all the others",
-    "answer": "The mother ship changes what every device syncs and which profiles it offers, from Devices on this sync > a device, and can lock a device so it can't change its choices itself (a household rule, not a security lock). Without a mother ship, or on a device that isn't locked, each device changes its own. Becoming the mother ship asks the parental PIN when one is set, or a confirm. Other devices see another device's choices but can't change them.",
-    "controls": "Settings > Backup & devices > Sync > What this device syncs > Make this the mother ship",
+    "answer": "The mother ship changes what every device syncs and which profiles it offers, from Sync > Devices > a device, and can lock a device so it can't change its choices itself (a household rule, not a security lock). Without a mother ship, or on a device that isn't locked, each device changes its own. Becoming the mother ship asks the parental PIN when one is set, or a confirm. Other devices see another device's choices but can't change them.",
+    "controls": "Settings > Sync > This device > What this device syncs > Make this the mother ship",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
     "id": "18dc697391130d01",
     "category": "Sync",
     "title": "Sync on your own Tuliprox: no device limit",
-    "answer": "If one of your playlists comes from a Tuliprox server (3.3.215 or newer) and its owner turned on Vesper sync for your user, the sync can live there instead of on VesperTV's server, with no limit on devices. Set up sync asks where to keep it; a sync that already runs shows Move the sync to your Tuliprox server. Everything keeps syncing, every playlist, Tuliprox or not: the server only stores your data sealed and can't read it. Your other devices follow at their next sync, and a new device you link gets the Tuliprox sign-in with the link code, so it doesn't need that playlist first. Devices on VesperTV 1.0.74 or older stay on the old copy until they're updated. Devices on this sync then shows how many devices sync, with no limit. If the server turns Vesper sync off, refuses the sign-in or runs out of room, Sync says so: choose Move the sync back to VesperTV's server (up to 4 devices).",
-    "controls": "Settings > Backup & devices > Sync > Move the sync to your Tuliprox server",
+    "answer": "If one of your playlists comes from a Tuliprox server (3.3.215 or newer) and its owner turned on Vesper sync for your user, the sync can live there instead of on VesperTV's server, with no limit on devices. Setting up sync asks where to keep it; a sync that already runs shows Move the sync to your Tuliprox server under Advanced. Everything keeps syncing, every playlist, Tuliprox or not: the server only stores your data sealed and can't read it. Your other devices follow at their next sync, and a new device you link gets the Tuliprox sign-in with the link code, so it doesn't need that playlist first. Devices on VesperTV 1.0.74 or older stay on the old copy until they're updated. Sync > Devices then shows how many devices sync, with no limit. If the server turns Vesper sync off, refuses the sign-in or runs out of room, Sync says so: choose Move the sync back to VesperTV's server (up to 4 devices).",
+    "controls": "Settings > Sync > Advanced > Move the sync to your Tuliprox server",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
     "id": "914d2585a83175dc",
     "category": "Sync",
     "title": "Sync on your own Dispatcharr: no device limit",
-    "answer": "Signed in at Settings › Dispatcharr (Dispatcharr 0.33 or newer)? A sync that runs shows Move the sync to your Dispatcharr server: the sync then lives in your Dispatcharr user's app data instead of on VesperTV's server, with no limit on devices. Everything keeps syncing, every playlist: Dispatcharr only stores your data sealed and can't read it. Dispatcharr keeps a limited amount for each app, 128 KB unless its admin raised it. A sync bigger than that isn't moved, and Sync says how big it is; one that grows past it later moves back to VesperTV's server on its own, and your devices follow. Your other devices follow at their next sync, and a new device you link gets the Dispatcharr sign-in with the link code. Devices on an older VesperTV stay on the old copy until they're updated. Devices on this sync shows each device and when it last sent a change. If Dispatcharr's Network Access settings keep a device's network out (a phone away from home, for example), that device can't sync from there, and Sync says so.",
-    "controls": "Settings > Backup & devices > Sync > Move the sync to your Dispatcharr server",
+    "answer": "Signed in at Settings › Dispatcharr (Dispatcharr 0.33 or newer)? A sync that runs shows Move the sync to your Dispatcharr server: the sync then lives in your Dispatcharr user's app data instead of on VesperTV's server, with no limit on devices. Everything keeps syncing, every playlist: Dispatcharr only stores your data sealed and can't read it. Dispatcharr keeps a limited amount for each app, 128 KB unless its admin raised it. A sync bigger than that isn't moved, and Sync says how big it is; one that grows past it later moves back to VesperTV's server on its own, and your devices follow. Your other devices follow at their next sync, and a new device you link gets the Dispatcharr sign-in with the link code. Devices on an older VesperTV stay on the old copy until they're updated. Sync > Devices shows each device and when it last sent a change. If Dispatcharr's Network Access settings keep a device's network out (a phone away from home, for example), that device can't sync from there, and Sync says so.",
+    "controls": "Settings > Sync > Advanced > Move the sync to your Dispatcharr server",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
     "id": "1fecb49a520781cd",
     "category": "Sync",
     "title": "Show or use a sync recovery code",
-    "answer": "The recovery code has 26 characters, displayed in groups with dashes, plus a QR. Show recovery code asks for the profile PIN when one is set. On the new device choose I have a code, then Use a recovery code, and enter it. Keep this code private: anyone holding it can join your sync. A 16-digit link code works once for one device; the recovery code is the lasting way back in. Both use the same 4-device limit for that sync.",
-    "controls": "Sync > Show recovery code; other device > I have a code > Use a recovery code",
+    "answer": "The recovery code has 26 characters, displayed in groups with dashes, plus a QR. Show recovery code asks for the profile PIN when one is set. On the new device choose I have a code from another device, then Use a recovery code, and enter it. Keep this code private: anyone holding it can join your sync. A 16-digit link code works once for one device; the recovery code is the lasting way back in. Both use the same 4-device limit for that sync.",
+    "controls": "Sync > Advanced > Show recovery code; other device > I have a code from another device > Use a recovery code",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
     "id": "0528114fdb4c0199",
     "category": "Sync",
     "title": "Lost sync recovery code",
-    "answer": "If you lost the recovery code but still have a linked device, open Sync > Show recovery code there (profile PIN when set). If you lose all linked devices and the recovery code, we cannot recover your old sync. Set up a new sync from the data you still have. No email or account can restore the old code.",
+    "answer": "If you lost the recovery code but still have a linked device, open Sync > Advanced > Show recovery code there (profile PIN when set). If you lose all linked devices and the recovery code, we cannot recover your old sync. Set up a new sync from the data you still have. No email or account can restore the old code.",
     "controls": "Keep a linked device or the saved recovery code",
     "url": "https://vespertv.app/remote.html#Sync"
   },
@@ -2620,7 +2620,7 @@
     "category": "Sync",
     "title": "Reset the sync code",
     "answer": "Reset sync code asks for the profile PIN when set, then confirmation. Reset removes all your encrypted data from the old server copy and clears its device slots. This device keeps its local data and starts a new sync. Save the new recovery code. Every other device stops syncing and must be linked again using a new link code or the new recovery code. Only a small reset notice remains for 30 days so offline devices can learn of the reset; the old snapshot cannot be uploaded again during that period. Use reset if a code was shared accidentally or a linked box was sold.",
-    "controls": "Sync > Reset sync code",
+    "controls": "Sync > Advanced > Reset sync code",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
@@ -2628,7 +2628,7 @@
     "category": "Sync",
     "title": "Stop syncing on this device",
     "answer": "Confirm Stop syncing on this device to unlink only this device. Your local setup stays, and other devices keep syncing. If this device can reach the server, stopping also frees its place among the 4 devices. This is different from Reset sync code, which requires other devices to link again.",
-    "controls": "Sync > Stop syncing on this device",
+    "controls": "Sync > Advanced > Stop syncing on this device",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
@@ -2643,8 +2643,8 @@
     "id": "d0540e5ac4eb3385",
     "category": "Sync",
     "title": "Sync device limit: 4 devices",
-    "answer": "Each sync supports 4 devices in total. Link codes and the recovery code all lead to the same sync, so generating another code does not reset the count. If you see “This sync already has 4 devices”, open Sync on one linked device and choose Stop syncing on this device, then try linking again. A device unused for 30 days frees its place automatically. A device returning after losing its place needs to link again if the sync is full.",
-    "controls": "Sync > Stop syncing on one linked device",
+    "answer": "Each sync supports 4 devices in total. Link codes and the recovery code all lead to the same sync, so generating another code does not reset the count. If you see “This sync already has 4 devices”, open Sync > Advanced on one linked device and choose Stop syncing on this device, then try linking again. A device unused for 30 days frees its place automatically. A device returning after losing its place needs to link again if the sync is full.",
+    "controls": "Sync > Advanced > Stop syncing on one linked device",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {

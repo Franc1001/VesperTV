@@ -6460,6 +6460,73 @@ const Map<String, String> kUk = {
   "It can't change them itself.": "Він не зможе змінити їх сам.",
   "Mother ship": "Корабель-матка",
   "Keeps its own: {parts}": "Зберігає власне: {parts}",
+  // Settings > Sync, its own category (2026-12-17).
+  "Sync is off":
+      "Синхронізацію вимкнено",
+  "Sync is full":
+      "Синхронізація заповнена",
+  "Syncing…":
+      "Синхронізація…",
+  "The last sync didn't go through":
+      "Остання синхронізація не вдалася",
+  "Waiting for the internet":
+      "Очікування інтернету",
+  "In sync · {time}":
+      "Синхронізовано · {time}",
+  "Every device on this sync. Remove one you no longer use.":
+      "Усі пристрої цієї синхронізації. Вилучіть той, яким більше не користуєтеся.",
+  "Who uses VesperTV on this device?":
+      "Хто користується VesperTV на цьому пристрої?",
+  "Send this device's changes and get the others' now.":
+      "Надіслати зміни цього пристрою та отримати зміни інших зараз.",
+  "Add a device":
+      "Додати пристрій",
+  "Show a code to type or scan on the other device.":
+      "Показати код, який треба ввести або відсканувати на іншому пристрої.",
+  "What this device syncs and which profiles it shows.":
+      "Що синхронізує цей пристрій і які профілі він показує.",
+  "Where the sync is stored, the recovery code, reset and stop.":
+      "Де зберігається синхронізація, код відновлення, скидання та зупинка.",
+  "Answer one question to start syncing.":
+      "Дайте відповідь на одне запитання, щоб почати синхронізацію.",
+  "Just me":
+      "Лише я",
+  "Only you use VesperTV here. Your setup follows you to your other devices.":
+      "Тут VesperTV користуєтеся лише ви. Ваші налаштування переходять на інші ваші пристрої.",
+  "My household":
+      "Моя родина",
+  "Several people use VesperTV here. Everyone's profiles follow to your other devices.":
+      "Тут VesperTV користуються кілька людей. Профілі всіх переходять на інші ваші пристрої.",
+  "Turn off a part this device keeps to itself.":
+      "Вимкніть частину, яку цей пристрій залишає собі.",
+  "Which profiles this device shows.":
+      "Які профілі показує цей пристрій.",
+  "Where the sync is stored":
+      "Де зберігається синхронізація",
+  "The way back in if you lose all your devices. Keep it somewhere safe.":
+      "Спосіб повернутися, якщо ви втратите всі пристрої. Зберігайте його в надійному місці.",
+  "Every other device stops syncing until you add it again.":
+      "Усі інші пристрої припиняють синхронізацію, доки ви не додасте їх знову.",
+  "I have a code from another device":
+      "У мене є код з іншого пристрою",
+  "Another device already syncs: join it with its code.":
+      "Інший пристрій уже синхронізується: приєднайтеся за його кодом.",
+  "On the other device, open Settings > Sync > I have a code from another device.":
+      "На іншому пристрої відкрийте Налаштування > Синхронізація > У мене є код з іншого пристрою.",
+  "This code works for one device, once. Create a new code to add another device.":
+      "Цей код діє для одного пристрою, один раз. Створіть новий код, щоб додати інший пристрій.",
+  "Sync is on. Your recovery code is in Settings > Sync > Advanced.":
+      "Синхронізацію ввімкнено. Код відновлення — у Налаштування > Синхронізація > Додатково.",
+  "This device can change what every device syncs.":
+      "Цей пристрій може змінювати, що синхронізує кожен пристрій.",
+  "Keep your playlists, favourites, settings and where you stopped the same on every device. No account needed.":
+      "Тримайте плейлисти, обране, налаштування й місце, де ви зупинилися, однаковими на кожному пристрої. Обліковий запис не потрібен.",
+  "Press OK to sync now.":
+      "Натисніть OK, щоб синхронізувати зараз.",
+  "Both devices stay up to date. On the other device: Settings > Sync > Add a device, then enter its code here.":
+      "Обидва пристрої залишаються актуальними. На іншому пристрої: Налаштування > Синхронізація > Додати пристрій, потім введіть його код тут.",
+  "Sync keeps your playlists, favourites, settings and where you stopped the same on every device you link. Add one later with its code in Settings > Sync.":
+      "Синхронізація тримає плейлисти, обране, налаштування й місце, де ви зупинилися, однаковими на кожному пов'язаному пристрої. Додайте пристрій пізніше за його кодом у Налаштування > Синхронізація.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
