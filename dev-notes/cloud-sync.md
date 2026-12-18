@@ -460,3 +460,47 @@ device that can control all and each device can also change their own". Plan: C:
   on for a device, that device's own copy is replaced without a question on it (the warning shows on the mother ship).
 - Not done: a mother ship removing a profile from a device that uses it right now waits for that device's own rules
   (the profile in use always shows); no tvOS-specific UI check (shared Dart, not run on a device).
+
+## Profile-first sync: a profile's own sync (steps 2-4, 2026-12-17, `claude/profile-sync`)
+
+Owner + cillfog (Discord): each profile its own sync, a household optional; a profile's Devices page. Owner-facing plan:
+https://claude.ai/artifact/Y1WqQRZFrZP7SsiXmjLN49, technical brief C:/Users/aarse/sync-choice-plan/PROFILE-FIRST.md. Built
+on Part 2 (`claude/sync-device-choice`).
+- **Step 2, which settings are a profile's** (`lib/services/profile_keys.dart`): every base that goes through
+  `StorageService._vk` / `_vkp` (exact names + families like `nox_hidden_groups_<playlist>`), Media Hub's option sections,
+  the helpers that pass keys on. Main's settings are the bare keys, another profile's end in `__vp_<id>`:
+  `profileKeyOwner` / `canonicalProfileKey` (Main's form) / `localProfileKey`. test/profile_keys_test.dart reads
+  storage_service.dart and fails on a `_vk` setting missing from the list (it found `vesper_archive_playback` at once).
+- **Step 3, a profile's own sync** (`lib/services/profile_sync.dart` + CloudSyncService): a second `SyncEngine` per
+  profile, an ordinary sync on the same server as the household (relay / Tuliprox / Dispatcharr: each keyed by its own
+  sync id), data = `ProfileSyncData` (that profile's settings under Main's names; only profile settings are ever
+  written from it). The household's note `vesper_sync_profile_syncs` {viewer: {s: secret, server, by, at}}
+  (`ProfileSyncLink`; synced with the household only, always synced whatever parts are off, never transferred) says
+  which profiles have one. The household engine's `SyncEngine.leaveOut` (+ `leavesOutKey = householdLeavesOut`) drops
+  those profiles' settings from every side of the merge (this device, the server's copy, the base, held + pending), with
+  the server's note counted in the same round: never uploaded, never written, never read as removed; the upload drops
+  them from the household's server copy. After each successful household round `_syncProfiles` runs every profile sync in
+  the note that shows here (joins it = the engine's join rules: lists merge in, values are the profile sync's; a changed
+  key re-joins), leaves the ones it no longer shows / no longer in the note (`stop(leave: true)`), held keys at launch
+  (`_applyHeldProfiles`), local changes trigger a sync (`_profilesHaveChanges`). `giveOwnSync(viewer)`: refused with
+  `ProfileSyncNotReady(names)` while a household device's label lacks `kProfileSyncFeature` (label field `s`,
+  `SyncDeviceLabel.syncFeatures`; an older build would read the settings leaving as removals and delete them); uploads
+  the profile's settings first (nothing changes if that fails), then writes the note and syncs. `returnToHousehold`:
+  note entry gone, its sync left, two household rounds put the settings back. Stop syncing / joining another household
+  ends the profile syncs here (`_forgetProfileSyncs`); Reset sync code keeps them. Logs `ProfileSync:` (profile ids cut
+  to 6 characters, never values).
+- **Step 4, a profile's Devices page** (service side): `SyncDeviceChoice.offFor` {viewer: parts} in each device's entry
+  (household-synced like the rest of the entry; older builds drop it when they rewrite their own entry). A profile
+  setting is skipped when its part is off for the whole device or for its profile (`syncSkipForDevice`; a profile
+  sync's engine: `offForProfile`). Part back on = the synced copy (takeSynced), device or profile. API:
+  `profileDevices(viewer)` (devices showing it, this one first; `ProfileDevice` = slot, off, deviceOff, canEdit),
+  `setProfilePartsOff(slot, viewer, parts)`, `canEditProfileOn(slot, viewer)` (mother ship, or a device showing that
+  profile unless the slot is locked), `removeProfileFrom(slot, viewer)`.
+- **Known limits:** a household device can read every profile's secret (the note sits in the household's sync); it only
+  downloads the profiles it shows. A device that stops showing a profile keeps its old copy of that profile's
+  settings (nothing is deleted). Media Hub sources are a household list with per-profile switches, so they don't move
+  into a profile's sync. A profile deleted while it has its own sync leaves its note entry (harmless; its engine stops
+  everywhere since the profile is unknown).
+- Tests: test/profile_keys_test.dart (7), test/profile_sync_test.dart (phone service + box + tablet on the local relay:
+  waits for older devices, leaves the household, both ways, hidden = leaves, back in the household, Devices page,
+  Appearance off for Main on the phone, stop).

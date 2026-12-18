@@ -1041,6 +1041,12 @@ class AppConstants {
   /// Which device is the mother ship: JSON {id: deviceId, at: ms}. Synced.
   static const String keySyncMothership = 'vesper_sync_mothership';
 
+  /// Profiles with their own sync (profile-first sync, step 3,
+  /// lib/services/profile_sync.dart): JSON {viewer id: {s: secret, server,
+  /// by, at}} (ProfileSyncLink). Synced with the household only; the
+  /// household leaves those profiles' settings out.
+  static const String keySyncProfileSyncs = 'vesper_sync_profile_syncs';
+
   /// This device's place on the sync it is on (the slot Devices on this sync
   /// shows): which [keySyncDevicePrefix] entry is its own. Device-only.
   static const String keySyncOwnSlot = 'vesper_sync_own_slot';

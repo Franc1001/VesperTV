@@ -17,6 +17,7 @@ class SyncDeviceChoice {
     this.name = '',
     this.off = const {},
     this.profilesHidden,
+    this.offFor = const {},
     this.locked = false,
     this.by = '',
     this.at = 0,
@@ -35,6 +36,16 @@ class SyncDeviceChoice {
   /// shows profiles that device had hidden (Monkey's review).
   final Set<String>? profilesHidden;
 
+  /// Parts this device keeps to itself for one profile's settings only
+  /// (profile-first sync step 4, a profile's Devices page; owner: "a profile
+  /// has also a tab with devices. Where I would see my phone and my box and
+  /// toggle"): viewer id -> parts. Added to [off] for that profile's keys.
+  final Map<String, Set<SyncPart>> offFor;
+
+  /// What this device keeps to itself for [viewerId]'s settings.
+  Set<SyncPart> offForProfile(String viewerId) =>
+      {...off, ...?offFor[viewerId]};
+
   /// The mother ship locked it: the device itself can't change it.
   final bool locked;
 
@@ -46,6 +57,7 @@ class SyncDeviceChoice {
     String? name,
     Set<SyncPart>? off,
     Set<String>? profilesHidden,
+    Map<String, Set<SyncPart>>? offFor,
     bool? locked,
     required String by,
     required int at,
@@ -54,6 +66,7 @@ class SyncDeviceChoice {
         name: name ?? this.name,
         off: off ?? this.off,
         profilesHidden: profilesHidden ?? this.profilesHidden,
+        offFor: offFor ?? this.offFor,
         locked: locked ?? this.locked,
         by: by,
         at: at,
@@ -67,6 +80,15 @@ class SyncDeviceChoice {
         ],
         if (profilesHidden case final ids?)
           'profilesHidden': ids.toList()..sort(),
+        if (offFor.values.any((p) => p.isNotEmpty))
+          'offFor': {
+            for (final e in offFor.entries)
+              if (e.value.isNotEmpty)
+                e.key: [
+                  for (final p in SyncPart.values)
+                    if (e.value.contains(p)) p.id
+                ],
+          },
         if (locked) 'locked': true,
         'by': by,
         'at': at,
@@ -94,6 +116,16 @@ class SyncDeviceChoice {
         profilesHidden: m.containsKey('profilesHidden')
             ? strings(m['profilesHidden']).toSet()
             : null,
+        offFor: m['offFor'] is Map
+            ? {
+                for (final e in (m['offFor'] as Map).entries)
+                  if (e.key is String)
+                    e.key as String: {
+                      for (final id in strings(e.value))
+                        if (SyncPart.byId(id) case final p?) p
+                    },
+              }
+            : const {},
         locked: m['locked'] == true,
         by: m['by'] is String ? m['by'] as String : '',
         at: m['at'] is num ? (m['at'] as num).toInt() : 0,

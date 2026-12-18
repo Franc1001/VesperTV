@@ -1,0 +1,168 @@
+// Copyright (C) 2026 VesperTV contributors
+// SPDX-License-Identifier: GPL-3.0-only
+
+import 'dart:convert';
+
+import '../utils/constants.dart';
+import 'cloud_sync.dart';
+import 'profile_keys.dart';
+import 'storage_service.dart';
+import 'sync_parts.dart';
+
+/// Profile-first sync, step 3 (owner + cillfog, 2026-12-17; plan:
+/// https://claude.ai/artifact/Y1WqQRZFrZP7SsiXmjLN49, technical brief
+/// C:/Users/aarse/sync-choice-plan/PROFILE-FIRST.md): a profile can have
+/// its own sync. Its settings ([profileKeyOwner]) then live in that sync,
+/// under the names every profile shares (Main's form), and the household
+/// sync leaves them out. The household keeps a note of which profiles have
+/// their own sync and how to join it ([ProfileSyncLink]), so every device
+/// of the household that shows the profile joins it by itself.
+
+/// The feature a device's label lists when it knows about profile syncs
+/// (`SyncDeviceLabel.syncFeatures`). Giving a profile its own sync waits
+/// until every device of the household lists it: an older device would read
+/// the profile's settings leaving the household as removals and delete them.
+const String kProfileSyncFeature = 'profile-sync';
+
+/// One profile's own sync, as the household's note holds it
+/// ([AppConstants.keySyncProfileSyncs]).
+class ProfileSyncLink {
+  const ProfileSyncLink(
+      {required this.secret, this.server, this.by = '', this.at = 0});
+
+  /// The profile sync's secret (sealed inside the household's sync like
+  /// everything else in it).
+  final List<int> secret;
+
+  /// Where it lives; null = VesperTV's server.
+  final SyncServer? server;
+
+  /// Slot of the device that made it, and when (ms).
+  final String by;
+  final int at;
+
+  Map<String, Object?> toJson() => {
+        's': base64Url.encode(secret),
+        if (server != null) 'server': server!.toJson(),
+        if (by.isNotEmpty) 'by': by,
+        if (at != 0) 'at': at,
+      };
+
+  static ProfileSyncLink? fromJson(Object? json) {
+    if (json is! Map) return null;
+    try {
+      final secret = base64Url.decode(json['s'] as String);
+      if (secret.length != kSyncSecretLength) return null;
+      return ProfileSyncLink(
+          secret: secret,
+          server: SyncServer.fromJson(json['server']),
+          by: json['by'] is String ? json['by'] as String : '',
+          at: json['at'] is num ? (json['at'] as num).toInt() : 0);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// The note's text: {viewer id: link}.
+  static String encodeAll(Map<String, ProfileSyncLink> links) =>
+      jsonEncode({for (final e in links.entries) e.key: e.value.toJson()});
+
+  /// The note read back; bad entries are left out.
+  static Map<String, ProfileSyncLink> decodeAll(String? text) {
+    if (text == null || text.isEmpty) return const {};
+    try {
+      final m = jsonDecode(text);
+      if (m is! Map) return const {};
+      return {
+        for (final e in m.entries)
+          if (e.key is String && ProfileSyncLink.fromJson(e.value) != null)
+            e.key as String: ProfileSyncLink.fromJson(e.value)!,
+      };
+    } catch (_) {
+      return const {};
+    }
+  }
+}
+
+/// The note as a sync value ([SyncData]'s tagged form) holds it: the viewer
+/// ids with their own sync. Null when [tagged] isn't a note.
+Set<String>? profileSyncViewersIn(Object? tagged) {
+  if (tagged is! Map || tagged['v'] is! String) return null;
+  return ProfileSyncLink.decodeAll(tagged['v'] as String).keys.toSet();
+}
+
+/// What the household sync leaves out: the settings of the profiles in
+/// [viewers] (they have their own sync).
+bool householdLeavesOut(String key, Set<String> viewers) {
+  if (viewers.isEmpty) return false;
+  final owner = profileKeyOwner(key);
+  return owner != null && viewers.contains(owner);
+}
+
+/// The data of one profile's own sync: [viewerId]'s settings on this device,
+/// named as every profile shares them ([canonicalProfileKey]), so the same
+/// profile can sit under another id on another device (every install's
+/// first profile is Main). Only profile settings ever come in: a household
+/// or device setting in a profile sync is never written.
+class ProfileSyncData implements SyncData {
+  ProfileSyncData(this.storage, this.viewerId);
+
+  final StorageService storage;
+
+  /// The profile's id on this device.
+  final String viewerId;
+
+  @override
+  Future<Map<String, Object?>> exportForSync() async => {
+        for (final e in storage.exportForSync().entries)
+          if (profileKeyOwner(e.key) == viewerId)
+            canonicalProfileKey(e.key): e.value,
+      };
+
+  /// Whether [key] (a profile sync's name) may be written here.
+  static bool _accepts(String key) =>
+      !key.contains(AppConstants.viewerKeySuffix) && isProfileKeyBase(key);
+
+  @override
+  Future<void> applySyncChanges(
+          Map<String, Object?> changed, Set<String> removed) =>
+      storage.applySyncChanges({
+        for (final e in changed.entries)
+          if (_accepts(e.key)) localProfileKey(e.key, viewerId): e.value,
+      }, {
+        for (final key in removed)
+          if (_accepts(key)) localProfileKey(key, viewerId),
+      });
+}
+
+/// A device of the household is on a version that doesn't know profile
+/// syncs ([kProfileSyncFeature]): [devices] are their names ('' = a device
+/// without a name).
+class ProfileSyncNotReady implements Exception {
+  const ProfileSyncNotReady(this.devices);
+  final List<String> devices;
+  @override
+  String toString() => 'ProfileSyncNotReady(${devices.length} device(s))';
+}
+
+/// One row of a profile's Devices page ([CloudSyncService.profileDevices]).
+class ProfileDevice {
+  const ProfileDevice(
+      {required this.slot,
+      required this.off,
+      required this.deviceOff,
+      required this.canEdit});
+
+  /// The device (name, kind, last seen, this device or not).
+  final SyncDeviceSlot slot;
+
+  /// What it keeps to itself for this profile's settings.
+  final Set<SyncPart> off;
+
+  /// What it keeps to itself for everything (This device's switches): off
+  /// for the profile too, whatever [off] says.
+  final Set<SyncPart> deviceOff;
+
+  /// Whether this device may change [off] there.
+  final bool canEdit;
+}

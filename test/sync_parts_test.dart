@@ -118,7 +118,7 @@ void main() {
     setUpAll(() async {
       HttpOverrides.global = null;
       vault = await Directory.systemTemp.createTemp('sync_parts_vault');
-      const port = 18941;
+      const port = 18963;
       for (final exe in ['python3', 'python']) {
         try {
           relay = await Process.start(exe, [
