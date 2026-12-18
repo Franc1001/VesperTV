@@ -29,6 +29,12 @@ class _Sync extends CloudSyncService {
   @override
   DateTime? get lastSync => last;
   @override
+  Future<void> stop() async {
+    state = SyncStatus.off;
+    notifyListeners();
+  }
+
+  @override
   Future<int> syncNow({bool pushLocal = true}) async {
     syncs++;
     notifyListeners();
@@ -105,6 +111,37 @@ void main() {
     await tester.tap(status);
     await tester.pumpAndSettle();
     expect(sync.syncs, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  // CLAUDE.md §10: a page that closes itself leaves a focus target.
+  testWidgets('Advanced > Stop syncing: focus lands on the question row',
+      (tester) async {
+    await pump(tester, state: SyncStatus.on);
+    await openSync(tester);
+    await tester.tap(row('Advanced').last);
+    await tester.pumpAndSettle();
+    final stop = find.widgetWithText(TvMenuTile, 'Stop syncing on this device');
+    await tester.tap(stop);
+    await tester.pumpAndSettle();
+    expect(
+        tester
+            .widget<TvMenuTile>(find.widgetWithText(TvMenuTile, 'Cancel'))
+            .focusNode!
+            .hasFocus,
+        isTrue);
+    await tester.tap(stop.last);
+    await tester.pumpAndSettle();
+    // Advanced closed itself: back on Settings > Sync, now off.
+    expect(find.byType(SyncScreen), findsNothing);
+    expect(row(_question), findsOneWidget);
+    final focused = FocusManager.instance.primaryFocus?.context;
+    expect(focused, isNotNull);
+    expect(
+        find.ancestor(
+            of: find.byElementPredicate((e) => identical(e, focused)),
+            matching: row(_question)),
+        findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
