@@ -163,7 +163,7 @@ void main() {
           reason: 'a suffix on a key that is not a profile setting');
     });
     test('canonical and local forms round-trip', () {
-      final local = '${AppConstants.keyHiddenGroups}_p1${s}ab12';
+      const local = '${AppConstants.keyHiddenGroups}_p1${s}ab12';
       final canonical = canonicalProfileKey(local);
       expect(canonical, '${AppConstants.keyHiddenGroups}_p1');
       expect(localProfileKey(canonical, 'ab12'), local);
