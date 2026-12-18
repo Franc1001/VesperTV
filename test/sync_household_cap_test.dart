@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 // The household cap (owner, 2026-12-18): a household's devices across its
-// own sync and every profile sync it owns stay at 10 on VesperTV's server,
+// own sync and every profile sync it owns stay at 6 on VesperTV's server,
 // each physical device counted once; an own Tuliprox / Dispatcharr has no
 // limit. The phone (CloudSyncService) + a box on the household's sync, Kid's
 // own sync, TVs of other homes on it; on the local relay.
@@ -110,17 +110,17 @@ void main() {
   });
 
   test('room: under the cap, at the cap, an own server has no limit', () {
-    expect(kHouseholdMaxDevices, 10);
-    expect(kSyncMaxDevices, 10);
-    expect(householdHasRoom(9), isTrue);
-    expect(householdHasRoom(10), isFalse);
-    expect(householdHasRoom(10, adding: 0), isTrue);
-    expect(householdHasRoom(11, adding: 0), isFalse);
+    expect(kHouseholdMaxDevices, 6);
+    expect(kSyncMaxDevices, 6);
+    expect(householdHasRoom(5), isTrue);
+    expect(householdHasRoom(6), isFalse);
+    expect(householdHasRoom(6, adding: 0), isTrue);
+    expect(householdHasRoom(7, adding: 0), isFalse);
     const tuliprox =
         SyncServer('https://tpx.example/api/v1/sync', tuliprox: true);
-    expect(householdHasRoom(10, server: tuliprox), isTrue);
+    expect(householdHasRoom(6, server: tuliprox), isTrue);
     expect(householdHasRoom(500, adding: 3, server: tuliprox), isTrue);
-    expect(const SyncHouseholdFull(10, 10), isA<SyncDeviceLimit>());
+    expect(const SyncHouseholdFull(6, 6), isA<SyncDeviceLimit>());
   });
 
   group('on the relay', () {
@@ -241,26 +241,26 @@ void main() {
         () async {
       if (relay == null) return markTestSkipped('python not found');
       await household();
-      await guests(8);
-      expect(await phone.householdDevices(), 10);
+      await guests(4);
+      expect(await phone.householdDevices(), 6);
       await expectLater(
           phone.shareProfile('kid'),
           throwsA(isA<SyncHouseholdFull>()
-              .having((e) => e.max, 'max', 10)
-              .having((e) => e.devices, 'devices', 10)));
+              .having((e) => e.max, 'max', 6)
+              .having((e) => e.devices, 'devices', 6)));
       await expectLater(
           phone.createLinkCode(), throwsA(isA<SyncHouseholdFull>()));
       // Wife's sync would hold the household's own devices only.
       await phone.giveOwnSync('wife');
       expect(phone.hasOwnSync('wife'), isTrue);
-      expect(await phone.householdDevices(), 10);
+      expect(await phone.householdDevices(), 6);
       // One shared TV removed (Devices): room again.
       final client = await SyncClient.forSecret(kidSecret());
       final slots = (await client.devices()).devices;
       final guest = slots.firstWhere((d) => d.label?.name == 'Guest 0');
       await client.removeDevice(guest.id);
       client.close();
-      expect(await phone.householdDevices(), 9);
+      expect(await phone.householdDevices(), 5);
       expect(await phone.shareProfile('kid'), isA<CloudTransfer>());
     });
   });

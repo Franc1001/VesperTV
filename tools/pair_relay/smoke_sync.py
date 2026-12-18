@@ -13,7 +13,7 @@ import threading
 import urllib.error
 import urllib.request
 
-MAX_DEVICES = 10  # relay SYNC_MAX_DEVICES (4 until 2026-12-18)
+MAX_DEVICES = 6  # relay SYNC_MAX_DEVICES (4 until 2026-12-18)
 
 
 def smoke(base):

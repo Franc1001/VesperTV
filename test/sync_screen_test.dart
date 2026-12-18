@@ -20,7 +20,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'sync_rows.dart';
 
 const limitMessage =
-    'This sync already has 10 devices. Stop syncing on one of them, then try again. A device unused for 30 days frees its place on its own.';
+    'This sync already has 6 devices. Stop syncing on one of them, then try again. A device unused for 30 days frees its place on its own.';
 const resetWarning =
     'Resetting the sync code removes all your encrypted data from the server. Every other device stops syncing and must be linked again with a new code. Save the new recovery code.';
 
@@ -74,7 +74,7 @@ class FakeSync extends CloudSyncService {
     if (deviceLimit) {
       state = SyncStatus.full;
       notifyListeners();
-      throw const SyncDeviceLimit(10);
+      throw const SyncDeviceLimit(6);
     }
     if (error != null) throw error!;
     state = SyncStatus.on;
@@ -87,7 +87,7 @@ class FakeSync extends CloudSyncService {
     if (deviceLimit) {
       state = SyncStatus.full;
       notifyListeners();
-      throw const SyncDeviceLimit(10);
+      throw const SyncDeviceLimit(6);
     }
     if (typo) return false;
     state = SyncStatus.on;
@@ -243,7 +243,7 @@ void main() {
   testWidgets('Advanced: where it is kept, recovery, reset, stop',
       (tester) async {
     await pump(tester, state: SyncStatus.on, page: SyncPage.advanced);
-    expect(find.text("Kept on VesperTV's server (up to 10 devices)."),
+    expect(find.text("Kept on VesperTV's server (up to 6 devices)."),
         findsOneWidget);
     expect(tile(tester, 'Show recovery code').focusNode!.hasFocus, isTrue);
     for (final title in ['Reset sync code', 'Stop syncing on this device']) {

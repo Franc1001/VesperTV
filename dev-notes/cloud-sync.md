@@ -19,7 +19,7 @@ lives in memory only for rate limiting.
   uploads the secret to the **vault** (`/api/v/`, 10 minutes, envelope `kind: sync-link`); the new
   device types the code (or scans the QR, below) and gets the secret. `X-Vault-Once: 1` makes each
   link code single-use, for one device; Transfer uploads stay multi-read. Every link/recovery
-  code for that secret shares the same limit of 4 devices per sync (10 since 2026-12-18, last section).
+  code for that secret shares the same limit of 4 devices per sync (6 since 2026-12-18, last section).
 - **Scan to link (2026-11-20, owner: "Sync a phone? Scan the QR code"):** the Link a device QR
   holds `https://pair.vespertv.app/sync#<16 digits>` (`syncLinkUrl`); the code is after the `#`,
   which browsers never send, so it never reaches the server. Android opens VesperTV for it (an
@@ -633,20 +633,20 @@ still get its own sync). The cards' meaning line went to the help line of their 
 keypad page and remote.html now give the path through the tabs: Sync > the Profiles tab > Change how … syncs > Share on
 another TV.
 
-### 10 devices per sync + a household cap across profile syncs (2026-12-18, `claude/sync-cap`)
-Owner: the relay moves to a VPS with 2 TB a month, and ~866 synced devices used ~8 GB a month (2026-12-18), so the
-device limit isn't needed for cost; a generous cap stays against abuse ("no practical sync limit").
-- Relay `SYNC_MAX_DEVICES` 4 -> 10 (`X-Sync-Max-Devices` / the devices list's `max` say 10); app `kSyncMaxDevices` 10
+### 6 devices per sync + a household cap across profile syncs (2026-12-18, `claude/sync-cap`)
+Owner: ~866 synced devices used ~8 GB a month (2026-12-18) and the relay moved to Oracle (10 TB a month), so the limit
+isn't about cost. 6 for now, reassessed with growth: "its easier to giveaway to users than it is to takeaway".
+- Relay `SYNC_MAX_DEVICES` 4 -> 6 (`X-Sync-Max-Devices` / the devices list's `max` say 6); app `kSyncMaxDevices` 6
   (only used when the server doesn't say). Own Tuliprox / Dispatcharr: no limit, as before.
 - Profile syncs are separate syncs on the relay, each with its own limit, and the relay can't tell they belong together
-  (by design), so the app keeps a **household cap** `kHouseholdMaxDevices` = 10 (profile_sync.dart): the household
+  (by design), so the app keeps a **household cap** `kHouseholdMaxDevices` = 6 (profile_sync.dart): the household
   sync's places + every profile sync it owns on VesperTV's server (`CloudSyncService.householdDevices`), each physical
   device once (`householdDeviceCount`: a household device joins its profile syncs with its household device id, so the
   relay place is the same; places sealing the same Play on TV id are one device too). A TV of another home a profile is
   shared to counts on top. A profile sync that can't be listed is left out; a household list that fails lets the action
   go (the server still has its own limit).
 - Checked at: Share on another TV (+1, and the profile sync's own `max`), Add a device / link code (+1: the new device
-  joins its profiles' syncs), Give (name) their own sync (+0: its devices are the household's; refused only past 10).
+  joins its profiles' syncs), Give (name) their own sync (+0: its devices are the household's; refused only past 6).
   Refusal = `SyncHouseholdFull` (a `SyncDeviceLimit`): "Your sync is at its limit of {max} devices. Remove one in
   Devices to make room." on the Profiles tab / profile page / Add a device. Not checked: the other home's TV adding the
   code (it can't see this household; the share-time check and the relay's own limit cover it), a recovery code join.

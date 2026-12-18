@@ -42,7 +42,7 @@ last device checked in (GET or PUT).
     DELETE /api/sync/<id>/devices/<slot> -> 204: frees another device's
                              slot and marks it removed (X-Vault-Token)
 
-**At most SYNC_MAX_DEVICES (10) devices per sync** (owner, 2026-11-04; 4
+**At most SYNC_MAX_DEVICES (6) devices per sync** (owner, 2026-11-04; 4
 until 2026-12-18: ~866 synced devices used ~8 GB a month, so the limit is
 only there against abuse, not for cost). Each
 device sends a random X-Sync-Device id on every sync call; the meta keeps
@@ -169,7 +169,7 @@ SYNC_TTL = 90 * 24 * 3600              # deleted after 3 months unused (owner)
 SYNC_TOUCH_EVERY = 24 * 3600           # GETs rewrite the expiry once a day
 SYNC_MAX_BODY = 4 * 1024 * 1024        # heavy user ~600 KB gzipped (2026-11-04)
 SYNC_PER_HOUR = 1200                   # requests per IP (memory only)
-SYNC_MAX_DEVICES = 10                  # owner, 2026-11-04 (3), 2026-11-13 (4), 2026-12-18 (10)
+SYNC_MAX_DEVICES = 6                   # owner, 2026-11-04 (3), 2026-11-13 (4), 2026-12-18 (6)
 SYNC_DEVICE_IDLE = 30 * 24 * 3600      # a silent device's slot frees up
 SYNC_DEVICE_TOUCH = 3600               # last-seen rewritten at most hourly
 SYNC_REVOKED_TTL = 30 * 24 * 3600      # how long a reset marker stays

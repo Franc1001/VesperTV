@@ -304,19 +304,19 @@ class SyncApiTests(unittest.TestCase):
             self.assertEqual(relay._traffic_kind(path), kind, path)
 
     def fill_devices(self):
-        self.assertEqual(relay.SYNC_MAX_DEVICES, 10)
+        self.assertEqual(relay.SYNC_MAX_DEVICES, 6)
         self.assertEqual(self.put(headers={"X-Sync-Device": self.devices[0]})[0], 204)
         for device in self.devices[1:MAX]:
             self.assertEqual(self.request(headers={"X-Sync-Device": device})[0], 200)
         self.assertEqual(len(self.meta()["dev"]), MAX)
 
-    def test_eleventh_device_refused_on_get_and_put_per_sync(self):
+    def test_seventh_device_refused_on_get_and_put_per_sync(self):
         self.fill_devices()
         extra = {"X-Sync-Device": self.devices[MAX]}
         for result in [self.request(headers=extra), self.put(1, headers=extra)]:
             self.assertEqual(result[0], 403)
             self.assertEqual(result[1]["X-Sync-Error"], "device-limit")
-            self.assertEqual(result[1]["X-Sync-Max-Devices"], "10")
+            self.assertEqual(result[1]["X-Sync-Max-Devices"], "6")
         self.assertEqual(self.meta()["ver"], 1)
         self.assertEqual(len(self.meta()["dev"]), MAX)
         self.assertEqual(self.request(headers={"X-Sync-Device": self.devices[1],

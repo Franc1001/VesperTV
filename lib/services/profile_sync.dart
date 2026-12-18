@@ -29,7 +29,7 @@ const String kProfileSyncFeature = 'profile-sync';
 /// relay limits each sync on its own (`SYNC_MAX_DEVICES`) and can't tell
 /// they belong together (by design), so the app keeps this one. A sync on
 /// the viewer's own Tuliprox / Dispatcharr has no limit.
-const int kHouseholdMaxDevices = 10;
+const int kHouseholdMaxDevices = 6;
 
 /// Giving a profile its own sync, sharing a profile to another TV or adding
 /// a device would take the household past [max] devices ([devices] = how
