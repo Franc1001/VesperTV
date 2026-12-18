@@ -6771,6 +6771,42 @@ const Map<String, String> kEl = {
       "Πληκτρολογήστε τον 16ψήφιο κωδικό που δείχνει η τηλεόραση του άλλου σπιτιού (Ρυθμίσεις > Συγχρονισμός > Προφίλ > ένα προφίλ > Κοινοποίηση σε άλλη τηλεόραση).",
   "Add the profile":
       "Προσθήκη του προφίλ",
+  // Settings > Sync > Profiles: Kids PIN and guardians (2026-12-17).
+  "Remove {name}'s PIN":
+      "Αφαίρεση του PIN του {name}",
+  "Leaving {name} then asks this home's PIN only.":
+      "Η έξοδος από το {name} θα ζητά τότε μόνο το PIN αυτού του σπιτιού.",
+  "Give {name} a PIN first: that home doesn't know yours.":
+      "Δώστε πρώτα PIN στο {name}: εκείνο το σπίτι δεν ξέρει το δικό σας.",
+  "Change {name}'s PIN":
+      "Αλλαγή PIN του {name}",
+  "Give {name} their own PIN":
+      "Δώστε στο {name} δικό του PIN",
+  "Asked when leaving {name}, on every TV. This home's PIN works too.":
+      "Ζητείται κατά την έξοδο από το {name}, σε κάθε τηλεόραση. Λειτουργεί και το PIN αυτού του σπιτιού.",
+  "Guardians":
+      "Κηδεμόνες",
+  "a profile":
+      "ένα προφίλ",
+  "None yet":
+      "Κανένας ακόμα",
+  "Remove {name} as a guardian":
+      "Αφαίρεση του {name} από κηδεμόνα",
+  "{name} then needs the PIN to open {kid}'s page.":
+      "Το {name} θα χρειάζεται τότε το PIN για να ανοίξει τη σελίδα του {kid}.",
+  "A guardian can change what {name} may see, {name}'s PIN and key, on any TV, without the PIN.":
+      "Ένας κηδεμόνας μπορεί να αλλάξει τι βλέπει το {name}, το PIN και το κλειδί του {name}, σε κάθε τηλεόραση, χωρίς το PIN.",
+  "OK: remove":
+      "OK: αφαίρεση",
+  "Add a guardian":
+      "Προσθήκη κηδεμόνα",
+  "Who looks after {name}?":
+      "Ποιος φροντίζει το {name};",
+  // Settings > Sync > Profiles: an old device in the way (2026-12-17).
+  "Not used any more? Remove it in Sync > Devices.":
+      "Δεν τη χρησιμοποιείτε πια; Αφαιρέστε τη στο Συγχρονισμός > Συσκευές.",
+  "Open Sync > Devices":
+      "Άνοιγμα Συγχρονισμός > Συσκευές",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

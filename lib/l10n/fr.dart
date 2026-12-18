@@ -6819,6 +6819,42 @@ const Map<String, String> kFr = {
       "Saisissez le code à 16 chiffres affiché sur le téléviseur de l'autre foyer (Paramètres > Synchronisation > Profils > un profil > Partager sur un autre téléviseur).",
   "Add the profile":
       "Ajouter le profil",
+  // Settings > Sync > Profiles: Kids PIN and guardians (2026-12-17).
+  "Remove {name}'s PIN":
+      "Supprimer le code de {name}",
+  "Leaving {name} then asks this home's PIN only.":
+      "Quitter {name} demandera alors seulement le code de ce foyer.",
+  "Give {name} a PIN first: that home doesn't know yours.":
+      "Donnez d'abord un code à {name} : ce foyer ne connaît pas le vôtre.",
+  "Change {name}'s PIN":
+      "Changer le code de {name}",
+  "Give {name} their own PIN":
+      "Donner à {name} son propre code",
+  "Asked when leaving {name}, on every TV. This home's PIN works too.":
+      "Demandé pour quitter {name}, sur chaque téléviseur. Le code de ce foyer fonctionne aussi.",
+  "Guardians":
+      "Tuteurs",
+  "a profile":
+      "un profil",
+  "None yet":
+      "Aucun pour l'instant",
+  "Remove {name} as a guardian":
+      "Retirer {name} des tuteurs",
+  "{name} then needs the PIN to open {kid}'s page.":
+      "{name} aura alors besoin du code pour ouvrir la page de {kid}.",
+  "A guardian can change what {name} may see, {name}'s PIN and key, on any TV, without the PIN.":
+      "Un tuteur peut changer ce que {name} peut voir, le code et la clé de {name}, sur n'importe quel téléviseur, sans le code.",
+  "OK: remove":
+      "OK : retirer",
+  "Add a guardian":
+      "Ajouter un tuteur",
+  "Who looks after {name}?":
+      "Qui s'occupe de {name} ?",
+  // Settings > Sync > Profiles: an old device in the way (2026-12-17).
+  "Not used any more? Remove it in Sync > Devices.":
+      "Vous ne l'utilisez plus ? Retirez-le dans Synchronisation > Appareils.",
+  "Open Sync > Devices":
+      "Ouvrir Synchronisation > Appareils",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

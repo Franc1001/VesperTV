@@ -6703,6 +6703,42 @@ const Map<String, String> kDe = {
       "Gib den 16-stelligen Code ein, den der Fernseher im anderen Zuhause zeigt (Einstellungen > Synchronisierung > Profile > ein Profil > Auf einem anderen Fernseher teilen).",
   "Add the profile":
       "Profil hinzufügen",
+  // Settings > Sync > Profiles: Kids PIN and guardians (2026-12-17).
+  "Remove {name}'s PIN":
+      "PIN von {name} entfernen",
+  "Leaving {name} then asks this home's PIN only.":
+      "Beim Verlassen von {name} wird dann nur die PIN dieses Zuhauses verlangt.",
+  "Give {name} a PIN first: that home doesn't know yours.":
+      "Gib {name} zuerst eine PIN: Jenes Zuhause kennt deine nicht.",
+  "Change {name}'s PIN":
+      "PIN von {name} ändern",
+  "Give {name} their own PIN":
+      "{name} eine eigene PIN geben",
+  "Asked when leaving {name}, on every TV. This home's PIN works too.":
+      "Wird beim Verlassen von {name} verlangt, auf jedem Fernseher. Die PIN dieses Zuhauses geht auch.",
+  "Guardians":
+      "Aufsichtspersonen",
+  "a profile":
+      "ein Profil",
+  "None yet":
+      "Noch keine",
+  "Remove {name} as a guardian":
+      "{name} als Aufsichtsperson entfernen",
+  "{name} then needs the PIN to open {kid}'s page.":
+      "{name} braucht dann die PIN, um die Seite von {kid} zu öffnen.",
+  "A guardian can change what {name} may see, {name}'s PIN and key, on any TV, without the PIN.":
+      "Eine Aufsichtsperson kann ändern, was {name} sehen darf, die PIN und den Schlüssel von {name}, auf jedem Fernseher, ohne die PIN.",
+  "OK: remove":
+      "OK: entfernen",
+  "Add a guardian":
+      "Aufsichtsperson hinzufügen",
+  "Who looks after {name}?":
+      "Wer passt auf {name} auf?",
+  // Settings > Sync > Profiles: an old device in the way (2026-12-17).
+  "Not used any more? Remove it in Sync > Devices.":
+      "Nicht mehr genutzt? Entferne es unter Synchronisierung > Geräte.",
+  "Open Sync > Devices":
+      "Synchronisierung > Geräte öffnen",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

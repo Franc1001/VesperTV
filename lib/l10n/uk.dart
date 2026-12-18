@@ -6627,6 +6627,42 @@ const Map<String, String> kUk = {
       "Введіть 16-значний код, показаний на телевізорі іншого дому (Налаштування > Синхронізація > Профілі > профіль > Поширити на інший телевізор).",
   "Add the profile":
       "Додати профіль",
+  // Settings > Sync > Profiles: Kids PIN and guardians (2026-12-17).
+  "Remove {name}'s PIN":
+      "Вилучити PIN {name}",
+  "Leaving {name} then asks this home's PIN only.":
+      "Вихід із {name} тоді вимагатиме лише PIN цього дому.",
+  "Give {name} a PIN first: that home doesn't know yours.":
+      "Спершу дайте {name} PIN: той дім не знає вашого.",
+  "Change {name}'s PIN":
+      "Змінити PIN {name}",
+  "Give {name} their own PIN":
+      "Надати {name} власний PIN",
+  "Asked when leaving {name}, on every TV. This home's PIN works too.":
+      "Запитується під час виходу з {name}, на кожному телевізорі. PIN цього дому теж підходить.",
+  "Guardians":
+      "Опікуни",
+  "a profile":
+      "профіль",
+  "None yet":
+      "Поки нікого",
+  "Remove {name} as a guardian":
+      "Вилучити {name} з опікунів",
+  "{name} then needs the PIN to open {kid}'s page.":
+      "{name} тоді потребуватиме PIN, щоб відкрити сторінку {kid}.",
+  "A guardian can change what {name} may see, {name}'s PIN and key, on any TV, without the PIN.":
+      "Опікун може змінювати, що може бачити {name}, PIN і ключ {name}, на будь-якому телевізорі, без PIN.",
+  "OK: remove":
+      "OK: вилучити",
+  "Add a guardian":
+      "Додати опікуна",
+  "Who looks after {name}?":
+      "Хто наглядає за {name}?",
+  // Settings > Sync > Profiles: an old device in the way (2026-12-17).
+  "Not used any more? Remove it in Sync > Devices.":
+      "Більше не користуєтеся? Вилучіть його в Синхронізація > Пристрої.",
+  "Open Sync > Devices":
+      "Відкрити Синхронізація > Пристрої",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

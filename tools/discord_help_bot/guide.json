@@ -2608,6 +2608,14 @@
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
+    "id": "5b64afc265c42585",
+    "category": "Sync",
+    "title": "A Kids profile's own PIN and its guardians",
+    "answer": "A Kids profile's page (it asks the PIN first) has Give (name) their own PIN: then leaving that profile asks its own PIN on every TV it is on, and this home's PIN works too. Change or Remove it there. A Kids profile shared to another home's TV needs its own PIN first (that home doesn't know yours): Share on another TV says so and goes on once the PIN is set. Guardians lists the profiles that look after the child: Add a guardian picks a profile of this TV (not a Kids one); a guardian opens the child's page without the PIN, on any TV, and can change what the child may see, its PIN and key. OK on a guardian removes it (asks first).",
+    "controls": "Settings > Sync > Profiles > a Kids profile > its own PIN · Guardians",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
     "id": "18dc697391130d01",
     "category": "Sync",
     "title": "Sync on your own Tuliprox: no device limit",

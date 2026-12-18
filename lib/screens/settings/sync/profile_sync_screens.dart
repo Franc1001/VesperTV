@@ -11,6 +11,7 @@ import '../../../models/viewer_profile.dart';
 import '../../../services/cloud_sync_service.dart';
 import '../../../services/parental_pin.dart';
 import '../../../services/profile_sync.dart';
+import '../../../services/storage_service.dart';
 import '../../../services/sync_parts.dart';
 import '../../../services/viewer_profile_service.dart';
 import '../../../utils/tv_theme.dart';
@@ -56,6 +57,12 @@ Future<bool> _unlockProfile(BuildContext context, ViewerProfile profile) async {
       profile.isRestricted ||
       (profile.isLocked && profile.id != viewers.active.id);
   if (!needs || !context.read<ParentalPin>().isSet) return true;
+  // A guardian of this Kids profile (step 8) opens its page without it.
+  if (profile.isRestricted &&
+      await context.read<CloudSyncService>().activeIsGuardianOf(profile.id)) {
+    return true;
+  }
+  if (!context.mounted) return false;
   return promptForPin(context);
 }
 
@@ -182,7 +189,14 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
   final _share = FocusNode();
   final _key = FocusNode();
   final _removeShared = FocusNode();
+  final _pin = FocusNode();
+  final _pinRemove = FocusNode();
+  final _guardians = FocusNode();
+  final _syncDevices = FocusNode();
   bool _busy = false;
+
+  /// Sharing a Kids profile waits for its own PIN (ProfileSyncNeedsPin).
+  bool _needsPin = false;
   String? _error;
 
   /// Devices still on an older VesperTV (null = not known yet).
@@ -211,7 +225,18 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
 
   @override
   void dispose() {
-    for (final n in [_back, _devices, _switch, _share, _key, _removeShared]) {
+    for (final n in [
+      _back,
+      _devices,
+      _switch,
+      _share,
+      _key,
+      _removeShared,
+      _pin,
+      _pinRemove,
+      _guardians,
+      _syncDevices,
+    ]) {
       n.dispose();
     }
     super.dispose();
@@ -232,6 +257,7 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
   /// Runs [action] with the progress bar; says what went wrong.
   Future<void> _act(FocusNode after, Future<void> Function() action) async {
     if (_busy) return;
+    var then = after;
     final sync = context.read<CloudSyncService>();
     setState(() {
       _busy = true;
@@ -241,6 +267,10 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
       await action();
     } on ProfileSyncNotReady catch (e) {
       if (mounted) setState(() => _older = e.devices);
+    } on ProfileSyncNeedsPin {
+      // A Kids profile shared to another home needs its own PIN first.
+      if (mounted) setState(() => _needsPin = true);
+      then = _pin;
     } catch (e) {
       final text = syncErrorText(e, sync);
       if (text == null) rethrow;
@@ -249,9 +279,10 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
       if (mounted) {
         setState(() => _busy = false);
         // The button may have turned into the update line: Devices then.
-        _focusLater((_older?.isNotEmpty ?? false) && after == _switch
-            ? _devices
-            : after);
+        _focusLater(
+            (_older?.isNotEmpty ?? false) && (then == _switch || then == _share)
+                ? _syncDevices
+                : then);
       }
     }
   }
@@ -286,6 +317,36 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
         if (!mounted) return;
         await showProfileShareCode(context, link);
       });
+
+  ParentalPin get _kidPin =>
+      ParentalPin(context.read<StorageService>(), viewerId: widget.viewerId);
+
+  /// A Kids profile's own PIN: set or change it; a share waiting for it
+  /// goes on right after.
+  Future<void> _setPin() async {
+    final ok = await setupPinFlow(context, pin: _kidPin);
+    if (!mounted) return;
+    setState(() {});
+    if (ok && _needsPin) {
+      setState(() => _needsPin = false);
+      await _shareIt();
+    } else {
+      _focusLater(_pin);
+    }
+  }
+
+  Future<void> _removePin(String name) async {
+    final ok = await confirmSync(
+        context,
+        tr('Remove {name}\'s PIN', {'name': name}),
+        tr('Leaving {name} then asks this home\'s PIN only.', {'name': name}));
+    if (!ok || !mounted) return;
+    await _kidPin.clearPin();
+    if (mounted) {
+      setState(() {});
+      _focusLater(_pin);
+    }
+  }
 
   Future<void> _changeKey(String name) async {
     final ok = await confirmSync(
@@ -327,13 +388,16 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
     final own = sync.hasOwnSync(widget.viewerId);
     final older =
         own || shared ? const <String>[] : (_older ?? const <String>[]);
+    final kid = !shared && (profile?.isRestricted ?? false);
+    final hasPin = kid && _kidPin.hasOwnPin;
     final nodes = shared
         ? [_back, _removeShared]
         : [
             _back,
             _devices,
-            if (older.isEmpty) ...[_switch, _share],
+            if (older.isEmpty) ...[_switch, _share] else _syncDevices,
             if (own) _key,
+            if (kid) ...[_pin, if (hasPin) _pinRemove, _guardians],
           ];
     return withTvThemeIfNeeded(
       context,
@@ -387,7 +451,7 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
                             builder: (_) => SyncProfileDevicesScreen(
                                 viewerId: widget.viewerId))),
                   ),
-                  if (older.isNotEmpty)
+                  if (older.isNotEmpty) ...[
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                       child: Text(_updateFirst(older),
@@ -395,8 +459,29 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
                           style: TextStyle(
                               color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.w600)),
-                    )
-                  else ...[
+                    ),
+                    // An old device nobody uses would block it forever.
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                      child: Text(
+                          tr('Not used any more? Remove it in Sync > Devices.'),
+                          style: const TextStyle(color: Colors.white70)),
+                    ),
+                    TvMenuTile(
+                      key: const ValueKey('sync-profile-sync-devices'),
+                      focusNode: _syncDevices,
+                      icon: Icons.devices_other,
+                      title: tr('Open Sync > Devices'),
+                      onTap: () async {
+                        await Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                                builder: (_) => syncDevicesPage()));
+                        if (!mounted) return;
+                        setState(() => _older = null);
+                        await _loadOlder();
+                      },
+                    ),
+                  ] else ...[
                     TvMenuTile(
                       key: const ValueKey('sync-profile-switch'),
                       focusNode: _switch,
@@ -434,6 +519,50 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
                       onTap: () => unawaited(_changeKey(name)),
                     ),
                 ],
+                if (kid) ...[
+                  if (_needsPin)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                      child: Text(
+                          tr('Give {name} a PIN first: that home doesn\'t know yours.',
+                              {'name': name}),
+                          key: const ValueKey('sync-profile-needs-pin'),
+                          style: TextStyle(
+                              color: Theme.of(context).colorScheme.primary,
+                              fontWeight: FontWeight.w600)),
+                    ),
+                  TvMenuTile(
+                    key: const ValueKey('sync-profile-pin'),
+                    focusNode: _pin,
+                    icon: Icons.pin_outlined,
+                    title: hasPin
+                        ? tr('Change {name}\'s PIN', {'name': name})
+                        : tr('Give {name} their own PIN', {'name': name}),
+                    subtitle: tr(
+                        'Asked when leaving {name}, on every TV. This home\'s PIN works too.',
+                        {'name': name}),
+                    onTap: () => unawaited(_setPin()),
+                  ),
+                  if (hasPin)
+                    TvMenuTile(
+                      key: const ValueKey('sync-profile-pin-remove'),
+                      focusNode: _pinRemove,
+                      icon: Icons.backspace_outlined,
+                      title: tr('Remove {name}\'s PIN', {'name': name}),
+                      onTap: () => unawaited(_removePin(name)),
+                    ),
+                  TvMenuTile(
+                    key: const ValueKey('sync-profile-guardians'),
+                    focusNode: _guardians,
+                    icon: Icons.shield_outlined,
+                    title: tr('Guardians'),
+                    subtitle: guardianNames(sync, widget.viewerId),
+                    onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                            builder: (_) =>
+                                SyncGuardiansScreen(kidId: widget.viewerId))),
+                  ),
+                ],
                 if (_busy) const LinearProgressIndicator(),
                 if (_error != null)
                   Padding(
@@ -449,6 +578,185 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
       ),
     );
   }
+}
+
+/// "Mum, Dad" or "None yet".
+String guardianNames(CloudSyncService sync, String kidId) {
+  final names = [
+    for (final g in sync.guardiansOf(kidId))
+      g.name.isEmpty ? tr('a profile') : g.name
+  ];
+  return names.isEmpty ? tr('None yet') : names.join(', ');
+}
+
+/// Settings > Sync > Profiles > a Kids profile > Guardians: the profiles
+/// that open it without the PIN, on any TV.
+class SyncGuardiansScreen extends StatefulWidget {
+  const SyncGuardiansScreen({super.key, required this.kidId});
+  final String kidId;
+
+  @override
+  State<SyncGuardiansScreen> createState() => _SyncGuardiansScreenState();
+}
+
+class _SyncGuardiansScreenState extends State<SyncGuardiansScreen> {
+  final _back = FocusNode();
+  final _add = FocusNode();
+  final _rows = <String, FocusNode>{};
+  bool _busy = false;
+  String? _error;
+
+  FocusNode _row(String id) => _rows.putIfAbsent(id, FocusNode.new);
+
+  @override
+  void dispose() {
+    _back.dispose();
+    _add.dispose();
+    for (final n in _rows.values) {
+      n.dispose();
+    }
+    super.dispose();
+  }
+
+  void _focusLater(FocusNode node) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) (node.context != null ? node : _add).requestFocus();
+      });
+
+  Future<void> _addOne(String kidName) async {
+    final viewers = context.read<ViewerProfileService>();
+    final picked = await Navigator.of(context).push<String>(MaterialPageRoute(
+        builder: (_) => _GuardianPicker(kidName: kidName, profiles: [
+              for (final p in viewers.profiles)
+                if (!p.isRestricted) p
+            ])));
+    if (picked == null || !mounted) return;
+    final sync = context.read<CloudSyncService>();
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await sync.addGuardian(widget.kidId, picked);
+    } on ProfileSyncNotReady catch (e) {
+      if (mounted) setState(() => _error = _updateFirst(e.devices));
+    } catch (e) {
+      final text = syncErrorText(e, sync);
+      if (text == null) rethrow;
+      if (mounted) setState(() => _error = text);
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+        _focusLater(_add);
+      }
+    }
+  }
+
+  Future<void> _remove(({String id, String name}) g, String kidName) async {
+    final name = g.name.isEmpty ? tr('a profile') : g.name;
+    final ok = await confirmSync(
+        context,
+        tr('Remove {name} as a guardian', {'name': name}),
+        tr("{name} then needs the PIN to open {kid}'s page.",
+            {'name': name, 'kid': kidName}));
+    if (!ok || !mounted) return;
+    await context.read<CloudSyncService>().removeGuardian(widget.kidId, g.id);
+    _focusLater(_add);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sync = context.watch<CloudSyncService>();
+    final viewers = context.watch<ViewerProfileService>();
+    final kidName = viewers.profiles
+            .where((p) => p.id == widget.kidId)
+            .firstOrNull
+            ?.displayName ??
+        '';
+    final guardians = sync.guardiansOf(widget.kidId);
+    return withTvThemeIfNeeded(
+      context,
+      (context) => SyncNavigation(
+        nodes: [_back, for (final g in guardians) _row(g.id), _add],
+        child: SettingsScaffold(
+          title: tr('Guardians'),
+          backFocusNode: _back,
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                    tr("A guardian can change what {name} may see, {name}'s PIN and key, on any TV, without the PIN.",
+                        {'name': kidName}),
+                    style: const TextStyle(color: Colors.white70)),
+                const SizedBox(height: 12),
+                for (final g in guardians)
+                  TvMenuTile(
+                    key: ValueKey('sync-guardian-${g.id}'),
+                    focusNode: _row(g.id),
+                    icon: Icons.shield_outlined,
+                    title: g.name.isEmpty ? tr('a profile') : g.name,
+                    subtitle: tr('OK: remove'),
+                    onTap: () => unawaited(_remove(g, kidName)),
+                  ),
+                TvMenuTile(
+                  key: const ValueKey('sync-guardian-add'),
+                  focusNode: _add,
+                  autofocus: true,
+                  icon: Icons.add,
+                  title: tr('Add a guardian'),
+                  onTap: () => unawaited(_addOne(kidName)),
+                ),
+                if (_busy) const LinearProgressIndicator(),
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(_error!,
+                        style: TextStyle(
+                            color: Theme.of(context).colorScheme.error)),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Add a guardian: a profile of this TV that isn't a Kids profile.
+class _GuardianPicker extends StatelessWidget {
+  const _GuardianPicker({required this.kidName, required this.profiles});
+  final String kidName;
+  final List<ViewerProfile> profiles;
+
+  @override
+  Widget build(BuildContext context) => withTvThemeIfNeeded(
+        context,
+        (context) => SettingsScaffold(
+          title: tr('Add a guardian'),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(tr('Who looks after {name}?', {'name': kidName}),
+                    style: const TextStyle(color: Colors.white70)),
+                const SizedBox(height: 12),
+                for (final (i, p) in profiles.indexed)
+                  TvMenuTile(
+                    key: ValueKey('sync-guardian-pick-${p.id}'),
+                    autofocus: i == 0,
+                    leading: ProfilePortrait(profile: p, width: 44, height: 58),
+                    title: p.displayName,
+                    onTap: () => Navigator.of(context).pop(p.id),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
 }
 
 /// Settings > Sync > Profiles > a profile > Devices: the devices that show

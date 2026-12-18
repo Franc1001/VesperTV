@@ -131,9 +131,40 @@ class _Sync extends CloudSyncService {
   @override
   bool isSharedHere(String viewerId) => sharedHere.contains(viewerId);
 
+  // Step 8.
+  late StorageService store;
+  bool guardian = false;
+  final guardians = <({String id, String name})>[];
+  final addedGuardians = <(String, String)>[];
+  final removedGuardians = <(String, String)>[];
+
+  @override
+  Future<bool> activeIsGuardianOf(String kidId) async => guardian;
+  @override
+  List<({String id, String name})> guardiansOf(String kidId) => guardians;
+  @override
+  Future<void> addGuardian(String kidId, String guardianId) async {
+    addedGuardians.add((kidId, guardianId));
+    guardians.add((id: 'g-$guardianId', name: 'Bella'));
+    notifyListeners();
+  }
+
+  @override
+  Future<void> removeGuardian(String kidId, String guardianSyncId) async {
+    removedGuardians.add((kidId, guardianSyncId));
+    guardians.removeWhere((g) => g.id == guardianSyncId);
+    notifyListeners();
+  }
+
   @override
   Future<CloudTransfer> shareProfile(String viewerId) async {
     if (notReady) throw const ProfileSyncNotReady(['Den TV', '']);
+    final kid = store
+        .getViewerProfiles()
+        .any((p) => p.id == viewerId && p.isRestricted);
+    if (kid && store.getProfilePin(viewerId) == null) {
+      throw const ProfileSyncNeedsPin();
+    }
     shares.add(viewerId);
     own.add(viewerId);
     notifyListeners();
@@ -184,7 +215,7 @@ void main() {
           name: 'Bella', colorIndex: 2, isRestricted: false);
     }
     pin = ParentalPin(storage);
-    sync = _Sync(storage);
+    sync = _Sync(storage)..store = storage;
     if (bellaOwn) sync.own.add(bellaId());
     addTearDown(sync.dispose);
     await tester.pumpWidget(MultiProvider(
@@ -263,6 +294,9 @@ void main() {
     expect(
         find.text('Update VesperTV on Den TV, a device first'), findsOneWidget);
     expect(tile('Give Bella their own sync'), findsNothing);
+    expect(find.text('Not used any more? Remove it in Sync > Devices.'),
+        findsOneWidget);
+    expect(tile('Open Sync > Devices'), findsOneWidget);
   });
 
   testWidgets('ProfileSyncNotReady says the same', (tester) async {
@@ -274,7 +308,7 @@ void main() {
     expect(
         find.text('Update VesperTV on Den TV, a device first'), findsOneWidget);
     expect(tile('Give Bella their own sync'), findsNothing);
-    expect(focused(tester, 'Devices'), isTrue);
+    expect(focused(tester, 'Open Sync > Devices'), isTrue);
   });
 
   testWidgets('a Kids profile asks for the PIN first', (tester) async {
@@ -382,7 +416,7 @@ void main() {
     expect(
         find.text('Update VesperTV on Den TV, a device first'), findsOneWidget);
     expect(tile('Share on another TV'), findsNothing);
-    expect(focused(tester, 'Devices'), isTrue);
+    expect(focused(tester, 'Open Sync > Devices'), isTrue);
   });
 
   testWidgets("Change Bella's key asks first, Cancel focused", (tester) async {
@@ -464,5 +498,101 @@ void main() {
     }
     expect(viewers.active.name, 'Bella');
     expect(tester.takeException(), isNull);
+  });
+
+  Future<void> digits(WidgetTester tester, String pin) async {
+    for (final d in pin.split('')) {
+      await tester.sendKeyEvent(
+          LogicalKeyboardKey(LogicalKeyboardKey.digit0.keyId + int.parse(d)));
+    }
+    await tester.pumpAndSettle();
+  }
+
+  Future<String> kid(WidgetTester tester) async {
+    await pin.setPin('1234');
+    final k = await viewers.createProfile(
+        name: 'Kid', colorIndex: 1, isRestricted: true);
+    await tester.pumpAndSettle();
+    return k.id;
+  }
+
+  testWidgets("a Kids profile's own PIN: give, change, remove", (tester) async {
+    await pump(tester);
+    final id = await kid(tester);
+    await tap(tester, 'Kid');
+    expect(find.text('Enter PIN'), findsOneWidget);
+    await digits(tester, '1234');
+    expect(
+        find.text(
+            "Asked when leaving Kid, on every TV. This home's PIN works too."),
+        findsOneWidget);
+    expect(find.text('None yet'), findsOneWidget);
+    await tap(tester, 'Give Kid their own PIN');
+    expect(find.text('Set a PIN'), findsOneWidget);
+    await digits(tester, '5678');
+    await digits(tester, '5678');
+    expect(ParentalPin(sync.store, viewerId: id).hasOwnPin, isTrue);
+    expect(tile("Change Kid's PIN"), findsOneWidget);
+    expect(focused(tester, "Change Kid's PIN"), isTrue);
+    await tap(tester, "Remove Kid's PIN");
+    expect(focused(tester, 'Cancel'), isTrue);
+    await tap(tester, "Remove Kid's PIN");
+    expect(ParentalPin(sync.store, viewerId: id).hasOwnPin, isFalse);
+    expect(tile('Give Kid their own PIN'), findsOneWidget);
+  });
+
+  testWidgets("a guardian opens the Kids profile's page without the PIN",
+      (tester) async {
+    await pump(tester);
+    await kid(tester);
+    sync.guardian = true;
+    await tap(tester, 'Kid');
+    expect(find.text('Enter PIN'), findsNothing);
+    expect(tile('Give Kid their own PIN'), findsOneWidget);
+  });
+
+  testWidgets('Guardians: add one from this TV (no Kids), remove asks first',
+      (tester) async {
+    await pump(tester);
+    final id = await kid(tester);
+    sync.guardian = true;
+    await tap(tester, 'Kid');
+    await tap(tester, 'Guardians');
+    expect(
+        find.text(
+            "A guardian can change what Kid may see, Kid's PIN and key, on any TV, without the PIN."),
+        findsOneWidget);
+    expect(focused(tester, 'Add a guardian'), isTrue);
+    await tap(tester, 'Add a guardian');
+    expect(tile('Main'), findsOneWidget);
+    expect(tile('Bella'), findsOneWidget);
+    expect(tile('Kid'), findsNothing);
+    await tap(tester, 'Bella');
+    expect(sync.addedGuardians, [(id, bellaId())]);
+    expect(tile('Bella'), findsOneWidget);
+    await tap(tester, 'Bella');
+    expect(focused(tester, 'Cancel'), isTrue);
+    await tap(tester, 'Remove Bella as a guardian');
+    expect(sync.removedGuardians, [(id, 'g-${bellaId()}')]);
+  });
+
+  testWidgets('sharing a Kids profile without its own PIN: the PIN first',
+      (tester) async {
+    await pump(tester);
+    await kid(tester);
+    sync.guardian = true;
+    await tap(tester, 'Kid');
+    await tap(tester, 'Share on another TV');
+    expect(find.text("Give Kid a PIN first: that home doesn't know yours."),
+        findsOneWidget);
+    expect(focused(tester, 'Give Kid their own PIN'), isTrue);
+    await tap(tester, 'Give Kid their own PIN');
+    await digits(tester, '5678');
+    await digits(tester, '5678');
+    // The share goes on by itself.
+    expect(
+        find.text(
+            'On the other TV: Settings > Sync > Add a profile from another home, then type this code.'),
+        findsOneWidget);
   });
 }
