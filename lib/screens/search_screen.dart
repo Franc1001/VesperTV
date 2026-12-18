@@ -645,7 +645,10 @@ class _SearchScreenState extends State<SearchScreen> {
     TitleSearch search,
     String query,
   ) {
-    final all = playlist.visibleChannels(category: category);
+    // Live TV: hidden groups too with Search in hidden groups on.
+    final all = category == 'tv'
+        ? playlist.searchChannels()
+        : playlist.visibleChannels(category: category);
     // Folding drops the '+': "tsn" and "tsn+" fold the same.
     final slotsLast = !queryNamesEventSlot(query);
     final signature = (
@@ -735,7 +738,7 @@ class _SearchScreenState extends State<SearchScreen> {
   /// the rest itself ([_foldedName]). 68k names: ~150 ms on a PC.
   Future<void> _foldLiveNames(PlaylistManager playlist) async {
     if (!mounted) return;
-    final all = playlist.visibleChannels(category: 'tv');
+    final all = playlist.searchChannels();
     for (var i = 0; i < all.length; i++) {
       _foldedName(all[i]);
       if (i % 2000 == 1999) {
@@ -1043,7 +1046,7 @@ class _SearchScreenState extends State<SearchScreen> {
     final found = await epg.searchProgrammes(query);
     if (!mounted || _query.trim() != query) return;
     final byEpg = <String, Channel>{};
-    for (final c in playlist.visibleChannels(category: 'tv')) {
+    for (final c in playlist.searchChannels()) {
       byEpg.putIfAbsent(normalizeEpgId(c.epgId), () => c);
     }
     final out = <(EpgProgram, Channel)>[
@@ -1864,6 +1867,18 @@ class _SearchScreenState extends State<SearchScreen> {
   /// whatever `ListView.builder` happened to lay out most recently (which
   /// doesn't reliably match the focused widget's actual row once lazy
   /// building and scrolling are involved).
+  /// A live result's source line: its playlist (2+ playlists), and "Hidden"
+  /// in front when Search in hidden groups found it in a group the viewer
+  /// hid (the TV tab doesn't list it).
+  String? _liveSource(Channel c) {
+    final name = _sourceNames?[c.playlistId];
+    final playlist = context.read<PlaylistManager>();
+    if (!playlist.searchesHiddenGroups || !playlist.isInHiddenGroup(c)) {
+      return name;
+    }
+    return name == null ? tr('Hidden') : '${tr('Hidden')} · $name';
+  }
+
   /// Live channels: every match its own card (copies of a channel stay
   /// apart here; movies and shows group, [_buildTitleRow]).
   _ResultRow _buildChannelRow(int rowIndex, String label, List<Channel> items) {
@@ -1884,7 +1899,7 @@ class _SearchScreenState extends State<SearchScreen> {
               channel: shown[i],
               focusNode: nodes[i],
               scale: _scale,
-              source: _sourceNames?[shown[i].playlistId],
+              source: _liveSource(shown[i]),
               starred: playlist.isChannelFavorited(shown[i].id),
               onTap: () => _openChannel(shown[i]),
               onHold: () => _toggleChannelFavorite(shown[i]),
@@ -1910,7 +1925,7 @@ class _SearchScreenState extends State<SearchScreen> {
           key: ValueKey('${label}_${items[i].id}'),
           focusNode: i == 0 ? firstFocusNode : null,
           title: items[i].name,
-          sourceLabel: _sourceNames?[items[i].playlistId],
+          sourceLabel: _liveSource(items[i]),
           imageUrl: items[i].logoUrl,
           // Logos: as wide as a poster (so the name gets the same size),
           // a short box.

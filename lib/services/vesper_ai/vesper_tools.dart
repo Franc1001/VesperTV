@@ -325,13 +325,21 @@ class VesperToolbox {
 
   bool get _manyPlaylists => playlist.shownProfiles.length > 1;
 
-  Map<String, Object?> describeChannel(Channel c, {bool withNow = true}) {
+  /// [hiddenTag]: say `hidden_group` when [c]'s group is one the viewer hid
+  /// (search with hidden groups).
+  Map<String, Object?> describeChannel(Channel c,
+      {bool withNow = true, bool hiddenTag = false}) {
     final now = c.isLive && withNow ? epg.getCurrentProgram(c.epgId) : null;
     return {
       'ref': refFor(c),
       'title': c.name,
       'kind': c.isLive ? 'live' : 'movie',
       if (c.group.isNotEmpty) 'group': c.group,
+      if (hiddenTag &&
+          (c.isLive
+              ? playlist.isInHiddenGroup(c)
+              : playlist.isSavedHiddenGroup(c.playlistId, c.group, 'vod')))
+        'hidden_group': true,
       if (_manyPlaylists) 'playlist': _playlistName(c.playlistId),
       if (now != null) 'on_now': now.title,
       if (c.hasCatchup) 'catch_up_days': c.catchupDays,
@@ -339,27 +347,40 @@ class VesperToolbox {
     };
   }
 
-  Map<String, Object?> describeSeries(XtreamSeries s) => {
+  Map<String, Object?> describeSeries(XtreamSeries s,
+          {bool hiddenTag = false}) =>
+      {
         'ref': refFor(s),
         'title': s.name,
         'kind': 'series',
+        if (hiddenTag &&
+            playlist.isSavedHiddenGroup(s.playlistId, s.categoryId, 'series'))
+          'hidden_group': true,
         if (_manyPlaylists) 'playlist': _playlistName(s.playlistId),
       };
 
   /// Live channels whose name matches [query], best first: exact name,
   /// then names starting with it, then the rest.
-  Future<List<Channel>> findLive(String query, {int limit = 20}) async {
+  /// [hiddenGroups]: also the groups the viewer hid (the search tool, when
+  /// the viewer asks; never a kids profile or a PIN-locked group).
+  Future<List<Channel>> findLive(String query,
+      {int limit = 20, bool hiddenGroups = false}) async {
     await playlist.ensureLiveChannelsLoaded();
     // Event slots (TSN+ 05, ESPN+ 123: …) after the real networks, unless
     // the query names a slot (Search does the same).
     final slotsLast = !queryNamesEventSlot(query);
     return rankByName(
-        playlist.visibleChannels(category: 'tv'), query, (c) => c.name,
+        hiddenGroups
+            ? playlist.searchChannels(hiddenGroups: true)
+            : playlist.visibleChannels(category: 'tv'),
+        query,
+        (c) => c.name,
         limit: limit,
         last: slotsLast ? (c) => isEventSlotName(c.name) : null);
   }
 
-  Future<List<Channel>> findMovies(String query, {int limit = 20}) async {
+  Future<List<Channel>> findMovies(String query,
+      {int limit = 20, bool hiddenGroups = false}) async {
     if (prefs.hideMoviesShows) return const [];
     final ids = playlist.shownProfiles
         .where((p) => p.isXtream)
@@ -369,7 +390,8 @@ class VesperToolbox {
     final out = <Channel>[];
     if (ids.isNotEmpty) {
       for (final c
-          in await playlist.searchVisibleVod(query, ids, limit: limit * 2)) {
+          in await playlist.searchVisibleVod(query, ids,
+              limit: limit * 2, hiddenGroups: hiddenGroups)) {
         if (seen.add(c.id)) out.add(c);
       }
     }
@@ -382,15 +404,16 @@ class VesperToolbox {
   }
 
   /// Xtream shows; M3U shows are channels ([findM3uShows]).
-  Future<List<XtreamSeries>> findSeries(String query, {int limit = 20}) async {
+  Future<List<XtreamSeries>> findSeries(String query,
+      {int limit = 20, bool hiddenGroups = false}) async {
     if (prefs.hideMoviesShows) return const [];
     final ids = playlist.shownProfiles
         .where((p) => p.isXtream)
         .map((p) => p.id)
         .toList();
     if (ids.isEmpty) return const [];
-    final found =
-        await playlist.searchVisibleSeries(query, ids, limit: limit * 2);
+    final found = await playlist.searchVisibleSeries(query, ids,
+        limit: limit * 2, hiddenGroups: hiddenGroups);
     return rankByName(found, query, (s) => s.name, limit: limit);
   }
 
@@ -871,7 +894,9 @@ final List<VesperTool> vesperTools = [
         'Search the viewer\'s own playlists for live TV channels, movies and '
         'TV shows by name. Returns refs to use with play, guide or '
         'favorites. Search with short distinctive words (a channel name '
-        'like "TSN 1", a title like "Dune").',
+        'like "TSN 1", a title like "Dune"). Groups the viewer hid are left '
+        'out unless hidden_groups is true (or their Search in hidden groups '
+        'setting is on); results from a hidden group say hidden_group.',
     schema: {
       'type': 'object',
       'properties': {
@@ -882,6 +907,13 @@ final List<VesperTool> vesperTools = [
           'description': 'What to search (default all).',
         },
         'limit': {'type': 'integer', 'description': 'Per kind, 1-30.'},
+        'hidden_groups': {
+          'type': 'boolean',
+          'description': 'Also search the groups the viewer hid. Only when '
+              'the viewer asks for it ("search hidden groups", "even the '
+              'hidden ones"). Never on a kids profile; PIN-locked groups and '
+              'channels hidden one by one stay out.',
+        },
       },
       'required': ['query'],
     },
@@ -890,23 +922,29 @@ final List<VesperTool> vesperTools = [
       if (query.isEmpty) throw VesperToolError('Say what to search for.');
       final kind = _str(args, 'kind').isEmpty ? 'all' : _str(args, 'kind');
       final limit = _int(args, 'limit', 8, max: 30);
+      // The viewer's Search in hidden groups setting, or asked this time.
+      final hidden = args['hidden_groups'] == true ||
+          box.playlist.searchesHiddenGroups;
       final out = <String, Object?>{};
       if (kind == 'all' || kind == 'live') {
         out['live'] = [
-          for (final c in await box.findLive(query, limit: limit))
-            box.describeChannel(c)
+          for (final c in await box.findLive(query,
+              limit: limit, hiddenGroups: hidden))
+            box.describeChannel(c, hiddenTag: hidden)
         ];
       }
       if (kind == 'all' || kind == 'movie') {
         out['movies'] = [
-          for (final c in await box.findMovies(query, limit: limit))
-            box.describeChannel(c)
+          for (final c in await box.findMovies(query,
+              limit: limit, hiddenGroups: hidden))
+            box.describeChannel(c, hiddenTag: hidden)
         ];
       }
       if (kind == 'all' || kind == 'series') {
         out['series'] = [
-          for (final s in await box.findSeries(query, limit: limit))
-            box.describeSeries(s),
+          for (final s in await box.findSeries(query,
+              limit: limit, hiddenGroups: hidden))
+            box.describeSeries(s, hiddenTag: hidden),
           for (final c in box.findM3uShows(query, limit: limit))
             {...box.describeChannel(c), 'kind': 'series'},
         ];

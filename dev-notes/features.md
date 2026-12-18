@@ -2408,3 +2408,19 @@ link. Kids profiles refused. No remove. groups hide `keep_prefixes` (+ `no_tag` 
 `dry_run`): `groupHasPrefix` per tag, `groupCountryTag` (2-3 letters + a separator) for "no tag"; one TV question,
 one `setGroupsHidden` per playlist. vesper_help topic `add_source`; remote.html row; 5 strings x 8.
 test/vesper_add_source_tool_test.dart (10). Not run against real providers / servers.
+## Search in hidden groups (2026-12-17, Claude, `claude/search-hidden-groups`)
+Owner: "Do we have a toggle to allow search to look through hidden groups" -> "Yes. Even the ai could if *search in
+hidden groups* is mentioned". Sports Trak already had its own (dev-notes/sports-channels.md).
+- Settings > Appearance > Live TV > **Search in hidden groups** (`vesper_search_hidden_groups`, per viewer via `_vk`,
+  off). `PlaylistManager.searchesHiddenGroups` (never on a kids profile).
+- Live TV: `PlaylistManager.searchChannels({hiddenGroups})` = `visibleChannels('tv')` + each session's
+  `liveChannelsOfHiddenGroups()` (channels hidden one by one and PIN-locked groups stay out), cached as `tv/search`.
+  Search's live rows, the name folding and the Programmes row use it. A result from a hidden group says
+  "Hidden · playlist" (`SearchScreen._liveSource`).
+- Movies / TV Shows: `searchVisibleVod` / `searchVisibleSeries` take `hiddenGroups` (default the setting);
+  `_hiddenFromSearch` lets a saved hide through, never a PIN lock (not opened) or a kids profile's limits. No Hidden
+  tag on movie / show results (their rows group copies).
+- AI `search` tool: `hidden_groups: true` when the viewer asks ("search the hidden groups"); the setting on does it
+  too. Results from a hidden group carry `hidden_group: true`. A kids profile gets nothing more even when asked.
+- TV tab, Sports Trak, Multiview's picker and the AI's play-by-name are unchanged.
+- Tests: test/search_hidden_groups_test.dart (6). Not tested: the AI tool end to end (no tool-box test harness).

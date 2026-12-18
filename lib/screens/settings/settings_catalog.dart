@@ -1267,6 +1267,17 @@ class SettingsCatalog {
                   'The TV tab\'s History row (the channels you watched last). Each profile has its own.'),
               value: !prefs.hideHistoryGroup,
               onChanged: (v) => prefs.setHideHistoryGroup(!v)),
+          // Owner, 2026-12-17: "a toggle to allow search to look through
+          // hidden groups" (Sports Trak had its own).
+          SettingsToggle(
+              id: 'search_hidden_groups',
+              icon: Icons.manage_search,
+              title: tr('Search in hidden groups'),
+              help: tr(
+                  'Search also finds the channels, movies and shows of the groups you hid. Channels you hid one by one and groups locked with the PIN stay out. Never on a Kids profile. Saved for this viewer.'),
+              value: _storage.getSearchHiddenGroups(),
+              onChanged: (v) =>
+                  _saveViewer(() => _storage.setSearchHiddenGroups(v))),
           if (!isDesktop)
             SettingsToggle(
                 id: 'catchup_group',

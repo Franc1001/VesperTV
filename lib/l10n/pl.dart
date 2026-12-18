@@ -6703,6 +6703,10 @@ const Map<String, String> kPl = {
   'An AI app wants to sign in to Plex on this TV.': 'Aplikacja AI chce zalogować się do Plex na tym telewizorze.',
   'An AI app wants to add {count} Media Hub add-ons.': 'Aplikacja AI chce dodać {count} dodatków do Media Hub.',
   'An AI app wants to hide {count} groups of {playlist}.': 'Aplikacja AI chce ukryć {count} grup z {playlist}.',
+  // Settings > Appearance > Live TV > Search in hidden groups (2026-12-17).
+  "Search in hidden groups": "Szukaj w ukrytych grupach",
+  "Search also finds the channels, movies and shows of the groups you hid. Channels you hid one by one and groups locked with the PIN stay out. Never on a Kids profile. Saved for this viewer.":
+      "Wyszukiwanie znajduje też kanały, filmy i seriale z grup, które ukryłeś. Kanały ukryte pojedynczo i grupy zablokowane kodem PIN pozostają poza wynikami. Nigdy w profilu dziecięcym. Zapisywane dla tego profilu.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

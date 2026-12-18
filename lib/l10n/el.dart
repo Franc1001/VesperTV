@@ -6833,6 +6833,10 @@ const Map<String, String> kEl = {
   'An AI app wants to sign in to Plex on this TV.': 'Μια εφαρμογή ΤΝ θέλει να συνδεθεί στο Plex σε αυτή την τηλεόραση.',
   'An AI app wants to add {count} Media Hub add-ons.': 'Μια εφαρμογή ΤΝ θέλει να προσθέσει {count} πρόσθετα στο Media Hub.',
   'An AI app wants to hide {count} groups of {playlist}.': 'Μια εφαρμογή ΤΝ θέλει να κρύψει {count} ομάδες της λίστας {playlist}.',
+  // Settings > Appearance > Live TV > Search in hidden groups (2026-12-17).
+  "Search in hidden groups": "Αναζήτηση στις κρυφές ομάδες",
+  "Search also finds the channels, movies and shows of the groups you hid. Channels you hid one by one and groups locked with the PIN stay out. Never on a Kids profile. Saved for this viewer.":
+      "Η αναζήτηση βρίσκει και τα κανάλια, τις ταινίες και τις σειρές των ομάδων που έκρυψες. Τα κανάλια που έκρυψες ένα ένα και οι ομάδες κλειδωμένες με το PIN μένουν έξω. Ποτέ σε προφίλ Παιδιών. Αποθηκεύεται για αυτό το προφίλ.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
