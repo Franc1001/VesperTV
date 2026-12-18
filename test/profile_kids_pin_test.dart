@@ -48,7 +48,10 @@ void main() {
     expect(own.hasOwnPin, isTrue);
     expect(storage.getParentalPin(), isNotNull, reason: 'household PIN kept');
     expect(await ParentalPin(storage).verify('2222'), isTrue);
-    expect(await ParentalPin(storage).verify('1111'), isFalse);
+    expect(await ParentalPin(storage).verify('1111'), isTrue,
+        reason: "this home's PIN still opens it (a profile shared here "
+            "must not lock this home out of its own TV)");
+    expect(await ParentalPin(storage).verify('9999'), isFalse);
 
     // Another profile in use: the household's.
     await storage.setActiveViewerId('wife');

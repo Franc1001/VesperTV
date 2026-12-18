@@ -14,6 +14,7 @@ import '../l10n/l10n.dart';
 import '../models/playlist_profile.dart';
 import '../models/viewer_profile.dart';
 import 'cloud_sync.dart';
+import 'profile_keys.dart' show profileKeyOwner;
 import 'profile_sync.dart';
 import 'cloud_transfer.dart'
     show CloudTransfer, VaultKeys, downloadCloudTransfer, uploadCloudTransfer;
@@ -347,15 +348,49 @@ class CloudSyncService extends ChangeNotifier {
       // Profiles with their own sync: their settings stay out of the
       // household's (profile_sync.dart). The note may arrive in this round.
       ..leaveOut = _profileSyncViewers
-      ..leavesOutKey = householdLeavesOut;
+      ..leavesOutKey = householdLeavesOut
+      ..takeServerFor = _putBackElsewhere;
   }
 
-  /// The profiles with their own sync: this device's note and the server's.
+  /// The profiles the household leaves out this round: the ones the
+  /// server's note lists (the note is the household's word: when another
+  /// device put a profile back, this device's own copy of the note still
+  /// lists it, and leaving it out by that copy stripped its settings from
+  /// the household's server), and the ones shared here from another home
+  /// (never in the household). Minus the ones this device is putting back.
   Set<String> _profileSyncViewers(Map<String, Object?> serverValues) => {
-        ..._storage.profilesOutOfHousehold(),
-        ...?profileSyncViewersIn(
-            serverValues[AppConstants.keySyncProfileSyncs]),
-      };
+        ..._storage.getGuestProfileIds(),
+        ...profileSyncViewersIn(serverValues),
+      }..removeAll(_returning);
+
+  /// The settings of profiles another device put back into the household
+  /// since the last round (the last synced note listed them, the server's
+  /// doesn't): that device's copy wins over this one's.
+  bool Function(String key)? _putBackElsewhere(
+      Map<String, Object?> base, Map<String, Object?> server) {
+    final back = profileSyncViewersIn(base)
+        .difference(profileSyncViewersIn(server))
+        .difference(_returning);
+    if (back.isEmpty) return null;
+    debugPrint('ProfileSync: ${back.length} profile(s) back in the household '
+        'from another device');
+    return (key) {
+      final owner = profileKeyOwner(key);
+      return owner != null && back.contains(owner);
+    };
+  }
+
+  /// Profiles this device is putting back into the household
+  /// ([returnToHousehold]): their settings go up in the same round that
+  /// takes their note entry away (the server's entry still lists them).
+  final Set<String> _returning = {};
+
+  /// Profiles being given their own sync right now ([giveOwnSync]): a
+  /// timed round doesn't stop their new engine before the note says so.
+  final Set<String> _giving = {};
+
+  /// The profile syncs' round running now: a second one waits for it.
+  Future<int>? _profilesRunning;
 
   /// Reads the saved state; call once at startup.
   Future<void> init() async {
@@ -678,7 +713,7 @@ class CloudSyncService extends ChangeNotifier {
       _partsOff = const {};
       _partsOffFor = const {};
       _engine?.skipKey = null;
-      await _forgetProfileSyncs();
+      await _forgetProfileSyncs(leave: true);
     }
   }
 
@@ -1227,15 +1262,21 @@ class CloudSyncService extends ChangeNotifier {
     if (hasOwnSync(viewerId)) return;
     final older = await devicesWithoutProfileSyncs();
     if (older.isNotEmpty) throw ProfileSyncNotReady(older);
+    // The other devices' latest changes to the profile first: this device's
+    // copy becomes the profile's sync.
+    await syncNow();
     final household = await (await _ensureEngine()).store.load();
     await _ensureSupportDir();
     final secret = newSyncSecret();
+    _giving.add(viewerId);
     final engine = _profileEngineFor(viewerId);
-    await engine.start(secret, deviceId: household?.deviceId, server: _server);
     try {
+      await engine.start(secret,
+          deviceId: household?.deviceId, server: _server);
       engine.deviceLabel = await _deviceLabel();
       await engine.sync();
     } catch (e) {
+      _giving.remove(viewerId);
       await engine.stop();
       _profileEngines.remove(viewerId);
       rethrow;
@@ -1249,6 +1290,7 @@ class CloudSyncService extends ChangeNotifier {
           by: ownSlot ?? '',
           at: DateTime.now().millisecondsSinceEpoch),
     });
+    _giving.remove(viewerId);
     debugPrint('ProfileSync: ${_profileLabel(viewerId)} has its own sync now');
     await syncNow();
     notifyListeners();
@@ -1258,15 +1300,32 @@ class CloudSyncService extends ChangeNotifier {
   /// own (the other devices leave it at their next sync).
   Future<void> returnToHousehold(String viewerId) async {
     final links = {..._storage.getProfileSyncs()};
-    final link = links.remove(viewerId);
+    final link = links[viewerId];
     if (link == null) return;
-    await _storage.setProfileSyncs(links);
-    await _stopProfile(viewerId, leave: true);
-    debugPrint('ProfileSync: ${_profileLabel(viewerId)} back in the household');
-    // One round drops the note on the server, the next takes the settings
-    // back up (the server's note still names it during the first).
-    await syncNow();
-    await syncNow();
+    // This device's copy becomes the household's: the profile's sync's
+    // latest first (joined for it when this device doesn't show it).
+    final engine = _profileEngineFor(viewerId);
+    final household = await (await _ensureEngine()).store.load();
+    final state = await engine.store.load();
+    if (state == null || !listEquals(state.secret, link.secret)) {
+      await engine.start(link.secret,
+          deviceId: household?.deviceId, server: link.server, takeServer: true);
+    }
+    engine.deviceLabel = await _deviceLabel();
+    await engine.sync();
+    links.remove(viewerId);
+    _returning.add(viewerId);
+    try {
+      await _storage.setProfileSyncs(links);
+      await _stopProfile(viewerId, leave: true);
+      debugPrint(
+          'ProfileSync: ${_profileLabel(viewerId)} back in the household');
+      // Its settings go up with the note's change (the server's note still
+      // names it during this round).
+      await syncNow();
+    } finally {
+      if (_lastError == null) _returning.remove(viewerId);
+    }
     notifyListeners();
   }
 
@@ -1274,6 +1333,25 @@ class CloudSyncService extends ChangeNotifier {
   /// household's note that show here. Leaves the ones it no longer does.
   /// Returns how many settings other devices changed here.
   Future<int> _syncProfiles(
+      {required bool pushLocal,
+      bool Function(String key)? applyNow,
+      bool guestsOnly = false}) async {
+    final running = _profilesRunning;
+    if (running != null) {
+      await running;
+      return 0;
+    }
+    final round = _syncProfilesOnce(
+        pushLocal: pushLocal, applyNow: applyNow, guestsOnly: guestsOnly);
+    _profilesRunning = round;
+    try {
+      return await round;
+    } finally {
+      _profilesRunning = null;
+    }
+  }
+
+  Future<int> _syncProfilesOnce(
       {required bool pushLocal,
       bool Function(String key)? applyNow,
       bool guestsOnly = false}) async {
@@ -1285,7 +1363,9 @@ class CloudSyncService extends ChangeNotifier {
     if (links.isEmpty && _profileEngines.isEmpty) return 0;
     await _ensureSupportDir();
     for (final id in _profileEngines.keys.toList()) {
-      if (!links.containsKey(id) && !(guestsOnly && !guests.containsKey(id))) {
+      if (!links.containsKey(id) &&
+          !_giving.contains(id) &&
+          !(guestsOnly && !guests.containsKey(id))) {
         await _stopProfile(id, leave: true);
       }
     }
@@ -1313,8 +1393,12 @@ class CloudSyncService extends ChangeNotifier {
         // Joining it (or its key was changed): the profile's sync wins,
         // lists merge in (a join, SyncEngine).
         if (state != null) await engine.stop();
+        // The profile's sync is the up-to-date copy: this device's stale one
+        // gives way (no merging in of lists removed elsewhere).
         await engine.start(link.secret,
-            deviceId: household?.deviceId, server: link.server);
+            deviceId: household?.deviceId,
+            server: link.server,
+            takeServer: true);
         debugPrint('ProfileSync: joined ${_profileLabel(id)}\'s own sync');
       }
       engine.deviceLabel = await _deviceLabel();

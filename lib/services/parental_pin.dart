@@ -93,7 +93,22 @@ class ParentalPin {
   /// Returns true only on a correct PIN while not currently locked out.
   Future<bool> verify(String pin) async {
     if (lockedForRemaining != null) return false;
-    final record = _record;
+    final household = _storage.getParentalPin();
+    final own = _profile == null ? null : _record;
+    // A Kids profile's own PIN, or this home's (a profile shared here from
+    // another home must not lock this home out of its own TV).
+    final record = own ?? household;
+    if (own != null && household != null) {
+      if (lockedForRemaining != null) return false;
+      for (final r in [own, household]) {
+        if (_hash(pin, r['salt'] as String) == r['hash']) {
+          await _storage.setPinFailCount(0);
+          await _storage.setPinLockedUntil(null);
+          return true;
+        }
+      }
+      return _failed();
+    }
     // No PIN ever set — nothing to gate against, so treat as unlocked
     // rather than permanently refusing (shouldn't actually be reachable:
     // a restricted profile can't exist without a PIN having been set first).
@@ -106,6 +121,10 @@ class ParentalPin {
       await _storage.setPinLockedUntil(null);
       return true;
     }
+    return _failed();
+  }
+
+  Future<bool> _failed() async {
     final fails = _storage.getPinFailCount() + 1;
     await _storage.setPinFailCount(fails);
     if (fails >= _maxFailuresBeforeLockout) {

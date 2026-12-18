@@ -1042,10 +1042,12 @@ class AppConstants {
   static const String keySyncMothership = 'vesper_sync_mothership';
 
   /// Profiles with their own sync (profile-first sync, step 3,
-  /// lib/services/profile_sync.dart): JSON {viewer id: {s: secret, server,
-  /// by, at}} (ProfileSyncLink). Synced with the household only; the
-  /// household leaves those profiles' settings out.
-  static const String keySyncProfileSyncs = 'vesper_sync_profile_syncs';
+  /// lib/services/profile_sync.dart): `<prefix><viewer id>` = JSON {s:
+  /// secret, server, by, at} (ProfileSyncLink), one key per profile so two
+  /// devices giving two profiles their own sync at once don't overwrite each
+  /// other. Synced with the household only; the household leaves those
+  /// profiles' settings out.
+  static const String keySyncProfileSyncs = 'vesper_sync_profile_sync_';
 
   /// Only inside a profile's own sync (profile_sync.dart), never saved under
   /// this name: the playlists that belong to the profile (its entries of

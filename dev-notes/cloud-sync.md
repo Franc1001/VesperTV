@@ -474,11 +474,13 @@ on Part 2 (`claude/sync-device-choice`).
 - **Step 3, a profile's own sync** (`lib/services/profile_sync.dart` + CloudSyncService): a second `SyncEngine` per
   profile, an ordinary sync on the same server as the household (relay / Tuliprox / Dispatcharr: each keyed by its own
   sync id), data = `ProfileSyncData` (that profile's settings under Main's names; only profile settings are ever
-  written from it). The household's note `vesper_sync_profile_syncs` {viewer: {s: secret, server, by, at}}
-  (`ProfileSyncLink`; synced with the household only, always synced whatever parts are off, never transferred) says
-  which profiles have one. The household engine's `SyncEngine.leaveOut` (+ `leavesOutKey = householdLeavesOut`) drops
-  those profiles' settings from every side of the merge (this device, the server's copy, the base, held + pending), with
-  the server's note counted in the same round: never uploaded, never written, never read as removed; the upload drops
+  written from it). The household's note, one key per profile `vesper_sync_profile_sync_<viewer>` = {s: secret,
+  server, by, at} (`ProfileSyncLink`; one key each so two devices giving two profiles their own sync at once keep both;
+  synced with the household only, always synced whatever parts are off, never transferred), says which profiles have
+  one. The household engine's `SyncEngine.leaveOut` (+ `leavesOutKey = householdLeavesOut`) drops those profiles'
+  settings from every side of the merge (this device, the server's copy, the base, held + pending), going by the
+  SERVER's note (+ profiles shared here, minus the ones this device is putting back): by this device's own copy of the
+  note, a device that hadn't seen another device put a profile back stripped its settings from the household's server: never uploaded, never written, never read as removed; the upload drops
   them from the household's server copy. After each successful household round `_syncProfiles` runs every profile sync in
   the note that shows here (joins it = the engine's join rules: lists merge in, values are the profile sync's; a changed
   key re-joins), leaves the ones it no longer shows / no longer in the note (`stop(leave: true)`), held keys at launch
@@ -534,6 +536,21 @@ on Part 2 (`claude/sync-device-choice`).
   guardian its own sync first: its identity on every TV is that sync's id, `profileSyncId`), `removeGuardian`,
   `guardiansOf`, `activeIsGuardianOf(kid)` (the screens skip the PIN on the kid's page when true). The kid's allowed
   groups are its own settings and travel too (they only match where both homes' playlists name groups the same).
+- **Review fixes (independent review agent, 2026-12-17):** (1) a profile put back by another device: this device's old
+  copy gives way in the same round (`SyncEngine.takeServerFor` -> `_putBackElsewhere`: the last synced note listed it,
+  the server's doesn't); the device putting it back first pulls the profile sync's latest (joined for it if needed),
+  then uploads it in the round that drops the note entry (`_returning`). (2) A household playlist entry with the same id
+  wins over a local copy that belongs to a profile (only file playlists win over it): a playlist given back to everyone
+  was deleted household-wide. (3) Transfer and backups leave shared-in profiles out (their `__vp_<id>` settings and
+  playlists) and a restore keeps them (`_isGuestKey`, `_dropGuestPlaylists`, `_keepGuestPlaylists`): a restore on the
+  TV wiped them and their sync then deleted the other home's copy. (4) One note key per profile (above). (5) A removed
+  shared-in profile's data goes before its entry. (6) Joining a profile's sync (first time, shown again, new key) takes
+  that sync's copy (`SyncEngine.start(takeServer: true)`: every local key held; lists don't union back removed
+  entries); a held key the merge left as it is is no longer kept held. Also: giveOwnSync syncs the household first and
+  guards its new engine (`_giving`), profile rounds run one at a time (`_profilesRunning`), leaving the household frees
+  the profile syncs' places, a shared-in profile's settings for that TV's own playlists stay on that TV
+  (`householdPlaylistIds`), and this home's PIN still opens a Kids profile that has its own (a profile shared here
+  must not lock the TV's home out).
 - **Known limits:** a household device can read every profile's secret (the note sits in the household's sync); it only
   downloads the profiles it shows. A device that stops showing a profile keeps its old copy of that profile's
   settings (nothing is deleted). Media Hub sources are a household list with per-profile switches, so they don't move

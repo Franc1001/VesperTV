@@ -67,33 +67,37 @@ class ProfileSyncLink {
     }
   }
 
-  /// The note's text: {viewer id: link}.
-  static String encodeAll(Map<String, ProfileSyncLink> links) =>
-      jsonEncode({for (final e in links.entries) e.key: e.value.toJson()});
+  /// One note entry's text ([AppConstants.keySyncProfileSyncs] + viewer).
+  String encode() => jsonEncode(toJson());
 
-  /// The note read back; bad entries are left out.
-  static Map<String, ProfileSyncLink> decodeAll(String? text) {
-    if (text == null || text.isEmpty) return const {};
+  static ProfileSyncLink? decode(String? text) {
+    if (text == null || text.isEmpty) return null;
     try {
-      final m = jsonDecode(text);
-      if (m is! Map) return const {};
-      return {
-        for (final e in m.entries)
-          if (e.key is String && ProfileSyncLink.fromJson(e.value) != null)
-            e.key as String: ProfileSyncLink.fromJson(e.value)!,
-      };
+      return ProfileSyncLink.fromJson(jsonDecode(text));
     } catch (_) {
-      return const {};
+      return null;
     }
   }
 }
 
-/// The note as a sync value ([SyncData]'s tagged form) holds it: the viewer
-/// ids with their own sync. Null when [tagged] isn't a note.
-Set<String>? profileSyncViewersIn(Object? tagged) {
-  if (tagged is! Map || tagged['v'] is! String) return null;
-  return ProfileSyncLink.decodeAll(tagged['v'] as String).keys.toSet();
+/// The profiles with their own sync in [values] (sync values, tagged form):
+/// the viewer ids of their note entries.
+Set<String> profileSyncViewersIn(Map<String, Object?> values) {
+  const prefix = AppConstants.keySyncProfileSyncs;
+  return {
+    for (final e in values.entries)
+      if (e.key.startsWith(prefix) &&
+          e.value is Map &&
+          ProfileSyncLink.decode((e.value as Map)['v'] as String?) != null)
+        e.key.substring(prefix.length),
+  };
 }
+
+/// The viewer of a note entry's key; null when [key] isn't one.
+String? profileSyncNoteViewer(String key) =>
+    key.startsWith(AppConstants.keySyncProfileSyncs)
+        ? key.substring(AppConstants.keySyncProfileSyncs.length)
+        : null;
 
 /// What the household sync leaves out: the settings of the profiles in
 /// [viewers] (they have their own sync).
@@ -118,9 +122,15 @@ class ProfileSyncData implements SyncData {
 
   @override
   Future<Map<String, Object?>> exportForSync() async {
+    // Shared here from another home: its settings for this TV's own
+    // playlists (hidden groups, positions on them...) stay on this TV.
+    final local = storage.isGuestProfile(viewerId)
+        ? storage.householdPlaylistIds()
+        : const <String>{};
     final out = <String, Object?>{
       for (final e in storage.exportForSync().entries)
-        if (profileKeyOwner(e.key) == viewerId)
+        if (profileKeyOwner(e.key) == viewerId &&
+            !local.any((id) => e.key.contains(id)))
           canonicalProfileKey(e.key): e.value,
     };
     final playlists = storage.profilePlaylistsFor(viewerId);
