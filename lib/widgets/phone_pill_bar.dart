@@ -6,6 +6,7 @@ import '../services/app_preferences.dart';
 import '../utils/desktop_platform.dart';
 import '../utils/frost_look.dart';
 import '../utils/oled_black.dart';
+import '../utils/deep_blue.dart';
 import '../utils/refined_finish.dart';
 import 'frost_glass.dart';
 
@@ -216,10 +217,14 @@ class PhonePillShell extends StatelessWidget {
     // OLED black (the TV home's top pill): black with its light edge, no
     // glass gradient, sheen or shadow. Same widgets either way.
     final oled = OledBlack.of(context);
+    // Deep blue: the same, in its navy (owner's 1354 photo: the pill was
+    // still grey/black).
+    final deepBlue = !oled && DeepBlue.of(context);
     return Container(
-      decoration: oled
+      decoration: oled || deepBlue
           ? BoxDecoration(
-              color: Colors.black, borderRadius: BorderRadius.circular(radius))
+              color: deepBlue ? DeepBlue.panelFill : Colors.black,
+              borderRadius: BorderRadius.circular(radius))
           : BoxDecoration(
               gradient: const LinearGradient(
                 begin: Alignment.topCenter,
@@ -232,7 +237,7 @@ class PhonePillShell extends StatelessWidget {
                 BoxShadow(color: Colors.black54, blurRadius: 14),
               ]),
             ),
-      child: _glass(const _GlassRimPainter(radius), sheen: !oled),
+      child: _glass(const _GlassRimPainter(radius), sheen: !oled && !deepBlue),
     );
   }
 

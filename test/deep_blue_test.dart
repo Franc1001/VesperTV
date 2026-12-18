@@ -9,7 +9,9 @@ import 'package:nox_iptv/services/storage_service.dart';
 import 'package:nox_iptv/services/sync_parts.dart';
 import 'package:nox_iptv/utils/constants.dart';
 import 'package:nox_iptv/utils/deep_blue.dart';
+import 'package:nox_iptv/utils/refined_finish.dart';
 import 'package:nox_iptv/widgets/deep_blue_backdrop.dart';
+import 'package:nox_iptv/widgets/phone_pill_bar.dart';
 import 'package:nox_iptv/widgets/settings_scaffold.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -179,6 +181,70 @@ void main() {
               skipOffstage: false),
           findsNothing);
       await tester.pumpWidget(const SizedBox());
+    });
+  });
+
+  // Round 2 (owner's 1354 photo): no grey-black boxes on the blue.
+  group('read from the scope', () {
+    Future<BuildContext> pump(WidgetTester tester,
+        {required bool blue, bool refined = true}) async {
+      late BuildContext ctx;
+      await tester.pumpWidget(MaterialApp(
+          theme: ThemeData(extensions: [RefinedFinish(enabled: refined)]),
+          home: DeepBlue(
+              on: blue,
+              child: Builder(builder: (c) {
+                ctx = c;
+                return const SizedBox();
+              }))));
+      return ctx;
+    }
+
+    testWidgets('Refined finish glass: a see-through navy, not grey-black',
+        (tester) async {
+      final wash = Colors.white.withValues(alpha: 0.04);
+      var ctx = await pump(tester, blue: true);
+      final blue = RefinedFinish.surface(ctx, wash);
+      expect(blue.a, closeTo(DeepBlue.panelAlpha, 0.01));
+      expect(blue.b, greaterThan(blue.r));
+      ctx = await pump(tester, blue: false);
+      final off = RefinedFinish.surface(ctx, wash);
+      expect(off.a, greaterThanOrEqualTo(0.78));
+    });
+
+    testWidgets('a box the remote is not on comes back as it was (no glass, '
+        'no shadow), like OLED black', (tester) async {
+      final box = BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.04),
+          borderRadius: BorderRadius.circular(8));
+      var ctx = await pump(tester, blue: true);
+      expect(RefinedFinish.decorate(ctx, box), same(box));
+      final focused = RefinedFinish.decorate(ctx, box, focused: true);
+      expect(focused.boxShadow, isNotEmpty, reason: 'focus keeps its look');
+      ctx = await pump(tester, blue: false);
+      expect(RefinedFinish.decorate(ctx, box), isNot(same(box)));
+    });
+
+    testWidgets('the top pill: navy with its light edge, not grey glass',
+        (tester) async {
+      Future<Color?> pillColor(bool blue) async {
+        await tester.pumpWidget(MaterialApp(
+            home: DeepBlue(
+                on: blue,
+                child: const Center(
+                    child: PhonePillShell(child: SizedBox(width: 200, height: 40))))));
+        final box = tester
+            .widgetList<Container>(find.descendant(
+                of: find.byType(PhonePillShell),
+                matching: find.byType(Container)))
+            .map((c) => c.decoration)
+            .whereType<BoxDecoration>()
+            .first;
+        return box.gradient == null ? box.color : null;
+      }
+
+      expect(await pillColor(true), DeepBlue.panelFill);
+      expect(await pillColor(false), isNull, reason: 'the grey glass gradient');
     });
   });
 }
