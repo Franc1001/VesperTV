@@ -1188,15 +1188,39 @@ class _SyncScreenState extends State<SyncScreen> {
               () => _run('prof-${p.id}', () async {
                     await openSyncProfile(context, p);
                     if (mounted) unawaited(_loadSlots());
-                  })),
+                  }),
+              // What the tag means: in the help line (the tab fits whole).
+              help: meaning),
         ]),
         const SizedBox(height: 4),
         if (on != null && on.isNotEmpty)
           _line(tr('On {devices}', {'devices': on.join(', ')})),
-        _line(meaning, style: _dimmer, lines: 2),
       ]));
     }
+    // Why Share and their own sync aren't on the profile pages (owner on
+    // box 1349: "I don't see how to share my profile"): the devices still on
+    // an older VesperTV, as the Devices tab names them. One line for the
+    // tab: it's the same for every profile.
+    final older = slots == null
+        ? const <String>[]
+        : [
+            for (final d in slots.devices)
+              if (!d.you &&
+                  !(d.label?.syncFeatures?.contains(kProfileSyncFeature) ??
+                      false))
+                d.label?.name ?? '',
+          ];
+    final waits = older.isNotEmpty &&
+        viewers.profiles
+            .any((p) => !sync.isSharedHere(p.id) && !sync.hasOwnSync(p.id));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (waits)
+        Padding(
+          key: const ValueKey('sync-profiles-wait'),
+          padding: const EdgeInsets.only(bottom: 8),
+          child: _line(profileSyncWaitsFor(older),
+              style: _dim.copyWith(color: accent), lines: 2),
+        ),
       _grid(cards, width >= 480 ? 2 : 1),
       _addProfileTile(),
     ]);
@@ -2422,7 +2446,7 @@ class _SyncJoinScreenState extends State<_SyncJoinScreen> {
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(widget.profile
                 ? tr(
-                    'Type the 16-digit code shown on the other home\'s TV (its Settings > Sync > Profiles > a profile > Share on another TV).')
+                    'Type the 16-digit code shown on the other home\'s TV (its Settings > Sync > the Profiles tab > Change how … syncs > Share on another TV).')
                 : _recovery
                     ? tr('Enter your 26-character recovery code')
                     : widget.initialCode != null

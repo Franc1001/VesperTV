@@ -2611,8 +2611,8 @@
     "id": "b3485f5bdd40fdf0",
     "category": "Sync",
     "title": "A sync of their own for each person",
-    "answer": "The Profiles tab shows one card per profile: With the household, Its own sync or Shared from another home, and the devices that show it. Change how (name) syncs opens it (a Kids profile, or a profile locked with the PIN, asks the PIN first) and choose Give (name) their own sync: their favourites, watch history and look then sync on their own, and every device of the household that shows that profile joins it by itself. Sync (name) with the household again puts them back. Both ask first, with Cancel focused. While a device of the household still has an older VesperTV, the page says Update VesperTV on (that device) first instead.",
-    "controls": "Settings > Sync > Profiles > Change how (name) syncs",
+    "answer": "The Profiles tab shows one card per profile: With the household, Its own sync or Shared from another home, and the devices that show it. Change how (name) syncs opens it (a Kids profile, or a profile locked with the PIN, asks the PIN first) and choose Give (name) their own sync: their favourites, watch history and look then sync on their own, and every device of the household that shows that profile joins it by itself. Sync (name) with the household again puts them back. Both ask first, with Cancel focused. While a device on the sync still has an older VesperTV, Give (name) their own sync and Share on another TV wait: the Profiles tab and the profile's page say which device (Sharing and their own sync wait for: (device)) and Open Sync > Devices is there to update it or remove it.",
+    "controls": "Settings > Sync > the Profiles tab > Change how (name) syncs",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
@@ -2620,15 +2620,15 @@
     "category": "Sync",
     "title": "What each device syncs for one person",
     "answer": "Devices lists the devices that show the profile, this one first. OK on one shows the eight parts for that profile on that device: turn one off and that device keeps its own copy of it for that person. A part the whole device keeps to itself (Sync > This device) shows off, with Off for everyone on this device. A device can change these for a profile it shows, unless the mother ship locked it; otherwise the page says Change this on that device, or from the mother ship. Turning a part back on asks first: the synced copy replaces that device's own. Remove (name) from this device takes the profile off that device (asks first); its settings stay in the sync and on the other devices.",
-    "controls": "Settings > Sync > Profiles > a profile > Devices > a device",
+    "controls": "Settings > Sync > the Profiles tab > Change how (name) syncs > Devices > a device",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
     "id": "35a18d99aff2c4c5",
     "category": "Sync",
     "title": "Take your profile to a TV in another home",
-    "answer": "At a friend's or a holiday home, your own favourites, history and look on their TV, without their playlists or their other profiles coming to yours. On your device, open your profile and choose Share on another TV: it shows a 16-digit code for 10 minutes, once. On the other TV: Settings > Sync > Add a profile from another home, type the code, and switch to it. Only that profile goes there. Your profile's Devices then lists that TV as Shared to another home: OK on it removes the profile from that TV. Change (name)'s key cuts off every TV it was shared to at once (your own devices keep working). On the other TV, the profile's page says Shared from another home and has Remove from this TV.",
-    "controls": "Settings > Sync > Profiles > a profile > Share on another TV",
+    "answer": "At a friend's or a holiday home, your own favourites, history and look on their TV, without their playlists or their other profiles coming to yours. On your device, open Settings > Sync, the Profiles tab, your profile's Change how (name) syncs, and choose Share on another TV (not there? A device on the sync has an older VesperTV: the page names it): it shows a 16-digit code for 10 minutes, once. On the other TV: Settings > Sync > Add a profile from another home, type the code, and switch to it. Only that profile goes there. Your profile's Devices then lists that TV as Shared to another home: OK on it removes the profile from that TV. Change (name)'s key cuts off every TV it was shared to at once (your own devices keep working). On the other TV, the profile's page says Shared from another home and has Remove from this TV.",
+    "controls": "Settings > Sync > the Profiles tab > Change how (name) syncs > Share on another TV",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
@@ -2636,7 +2636,7 @@
     "category": "Sync",
     "title": "A Kids profile's own PIN and its guardians",
     "answer": "A Kids profile's page (it asks the PIN first) has Give (name) their own PIN: then leaving that profile asks its own PIN on every TV it is on, and this home's PIN works too. Change or Remove it there. A Kids profile shared to another home's TV needs its own PIN first (that home doesn't know yours): Share on another TV says so and goes on once the PIN is set. Guardians lists the profiles that look after the child: Add a guardian picks a profile of this TV (not a Kids one); a guardian opens the child's page without the PIN, on any TV, and can change what the child may see, its PIN and key. OK on a guardian removes it (asks first).",
-    "controls": "Settings > Sync > Profiles > a Kids profile > its own PIN · Guardians",
+    "controls": "Settings > Sync > the Profiles tab > a Kids profile's Change how (name) syncs > its own PIN · Guardians",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {

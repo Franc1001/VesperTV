@@ -32,6 +32,25 @@ import '../sync_screen.dart';
 /// "a device" for a device without a name, else its name.
 String _deviceName(String name) => name.isEmpty ? tr('a device') : name;
 
+/// Why sharing a profile and its own sync wait (owner on box 1349: "I don't
+/// see how to share my profile"): the devices on an older VesperTV, named as
+/// Sync's Devices tab names them. The rule itself stays (refused while one
+/// lacks profile syncs).
+String profileSyncWaitsFor(List<String> names) {
+  final shown = [
+    for (final n in names) n.isEmpty ? tr('A device without a name') : n
+  ];
+  return shown.length == 1
+      ? tr(
+          'Sharing and their own sync wait for: {device} (needs the newer VesperTV). Update it or remove it in Devices.',
+          {
+              'device': shown.single
+            })
+      : tr(
+          'Sharing and their own sync wait for: {devices} (they need the newer VesperTV). Update them or remove them in Devices.',
+          {'devices': shown.join(', ')});
+}
+
 /// The devices still on an older VesperTV, in one line.
 String _updateFirst(List<String> names) => tr(
     'Update VesperTV on {names} first',
@@ -514,18 +533,14 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
                   if (older.isNotEmpty) ...[
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                      child: Text(_updateFirst(older),
+                      // Why Share and their own sync aren't here, and the way
+                      // out (an old device nobody uses would block it
+                      // forever).
+                      child: Text(profileSyncWaitsFor(older),
                           key: const ValueKey('sync-profile-update-first'),
                           style: TextStyle(
                               color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.w600)),
-                    ),
-                    // An old device nobody uses would block it forever.
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                      child: Text(
-                          tr('Not used any more? Remove it in Sync > Devices.'),
-                          style: const TextStyle(color: Colors.white70)),
                     ),
                     TvMenuTile(
                       key: const ValueKey('sync-profile-sync-devices'),

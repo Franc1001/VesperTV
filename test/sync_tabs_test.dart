@@ -228,10 +228,11 @@ void main() {
       expect(find.text('Main'), findsOneWidget);
       expect(find.text('Bella'), findsOneWidget);
       expect(find.text('With the household'), findsNWidgets(2));
+      // The den box has an older VesperTV: one line says what waits.
       expect(
-          find.text('Their favourites, history and look sync with the rest '
-              'of the household.'),
-          findsNWidgets(2));
+          find.text('Sharing and their own sync wait for: Den box (needs the '
+              'newer VesperTV). Update it or remove it in Devices.'),
+          findsOneWidget);
       expect(find.text('On this device, Den box, Pixel'), findsNWidgets(2));
       expect(tile('Add a profile from another home'), findsOneWidget);
       await tester.tap(find.byTooltip('Change how Bella syncs'));

@@ -6803,8 +6803,6 @@ const Map<String, String> kIt = {
       "Quel profilo è già su 4 dispositivi. Rimuovilo prima da uno di essi.",
   "That code is wrong or has expired. Ask for a new one on the other TV.":
       "Il codice è sbagliato o scaduto. Chiedine uno nuovo sull'altra TV.",
-  "Type the 16-digit code shown on the other home's TV (its Settings > Sync > Profiles > a profile > Share on another TV).":
-      "Digita il codice di 16 cifre mostrato sulla TV dell'altra casa (Impostazioni > Sincronizzazione > Profili > un profilo > Condividi su un'altra TV).",
   "Add the profile":
       "Aggiungi il profilo",
   // Settings > Sync > Profiles: Kids PIN and guardians (2026-12-17).
@@ -6839,8 +6837,6 @@ const Map<String, String> kIt = {
   "Who looks after {name}?":
       "Chi si occupa di {name}?",
   // Settings > Sync > Profiles: an old device in the way (2026-12-17).
-  "Not used any more? Remove it in Sync > Devices.":
-      "Non lo usi più? Rimuovilo in Sincronizzazione > Dispositivi.",
   "Open Sync > Devices":
       "Apri Sincronizzazione > Dispositivi",
   // A playlist that belongs to one profile (2026-12-17).
@@ -6940,6 +6936,13 @@ const Map<String, String> kIt = {
       "Privato",
   "Everything is locked on your devices before it leaves, and the server only keeps it locked. No account. It is kept on VesperTV's server (up to {max} devices) or on your own Tuliprox or Dispatcharr.":
       "Tutto viene bloccato sui tuoi dispositivi prima di partire, e il server lo conserva solo bloccato. Nessun account. È conservato sul server di VesperTV (fino a {max} dispositivi) o sul tuo Tuliprox o Dispatcharr.",
+  // Sync: the profile path in the Profiles tab, why sharing waits (2026-12-18).
+  "Type the 16-digit code shown on the other home's TV (its Settings > Sync > the Profiles tab > Change how … syncs > Share on another TV).":
+      "Digita il codice di 16 cifre mostrato sulla TV dell'altra casa (Impostazioni > Sincronizzazione > scheda Profili > Cambia come si sincronizza … > Condividi su un'altra TV).",
+  "Sharing and their own sync wait for: {device} (needs the newer VesperTV). Update it or remove it in Devices.":
+      "La condivisione e la sincronizzazione propria aspettano: {device} (serve la nuova versione di VesperTV). Aggiornalo o rimuovilo in Dispositivi.",
+  "Sharing and their own sync wait for: {devices} (they need the newer VesperTV). Update them or remove them in Devices.":
+      "La condivisione e la sincronizzazione propria aspettano: {devices} (serve loro la nuova versione di VesperTV). Aggiornali o rimuovili in Dispositivi.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

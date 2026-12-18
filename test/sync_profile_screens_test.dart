@@ -200,6 +200,10 @@ class _Sync extends CloudSyncService {
   }
 }
 
+const _waits = 'Sharing and their own sync wait for: Den TV, A device without '
+    'a name (they need the newer VesperTV). Update them or remove them in '
+    'Devices.';
+
 void main() {
   late _Sync sync;
   late ViewerProfileService viewers;
@@ -306,11 +310,11 @@ void main() {
     await pump(tester);
     sync.older = const ['Den TV', ''];
     await tap(tester, 'Bella');
-    expect(
-        find.text('Update VesperTV on Den TV, a device first'), findsOneWidget);
+    // Says which device and what to do (owner on box 1349: he couldn't
+    // tell why Share wasn't there).
+    expect(find.text(_waits), findsOneWidget);
     expect(tile('Give Bella their own sync'), findsNothing);
-    expect(find.text('Not used any more? Remove it in Sync > Devices.'),
-        findsOneWidget);
+    expect(tile('Share on another TV'), findsNothing);
     expect(tile('Open Sync > Devices'), findsOneWidget);
   });
 
@@ -320,8 +324,7 @@ void main() {
     await tap(tester, 'Bella');
     await tap(tester, 'Give Bella their own sync');
     await tap(tester, 'Give Bella their own sync');
-    expect(
-        find.text('Update VesperTV on Den TV, a device first'), findsOneWidget);
+    expect(find.text(_waits), findsOneWidget);
     expect(tile('Give Bella their own sync'), findsNothing);
     expect(focused(tester, 'Open Sync > Devices'), isTrue);
   });
@@ -428,8 +431,7 @@ void main() {
     sync.notReady = true;
     await tap(tester, 'Bella');
     await tap(tester, 'Share on another TV');
-    expect(
-        find.text('Update VesperTV on Den TV, a device first'), findsOneWidget);
+    expect(find.text(_waits), findsOneWidget);
     expect(tile('Share on another TV'), findsNothing);
     expect(focused(tester, 'Open Sync > Devices'), isTrue);
   });

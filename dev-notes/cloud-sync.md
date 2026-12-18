@@ -622,3 +622,13 @@ no longer repeats the status (the page's top line says it); Advanced's restart /
 line of How sync works. Remote inside a tab: each arrow goes to the nearest control that way by position (`_bodyKey`).
 `sync_tabs_test` "Settings pane 960x540: every tab fits": scroll extent 0 on every tab with 3 devices (mother ship,
 keeps Appearance, test-build versions) and 4 profiles. Shared row finder for tests: test/sync_rows.dart.
+
+**Box 1349 follow-up (owner: "I don't see how to share my profile to another tv"):** his sync had an older device (the
+Apple TV without profile syncs), so the profile page showed the older-devices branch and he couldn't tell why. The rule
+stays; the reason shows: `profileSyncWaitsFor` ("Sharing and their own sync wait for: (device) (needs the newer
+VesperTV). Update it or remove it in Devices.", names as the Devices tab gives them, an unnamed one = "A device without a
+name") on the profile page above Open Sync > Devices (replaces "Update VesperTV on … first" + "Not used any more?…") and
+once at the top of the Profiles tab (same for every profile, so one line, not one per card; shown while a profile can
+still get its own sync). The cards' meaning line went to the help line of their action, so the tab still fits. The
+keypad page and remote.html now give the path through the tabs: Sync > the Profiles tab > Change how … syncs > Share on
+another TV.
