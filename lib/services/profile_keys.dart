@@ -23,6 +23,7 @@ const Set<String> profileKeyNames = {
   AppConstants.keyGuideViewMode,
   AppConstants.keyLastChannelId,
   AppConstants.keyMyGroups,
+  AppConstants.keyMyVodGroups,
   AppConstants.keyPaletteId,
   AppConstants.keyRecentSearches,
   AppConstants.keyWhatsNewBuiltFor,

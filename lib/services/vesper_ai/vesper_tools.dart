@@ -84,7 +84,6 @@ import '../streaming_sort_job.dart';
 import '../watch_providers.dart';
 import '../catalog_database.dart' show CatalogBrief;
 import '../tmdb_enrichment_service.dart' show TmdbEnrichmentService;
-import '../../models/m3u_group.dart';
 import '../../utils/display_title.dart';
 import '../vod_buffering.dart';
 import 'watch_list.dart';

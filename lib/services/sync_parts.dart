@@ -105,6 +105,7 @@ const Map<String, SyncPart> _partPrefixes = {
   AppConstants.keyGroupOrder: SyncPart.favourites,
   AppConstants.keyChannelOrder: SyncPart.favourites,
   AppConstants.keyMyGroups: SyncPart.favourites,
+  AppConstants.keyMyVodGroups: SyncPart.favourites,
   // The identities of the saved channel ids above: they travel with them.
   AppConstants.keySavedLiveKeys: SyncPart.favourites,
   AppConstants.keySavedLineKeys: SyncPart.favourites,
