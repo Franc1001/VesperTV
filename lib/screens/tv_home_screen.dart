@@ -7414,8 +7414,11 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       const side = 6.0;
       final width = box.maxWidth - 2 * side;
       final fit = width / (_browsePosterWidth + PosterCard.gap);
-      // A 390 px wide phone missed its third column by a few pixels.
-      final columns = (fit + (_compact ? 0.2 : 0)).floor().clamp(1, 1000);
+      // A 390 px wide phone missed its third column by a few pixels; it
+      // holds two wide cards a line, a little smaller.
+      final columns = (fit + (_compact ? 0.2 : 0))
+          .floor()
+          .clamp(_compact && _wideBrowseCards ? 2 : 1, 1000);
       _tabGridScale = math.min(
           1, (width / columns - PosterCard.gap) / _browsePosterWidth);
       // Turned phone, other poster size: the title last used stays in view.
@@ -8177,8 +8180,10 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     _frostedPill = _compact && FrostedTabBar.on(prefs);
     _shortScreen = _isShortPhoneScreen(context);
     // Read by the browse size getters (top-level, like their Windows
-    // scale): a portrait phone keeps posters, they'd fill the screen.
-    _wideBrowseCards = prefs.wideCards && !_compact;
+    // scale). A portrait phone draws its wide cards a little smaller
+    // ([_phoneWideCardFit]); it kept posters until 2026-12-18.
+    _wideBrowseCards = prefs.wideCards;
+    _wideBrowseFit = _compact ? _phoneWideCardFit : 1.0;
     _compactUi = prefs.compactUi;
     _largeUi = prefs.largeUi;
     _logosOnly = prefs.guideLogosOnly;
@@ -13917,6 +13922,14 @@ const double _windowsPosterScale = 1.26;
 bool _wideBrowseCards = false;
 const double _wideCardScale = PosterCard.wideStyleScale;
 
+/// Wide cards on a portrait phone (the TV home's `_compact`) are drawn at
+/// [_phoneWideCardFit] of their size: a whole 235 px card + its gap on a
+/// 390 px screen showed one card and a sliver; this is about 1.8 across at
+/// size 100 % (owner, 2026-12-18: Wide never showed on his phone). 1 on
+/// every other screen. Set each TV home build, like [_wideBrowseCards].
+double _wideBrowseFit = 1;
+const double _phoneWideCardFit = PosterLook.phoneWideRowFit;
+
 /// Settings > Interface > Tabs > Compact UI (per viewer; owner, 2026-11-10:
 /// some apps use a smaller UI and users like that). Tighter tab, group and
 /// channel rows, narrower tabs/groups/guide channel columns, the slim top
@@ -13972,11 +13985,13 @@ double get _rowInnerPadding => _compactUi ? 6 : (_largeUi ? 13 : 10);
 
 double get _browseScale =>
     (isDesktop ? _windowsPosterScale : 1.0) *
-    (_wideBrowseCards ? _wideCardScale : 1.0);
+    (_wideBrowseCards ? _wideCardScale * _wideBrowseFit : 1.0);
 // Wide: 16:9 at the poster look's size, then its width factor (its height
 // factor makes the card taller, not wider).
 double get _browsePosterWidth => _wideBrowseCards
-    ? PosterCard.wideStyleWidth * (isDesktop ? _windowsPosterScale : 1.0)
+    ? PosterCard.wideStyleWidth *
+        (isDesktop ? _windowsPosterScale : 1.0) *
+        _wideBrowseFit
     : PosterCard.width * _browseScale;
 double get _browsePosterHeight => PosterCard.posterHeight * _browseScale;
 // PosterCard scales its title row the same way (by height when wide).

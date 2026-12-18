@@ -8,8 +8,11 @@ import '../models/hub_collection.dart';
 import '../services/app_preferences.dart';
 import '../services/archive_ready_watch.dart';
 import '../services/archive_service.dart';
+import '../services/device_memory_service.dart';
+import '../utils/desktop_platform.dart';
 import '../utils/display_title.dart';
 import '../utils/hub_title_order.dart';
+import '../utils/poster_look.dart';
 import '../utils/tv_theme.dart';
 import '../widgets/card_trailer.dart';
 import '../widgets/detail_header.dart';
@@ -496,14 +499,10 @@ class _ArchiveCatalogScreenState extends State<ArchiveCatalogScreen> {
     );
   }
 
-  /// Wide cards, as on the IPTV expanded catalog (a portrait phone keeps
-  /// posters).
-  bool _wide(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    final portraitPhone = size.width < 600 && size.height > size.width;
-    return (context.watch<AppPreferences?>()?.wideCards ?? false) &&
-        !portraitPhone;
-  }
+  /// Wide cards, as on the IPTV expanded catalog; a portrait phone too
+  /// since 2026-12-18, two a line ([PosterLook.phoneWideGrid]).
+  bool _wide(BuildContext context) =>
+      context.watch<AppPreferences?>()?.wideCards ?? false;
 
   @override
   void dispose() {
@@ -686,6 +685,23 @@ class _ArchiveCatalogScreenState extends State<ArchiveCatalogScreen> {
                     },
                     onKeyEvent: (_, e) => _onGridKey(e, hasType),
                     child: LayoutBuilder(builder: (context, box) {
+                      if (wide &&
+                          PosterLook.phoneWideGridScreen(
+                              MediaQuery.sizeOf(context),
+                              handheld: !DeviceTypeService.television &&
+                                  !isDesktopTarget)) {
+                        // A phone: wide cards fill their cells at their
+                        // own shape, two a line upright.
+                        final fitted = PosterLook.phoneWideGrid(
+                            width: box.maxWidth - 48,
+                            cardWidth: PosterCard.wideStyleWidth,
+                            gap: PosterCard.gap,
+                            spacing: 8);
+                        _columns = fitted.columns;
+                        return _grid(context, items, sources, rows, wide,
+                            touchPreview, folder,
+                            fit: fitted.fit, columns: fitted.columns);
+                      }
                       // SliverGridDelegateWithMaxCrossAxisExtent's columns.
                       final extent = (wide
                               ? PosterCard.wideStyleWidth
@@ -711,20 +727,31 @@ class _ArchiveCatalogScreenState extends State<ArchiveCatalogScreen> {
       List<ArchiveRow> rows,
       bool wide,
       bool touchPreview,
-      HubFolder? folder) {
+      HubFolder? folder,
+      {double fit = 1,
+      int? columns}) {
+    // Poster look: the card's own padding is [PosterCard.gap] (was 12);
+    // rows sit that much more (or less) apart too.
+    final mainAxisSpacing = (8 + PosterCard.extraGap).clamp(2.0, 40.0);
     return GridView.builder(
       padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
-      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-        // Poster look: the card's own padding is [PosterCard.gap] (was
-        // 12); rows sit that much more (or less) apart too.
-        maxCrossAxisExtent:
-            (wide ? PosterCard.wideStyleWidth : PosterCard.width) +
-                PosterCard.gap,
-        mainAxisExtent:
-            (wide ? PosterCard.wideStyleHeight : PosterCard.height) + 10,
-        crossAxisSpacing: 8,
-        mainAxisSpacing: (8 + PosterCard.extraGap).clamp(2.0, 40.0),
-      ),
+      // [columns]: a phone's wide cards at [fit] (see build).
+      gridDelegate: columns != null
+          ? SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              mainAxisExtent: PosterCard.wideStyleHeight * fit + 10,
+              crossAxisSpacing: 8,
+              mainAxisSpacing: mainAxisSpacing,
+            )
+          : SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent:
+                  (wide ? PosterCard.wideStyleWidth : PosterCard.width) +
+                      PosterCard.gap,
+              mainAxisExtent:
+                  (wide ? PosterCard.wideStyleHeight : PosterCard.height) + 10,
+              crossAxisSpacing: 8,
+              mainAxisSpacing: mainAxisSpacing,
+            ),
       itemCount: items.length,
       itemBuilder: (context, i) {
         final meta = items[i];
@@ -741,9 +768,10 @@ class _ArchiveCatalogScreenState extends State<ArchiveCatalogScreen> {
             rating: meta.year,
             tag: meta.releaseTag?.label,
             tagStrong: meta.releaseTag == HubReleaseTag.isNew,
-            cardWidth: wide ? PosterCard.wideStyleWidth : PosterCard.width,
+            cardWidth:
+                wide ? PosterCard.wideStyleWidth * fit : PosterCard.width,
             cardPosterHeight: wide
-                ? PosterCard.wideStylePosterHeight
+                ? PosterCard.wideStylePosterHeight * fit
                 : PosterCard.posterHeight,
             wideStyle: wide,
             backdropUrl: meta.backgroundUrl,

@@ -1,6 +1,7 @@
 import '../models/archive_library.dart';
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
@@ -168,21 +169,29 @@ class _SearchScreenState extends State<SearchScreen> {
   double get _cardWidth => PosterCard.width * _scale;
   double get _posterHeight => PosterCard.posterHeight * _scale;
 
-  /// The grids' cards: 16:9 with Settings > Wide cards (not on a portrait
-  /// phone), as on the TV home rows and Expand catalog. Set each build.
+  /// The grids' cards: 16:9 with Settings > Wide cards, as on the TV home
+  /// rows and Expand catalog. Set each build.
   bool _wideGrid = false;
+
+  /// A portrait phone's wide grid (since 2026-12-18; it kept posters): at
+  /// least two cards a line, drawn at [_gridFit] of their size (one whole
+  /// 16:9 card filled its 390 px). 1 / 1 everywhere else. Set each build.
+  double _gridFit = 1;
+  int _gridMinColumns = 1;
   double _pageWidth = 0;
   double get _gridCardWidth =>
-      _wideGrid ? PosterCard.wideStyleWidth * _scale : _cardWidth;
-  double get _gridPosterHeight =>
-      _wideGrid ? PosterCard.wideStylePosterHeight * _scale : _posterHeight;
+      _wideGrid ? PosterCard.wideStyleWidth * _scale * _gridFit : _cardWidth;
+  double get _gridPosterHeight => _wideGrid
+      ? PosterCard.wideStylePosterHeight * _scale * _gridFit
+      : _posterHeight;
 
   /// Cards a grid line holds (a card is its width + its padding, the
   /// poster look's gap; the lines have 10 on each side).
-  int get _gridColumns => ((_pageWidth - 20) / (_gridCardWidth + PosterCard.gap))
-      .floor()
-      .clamp(1, 1000)
-      .toInt();
+  int get _gridColumns =>
+      ((_pageWidth - 20) / (_gridCardWidth + PosterCard.gap))
+          .floor()
+          .clamp(_gridMinColumns, 1000)
+          .toInt();
 
   final _controller = TextEditingController();
   final _searchFieldFocus = FocusNode();
@@ -1418,8 +1427,15 @@ class _SearchScreenState extends State<SearchScreen> {
     _pageWidth = size.width;
     // Poster look (size, corners, spacing, titles): PosterCard's sizes.
     context.select<AppPreferences, PosterLook>((p) => p.posterLook);
-    _wideGrid = context.select<AppPreferences, bool>((p) => p.wideCards) &&
-        !(size.width < 600 && size.height > size.width);
+    _wideGrid = context.select<AppPreferences, bool>((p) => p.wideCards);
+    final portraitPhone = size.width < 600 && size.height > size.width;
+    _gridMinColumns = _wideGrid && portraitPhone ? 2 : 1;
+    _gridFit = _gridMinColumns < 2
+        ? 1
+        : math.min(
+            1.0,
+            ((_pageWidth - 20) / 2 - PosterCard.gap) /
+                (PosterCard.wideStyleWidth * _scale));
     final scheme = Theme.of(context).colorScheme;
     final q = _shown.toLowerCase();
     final rows = q.isEmpty ? const <_ResultRow>[] : _buildRows(playlist, q);
@@ -2389,7 +2405,7 @@ class _SearchScreenState extends State<SearchScreen> {
     final count = row.children.length;
     final height = row.posterHeight +
         PosterCard.titleHeight *
-            (_wideGrid ? PosterCard.wideStyleScale : 1) *
+            (_wideGrid ? PosterCard.wideStyleScale * _gridFit : 1) *
             _scale +
         (12 + PosterCard.extraGap).clamp(4.0, 40.0) +
         (_sourceNames == null && !row.hasSource
