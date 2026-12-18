@@ -26,6 +26,7 @@ import '../../utils/time_format.dart';
 import '../../utils/tv_theme.dart';
 import '../../widgets/pin_pad.dart';
 import '../../widgets/settings_scaffold.dart';
+import '../../widgets/tv_app_bar_button.dart';
 import '../../widgets/tv_menu_tile.dart';
 import '../../widgets/tv_text_field_gate.dart';
 import '../../services/sync_parts.dart';
@@ -36,6 +37,7 @@ import '../../utils/reveal_on_screen.dart';
 import '../../widgets/glass_filter_chip.dart';
 import '../../widgets/profile_card.dart';
 import '../../widgets/section_label.dart';
+import '../../widgets/setting_row.dart';
 import '../../widgets/settings_panel.dart';
 import 'sync/sync_how_it_works.dart';
 import 'profiles_here_screen.dart';
@@ -279,7 +281,9 @@ class SyncScreen extends StatefulWidget {
       {super.key,
       this.notice,
       this.page = SyncPage.home,
-      this.tab = SyncTab.overview});
+      this.tab = SyncTab.overview,
+      this.entry,
+      this.help});
 
   /// Shown first (a scanned QR on a device that already syncs).
   final String? notice;
@@ -288,6 +292,14 @@ class SyncScreen extends StatefulWidget {
 
   /// The tab the page opens on ([SyncPage.home]).
   final SyncTab tab;
+
+  /// In Settings' right pane (box 1348, owner: one Sync layout): the node
+  /// Settings' Right from the categories focuses (the page hands it to the
+  /// tab showing). Null = the page on its own (a phone, a link).
+  final FocusNode? entry;
+
+  /// Settings' help line: the focused control's explanation goes there.
+  final ValueNotifier<String?>? help;
 
   @override
   State<SyncScreen> createState() => _SyncScreenState();
@@ -317,6 +329,7 @@ class _SyncScreenState extends State<SyncScreen> {
   void initState() {
     super.initState();
     unawaited(_loadHomes());
+    widget.entry?.addListener(_onEntryFocus);
   }
 
   Future<void> _loadHomes() async {
@@ -485,26 +498,44 @@ class _SyncScreenState extends State<SyncScreen> {
       });
 
   Widget _tile(String id, IconData icon, String title, VoidCallback tap,
-          {String? subtitle}) =>
-      TvMenuTile(
-        key: ValueKey('sync-$id'),
-        focusNode: _node(id),
-        icon: icon,
-        title: title,
-        subtitle: subtitle,
-        onTap: () {
-          if (!_busy) tap();
-        },
-      );
+      {String? subtitle}) {
+    final tile = TvMenuTile(
+      key: ValueKey('sync-$id'),
+      focusNode: _node(id),
+      icon: icon,
+      title: title,
+      subtitle: subtitle,
+      onTap: () {
+        if (!_busy) tap();
+      },
+    );
+    if (widget.page != SyncPage.home) return tile;
+    // The Sync page: Settings' own compact rows (Playlist Manager's cards),
+    // one line each.
+    return SettingRow(
+      key: ValueKey('sync-$id'),
+      focusNode: _node(id),
+      icon: icon,
+      title: title,
+      onFocusChange: (f) {
+        if (f) _helpOut.value = subtitle;
+      },
+      onTap: () {
+        if (!_busy) tap();
+      },
+    );
+  }
 
   // ------------------------------------------- the Sync page: tabs + cards
   //
   // Owner, 2026-12-18 (a photo of Playlist Manager's detail pane): the
   // settings weren't plain enough for someone new to sync. Tabs along the
-  // top (Overview · Devices · Profiles · Advanced), glass cards under them,
-  // two columns from 640 px. Same remote flow as Playlist Manager: Left /
-  // Right along the tabs, Down into the cards, Up from a column's first
-  // control back to its tab, Up from the tabs to Back.
+  // top (Overview · Devices · Profiles · Advanced), glass cards under them.
+  // Box 1348: one layout only (the page sits in Settings' right pane beside
+  // the categories; a phone opens it as a page) and compact, so each tab
+  // fits a 960x540 pane whole: Playlist Manager's sizes, small icon actions
+  // on the device / profile cards, a row's explanation in the help line at
+  // the bottom instead of under it.
 
   late SyncTab _tab = widget.tab;
   final _tabNodes = {
@@ -513,17 +544,30 @@ class _SyncScreenState extends State<SyncScreen> {
   };
   final _bodyNode = FocusNode(
       debugLabel: 'Sync tab body', canRequestFocus: false, skipTraversal: true);
-  final _colNodes = [
-    FocusNode(
-        debugLabel: 'Sync column 1',
-        canRequestFocus: false,
-        skipTraversal: true),
-    FocusNode(
-        debugLabel: 'Sync column 2',
-        canRequestFocus: false,
-        skipTraversal: true),
-  ];
   final _bodyScroll = ScrollController();
+
+  /// The page on its own (a phone, a link): the focused control's
+  /// explanation in its own line at the bottom. In Settings' pane it goes to
+  /// Settings' help line ([SyncScreen.help]).
+  final _ownHelp = ValueNotifier<String?>(null);
+  ValueNotifier<String?> get _helpOut => widget.help ?? _ownHelp;
+
+  /// In Settings' right pane ([SyncScreen.entry]): Left at the left edge
+  /// goes back to the categories, nothing takes the remote until Right.
+  bool get _embedded => widget.entry != null;
+
+  void _onEntryFocus() {
+    // Settings' Right from the categories focuses [SyncScreen.entry]: the
+    // tab showing takes it.
+    final entry = widget.entry;
+    if (entry == null || !entry.hasPrimaryFocus) return;
+    final on = context.read<CloudSyncService>().status == SyncStatus.on;
+    if (on) {
+      _tabNodes[_tab]!.requestFocus();
+    } else {
+      _intoBody();
+    }
+  }
 
   /// The devices on this sync (Devices tab, the Overview's count, which
   /// devices show a profile), loaded when the page opens with sync on.
@@ -587,17 +631,20 @@ class _SyncScreenState extends State<SyncScreen> {
     if (_bodyScroll.hasClients) _bodyScroll.jumpTo(0);
   }
 
-  /// The control highest (then leftmost) under [within]: where Down from a
-  /// tab lands, and the one Up leaves a column from.
-  FocusNode? _firstControl(FocusNode within) {
+  /// The tab's controls that can take the remote now.
+  List<FocusNode> _controls() => [
+        for (final n in _bodyNode.descendants)
+          if (n.canRequestFocus &&
+              !n.skipTraversal &&
+              (n.context?.mounted ?? false))
+            n
+      ];
+
+  /// The control highest (then leftmost): where Down from a tab lands.
+  FocusNode? _firstControl() {
     FocusNode? best;
     Rect? bestRect;
-    for (final node in within.descendants) {
-      if (!node.canRequestFocus ||
-          node.skipTraversal ||
-          !(node.context?.mounted ?? false)) {
-        continue;
-      }
+    for (final node in _controls()) {
       final rect = node.rect;
       if (bestRect == null ||
           rect.top < bestRect.top - .5 ||
@@ -610,12 +657,15 @@ class _SyncScreenState extends State<SyncScreen> {
     return best;
   }
 
-  void _intoBody() {
-    final first = _firstControl(_bodyNode);
-    if (first == null) return;
-    first.requestFocus();
-    final ctx = first.context;
+  void _focusControl(FocusNode node) {
+    node.requestFocus();
+    final ctx = node.context;
     if (ctx != null && ctx.mounted) revealOnScreenSoon(ctx);
+  }
+
+  void _intoBody() {
+    final first = _firstControl();
+    if (first != null) _focusControl(first);
   }
 
   KeyEventResult _tabKey(KeyEvent event, SyncTab tab, List<SyncTab> tabs) {
@@ -628,80 +678,130 @@ class _SyncScreenState extends State<SyncScreen> {
       if (j >= 0 && j < tabs.length) {
         _showTab(tabs[j]);
         _tabNodes[tabs[j]]!.requestFocus();
+        return KeyEventResult.handled;
       }
-      return KeyEventResult.handled;
+      // Left on the first tab, in Settings: back to the categories.
+      return _embedded && j < 0
+          ? KeyEventResult.ignored
+          : KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.arrowDown) {
       _intoBody();
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.arrowUp) {
-      _back.requestFocus();
+      if (!_embedded) _back.requestFocus();
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
   }
 
-  /// One column of a tab: Up from its first control = the tab (or Back
-  /// with no tabs); side by side, Right / Left cross to the other one's
-  /// first control (explicit: CLAUDE.md §10, differently tall columns).
-  Widget _column(int i, List<Widget> children,
-          {required bool sideBySide, required bool tabs}) =>
-      Focus(
-        focusNode: _colNodes[i],
-        canRequestFocus: false,
-        skipTraversal: true,
-        onKeyEvent: (_, event) {
-          if (event is! KeyDownEvent) return KeyEventResult.ignored;
-          final key = event.logicalKey;
-          if (key == LogicalKeyboardKey.arrowUp) {
-            final first = _firstControl(_colNodes[i]);
-            final at = FocusManager.instance.primaryFocus;
-            if (first != null &&
-                at != null &&
-                (at == first || at.ancestors.contains(first))) {
-              (tabs ? _tabNodes[_tab]! : _back).requestFocus();
-              if (_bodyScroll.hasClients) _bodyScroll.jumpTo(0);
-              return KeyEventResult.handled;
-            }
-          } else if (sideBySide &&
-              ((i == 0 && key == LogicalKeyboardKey.arrowRight) ||
-                  (i == 1 && key == LogicalKeyboardKey.arrowLeft))) {
-            final other = _firstControl(_colNodes[1 - i]);
-            if (other != null) {
-              other.requestFocus();
-              return KeyEventResult.handled;
-            }
-          }
-          return KeyEventResult.ignored;
-        },
-        child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-      );
+  /// The remote inside a tab: each arrow goes to the nearest control that
+  /// way, by where the controls sit on screen (cards side by side, a row of
+  /// icon actions; default traversal is unreliable across them, CLAUDE.md
+  /// §10). Up from the top = the tab; Left at the left edge in Settings =
+  /// back to the categories; nothing further = stay.
+  KeyEventResult _bodyKey(FocusNode _, KeyEvent event, bool tabs) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    final up = key == LogicalKeyboardKey.arrowUp,
+        down = key == LogicalKeyboardKey.arrowDown,
+        left = key == LogicalKeyboardKey.arrowLeft,
+        right = key == LogicalKeyboardKey.arrowRight;
+    if (!up && !down && !left && !right) return KeyEventResult.ignored;
+    final at = FocusManager.instance.primaryFocus;
+    final controls = _controls();
+    FocusNode? from;
+    for (final n in controls) {
+      if (n == at || (at != null && at.ancestors.contains(n))) from = n;
+    }
+    if (from == null) return KeyEventResult.ignored;
+    final r = from.rect;
+    FocusNode? best;
+    var bestScore = double.infinity;
+    for (final n in controls) {
+      if (identical(n, from)) continue;
+      final c = n.rect;
+      final across = c.left < r.right - 1 && c.right > r.left + 1;
+      final level = c.top < r.bottom - 1 && c.bottom > r.top + 1;
+      double? score;
+      if (down && c.top >= r.bottom - 1 && across) {
+        score = c.top - r.bottom + (c.center.dx - r.center.dx).abs() / 100;
+      } else if (up && c.bottom <= r.top + 1 && across) {
+        score = r.top - c.bottom + (c.center.dx - r.center.dx).abs() / 100;
+      } else if (right && c.left >= r.right - 1) {
+        score = c.left -
+            r.right +
+            (level ? 0 : 10000 + (c.center.dy - r.center.dy).abs());
+      } else if (left && c.right <= r.left + 1) {
+        score = r.left -
+            c.right +
+            (level ? 0 : 10000 + (c.center.dy - r.center.dy).abs());
+      }
+      if (score != null && score < bestScore) {
+        best = n;
+        bestScore = score;
+      }
+    }
+    if (best != null) {
+      _focusControl(best);
+      return KeyEventResult.handled;
+    }
+    if (up) {
+      if (tabs) {
+        _tabNodes[_tab]!.requestFocus();
+      } else if (!_embedded) {
+        _back.requestFocus();
+      }
+      if (_bodyScroll.hasClients) _bodyScroll.jumpTo(0);
+      return KeyEventResult.handled;
+    }
+    if (left && _embedded) return KeyEventResult.ignored;
+    return KeyEventResult.handled;
+  }
 
-  Widget _columns(bool wide, bool tabs, List<Widget> left, List<Widget> right) {
+  Widget _columns(bool wide, List<Widget> left, List<Widget> right) {
     if (right.isEmpty) {
-      return _column(0, left, sideBySide: false, tabs: tabs);
+      return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch, children: left);
     }
     if (!wide) {
-      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _column(0, left, sideBySide: false, tabs: tabs),
-        const SizedBox(height: 16),
-        _column(1, right, sideBySide: false, tabs: tabs),
-      ]);
+      return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [...left, ...right]);
     }
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Expanded(child: _column(0, left, sideBySide: true, tabs: tabs)),
-      const SizedBox(width: 16),
-      Expanded(child: _column(1, right, sideBySide: true, tabs: tabs)),
+      Expanded(
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch, children: left)),
+      const SizedBox(width: 12),
+      Expanded(
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch, children: right)),
     ]);
   }
+
+  /// [cards] [perRow] to a row, the same width each.
+  Widget _grid(List<Widget> cards, int perRow) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < cards.length; i += perRow)
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              for (var j = i; j < i + perRow; j++) ...[
+                if (j > i) const SizedBox(width: 10),
+                Expanded(child: j < cards.length ? cards[j] : const SizedBox()),
+              ],
+            ]),
+        ],
+      );
 
   /// A glass card (Playlist Manager's `_PlaylistPanel`): ink above the fill.
   Widget _card(List<Widget> children, {Key? key}) => Padding(
         key: key,
-        padding: const EdgeInsets.only(bottom: 16),
-        child: SettingsPanel(children: [
+        padding: const EdgeInsets.only(bottom: 8),
+        child: SettingsPanel(padding: const EdgeInsets.all(8), children: [
           Material(
               type: MaterialType.transparency,
               child: Column(
@@ -711,12 +811,45 @@ class _SyncScreenState extends State<SyncScreen> {
       );
 
   Widget _label(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.only(bottom: 4),
         child: SectionLabel(text),
       );
 
-  static const _dim = TextStyle(color: Colors.white70);
-  static const _dimmer = TextStyle(color: Colors.white54);
+  static const _title =
+      TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.25);
+  static const _dim =
+      TextStyle(fontSize: 12.5, color: Colors.white70, height: 1.3);
+  static const _dimmer =
+      TextStyle(fontSize: 12, color: Colors.white54, height: 1.3);
+
+  Widget _line(String text, {TextStyle style = _dim, int lines = 1}) =>
+      Text(text,
+          style: style, maxLines: lines, overflow: TextOverflow.ellipsis);
+
+  /// A small round action on a card (What it syncs, Remove): the remote's
+  /// stop, its words in the help line and the tooltip.
+  Widget _iconAction(String id, IconData icon, String label, VoidCallback tap,
+          {String? help}) =>
+      Focus(
+        key: ValueKey('sync-$id'),
+        canRequestFocus: false,
+        skipTraversal: true,
+        onFocusChange: (f) {
+          if (f) _helpOut.value = help ?? label;
+        },
+        child: Semantics(
+          label: label,
+          button: true,
+          child: TvAppBarButton.icon(
+            icon: icon,
+            tooltip: label,
+            focusNode: _node(id),
+            onTap: () {
+              if (!_busy) tap();
+            },
+          ),
+        ),
+      );
 
   String _whereKept(SyncServer? home) => home == null
       ? tr('Kept on VesperTV\'s server (up to {max} devices).',
@@ -765,11 +898,11 @@ class _SyncScreenState extends State<SyncScreen> {
             if (mounted) unawaited(_loadSlots());
           }));
 
-  Widget _howTile(String id, String title) => _tile(
+  Widget _howTile(String id, String title, {String? help}) => _tile(
       id,
       Icons.slideshow_outlined,
       title,
-      subtitle: tr('Five short slides, for someone new to sync.'),
+      subtitle: help ?? tr('Five short slides, for someone new to sync.'),
       () => unawaited(openSyncHowItWorks(context)));
 
   // ------------------------------------------------------------- Overview
@@ -778,14 +911,12 @@ class _SyncScreenState extends State<SyncScreen> {
       ViewerProfileService? viewers, bool restart, bool profilesHere) {
     final status = syncStatusText(sync);
     final accent = Theme.of(context).colorScheme.primary;
+    // The page's header says how the sync is doing; the card adds why.
     final head = [
-      Text(status.title,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-      if (status.detail != null) ...[
-        const SizedBox(height: 4),
-        Text(status.detail!, style: _dim),
-      ],
-      const SizedBox(height: 12),
+      if (sync.status != SyncStatus.on) _line(status.title, style: _title),
+      if (status.detail != null) _line(status.detail!, lines: 2),
+      if (sync.status != SyncStatus.on || status.detail != null)
+        const SizedBox(height: 6),
     ];
     if (sync.status != SyncStatus.on) {
       return (
@@ -793,9 +924,8 @@ class _SyncScreenState extends State<SyncScreen> {
           _label(tr('Start syncing')),
           _card([
             ...head,
-            Text(tr('Who uses VesperTV on this device?'),
-                style: const TextStyle(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 4),
+            _line(tr('Who uses VesperTV on this device?'),
+                style: _title.copyWith(fontSize: 14)),
             _justMeTile(),
             _householdTile(),
             _joinTile(),
@@ -816,21 +946,21 @@ class _SyncScreenState extends State<SyncScreen> {
         _label(tr('This device')),
         _card([
           ...head,
-          if (sync.movedBack case final moved? when home == null) ...[
-            Text(
+          if (sync.movedBack case final moved? when home == null)
+            _line(
                 tr(
                     'The sync grew past what your Dispatcharr server ({host}) keeps for one app ({limit}), so it moved back to VesperTV\'s server. Your devices follow at their next sync.',
                     {
                       'host': moved.from.host,
                       'limit': _kb(moved.why.limit),
                     }),
-                style: TextStyle(color: accent)),
-            const SizedBox(height: 8),
-          ],
+                style: _dim.copyWith(color: accent),
+                lines: 3),
           if (restart) ...[
-            Text(
+            _line(
                 tr('Your playlists and sources from your other devices are ready. Restart VesperTV to load them.'),
-                style: TextStyle(color: accent, fontWeight: FontWeight.w600)),
+                style: _dim.copyWith(color: accent),
+                lines: 2),
             _tile('restart', Icons.restart_alt, tr('Restart now'),
                 () => unawaited(restartApp())),
           ],
@@ -865,7 +995,7 @@ class _SyncScreenState extends State<SyncScreen> {
         _label(tr('Your sync')),
         _card([
           if (devices != null || profiles != null)
-            Text(
+            _line(
                 [
                   if (devices != null)
                     devices == 1
@@ -876,14 +1006,11 @@ class _SyncScreenState extends State<SyncScreen> {
                         ? tr('1 profile')
                         : tr('{n} profiles', {'n': profiles}),
                 ].join(' · '),
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 4),
-          Text(_whereKept(home), style: _dim),
+                style: _title),
+          _line(_whereKept(home), lines: 2),
           if (last != null)
-            Text(tr('Last sync: {time}', {'time': _syncAge(last)}),
-                style: _dim),
-          const SizedBox(height: 8),
+            _line(tr('Last sync: {time}', {'time': _syncAge(last)})),
+          const SizedBox(height: 6),
           _addDeviceTile(sync, 'link'),
           if (viewers != null) _addProfileTile(),
         ]),
@@ -900,73 +1027,86 @@ class _SyncScreenState extends State<SyncScreen> {
         _ => tr('Device'),
       };
 
-  (List<Widget>, List<Widget>) _devicesTab(CloudSyncService sync, bool wide) {
+  /// Today's sync at its time ("09:45"), another day's with the date.
+  String _seenText(DateTime seen) {
+    final at = seen.toLocal(), now = DateTime.now();
+    return at.year == now.year && at.month == now.month && at.day == now.day
+        ? TimeFormat.hm.format(at)
+        : TimeFormat.dateTime(at);
+  }
+
+  Widget _devicesTab(CloudSyncService sync, double width) {
+    final accent = Theme.of(context).colorScheme.primary;
     final cards = <Widget>[
       for (final d in _devicesInOrder)
         _card(key: ValueKey('sync-device-card-${d.id}'), [
           Row(children: [
-            Icon(_slotIcon(d), size: 30),
-            const SizedBox(width: 12),
+            Icon(_slotIcon(d), size: 20),
+            const SizedBox(width: 8),
             Expanded(
-              child: Text(d.you ? tr('This device') : _slotName(d),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w600)),
-            ),
+                child: _line(d.you ? tr('This device') : _slotName(d),
+                    style: _title)),
           ]),
-          const SizedBox(height: 6),
-          for (final line in [
-            [
-              _kindText(d.label?.kind),
-              if (d.label?.app.isNotEmpty ?? false)
-                tr('VesperTV {version}', {'version': d.label!.app}),
-            ].join(' · '),
-            if (d.you && d.label != null) _slotName(d),
-            if (!d.you)
-              tr('Last synced: {time}',
-                  {'time': TimeFormat.dateTime(d.seen.toLocal())}),
-            if (sync.mothership?.slot == d.id) tr('Mother ship'),
-            if (sync.choiceOf(d.id).off.isNotEmpty)
-              tr('Keeps its own: {parts}', {
-                'parts': [
-                  for (final p in SyncPart.values)
-                    if (sync.choiceOf(d.id).off.contains(p)) syncPartText(p).$1
-                ].join(', ')
-              }),
-            if (d.label == null)
-              tr('Its name shows once it has VesperTV 1.0.74 or newer.'),
-          ])
-            Text(line, style: _dim),
+          const SizedBox(height: 2),
+          _line([
+            _kindText(d.label?.kind),
+            if (d.label?.app.isNotEmpty ?? false) d.label!.app,
+            if (!d.you) _seenText(d.seen),
+          ].join(' · ')),
+          if (sync.mothership?.slot == d.id)
+            _line(tr('Mother ship'), style: _dim.copyWith(color: accent)),
+          if (sync.choiceOf(d.id).off.isNotEmpty)
+            _line(
+                tr('Keeps its own: {parts}', {
+                  'parts': [
+                    for (final p in SyncPart.values)
+                      if (sync.choiceOf(d.id).off.contains(p))
+                        syncPartText(p).$1
+                  ].join(', ')
+                }),
+                style: _dimmer,
+                lines: 2),
           if (!d.you &&
               d.label != null &&
               !(d.label!.syncFeatures?.contains(kProfileSyncFeature) ?? false))
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(tr('Needs the newer VesperTV for profile syncs'),
-                  style:
-                      TextStyle(color: Theme.of(context).colorScheme.primary)),
-            ),
-          const SizedBox(height: 8),
-          _tile('dev-${d.id}', Icons.tune, tr('What it syncs'),
-              () => unawaited(_openDevice(d))),
-          if (!d.you)
-            _tile('dev-${d.id}-remove', Icons.delete_outline, tr('Remove'),
-                () => unawaited(_removeDevice(d))),
+            _line(tr('Needs the newer VesperTV for profile syncs'),
+                style: _dimmer.copyWith(color: accent), lines: 2),
+          if (d.label == null)
+            _line(tr('Its name shows once it has VesperTV 1.0.74 or newer.'),
+                style: _dimmer, lines: 2),
+          const SizedBox(height: 4),
+          Row(children: [
+            _iconAction('dev-${d.id}', Icons.tune, tr('What it syncs'),
+                () => unawaited(_openDevice(d))),
+            if (!d.you) ...[
+              const SizedBox(width: 6),
+              _iconAction('dev-${d.id}-remove', Icons.delete_outline,
+                  tr('Remove'), () => unawaited(_removeDevice(d))),
+            ],
+          ]),
         ]),
     ];
-    final tail = [
-      if (_slotsLoading && _slots == null) const LinearProgressIndicator(),
+    final perRow = width >= 600
+        ? 3
+        : width >= 400
+            ? 2
+            : 1;
+    final slots = _slots;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (_slotsLoading && slots == null) const LinearProgressIndicator(),
       if (_slotsError != null)
         _card([
-          Text(_slotsError!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          _line(_slotsError!,
+              style: _dim.copyWith(color: Theme.of(context).colorScheme.error),
+              lines: 3),
           _tile('devices-retry', Icons.refresh, tr('Try again'),
               () => unawaited(_loadSlots())),
         ]),
-      _card([
-        if (_slots case final slots?)
-          Text(
+      _grid(cards, perRow),
+      if (slots != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: _line(
               slots.max == 0 && (sync.server?.dispatcharr ?? false)
                   ? tr(
                       '{used} devices on this sync. Your Dispatcharr server has no device limit. Each device shows when it last sent a change.',
@@ -982,23 +1122,17 @@ class _SyncScreenState extends State<SyncScreen> {
                       : tr(
                           '{used} of {max} places used. A device unused for 30 days frees its place on its own.',
                           {'used': slots.devices.length, 'max': slots.max}),
-              style: _dim),
-        _addDeviceTile(sync, 'add-device'),
-      ]),
-    ];
-    if (!wide) return ([...cards, ...tail], const []);
-    final left = <Widget>[], right = <Widget>[];
-    for (final (i, c) in cards.indexed) {
-      (i.isEven ? left : right).add(c);
-    }
-    (cards.length.isEven ? left : right).addAll(tail);
-    return (left, right);
+              style: _dimmer,
+              lines: 2),
+        ),
+      _addDeviceTile(sync, 'add-device'),
+    ]);
   }
 
   // ------------------------------------------------------------- Profiles
 
-  (List<Widget>, List<Widget>) _profilesTab(
-      CloudSyncService sync, ViewerProfileService viewers, bool wide) {
+  Widget _profilesTab(
+      CloudSyncService sync, ViewerProfileService viewers, double width) {
     final slots = _slots;
     final alone = viewers.profiles.length < 2 &&
         slots != null &&
@@ -1033,48 +1167,39 @@ class _SyncScreenState extends State<SyncScreen> {
                     false))
                   d.you ? tr('this device') : _slotName(d),
             ];
+      final change = tr('Change how {name} syncs', {'name': p.displayName});
       cards.add(_card(key: ValueKey('sync-profile-tab-card-${p.id}'), [
         Row(children: [
-          ProfilePortrait(profile: p, width: 44, height: 58),
-          const SizedBox(width: 12),
+          ProfilePortrait(profile: p, width: 26, height: 34),
+          const SizedBox(width: 8),
           Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(p.displayName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w600)),
-              Text(tag,
-                  style: TextStyle(color: accent, fontWeight: FontWeight.w600)),
+              _line(p.displayName, style: _title),
+              _line(tag,
+                  style: _dim.copyWith(
+                      color: accent, fontWeight: FontWeight.w600)),
             ]),
           ),
+          _iconAction(
+              'prof-${p.id}',
+              Icons.tune,
+              change,
+              () => _run('prof-${p.id}', () async {
+                    await openSyncProfile(context, p);
+                    if (mounted) unawaited(_loadSlots());
+                  })),
         ]),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
         if (on != null && on.isNotEmpty)
-          Text(tr('On {devices}', {'devices': on.join(', ')}), style: _dim),
-        Text(meaning, style: _dimmer),
-        const SizedBox(height: 8),
-        _tile(
-            'prof-${p.id}',
-            Icons.tune,
-            tr('Change how {name} syncs', {'name': p.displayName}),
-            () => _run('prof-${p.id}', () async {
-                  await openSyncProfile(context, p);
-                  if (mounted) unawaited(_loadSlots());
-                })),
+          _line(tr('On {devices}', {'devices': on.join(', ')})),
+        _line(meaning, style: _dimmer, lines: 2),
       ]));
     }
-    final tail = [
-      _card([_addProfileTile()])
-    ];
-    if (!wide) return ([...cards, ...tail], const []);
-    final left = <Widget>[], right = <Widget>[];
-    for (final (i, c) in cards.indexed) {
-      (i.isEven ? left : right).add(c);
-    }
-    (cards.length.isEven ? left : right).addAll(tail);
-    return (left, right);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _grid(cards, width >= 480 ? 2 : 1),
+      _addProfileTile(),
+    ]);
   }
 
   // ------------------------------------------------------------- Advanced
@@ -1086,13 +1211,12 @@ class _SyncScreenState extends State<SyncScreen> {
       [
         _label(tr('Where it\'s kept')),
         _card([
-          Text(_whereKept(home), style: _dim),
-          if (sync.serverRefusal != null) ...[
-            const SizedBox(height: 8),
-            Text(_serverProblemText(sync.serverRefusal!, home),
-                style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          ],
-          if (canMove || dispatcharr != null) const SizedBox(height: 8),
+          _line(_whereKept(home), lines: 2),
+          if (sync.serverRefusal != null)
+            _line(_serverProblemText(sync.serverRefusal!, home),
+                style:
+                    _dim.copyWith(color: Theme.of(context).colorScheme.error),
+                lines: 3),
           if (canMove) _moveTile(sync),
           if (dispatcharr != null) _moveTile(sync, dispatcharr: dispatcharr),
         ]),
@@ -1102,13 +1226,10 @@ class _SyncScreenState extends State<SyncScreen> {
       [
         _label(tr('This device')),
         _card([_stopTile(sync)]),
-        _label(tr('How sync works')),
         _card([
-          _howTile('how', tr('How sync works')),
-          const SizedBox(height: 8),
-          Text(
-              tr('Some changes appear after you restart VesperTV. Profile photos stay on each device. Playlists imported from a file (USB drive, SD card or folder) do not sync: import the file on each device. Playlists added with a link or an Xtream login sync normally.'),
-              style: _dimmer),
+          _howTile('how', tr('How sync works'),
+              help: tr(
+                  'Some changes appear after you restart VesperTV. Profile photos stay on each device. Playlists imported from a file (USB drive, SD card or folder) do not sync: import the file on each device. Playlists added with a link or an Xtream login sync normally.')),
         ]),
       ],
     );
@@ -1134,7 +1255,9 @@ class _SyncScreenState extends State<SyncScreen> {
       _slots = null;
     }
     // Where focus goes: the pressed row after an action, the page's first
-    // control when the sync turned on or off (or on opening).
+    // control when the sync turned on or off (or on opening). In Settings'
+    // pane only while the remote is in the page: highlighting Sync among
+    // the categories must not pull it in.
     final first = !on
         ? 'justMe'
         : tab != SyncTab.overview
@@ -1147,11 +1270,17 @@ class _SyncScreenState extends State<SyncScreen> {
           if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) {
             return;
           }
+          if (_embedded && !widget.entry!.hasFocus) return;
           FocusNode? node(String id) =>
               id == '#tab' ? _tabNodes[tab] : _nodes[id];
           final target = node(id);
-          ((target?.context?.mounted ?? false) ? target! : node(first) ?? _back)
-              .requestFocus();
+          final pick =
+              (target?.context?.mounted ?? false) ? target : node(first);
+          if (pick?.context?.mounted ?? false) {
+            pick!.requestFocus();
+          } else if (!_embedded) {
+            _back.requestFocus();
+          }
         });
     if (_focusAfter case final after?) {
       _focusAfter = null;
@@ -1163,6 +1292,115 @@ class _SyncScreenState extends State<SyncScreen> {
     _restartShown = restart;
 
     final status = syncStatusText(sync);
+    final page = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(16, _embedded ? 12 : 4, 16, 0),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            if (_embedded) ...[
+              Text(tr('Sync'), style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(width: 12),
+            ],
+            Expanded(
+              child: Text(status.title,
+                  key: const ValueKey('sync-status'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _dim.copyWith(fontSize: 13)),
+            ),
+          ]),
+        ),
+        if (widget.notice != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+            child: _line(widget.notice!,
+                style: _dim.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.w600),
+                lines: 2),
+          ),
+        if (showTabs)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 2),
+            child: Row(children: [
+              for (final t in tabs)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: GlassFilterChip(
+                    key: ValueKey('sync-tab-${t.name}'),
+                    focusNode: _tabNodes[t]!,
+                    label: _tabLabel(t),
+                    icon: _tabIcon(t),
+                    selected: t == tab,
+                    onSelect: () => _showTab(t),
+                    onKey: (event) => _tabKey(event, t, tabs),
+                  ),
+                ),
+            ]),
+          ),
+        if (_busy || sync.syncing) const LinearProgressIndicator(),
+        if (_error != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+            child: _line(_error!,
+                style:
+                    _dim.copyWith(color: Theme.of(context).colorScheme.error),
+                lines: 3),
+          ),
+        Expanded(
+          child: Focus(
+            focusNode: _bodyNode,
+            canRequestFocus: false,
+            skipTraversal: true,
+            onKeyEvent: (node, event) => _bodyKey(node, event, showTabs),
+            child: LayoutBuilder(builder: (context, c) {
+              final width = c.maxWidth - 24;
+              final wide = width >= 600;
+              final body = switch (tab) {
+                SyncTab.overview => () {
+                    final (l, r) =
+                        _overview(sync, viewers, restart, profilesHere);
+                    return _columns(wide, l, r);
+                  }(),
+                SyncTab.devices => _devicesTab(sync, width),
+                SyncTab.profiles => viewers == null
+                    ? const SizedBox()
+                    : _profilesTab(sync, viewers, width),
+                SyncTab.advanced => () {
+                    final (l, r) = _advancedTab(sync, canMove, dispatcharr);
+                    return _columns(wide, l, r);
+                  }(),
+              };
+              return SingleChildScrollView(
+                key: ValueKey('sync-tab-body-${tab.name}'),
+                controller: _bodyScroll,
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                child: body,
+              );
+            }),
+          ),
+        ),
+        if (!_embedded)
+          ValueListenableBuilder<String?>(
+            valueListenable: _ownHelp,
+            builder: (context, help, _) => help == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                    child: _line(help, lines: 2),
+                  ),
+          ),
+      ],
+    );
+    if (_embedded) {
+      return Focus(
+        focusNode: widget.entry,
+        skipTraversal: true,
+        child: page,
+      );
+    }
     return withTvThemeIfNeeded(
       context,
       (context) => Focus(
@@ -1186,81 +1424,7 @@ class _SyncScreenState extends State<SyncScreen> {
           title: tr('Sync'),
           wide: true,
           backFocusNode: _back,
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (widget.notice != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                  child: Text(widget.notice!,
-                      style: TextStyle(
-                          color: Theme.of(context).colorScheme.primary,
-                          fontWeight: FontWeight.w600)),
-                ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                child: Text(status.title,
-                    key: const ValueKey('sync-status'),
-                    style: Theme.of(context).textTheme.titleMedium),
-              ),
-              if (showTabs)
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                  child: Row(children: [
-                    for (final t in tabs)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: GlassFilterChip(
-                          key: ValueKey('sync-tab-${t.name}'),
-                          focusNode: _tabNodes[t]!,
-                          label: _tabLabel(t),
-                          icon: _tabIcon(t),
-                          selected: t == tab,
-                          onSelect: () => _showTab(t),
-                          onKey: (event) => _tabKey(event, t, tabs),
-                        ),
-                      ),
-                  ]),
-                ),
-              if (_busy || sync.syncing) const LinearProgressIndicator(),
-              if (_error != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                  child: Text(_error!,
-                      style: TextStyle(
-                          color: Theme.of(context).colorScheme.error)),
-                ),
-              Expanded(
-                child: Focus(
-                  focusNode: _bodyNode,
-                  canRequestFocus: false,
-                  skipTraversal: true,
-                  child: LayoutBuilder(builder: (context, c) {
-                    final wide = c.maxWidth >= 640;
-                    final (left, right) = switch (tab) {
-                      SyncTab.overview =>
-                        _overview(sync, viewers, restart, profilesHere),
-                      SyncTab.devices => _devicesTab(sync, wide),
-                      SyncTab.profiles => viewers == null
-                          ? (const <Widget>[], const <Widget>[])
-                          : _profilesTab(sync, viewers, wide),
-                      SyncTab.advanced =>
-                        _advancedTab(sync, canMove, dispatcharr),
-                    };
-                    return RevealListEnd(
-                      child: SingleChildScrollView(
-                        key: ValueKey('sync-tab-body-${tab.name}'),
-                        controller: _bodyScroll,
-                        padding: const EdgeInsets.all(16),
-                        child: _columns(wide, showTabs, left, right),
-                      ),
-                    );
-                  }),
-                ),
-              ),
-            ],
-          ),
+          body: page,
         ),
       ),
     );
@@ -1276,14 +1440,13 @@ class _SyncScreenState extends State<SyncScreen> {
       n.dispose();
     }
     _bodyNode.dispose();
-    for (final n in _colNodes) {
-      n.dispose();
-    }
     _bodyScroll.dispose();
+    _ownHelp.dispose();
+    widget.entry?.removeListener(_onEntryFocus);
     super.dispose();
   }
 
-  String get _title => switch (widget.page) {
+  String get _pageTitle => switch (widget.page) {
         SyncPage.home => tr('Sync'),
         SyncPage.start => tr('Who uses VesperTV on this device?'),
         SyncPage.thisDevice => tr('This device'),
@@ -1434,7 +1597,7 @@ class _SyncScreenState extends State<SyncScreen> {
         (context) => SyncNavigation(
           nodes: [_back, for (final id in ids) _node(id)],
           child: SettingsScaffold(
-            title: _title,
+            title: _pageTitle,
             backFocusNode: _back,
             body: SingleChildScrollView(
               padding: const EdgeInsets.all(24),

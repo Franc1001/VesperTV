@@ -10,6 +10,8 @@ import 'package:nox_iptv/widgets/tv_menu_tile.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'sync_rows.dart';
+
 final _disp = SyncServer.dispatcharrAt('https://disp.example.com:9191',
     apiKey: 'key-1', user: 'nox');
 
@@ -87,7 +89,7 @@ void main() {
   }
 
   Future<void> tap(WidgetTester tester, String title) async {
-    final target = find.widgetWithText(TvMenuTile, title).last;
+    final target = syncRow(title).last;
     await tester.ensureVisible(target);
     await tester.tap(target);
     await tester.pumpAndSettle();
@@ -107,7 +109,7 @@ void main() {
         find.text('Kept on your Dispatcharr server (disp.example.com), no '
             'device limit.'),
         findsOneWidget);
-    expect(find.widgetWithText(TvMenuTile, move), findsNothing);
+    expect(syncRow(move), findsNothing);
     expect(
         find.widgetWithText(
             TvMenuTile, 'Move the sync back to VesperTV\'s server'),

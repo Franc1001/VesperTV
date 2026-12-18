@@ -1,6 +1,8 @@
-// Settings > Sync, its own category (profile-first sync plan, step 1,
-// 2026-12-17): off = one question + I have a code; on = the status (OK =
-// Sync now), Add a device, This device, Devices, Advanced.
+// Settings > Sync (box 1348, owner: "Left being the settings tab and right
+// the new layout"): the Sync page itself is the right pane. Highlighting
+// Sync shows it, Right goes in (the tabs, or Just me with sync off), Left
+// from its left edge goes back to the categories. A phone opens the page at
+// once. No rows in between.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,16 +10,19 @@ import 'package:nox_iptv/screens/settings/settings_menu_screen.dart';
 import 'package:nox_iptv/screens/settings/sync_screen.dart';
 import 'package:nox_iptv/services/app_preferences.dart';
 import 'package:nox_iptv/services/catalog_database.dart';
+import 'package:nox_iptv/services/cloud_sync.dart';
 import 'package:nox_iptv/services/cloud_sync_service.dart';
 import 'package:nox_iptv/services/playback_service.dart';
 import 'package:nox_iptv/services/playlist_manager.dart';
 import 'package:nox_iptv/services/viewer_profile_service.dart';
 import 'package:nox_iptv/services/parental_pin.dart';
 import 'package:nox_iptv/services/storage_service.dart';
+import 'package:nox_iptv/widgets/glass_filter_chip.dart';
 import 'package:nox_iptv/widgets/setting_row.dart';
-import 'package:nox_iptv/widgets/tv_menu_tile.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'sync_rows.dart';
 
 class _Sync extends CloudSyncService {
   _Sync(super.storage);
@@ -39,6 +44,11 @@ class _Sync extends CloudSyncService {
   }
 
   @override
+  Future<SyncDeviceSlots> devices() async => SyncDeviceSlots(4, [
+        SyncDeviceSlot(id: slot ?? 'a', seen: DateTime.now(), you: true),
+      ]);
+
+  @override
   Future<int> syncNow({bool pushLocal = true}) async {
     syncs++;
     notifyListeners();
@@ -53,8 +63,9 @@ void main() {
   Future<_Sync> pump(WidgetTester tester,
       {SyncStatus state = SyncStatus.off,
       String? slot,
-      bool profiles = false}) async {
-    tester.view.physicalSize = const Size(1920, 1080);
+      bool profiles = false,
+      Size size = const Size(1920, 1080)}) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({});
@@ -87,111 +98,128 @@ void main() {
 
   Finder row(String title) => find.widgetWithText(SettingRow, title);
 
-  Future<void> openSync(WidgetTester tester) async {
-    await tester.tap(row('Sync').first);
+  /// A Settings row of the old Sync list: a row outside the Sync page.
+  int oldRows(String title) =>
+      row(title).evaluate().length -
+      find
+          .descendant(of: find.byType(SyncScreen), matching: row(title))
+          .evaluate()
+          .length;
+  Finder tile(String title) => syncRow(title);
+
+  Future<void> key(WidgetTester tester, LogicalKeyboardKey k) async {
+    await tester.sendKeyEvent(k);
     await tester.pumpAndSettle();
   }
 
-  testWidgets('off: only the question and I have a code', (tester) async {
+  FocusNode railNode(WidgetTester tester, String title) =>
+      tester.widget<SettingRow>(row(title).first).focusNode!;
+
+  /// The remote resting on Sync in the categories: its pane shows.
+  Future<void> highlightSync(WidgetTester tester) async {
+    railNode(tester, 'Sync').requestFocus();
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pumpAndSettle();
+  }
+
+  bool tabFocused(WidgetTester tester, String name) => tester
+      .widget<GlassFilterChip>(find.byKey(ValueKey('sync-tab-$name')))
+      .focusNode
+      .hasPrimaryFocus;
+
+  testWidgets('off: highlighting Sync shows the page, Right = Just me',
+      (tester) async {
     await pump(tester);
-    await openSync(tester);
-    expect(row(_question), findsOneWidget);
-    expect(row(_haveCode), findsOneWidget);
-    for (final hidden in ['Add a device', 'This device', 'Devices']) {
-      expect(row(hidden), findsNothing, reason: hidden);
-    }
-    // Only the Advanced category itself, not Sync's own row.
-    expect(row('Advanced'), findsOneWidget);
+    await highlightSync(tester);
+    // The page itself: the question and its answers, no tabs, no old rows.
+    expect(find.byType(SyncScreen), findsOneWidget);
+    expect(find.text(_question), findsOneWidget);
+    expect(tile('Just me'), findsOneWidget);
+    expect(tile(_haveCode), findsOneWidget);
+    expect(find.byType(GlassFilterChip), findsNothing);
+    expect(oldRows(_question), 0);
+    expect(oldRows(_haveCode), 0);
+    // Still on the categories: the page didn't take the remote.
+    expect(railNode(tester, 'Sync').hasFocus, isTrue);
+    await key(tester, LogicalKeyboardKey.arrowRight);
+    expect(syncRowNode(tester, 'Just me').hasFocus, isTrue);
+    // Left from the page's left edge: back to Sync in the categories.
+    await key(tester, LogicalKeyboardKey.arrowLeft);
+    expect(railNode(tester, 'Sync').hasFocus, isTrue);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('on: status, Add a device, This device, Devices, Advanced',
+  testWidgets('on: the tabs in the pane; Right = Overview, Left = back',
       (tester) async {
     final sync = await pump(tester, state: SyncStatus.on, slot: 'a');
-    await openSync(tester);
-    final status = row('In sync · 2 min ago');
-    expect(status, findsOneWidget);
-    for (final title in ['Add a device', 'This device', 'Devices']) {
-      expect(row(title), findsOneWidget, reason: title);
+    await highlightSync(tester);
+    expect(find.text('In sync · 2 min ago'), findsWidgets);
+    for (final t in ['overview', 'devices', 'advanced']) {
+      expect(find.byKey(ValueKey('sync-tab-$t')), findsOneWidget, reason: t);
     }
-    // "Advanced" is also a category of its own: this one's under Sync.
-    expect(row('Advanced'), findsNWidgets(2));
-    expect(row(_question), findsNothing);
-    // OK on the status = Sync now.
-    await tester.tap(status);
-    await tester.pumpAndSettle();
+    // No Profiles tab without profiles; no old rows.
+    expect(find.byKey(const ValueKey('sync-tab-profiles')), findsNothing);
+    for (final old in ['In sync · 2 min ago', 'Add a device', 'Devices']) {
+      expect(oldRows(old), 0, reason: old);
+    }
+    await key(tester, LogicalKeyboardKey.arrowRight);
+    expect(tabFocused(tester, 'overview'), isTrue);
+    // Right walks the tabs, Left back to Overview, Left again = categories.
+    await key(tester, LogicalKeyboardKey.arrowRight);
+    expect(tabFocused(tester, 'devices'), isTrue);
+    await key(tester, LogicalKeyboardKey.arrowLeft);
+    expect(tabFocused(tester, 'overview'), isTrue);
+    await key(tester, LogicalKeyboardKey.arrowLeft);
+    expect(railNode(tester, 'Sync').hasFocus, isTrue);
+    // Into a card: Sync now; Left there = the categories too.
+    await key(tester, LogicalKeyboardKey.arrowRight);
+    await key(tester, LogicalKeyboardKey.arrowDown);
+    expect(syncRowNode(tester, 'Sync now').hasFocus, isTrue);
+    await key(tester, LogicalKeyboardKey.enter);
     expect(sync.syncs, 1);
+    await key(tester, LogicalKeyboardKey.arrowLeft);
+    expect(railNode(tester, 'Sync').hasFocus, isTrue);
     expect(tester.takeException(), isNull);
   });
 
-  // CLAUDE.md §10: a page that closes itself leaves a focus target.
-  // CLAUDE.md §10: what replaces the focused row leaves a focus target.
-  testWidgets('Advanced > Stop syncing: the page shows the first question',
+  // CLAUDE.md §10: what replaces the focused control leaves a focus target.
+  testWidgets('Advanced > Stop syncing: the pane shows the first question',
       (tester) async {
-    await pump(tester, state: SyncStatus.on);
-    await openSync(tester);
-    await tester.tap(row('Advanced').last);
-    await tester.pumpAndSettle();
-    // The Sync page, on its Advanced tab.
-    expect(find.byType(SyncScreen), findsOneWidget);
-    final stop = find.widgetWithText(TvMenuTile, 'Stop syncing on this device');
+    await pump(tester, state: SyncStatus.on, slot: 'a');
+    await highlightSync(tester);
+    await key(tester, LogicalKeyboardKey.arrowRight);
+    await key(tester, LogicalKeyboardKey.arrowRight);
+    await key(tester, LogicalKeyboardKey.arrowRight);
+    expect(tabFocused(tester, 'advanced'), isTrue);
+    final stop = tile('Stop syncing on this device');
     await tester.tap(stop);
     await tester.pumpAndSettle();
-    expect(
-        tester
-            .widget<TvMenuTile>(find.widgetWithText(TvMenuTile, 'Cancel'))
-            .focusNode!
-            .hasFocus,
-        isTrue);
+    expect(syncRowNode(tester, 'Cancel').hasFocus, isTrue);
     await tester.tap(stop.last);
     await tester.pumpAndSettle();
-    // Off now: no tabs, the first question with Just me focused.
-    expect(find.byType(SyncScreen), findsOneWidget);
     expect(find.byKey(const ValueKey('sync-tab-advanced')), findsNothing);
     expect(find.text(_question), findsOneWidget);
-    expect(
-        tester
-            .widget<TvMenuTile>(find.widgetWithText(TvMenuTile, 'Just me'))
-            .focusNode!
-            .hasFocus,
-        isTrue);
+    expect(syncRowNode(tester, 'Just me').hasFocus, isTrue);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('on, with profiles: a Profiles row after This device',
-      (tester) async {
+  testWidgets('on, with profiles: a Profiles tab', (tester) async {
     await pump(tester, state: SyncStatus.on, slot: 'a', profiles: true);
-    await openSync(tester);
-    final profilesRows = find.descendant(
-        of: find.byType(SettingRow),
-        matching: find.text(
-            "Each person's favourites, history and look, and the devices they use."));
-    expect(profilesRows, findsOneWidget);
-    expect(tester.getTopLeft(profilesRows).dy,
-        greaterThan(tester.getTopLeft(row('This device')).dy));
+    await highlightSync(tester);
+    expect(find.byKey(const ValueKey('sync-tab-profiles')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('on without a place of its own and one profile: no This device',
+  testWidgets('a phone: Settings > Sync opens the page at once',
       (tester) async {
-    await pump(tester, state: SyncStatus.on);
-    await openSync(tester);
-    expect(row('Add a device'), findsOneWidget);
-    expect(row('This device'), findsNothing);
-  });
-
-  testWidgets('the question opens three answers, Just me focused',
-      (tester) async {
-    await pump(tester);
-    await openSync(tester);
-    await tester.tap(row(_question));
+    await pump(tester,
+        state: SyncStatus.on, slot: 'a', size: const Size(390, 844));
+    await tester.tap(row('Sync').first);
     await tester.pumpAndSettle();
-    final justMe = find.widgetWithText(TvMenuTile, 'Just me');
-    expect(justMe, findsOneWidget);
-    expect(tester.widget<TvMenuTile>(justMe).focusNode!.hasFocus, isTrue);
-    expect(find.widgetWithText(TvMenuTile, 'My household'), findsOneWidget);
-    expect(find.widgetWithText(TvMenuTile, _haveCode), findsOneWidget);
     expect(find.byType(SyncScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('sync-tab-overview')), findsOneWidget);
+    expect(find.byType(SettingsCategoryScreen), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Backup & devices no longer has a Sync row', (tester) async {
@@ -217,6 +245,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('search-sync')), findsOneWidget);
     expect(find.byKey(const ValueKey('search-sync_join')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  // A sync search result opens the page on its own tab.
+  testWidgets('search: Devices lands on the Devices tab', (tester) async {
+    await pump(tester, state: SyncStatus.on, slot: 'a');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byType(TextField), 'Remove one you no longer use');
+    await tester.pump(const Duration(milliseconds: 1600));
+    await tester.pumpAndSettle();
+    final result = find.byKey(const ValueKey('search-sync_devices'));
+    expect(result, findsOneWidget);
+    await tester.ensureVisible(result);
+    await tester.tap(result);
+    await tester.pumpAndSettle();
+    final chip = tester.widget<GlassFilterChip>(
+        find.byKey(const ValueKey('sync-tab-devices')).last);
+    expect(chip.selected, isTrue);
     expect(tester.takeException(), isNull);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }

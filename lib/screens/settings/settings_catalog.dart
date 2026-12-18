@@ -239,6 +239,12 @@ class SettingsSection {
   final bool highlight;
 }
 
+/// A category that is one page of its own ([SettingsCategory.page]): [entry]
+/// = Settings' right pane (the node its Right from the categories focuses,
+/// [help] its help line); both null = the page opened on its own (a phone).
+typedef SettingsPageBuilder = Widget Function(BuildContext context,
+    {FocusNode? entry, ValueNotifier<String?>? help});
+
 class SettingsCategory {
   const SettingsCategory(
       {required this.id,
@@ -246,7 +252,8 @@ class SettingsCategory {
       required this.title,
       required this.description,
       required this.sections,
-      this.advanced = false});
+      this.advanced = false,
+      this.page});
 
   final String id;
   final IconData icon;
@@ -256,6 +263,11 @@ class SettingsCategory {
 
   /// Shown last, after a divider: fixes and tools most people never need.
   final bool advanced;
+
+  /// The category is this page (Sync, box 1348: one layout, owner): shown in
+  /// Settings' right pane instead of [sections], opened at once on a phone.
+  /// [sections] still feed Settings search (each row opens its tab).
+  final SettingsPageBuilder? page;
 
   Iterable<SettingsItem> get items => sections.expand((s) => s.items);
 }
@@ -352,6 +364,7 @@ class SettingsCatalog {
               title: c.title,
               description: c.description,
               advanced: c.advanced,
+              page: c.page,
               sections: [
                 for (final section in c.sections)
                   if (section.items.any((i) =>
@@ -2773,6 +2786,10 @@ class SettingsCatalog {
       title: tr('Sync'),
       description: tr(
           'Keep your playlists, favourites, settings and where you stopped the same on every device. No account needed.'),
+      // Box 1348 (owner: "Left being the settings tab and right the new
+      // layout"): the Sync page itself is the pane. The rows below are for
+      // Settings search only.
+      page: (context, {entry, help}) => SyncScreen(entry: entry, help: help),
       sections: [
         SettingsSection([
           if (on) ...[

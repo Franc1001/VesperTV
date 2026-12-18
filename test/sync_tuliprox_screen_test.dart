@@ -11,6 +11,8 @@ import 'package:nox_iptv/widgets/tv_menu_tile.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'sync_rows.dart';
+
 const _home = SyncServer('https://tv.example.com/admin/api/v1/me/vesper-sync',
     tuliprox: true,
     base: 'https://tv.example.com/admin',
@@ -104,7 +106,7 @@ void main() {
   }
 
   Future<void> tap(WidgetTester tester, String title) async {
-    final target = find.widgetWithText(TvMenuTile, title).last;
+    final target = syncRow(title).last;
     await tester.ensureVisible(target);
     await tester.tap(target);
     await tester.pumpAndSettle();
