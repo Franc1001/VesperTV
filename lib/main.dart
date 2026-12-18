@@ -2592,8 +2592,10 @@ class _NoxIptvAppState extends State<NoxIptvApp>
   /// already moved on to another channel keeps it.
   Future<void> _checkResumedStillVisible(String id,
       {bool mediaKit = false}) async {
+    // Only what this viewer sees is searched below: the other profiles'
+    // lists load after it (PlaylistManager.ensureLiveChannelsLoaded).
     await PerfDiagnostics.task(
-        'liveList', _playlistManager.ensureLiveChannelsLoaded);
+        'liveList', _playlistManager.ensureShownLiveChannelsLoaded);
     PerfDiagnostics.mark('liveList');
     final visible =
         _playlistManager.visibleChannels(category: 'tv').any((c) => c.id == id);
@@ -2792,8 +2794,10 @@ class _NoxIptvAppState extends State<NoxIptvApp>
         return;
       }
     }
+    // Only what this viewer sees is searched below: the other profiles'
+    // lists load after it (PlaylistManager.ensureLiveChannelsLoaded).
     await PerfDiagnostics.task(
-        'liveList', _playlistManager.ensureLiveChannelsLoaded);
+        'liveList', _playlistManager.ensureShownLiveChannelsLoaded);
     PerfDiagnostics.mark('liveList');
     if (_episodeNotificationOpened ||
         LauncherChannels.instance.openedRecently) {

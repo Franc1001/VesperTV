@@ -315,7 +315,13 @@ class ViewerProfileService extends ChangeNotifier {
       {bool unlocked = false}) async {
     final target = _profiles.where((p) => p.id == targetId).firstOrNull;
     if (target == null) return false;
-    if (targetId == _activeId && !_lockedOut) return true;
+    // Send log: whether a pick switched anything, and how long the switch
+    // held the app (no names; LOG-CD29S7's freeze after Who's watching was
+    // the same viewer picked again).
+    if (targetId == _activeId && !_lockedOut) {
+      debugPrint('ProfilePick: same viewer');
+      return true;
+    }
     // Leaving a kids profile, or opening a locked one: the PIN.
     if (needsPinFor(target) && !unlocked) {
       final unlocked = await promptForPin(context);
@@ -325,16 +331,22 @@ class ViewerProfileService extends ChangeNotifier {
       // Back into the locked profile in use: nothing else changes.
       _lockedOut = false;
       notifyListeners();
+      debugPrint('ProfilePick: same viewer (unlocked)');
       return true;
     }
+    final watch = Stopwatch()..start();
     _lockedOut = false;
     await _playbackService.stop();
     _activeId = targetId;
     await _storage.setActiveViewerId(targetId);
+    final apply = Stopwatch()..start();
     _playlistManager.applyActiveViewer();
+    apply.stop();
     await _playbackService.reloadForViewer();
     _onViewerChanged?.call();
     notifyListeners();
+    debugPrint('ProfilePick: switched in ${watch.elapsedMilliseconds} ms '
+        '(playlists ${apply.elapsedMilliseconds} ms)');
     return true;
   }
 

@@ -757,6 +757,7 @@ class PlaylistManager extends ChangeNotifier {
     )
       ..beforeM3uDownload = _startThroughXtream
       ..isOwnGroup = ((title) => _myGroups.contains(title))
+      ..isShown = (() => _shown(session))
       ..movedGroupsOf = (() => _movedGroupsOf(profile.id))
       ..liveGroupsToken = _liveCountsSignature
       ..onEditsApplied = () {
@@ -2913,17 +2914,27 @@ class PlaylistManager extends ChangeNotifier {
     }
     final out = <String, ChannelNameEvent>{};
     final idle = <String>{};
-    PerfDiagnostics.timedSync('nameEvents', () {
-      final now = DateTime.now();
-      for (final session in _sessions) {
-        if (!_shown(session)) continue;
-        final channels =
-            session.isXtream ? session.liveChannels : session.channels;
-        for (var i = 0; i < channels.length; i++) {
-          _readNameEvent(session, channels[i], now, out, idle);
-        }
+    // SlowMain with what it read (counts only): the pass's cost follows the
+    // names it parses, not the list's size.
+    final watch = Stopwatch()..start();
+    var lists = 0, scanned = 0, parsed = 0;
+    final now = DateTime.now();
+    for (final session in _sessions) {
+      if (!_shown(session)) continue;
+      lists++;
+      final channels =
+          session.isXtream ? session.liveChannels : session.channels;
+      scanned += channels.length;
+      for (var i = 0; i < channels.length; i++) {
+        if (_readNameEvent(session, channels[i], now, out, idle)) parsed++;
       }
-    });
+    }
+    final ms = watch.elapsedMilliseconds;
+    if (ms >= 200) {
+      debugPrint('SlowMain: nameEvents ${ms}ms ($lists lists, $scanned '
+          'channels, $parsed names read, ${out.length} events, '
+          '${idle.length} idle slots)');
+    }
     _setNameEvents(key, out, idle);
     return _nameEvents;
   }
@@ -2959,15 +2970,16 @@ class PlaylistManager extends ChangeNotifier {
     }
   }
 
-  void _readNameEvent(PlaylistSession session, Channel c, DateTime now,
+  /// True when it parsed [c]'s name for an event (`@` in it).
+  bool _readNameEvent(PlaylistSession session, Channel c, DateTime now,
       Map<String, ChannelNameEvent> out, Set<String> idle) {
     final name = c.name;
     final hasAt = name.contains('@');
-    if (!hasAt && !mayBeIdleEventChannelName(name)) return;
+    if (!hasAt && !mayBeIdleEventChannelName(name)) return false;
     if (!c.isLive ||
         session.hiddenGroups.contains(session.liveGroupOf(c)) ||
         session.isLiveHidden(c.rawId)) {
-      return;
+      return false;
     }
     final event = hasAt ? parseChannelNameEvent(name, now: now) : null;
     if (event != null) {
@@ -2975,6 +2987,7 @@ class PlaylistManager extends ChangeNotifier {
     } else if (isIdleEventChannelName(name)) {
       idle.add(normalizeEpgId(c.epgId));
     }
+    return hasAt;
   }
 
   void _setNameEvents(
@@ -3000,8 +3013,75 @@ class PlaylistManager extends ChangeNotifier {
   /// see `PlaylistSession.ensureLiveChannelsLoaded`'s doc comment for why
   /// this is lazy per playlist. Safe to call unconditionally on every
   /// build; no-ops for anything already loaded.
-  Future<void> ensureLiveChannelsLoaded() => Future.wait(
-      _loadedSessionsSorted.map((s) => s.ensureLiveChannelsLoaded()));
+  ///
+  /// One list at a time, the viewer's own playlists first, then the ones
+  /// other profiles use (every profile's load: guides, pairing). Decoded on
+  /// four isolates at once, a Homatics' UI froze 7 s after Who's watching
+  /// until the first was done, three of the four lists for other profiles
+  /// (LOG-CD29S7, 2026-12-18; one at a time froze nothing in the benchmark).
+  /// Calls while it runs share it, and it completes once every list is in,
+  /// a playlist turned on meanwhile included.
+  Future<void> ensureLiveChannelsLoaded() => _liveLoadRun ??=
+      _loadLiveListsInTurn().whenComplete(() => _liveLoadRun = null);
+
+  /// The viewer's own playlists' lists only (they come first): what
+  /// [visibleChannels] lists. The rest goes on loading behind it. For a
+  /// caller that reads only what this viewer sees (the startup resume).
+  Future<void> ensureShownLiveChannelsLoaded() {
+    final all = ensureLiveChannelsLoaded();
+    final shown = _liveShownLoaded;
+    // A playlist shown since the run went past them (another viewer): all.
+    final behind = _enabledSessionsSorted.any((s) =>
+        s.isXtream && s.liveChannels.isEmpty && s.liveChannelsFuture == null);
+    return shown == null || behind ? all : shown;
+  }
+
+  Future<void>? _liveLoadRun;
+  Future<void>? _liveShownLoaded;
+
+  Future<void> _loadLiveListsInTurn() async {
+    final shownDone = Completer<void>();
+    _liveShownLoaded = shownDone.future;
+    final watch = Stopwatch()..start();
+    final done = <PlaylistSession>{};
+    var loads = 0, shownLoads = 0, shownMs = 0;
+    try {
+      // The order is read again at each step: a playlist turned on or a
+      // profile switched meanwhile.
+      for (var shownPart = true;;) {
+        final next = (shownPart
+                ? _enabledSessionsSorted
+                : _loadedSessionsSorted.where((s) => !_shown(s)))
+            .where((s) => !done.contains(s))
+            .firstOrNull;
+        if (next == null) {
+          if (!shownPart) break;
+          shownPart = false;
+          shownMs = watch.elapsedMilliseconds;
+          shownLoads = loads;
+          if (!shownDone.isCompleted) shownDone.complete();
+          continue;
+        }
+        done.add(next);
+        final before = next.liveLoads;
+        try {
+          await next.ensureLiveChannelsLoaded();
+        } catch (e) {
+          // One list failing never keeps the others from loading.
+          debugPrint('LiveLoad: playlist=${next.profile.id} failed: '
+              '${e.runtimeType}');
+        }
+        loads += next.liveLoads - before;
+      }
+    } finally {
+      if (!shownDone.isCompleted) shownDone.complete();
+    }
+    if (loads > 0) {
+      debugPrint('LiveLoad: $loads list(s) one at a time in '
+          '${watch.elapsedMilliseconds} ms ($shownLoads shown first, '
+          'in $shownMs ms; ${loads - shownLoads} for other profiles)');
+    }
+  }
 
   // --- Favorites (per viewer — see `applyActiveViewer`) ----------------------
 
