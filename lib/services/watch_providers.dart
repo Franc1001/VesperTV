@@ -11,6 +11,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../utils/app_store.dart';
 import '../utils/title_search.dart';
 import 'app_database_open.dart';
 import 'tmdb_enrichment_service.dart';
@@ -733,7 +734,9 @@ class StreamingBrands {
     'fubo tv': 'fuboTV',
     'canal plus': 'Canal+',
     'now tv': 'NOW',
-    'youtube premium': 'YouTube Premium',
+    // App Store builds never name YouTube (check_binary.py); TMDB's own
+    // name comes through as it is there.
+    if (!kAppStoreBinary) 'youtube premium': 'YouTube Premium',
     'sling tv': 'Sling TV',
   };
 

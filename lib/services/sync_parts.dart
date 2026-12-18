@@ -1,6 +1,7 @@
 // Copyright (C) 2026 VesperTV contributors
 // SPDX-License-Identifier: GPL-3.0-only
 
+import '../utils/app_store.dart';
 import '../utils/constants.dart';
 import 'profile_keys.dart';
 
@@ -172,8 +173,10 @@ const Map<String, SyncPart> _partPrefixes = {
   'vesper_hub_': SyncPart.mediaHub,
   AppConstants.keyAddons: SyncPart.mediaHub,
   AppConstants.keyTmdbApiKey: SyncPart.mediaHub,
-  AppConstants.keyRealDebridToken: SyncPart.mediaHub,
-  AppConstants.keyTorBoxKey: SyncPart.mediaHub,
+  // App Store builds hold no debrid words (tools/appstore/check_binary.py):
+  // a false collection-if leaves these entries out of the constant.
+  if (!kAppStoreBinary) AppConstants.keyRealDebridToken: SyncPart.mediaHub,
+  if (!kAppStoreBinary) AppConstants.keyTorBoxKey: SyncPart.mediaHub,
   AppConstants.keyStreamBadgesUrl: SyncPart.mediaHub,
   AppConstants.keyStreamBadgesFetched: SyncPart.mediaHub,
   AppConstants.keyStreamBadgesOn: SyncPart.mediaHub,
