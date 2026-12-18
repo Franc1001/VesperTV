@@ -6767,8 +6767,6 @@ const Map<String, String> kEl = {
       "Αυτό το προφίλ είναι ήδη σε 4 συσκευές. Αφαιρέστε το πρώτα από μία.",
   "That code is wrong or has expired. Ask for a new one on the other TV.":
       "Ο κωδικός είναι λάθος ή έχει λήξει. Ζητήστε νέο στην άλλη τηλεόραση.",
-  "Type the 16-digit code shown on the other home's TV (its Settings > Sync > Profiles > a profile > Share on another TV).":
-      "Πληκτρολογήστε τον 16ψήφιο κωδικό που δείχνει η τηλεόραση του άλλου σπιτιού (Ρυθμίσεις > Συγχρονισμός > Προφίλ > ένα προφίλ > Κοινοποίηση σε άλλη τηλεόραση).",
   "Add the profile":
       "Προσθήκη του προφίλ",
   // Settings > Sync > Profiles: Kids PIN and guardians (2026-12-17).
@@ -6803,8 +6801,6 @@ const Map<String, String> kEl = {
   "Who looks after {name}?":
       "Ποιος φροντίζει το {name};",
   // Settings > Sync > Profiles: an old device in the way (2026-12-17).
-  "Not used any more? Remove it in Sync > Devices.":
-      "Δεν τη χρησιμοποιείτε πια; Αφαιρέστε τη στο Συγχρονισμός > Συσκευές.",
   "Open Sync > Devices":
       "Άνοιγμα Συγχρονισμός > Συσκευές",
   // A playlist that belongs to one profile (2026-12-17).
@@ -6894,6 +6890,13 @@ const Map<String, String> kEl = {
       "Ιδιωτικό",
   "Everything is locked on your devices before it leaves, and the server only keeps it locked. No account. It is kept on VesperTV's server (up to {max} devices) or on your own Tuliprox or Dispatcharr.":
       "Όλα κλειδώνουν στις συσκευές σας πριν φύγουν, και ο διακομιστής τα κρατά μόνο κλειδωμένα. Χωρίς λογαριασμό. Φυλάσσονται στον διακομιστή του VesperTV (έως {max} συσκευές) ή στο δικό σας Tuliprox ή Dispatcharr.",
+  // Sync: the profile path in the Profiles tab, why sharing waits (2026-12-18).
+  "Type the 16-digit code shown on the other home's TV (its Settings > Sync > the Profiles tab > Change how … syncs > Share on another TV).":
+      "Πληκτρολογήστε τον 16ψήφιο κωδικό που δείχνει η τηλεόραση του άλλου σπιτιού (Ρυθμίσεις > Συγχρονισμός > καρτέλα Προφίλ > Αλλαγή συγχρονισμού για … > Κοινοποίηση σε άλλη τηλεόραση).",
+  "Sharing and their own sync wait for: {device} (needs the newer VesperTV). Update it or remove it in Devices.":
+      "Η κοινοποίηση και ο δικός του συγχρονισμός περιμένουν: {device} (χρειάζεται τη νεότερη έκδοση του VesperTV). Ενημερώστε τη ή αφαιρέστε τη στις Συσκευές.",
+  "Sharing and their own sync wait for: {devices} (they need the newer VesperTV). Update them or remove them in Devices.":
+      "Η κοινοποίηση και ο δικός του συγχρονισμός περιμένουν: {devices} (χρειάζονται τη νεότερη έκδοση του VesperTV). Ενημερώστε τες ή αφαιρέστε τες στις Συσκευές.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
