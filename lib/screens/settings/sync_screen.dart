@@ -31,6 +31,13 @@ import '../../widgets/tv_text_field_gate.dart';
 import '../../services/sync_parts.dart';
 import '../../widgets/top_notice_overlay.dart';
 import '../../widgets/tv_switch_list_tile.dart';
+import '../../services/profile_sync.dart' show kProfileSyncFeature;
+import '../../utils/reveal_on_screen.dart';
+import '../../widgets/glass_filter_chip.dart';
+import '../../widgets/profile_card.dart';
+import '../../widgets/section_label.dart';
+import '../../widgets/settings_panel.dart';
+import 'sync/sync_how_it_works.dart';
 import 'profiles_here_screen.dart';
 import 'sync/profile_sync_screens.dart';
 import 'transfer_screen.dart' show TransferCodeKey;
@@ -261,15 +268,26 @@ enum SyncHousehold { justMe, household }
 /// Settings category opens the others itself.
 enum SyncPage { home, start, thisDevice, advanced }
 
+/// The Sync page's tabs (owner, 2026-12-18): Devices / Profiles / Advanced
+/// only while the sync is on.
+enum SyncTab { overview, devices, profiles, advanced }
+
 /// Settings > Sync. The app owns lifecycle and live apply; this route only
 /// observes the service and performs explicit user actions.
 class SyncScreen extends StatefulWidget {
-  const SyncScreen({super.key, this.notice, this.page = SyncPage.home});
+  const SyncScreen(
+      {super.key,
+      this.notice,
+      this.page = SyncPage.home,
+      this.tab = SyncTab.overview});
 
   /// Shown first (a scanned QR on a device that already syncs).
   final String? notice;
 
   final SyncPage page;
+
+  /// The tab the page opens on ([SyncPage.home]).
+  final SyncTab tab;
 
   @override
   State<SyncScreen> createState() => _SyncScreenState();
@@ -428,11 +446,6 @@ class _SyncScreenState extends State<SyncScreen> {
           builder: (_) => _SyncConfirmScreen(title: title, detail: detail))) ??
       false;
 
-  Future<void> _open(String id, SyncPage page) => _run(
-      id,
-      () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => SyncScreen(page: page))));
-
   Future<void> _join(String id) => _run(
       id,
       () => Navigator.of(context).push(
@@ -484,12 +497,789 @@ class _SyncScreenState extends State<SyncScreen> {
         },
       );
 
+  // ------------------------------------------- the Sync page: tabs + cards
+  //
+  // Owner, 2026-12-18 (a photo of Playlist Manager's detail pane): the
+  // settings weren't plain enough for someone new to sync. Tabs along the
+  // top (Overview · Devices · Profiles · Advanced), glass cards under them,
+  // two columns from 640 px. Same remote flow as Playlist Manager: Left /
+  // Right along the tabs, Down into the cards, Up from a column's first
+  // control back to its tab, Up from the tabs to Back.
+
+  late SyncTab _tab = widget.tab;
+  final _tabNodes = {
+    for (final t in SyncTab.values)
+      t: FocusNode(debugLabel: 'Sync tab ${t.name}'),
+  };
+  final _bodyNode = FocusNode(
+      debugLabel: 'Sync tab body', canRequestFocus: false, skipTraversal: true);
+  final _colNodes = [
+    FocusNode(
+        debugLabel: 'Sync column 1',
+        canRequestFocus: false,
+        skipTraversal: true),
+    FocusNode(
+        debugLabel: 'Sync column 2',
+        canRequestFocus: false,
+        skipTraversal: true),
+  ];
+  final _bodyScroll = ScrollController();
+
+  /// The devices on this sync (Devices tab, the Overview's count, which
+  /// devices show a profile), loaded when the page opens with sync on.
+  SyncDeviceSlots? _slots;
+  String? _slotsError;
+  bool _slotsLoading = false;
+  bool _slotsAsked = false;
+
+  Future<void> _loadSlots() async {
+    final sync = context.read<CloudSyncService>();
+    if (sync.status != SyncStatus.on || _slotsLoading) return;
+    _slotsAsked = true;
+    setState(() {
+      _slotsLoading = true;
+      _slotsError = null;
+    });
+    try {
+      final slots = await sync.devices();
+      if (mounted) setState(() => _slots = slots);
+    } on TransferException catch (e) {
+      if (mounted) {
+        setState(() => _slotsError = _syncError(e, server: sync.server));
+      }
+    } on SyncServerRefused catch (e) {
+      if (mounted) {
+        setState(() => _slotsError = _serverProblemText(e, sync.server));
+      }
+    } catch (e) {
+      debugPrint('Sync: devices not listed ($e)');
+    } finally {
+      if (mounted) setState(() => _slotsLoading = false);
+    }
+  }
+
+  List<SyncTab> _tabsFor(bool on, ViewerProfileService? viewers) => on
+      ? [
+          SyncTab.overview,
+          SyncTab.devices,
+          if (viewers != null) SyncTab.profiles,
+          SyncTab.advanced,
+        ]
+      : const [SyncTab.overview];
+
+  String _tabLabel(SyncTab t) => switch (t) {
+        SyncTab.overview => tr('Overview'),
+        SyncTab.devices => tr('Devices'),
+        SyncTab.profiles => tr('Profiles'),
+        SyncTab.advanced => tr('Advanced'),
+      };
+
+  IconData _tabIcon(SyncTab t) => switch (t) {
+        SyncTab.overview => Icons.dashboard_outlined,
+        SyncTab.devices => Icons.devices_other,
+        SyncTab.profiles => Icons.people_alt_outlined,
+        SyncTab.advanced => Icons.settings_outlined,
+      };
+
+  void _showTab(SyncTab t) {
+    if (_tab == t) return;
+    setState(() => _tab = t);
+    if (_bodyScroll.hasClients) _bodyScroll.jumpTo(0);
+  }
+
+  /// The control highest (then leftmost) under [within]: where Down from a
+  /// tab lands, and the one Up leaves a column from.
+  FocusNode? _firstControl(FocusNode within) {
+    FocusNode? best;
+    Rect? bestRect;
+    for (final node in within.descendants) {
+      if (!node.canRequestFocus ||
+          node.skipTraversal ||
+          !(node.context?.mounted ?? false)) {
+        continue;
+      }
+      final rect = node.rect;
+      if (bestRect == null ||
+          rect.top < bestRect.top - .5 ||
+          ((rect.top - bestRect.top).abs() <= .5 &&
+              rect.left < bestRect.left - .5)) {
+        best = node;
+        bestRect = rect;
+      }
+    }
+    return best;
+  }
+
+  void _intoBody() {
+    final first = _firstControl(_bodyNode);
+    if (first == null) return;
+    first.requestFocus();
+    final ctx = first.context;
+    if (ctx != null && ctx.mounted) revealOnScreenSoon(ctx);
+  }
+
+  KeyEventResult _tabKey(KeyEvent event, SyncTab tab, List<SyncTab> tabs) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    final key = event.logicalKey;
+    final i = tabs.indexOf(tab);
+    if (key == LogicalKeyboardKey.arrowRight ||
+        key == LogicalKeyboardKey.arrowLeft) {
+      final j = key == LogicalKeyboardKey.arrowRight ? i + 1 : i - 1;
+      if (j >= 0 && j < tabs.length) {
+        _showTab(tabs[j]);
+        _tabNodes[tabs[j]]!.requestFocus();
+      }
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowDown) {
+      _intoBody();
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowUp) {
+      _back.requestFocus();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  /// One column of a tab: Up from its first control = the tab (or Back
+  /// with no tabs); side by side, Right / Left cross to the other one's
+  /// first control (explicit: CLAUDE.md §10, differently tall columns).
+  Widget _column(int i, List<Widget> children,
+          {required bool sideBySide, required bool tabs}) =>
+      Focus(
+        focusNode: _colNodes[i],
+        canRequestFocus: false,
+        skipTraversal: true,
+        onKeyEvent: (_, event) {
+          if (event is! KeyDownEvent) return KeyEventResult.ignored;
+          final key = event.logicalKey;
+          if (key == LogicalKeyboardKey.arrowUp) {
+            final first = _firstControl(_colNodes[i]);
+            final at = FocusManager.instance.primaryFocus;
+            if (first != null &&
+                at != null &&
+                (at == first || at.ancestors.contains(first))) {
+              (tabs ? _tabNodes[_tab]! : _back).requestFocus();
+              if (_bodyScroll.hasClients) _bodyScroll.jumpTo(0);
+              return KeyEventResult.handled;
+            }
+          } else if (sideBySide &&
+              ((i == 0 && key == LogicalKeyboardKey.arrowRight) ||
+                  (i == 1 && key == LogicalKeyboardKey.arrowLeft))) {
+            final other = _firstControl(_colNodes[1 - i]);
+            if (other != null) {
+              other.requestFocus();
+              return KeyEventResult.handled;
+            }
+          }
+          return KeyEventResult.ignored;
+        },
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+      );
+
+  Widget _columns(bool wide, bool tabs, List<Widget> left, List<Widget> right) {
+    if (right.isEmpty) {
+      return _column(0, left, sideBySide: false, tabs: tabs);
+    }
+    if (!wide) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _column(0, left, sideBySide: false, tabs: tabs),
+        const SizedBox(height: 16),
+        _column(1, right, sideBySide: false, tabs: tabs),
+      ]);
+    }
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Expanded(child: _column(0, left, sideBySide: true, tabs: tabs)),
+      const SizedBox(width: 16),
+      Expanded(child: _column(1, right, sideBySide: true, tabs: tabs)),
+    ]);
+  }
+
+  /// A glass card (Playlist Manager's `_PlaylistPanel`): ink above the fill.
+  Widget _card(List<Widget> children, {Key? key}) => Padding(
+        key: key,
+        padding: const EdgeInsets.only(bottom: 16),
+        child: SettingsPanel(children: [
+          Material(
+              type: MaterialType.transparency,
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: children))
+        ]),
+      );
+
+  Widget _label(String text) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: SectionLabel(text),
+      );
+
+  static const _dim = TextStyle(color: Colors.white70);
+  static const _dimmer = TextStyle(color: Colors.white54);
+
+  String _whereKept(SyncServer? home) => home == null
+      ? tr('Kept on VesperTV\'s server (up to {max} devices).',
+          {'max': kSyncMaxDevices})
+      : home.dispatcharr
+          ? tr('Kept on your Dispatcharr server ({host}), no device limit.',
+              {'host': home.host})
+          : tr('Kept on your Tuliprox server ({host}), no device limit.',
+              {'host': home.host});
+
+  /// This device first, then the others as the relay lists them.
+  List<SyncDeviceSlot> get _devicesInOrder {
+    final all = _slots?.devices ?? const <SyncDeviceSlot>[];
+    return [...all.where((d) => d.you), ...all.where((d) => !d.you)];
+  }
+
+  Future<void> _openDevice(SyncDeviceSlot d) => _run('dev-${d.id}', () async {
+        await Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => SyncDeviceScreen(
+                slot: d.id,
+                name: d.you ? tr('This device') : _slotName(d),
+                onRemove: d.you ? null : () => _removeDevice(d))));
+        if (mounted) unawaited(_loadSlots());
+      });
+
+  Future<void> _removeDevice(SyncDeviceSlot d) =>
+      _run('dev-${d.id}-remove', () async {
+        if (d.you) return;
+        final ok = await _confirm(tr('Remove {name}', {'name': _slotName(d)}),
+            tr('It stops syncing and its place is freed. What is on it stays there. To sync it again, link it with a new code.'));
+        if (!ok || !mounted) return;
+        await context.read<CloudSyncService>().removeDevice(d.id);
+        if (mounted) await _loadSlots();
+      });
+
+  Widget _addDeviceTile(CloudSyncService sync, String id) => _tile(
+      id,
+      Icons.add_to_queue,
+      tr('Add a device'),
+      subtitle: tr('Show a code to type or scan on the other device.'),
+      () => _run(id, () async {
+            final link = await sync.createLinkCode();
+            if (!mounted || link == null) return;
+            await Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => _SyncCodeScreen(link: link)));
+            if (mounted) unawaited(_loadSlots());
+          }));
+
+  Widget _howTile(String id, String title) => _tile(
+      id,
+      Icons.slideshow_outlined,
+      title,
+      subtitle: tr('Five short slides, for someone new to sync.'),
+      () => unawaited(openSyncHowItWorks(context)));
+
+  // ------------------------------------------------------------- Overview
+
+  (List<Widget>, List<Widget>) _overview(CloudSyncService sync,
+      ViewerProfileService? viewers, bool restart, bool profilesHere) {
+    final status = syncStatusText(sync);
+    final accent = Theme.of(context).colorScheme.primary;
+    final head = [
+      Text(status.title,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+      if (status.detail != null) ...[
+        const SizedBox(height: 4),
+        Text(status.detail!, style: _dim),
+      ],
+      const SizedBox(height: 12),
+    ];
+    if (sync.status != SyncStatus.on) {
+      return (
+        [
+          _label(tr('Start syncing')),
+          _card([
+            ...head,
+            Text(tr('Who uses VesperTV on this device?'),
+                style: const TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 4),
+            _justMeTile(),
+            _householdTile(),
+            _joinTile(),
+            _howTile('how', tr('New to sync? See how it works')),
+            if (sync.canListDevices) _devicesTile(),
+            if (viewers != null) _addProfileTile(),
+          ]),
+        ],
+        const <Widget>[],
+      );
+    }
+    final home = sync.server;
+    final devices = _slots?.devices.length;
+    final profiles = viewers?.profiles.length;
+    final last = sync.lastSync;
+    return (
+      [
+        _label(tr('This device')),
+        _card([
+          ...head,
+          if (sync.movedBack case final moved? when home == null) ...[
+            Text(
+                tr(
+                    'The sync grew past what your Dispatcharr server ({host}) keeps for one app ({limit}), so it moved back to VesperTV\'s server. Your devices follow at their next sync.',
+                    {
+                      'host': moved.from.host,
+                      'limit': _kb(moved.why.limit),
+                    }),
+                style: TextStyle(color: accent)),
+            const SizedBox(height: 8),
+          ],
+          if (restart) ...[
+            Text(
+                tr('Your playlists and sources from your other devices are ready. Restart VesperTV to load them.'),
+                style: TextStyle(color: accent, fontWeight: FontWeight.w600)),
+            _tile('restart', Icons.restart_alt, tr('Restart now'),
+                () => unawaited(restartApp())),
+          ],
+          _tile(
+              'now',
+              Icons.sync,
+              tr('Sync now'),
+              subtitle:
+                  tr('Send this device\'s changes and get the others\' now.'),
+              () => _run('now', () async {
+                    if (!sync.syncing) await sync.syncNow();
+                  })),
+          if (sync.ownSlot != null)
+            _tile(
+                'this-device',
+                Icons.tune,
+                tr('What this device syncs'),
+                subtitle: tr('Turn off a part this device keeps to itself.'),
+                () => _run(
+                    'this-device', () => SyncDeviceScreen.openOwn(context))),
+          if (profilesHere)
+            _tile(
+                'profiles-here',
+                Icons.people_outline,
+                tr('Profiles on this device'),
+                subtitle: tr('Which profiles this device shows.'),
+                () => _run(
+                    'profiles-here', () => ProfilesHereScreen.open(context))),
+        ]),
+      ],
+      [
+        _label(tr('Your sync')),
+        _card([
+          if (devices != null || profiles != null)
+            Text(
+                [
+                  if (devices != null)
+                    devices == 1
+                        ? tr('1 device')
+                        : tr('{n} devices', {'n': devices}),
+                  if (profiles != null)
+                    profiles == 1
+                        ? tr('1 profile')
+                        : tr('{n} profiles', {'n': profiles}),
+                ].join(' · '),
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 4),
+          Text(_whereKept(home), style: _dim),
+          if (last != null)
+            Text(tr('Last sync: {time}', {'time': _syncAge(last)}),
+                style: _dim),
+          const SizedBox(height: 8),
+          _addDeviceTile(sync, 'link'),
+          if (viewers != null) _addProfileTile(),
+        ]),
+      ],
+    );
+  }
+
+  // -------------------------------------------------------------- Devices
+
+  String _kindText(String? kind) => switch (kind) {
+        'tv' => tr('TV'),
+        'phone' => tr('Phone'),
+        'computer' => tr('Computer'),
+        _ => tr('Device'),
+      };
+
+  (List<Widget>, List<Widget>) _devicesTab(CloudSyncService sync, bool wide) {
+    final cards = <Widget>[
+      for (final d in _devicesInOrder)
+        _card(key: ValueKey('sync-device-card-${d.id}'), [
+          Row(children: [
+            Icon(_slotIcon(d), size: 30),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(d.you ? tr('This device') : _slotName(d),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w600)),
+            ),
+          ]),
+          const SizedBox(height: 6),
+          for (final line in [
+            [
+              _kindText(d.label?.kind),
+              if (d.label?.app.isNotEmpty ?? false)
+                tr('VesperTV {version}', {'version': d.label!.app}),
+            ].join(' · '),
+            if (d.you && d.label != null) _slotName(d),
+            if (!d.you)
+              tr('Last synced: {time}',
+                  {'time': TimeFormat.dateTime(d.seen.toLocal())}),
+            if (sync.mothership?.slot == d.id) tr('Mother ship'),
+            if (sync.choiceOf(d.id).off.isNotEmpty)
+              tr('Keeps its own: {parts}', {
+                'parts': [
+                  for (final p in SyncPart.values)
+                    if (sync.choiceOf(d.id).off.contains(p)) syncPartText(p).$1
+                ].join(', ')
+              }),
+            if (d.label == null)
+              tr('Its name shows once it has VesperTV 1.0.74 or newer.'),
+          ])
+            Text(line, style: _dim),
+          if (!d.you &&
+              d.label != null &&
+              !(d.label!.syncFeatures?.contains(kProfileSyncFeature) ?? false))
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(tr('Needs the newer VesperTV for profile syncs'),
+                  style:
+                      TextStyle(color: Theme.of(context).colorScheme.primary)),
+            ),
+          const SizedBox(height: 8),
+          _tile('dev-${d.id}', Icons.tune, tr('What it syncs'),
+              () => unawaited(_openDevice(d))),
+          if (!d.you)
+            _tile('dev-${d.id}-remove', Icons.delete_outline, tr('Remove'),
+                () => unawaited(_removeDevice(d))),
+        ]),
+    ];
+    final tail = [
+      if (_slotsLoading && _slots == null) const LinearProgressIndicator(),
+      if (_slotsError != null)
+        _card([
+          Text(_slotsError!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          _tile('devices-retry', Icons.refresh, tr('Try again'),
+              () => unawaited(_loadSlots())),
+        ]),
+      _card([
+        if (_slots case final slots?)
+          Text(
+              slots.max == 0 && (sync.server?.dispatcharr ?? false)
+                  ? tr(
+                      '{used} devices on this sync. Your Dispatcharr server has no device limit. Each device shows when it last sent a change.',
+                      {
+                          'used': slots.devices.length
+                        })
+                  : slots.max == 0
+                      ? tr(
+                          '{used} devices on this sync. Your Tuliprox server has no device limit. A device unused for 30 days drops off on its own.',
+                          {
+                              'used': slots.devices.length
+                            })
+                      : tr(
+                          '{used} of {max} places used. A device unused for 30 days frees its place on its own.',
+                          {'used': slots.devices.length, 'max': slots.max}),
+              style: _dim),
+        _addDeviceTile(sync, 'add-device'),
+      ]),
+    ];
+    if (!wide) return ([...cards, ...tail], const []);
+    final left = <Widget>[], right = <Widget>[];
+    for (final (i, c) in cards.indexed) {
+      (i.isEven ? left : right).add(c);
+    }
+    (cards.length.isEven ? left : right).addAll(tail);
+    return (left, right);
+  }
+
+  // ------------------------------------------------------------- Profiles
+
+  (List<Widget>, List<Widget>) _profilesTab(
+      CloudSyncService sync, ViewerProfileService viewers, bool wide) {
+    final slots = _slots;
+    final alone = viewers.profiles.length < 2 &&
+        slots != null &&
+        !slots.devices.any((d) => !d.you);
+    final accent = Theme.of(context).colorScheme.primary;
+    final cards = <Widget>[];
+    for (final p in viewers.profiles) {
+      final shared = sync.isSharedHere(p.id);
+      final own = sync.hasOwnSync(p.id);
+      final tag = shared
+          ? tr('Shared from another home')
+          : own
+              ? tr('Its own sync')
+              : alone
+                  ? tr('With your devices')
+                  : tr('With the household');
+      final meaning = shared
+          ? tr('It syncs with the home that shared it.')
+          : own
+              ? tr(
+                  'Their favourites, history and look sync on their own, to the devices that show this profile.')
+              : alone
+                  ? tr(
+                      'Their favourites, history and look sync to all your devices.')
+                  : tr(
+                      'Their favourites, history and look sync with the rest of the household.');
+      final on = slots == null || shared
+          ? null
+          : [
+              for (final d in _devicesInOrder)
+                if (!(sync.choiceOf(d.id).profilesHidden?.contains(p.id) ??
+                    false))
+                  d.you ? tr('this device') : _slotName(d),
+            ];
+      cards.add(_card(key: ValueKey('sync-profile-tab-card-${p.id}'), [
+        Row(children: [
+          ProfilePortrait(profile: p, width: 44, height: 58),
+          const SizedBox(width: 12),
+          Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(p.displayName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w600)),
+              Text(tag,
+                  style: TextStyle(color: accent, fontWeight: FontWeight.w600)),
+            ]),
+          ),
+        ]),
+        const SizedBox(height: 8),
+        if (on != null && on.isNotEmpty)
+          Text(tr('On {devices}', {'devices': on.join(', ')}), style: _dim),
+        Text(meaning, style: _dimmer),
+        const SizedBox(height: 8),
+        _tile(
+            'prof-${p.id}',
+            Icons.tune,
+            tr('Change how {name} syncs', {'name': p.displayName}),
+            () => _run('prof-${p.id}', () async {
+                  await openSyncProfile(context, p);
+                  if (mounted) unawaited(_loadSlots());
+                })),
+      ]));
+    }
+    final tail = [
+      _card([_addProfileTile()])
+    ];
+    if (!wide) return ([...cards, ...tail], const []);
+    final left = <Widget>[], right = <Widget>[];
+    for (final (i, c) in cards.indexed) {
+      (i.isEven ? left : right).add(c);
+    }
+    (cards.length.isEven ? left : right).addAll(tail);
+    return (left, right);
+  }
+
+  // ------------------------------------------------------------- Advanced
+
+  (List<Widget>, List<Widget>) _advancedTab(
+      CloudSyncService sync, bool canMove, SyncServer? dispatcharr) {
+    final home = sync.server;
+    return (
+      [
+        _label(tr('Where it\'s kept')),
+        _card([
+          Text(_whereKept(home), style: _dim),
+          if (sync.serverRefusal != null) ...[
+            const SizedBox(height: 8),
+            Text(_serverProblemText(sync.serverRefusal!, home),
+                style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          ],
+          if (canMove || dispatcharr != null) const SizedBox(height: 8),
+          if (canMove) _moveTile(sync),
+          if (dispatcharr != null) _moveTile(sync, dispatcharr: dispatcharr),
+        ]),
+        _label(tr('Recovery')),
+        _card([_recoveryTile(sync), _resetTile(sync)]),
+      ],
+      [
+        _label(tr('This device')),
+        _card([_stopTile(sync)]),
+        _label(tr('How sync works')),
+        _card([
+          _howTile('how', tr('How sync works')),
+          const SizedBox(height: 8),
+          Text(
+              tr('Some changes appear after you restart VesperTV. Profile photos stay on each device. Playlists imported from a file (USB drive, SD card or folder) do not sync: import the file on each device. Playlists added with a link or an Xtream login sync normally.'),
+              style: _dimmer),
+        ]),
+      ],
+    );
+  }
+
+  // ------------------------------------------------------------- the page
+
+  Widget _home(BuildContext context, CloudSyncService sync, bool restart,
+      bool canMove, SyncServer? dispatcharr) {
+    final on = sync.status == SyncStatus.on;
+    final viewers = context.watch<ViewerProfileService?>();
+    final profilesHere = viewers != null && ProfilesHereScreen.offered(viewers);
+    final tabs = _tabsFor(on, viewers);
+    final tab = tabs.contains(_tab) ? _tab : SyncTab.overview;
+    final showTabs = tabs.length > 1;
+    if (on && !_slotsAsked) {
+      _slotsAsked = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_loadSlots());
+      });
+    } else if (!on && _slotsAsked) {
+      _slotsAsked = false;
+      _slots = null;
+    }
+    // Where focus goes: the pressed row after an action, the page's first
+    // control when the sync turned on or off (or on opening).
+    final first = !on
+        ? 'justMe'
+        : tab != SyncTab.overview
+            ? '#tab'
+            : restart
+                ? 'restart'
+                : 'now';
+    void focusSoon(String id) =>
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) {
+            return;
+          }
+          FocusNode? node(String id) =>
+              id == '#tab' ? _tabNodes[tab] : _nodes[id];
+          final target = node(id);
+          ((target?.context?.mounted ?? false) ? target! : node(first) ?? _back)
+              .requestFocus();
+        });
+    if (_focusAfter case final after?) {
+      _focusAfter = null;
+      focusSoon(after.isEmpty ? first : after);
+    } else if (_shown != sync.status || restart != _restartShown) {
+      focusSoon(first);
+    }
+    _shown = sync.status;
+    _restartShown = restart;
+
+    final status = syncStatusText(sync);
+    return withTvThemeIfNeeded(
+      context,
+      (context) => Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onKeyEvent: (_, event) {
+          // Down from Back: the tab showing (no tabs: the first control).
+          if (event is KeyDownEvent &&
+              event.logicalKey == LogicalKeyboardKey.arrowDown &&
+              _back.hasPrimaryFocus) {
+            if (showTabs) {
+              _tabNodes[tab]!.requestFocus();
+            } else {
+              _intoBody();
+            }
+            return KeyEventResult.handled;
+          }
+          return KeyEventResult.ignored;
+        },
+        child: SettingsScaffold(
+          title: tr('Sync'),
+          wide: true,
+          backFocusNode: _back,
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (widget.notice != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: Text(widget.notice!,
+                      style: TextStyle(
+                          color: Theme.of(context).colorScheme.primary,
+                          fontWeight: FontWeight.w600)),
+                ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                child: Text(status.title,
+                    key: const ValueKey('sync-status'),
+                    style: Theme.of(context).textTheme.titleMedium),
+              ),
+              if (showTabs)
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                  child: Row(children: [
+                    for (final t in tabs)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: GlassFilterChip(
+                          key: ValueKey('sync-tab-${t.name}'),
+                          focusNode: _tabNodes[t]!,
+                          label: _tabLabel(t),
+                          icon: _tabIcon(t),
+                          selected: t == tab,
+                          onSelect: () => _showTab(t),
+                          onKey: (event) => _tabKey(event, t, tabs),
+                        ),
+                      ),
+                  ]),
+                ),
+              if (_busy || sync.syncing) const LinearProgressIndicator(),
+              if (_error != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: Text(_error!,
+                      style: TextStyle(
+                          color: Theme.of(context).colorScheme.error)),
+                ),
+              Expanded(
+                child: Focus(
+                  focusNode: _bodyNode,
+                  canRequestFocus: false,
+                  skipTraversal: true,
+                  child: LayoutBuilder(builder: (context, c) {
+                    final wide = c.maxWidth >= 640;
+                    final (left, right) = switch (tab) {
+                      SyncTab.overview =>
+                        _overview(sync, viewers, restart, profilesHere),
+                      SyncTab.devices => _devicesTab(sync, wide),
+                      SyncTab.profiles => viewers == null
+                          ? (const <Widget>[], const <Widget>[])
+                          : _profilesTab(sync, viewers, wide),
+                      SyncTab.advanced =>
+                        _advancedTab(sync, canMove, dispatcharr),
+                    };
+                    return RevealListEnd(
+                      child: SingleChildScrollView(
+                        key: ValueKey('sync-tab-body-${tab.name}'),
+                        controller: _bodyScroll,
+                        padding: const EdgeInsets.all(16),
+                        child: _columns(wide, showTabs, left, right),
+                      ),
+                    );
+                  }),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _back.dispose();
     for (final n in _nodes.values) {
       n.dispose();
     }
+    for (final n in _tabNodes.values) {
+      n.dispose();
+    }
+    _bodyNode.dispose();
+    for (final n in _colNodes) {
+      n.dispose();
+    }
+    _bodyScroll.dispose();
     super.dispose();
   }
 
@@ -512,24 +1302,11 @@ class _SyncScreenState extends State<SyncScreen> {
     // Two or more profiles: which ones this device offers.
     final viewers = context.watch<ViewerProfileService?>();
     final profilesHere = viewers != null && ProfilesHereScreen.offered(viewers);
-    final thisDevice = syncThisDeviceOffered(sync, viewers);
+    if (widget.page == SyncPage.home) {
+      return _home(context, sync, restart, canMove, dispatcharr);
+    }
     final ids = switch (widget.page) {
-      SyncPage.home => on
-          ? [
-              if (restart) 'restart',
-              'now',
-              'link',
-              if (thisDevice) 'this-device-page',
-              if (viewers != null) ...['profiles', 'add-profile'],
-              'devices',
-              'advanced',
-            ]
-          : [
-              if (sync.canListDevices) 'devices',
-              'question',
-              'join',
-              if (viewers != null) 'add-profile',
-            ],
+      SyncPage.home => const <String>[],
       SyncPage.start => ['justMe', 'household', 'join'],
       SyncPage.thisDevice => [
           if (sync.ownSlot != null) 'this-device',
@@ -570,7 +1347,6 @@ class _SyncScreenState extends State<SyncScreen> {
     }
     _shown = sync.status;
     _restartShown = restart;
-    final status = syncStatusText(sync);
     final accent = Theme.of(context).colorScheme.primary;
     final children = <Widget>[
       if (widget.notice != null) ...[
@@ -579,123 +1355,14 @@ class _SyncScreenState extends State<SyncScreen> {
         const SizedBox(height: 12),
       ],
       ...switch (widget.page) {
-        SyncPage.home => [
-            Text(status.title,
-                style:
-                    const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
-            if (status.detail != null) ...[
-              const SizedBox(height: 4),
-              Text(status.detail!,
-                  style: const TextStyle(color: Colors.white70)),
-            ],
-            const SizedBox(height: 12),
-            Text(
-                tr('Some changes appear after you restart VesperTV. Profile photos stay on each device. Playlists imported from a file (USB drive, SD card or folder) do not sync: import the file on each device. Playlists added with a link or an Xtream login sync normally.'),
-                style: const TextStyle(color: Colors.white54)),
-            const SizedBox(height: 16),
-            if (restart) ...[
-              Text(
-                  tr('Your playlists and sources from your other devices are ready. Restart VesperTV to load them.'),
-                  style: TextStyle(color: accent, fontWeight: FontWeight.w600)),
-              _tile('restart', Icons.restart_alt, tr('Restart now'),
-                  () => unawaited(restartApp())),
-              const SizedBox(height: 16),
-            ],
-            if (on) ...[
-              if (sync.movedBack case final moved? when home == null) ...[
-                Text(
-                    tr(
-                        'The sync grew past what your Dispatcharr server ({host}) keeps for one app ({limit}), so it moved back to VesperTV\'s server. Your devices follow at their next sync.',
-                        {
-                          'host': moved.from.host,
-                          'limit': _kb(moved.why.limit),
-                        }),
-                    style: TextStyle(color: accent)),
-                const SizedBox(height: 8),
-              ],
-              _tile(
-                  'now',
-                  Icons.sync,
-                  tr('Sync now'),
-                  subtitle: tr(
-                      'Send this device\'s changes and get the others\' now.'),
-                  () => _run('now', () async {
-                        if (!sync.syncing) await sync.syncNow();
-                      })),
-              _tile(
-                  'link',
-                  Icons.add_to_queue,
-                  tr('Add a device'),
-                  subtitle:
-                      tr('Show a code to type or scan on the other device.'),
-                  () => _run('link', () async {
-                        final link = await sync.createLinkCode();
-                        if (!context.mounted || link == null) return;
-                        await Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                                builder: (_) => _SyncCodeScreen(link: link)));
-                      })),
-              if (thisDevice)
-                _tile(
-                    'this-device-page',
-                    Icons.tune,
-                    tr('This device'),
-                    subtitle: tr(
-                        'What this device syncs and which profiles it shows.'),
-                    () => unawaited(
-                        _open('this-device-page', SyncPage.thisDevice))),
-              if (viewers != null)
-                _tile(
-                    'profiles',
-                    Icons.people_alt_outlined,
-                    tr('Profiles'),
-                    subtitle: tr(
-                        'Each person\'s favourites, history and look, and the devices they use.'),
-                    () => _run(
-                        'profiles',
-                        () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                                builder: (_) => const SyncProfilesScreen())))),
-              if (viewers != null) _addProfileTile(),
-              _devicesTile(),
-              _tile(
-                  'advanced',
-                  Icons.settings_outlined,
-                  tr('Advanced'),
-                  subtitle: tr(
-                      'Where the sync is stored, the recovery code, reset and stop.'),
-                  () => unawaited(_open('advanced', SyncPage.advanced))),
-            ] else ...[
-              if (sync.canListDevices) _devicesTile(),
-              _tile(
-                  'question',
-                  Icons.people_outline,
-                  tr('Who uses VesperTV on this device?'),
-                  subtitle: tr('Answer one question to start syncing.'),
-                  () => unawaited(_open('question', SyncPage.start))),
-              _joinTile(),
-              if (viewers != null) _addProfileTile(),
-            ],
-          ],
+        SyncPage.home => const <Widget>[],
         SyncPage.start => [
             Text(
                 tr('Keep your setup and watch progress together across devices. No account needed.'),
                 style: const TextStyle(color: Colors.white70)),
             const SizedBox(height: 16),
-            _tile(
-                'justMe',
-                Icons.person_outline,
-                tr('Just me'),
-                subtitle: tr(
-                    'Only you use VesperTV here. Your setup follows you to your other devices.'),
-                () => unawaited(_setUp(SyncHousehold.justMe))),
-            _tile(
-                'household',
-                Icons.groups_outlined,
-                tr('My household'),
-                subtitle: tr(
-                    'Several people use VesperTV here. Everyone\'s profiles follow to your other devices.'),
-                () => unawaited(_setUp(SyncHousehold.household))),
+            _justMeTile(),
+            _householdTile(),
             _joinTile(),
           ],
         SyncPage.thisDevice => [
@@ -745,49 +1412,9 @@ class _SyncScreenState extends State<SyncScreen> {
               if (canMove) _moveTile(sync),
               if (dispatcharr != null)
                 _moveTile(sync, dispatcharr: dispatcharr),
-              _tile(
-                  'recovery',
-                  Icons.key,
-                  tr('Show recovery code'),
-                  subtitle: tr(
-                      'The way back in if you lose all your devices. Keep it somewhere safe.'),
-                  () => _run('recovery', () async {
-                        if (!await _unlock() || !mounted) {
-                          return;
-                        }
-                        final code = await sync.recoveryCode();
-                        if (code != null) await _showCode(code);
-                      })),
-              _tile(
-                  'reset',
-                  Icons.lock_reset,
-                  tr('Reset sync code'),
-                  subtitle: tr(
-                      'Every other device stops syncing until you add it again.'),
-                  () => _run('reset', () async {
-                        if (!await _unlock() || !mounted) {
-                          return;
-                        }
-                        if (!await _confirm(tr('Reset sync code'),
-                            tr('Resetting the sync code removes all your encrypted data from the server. Every other device stops syncing and must be linked again with a new code. Save the new recovery code.'))) {
-                          return;
-                        }
-                        if (!mounted) return;
-                        await _showCode(await sync.resetCode(), first: true);
-                      })),
-              _tile(
-                  'stop',
-                  Icons.sync_disabled,
-                  tr('Stop syncing on this device'),
-                  subtitle: tr(
-                      'Your data stays on this device. Other devices keep syncing.'),
-                  () => _run('stop', () async {
-                        if (!await _confirm(tr('Stop syncing on this device'),
-                            tr('Your data stays on this device. Other devices keep syncing.'))) {
-                          return;
-                        }
-                        if (mounted) await sync.stop();
-                      })),
+              _recoveryTile(sync),
+              _resetTile(sync),
+              _stopTile(sync),
             ],
           ],
       },
@@ -799,23 +1426,86 @@ class _SyncScreenState extends State<SyncScreen> {
               style: TextStyle(color: Theme.of(context).colorScheme.error)),
         ),
     ];
-    return withTvThemeIfNeeded(
-      context,
-      (context) => SyncNavigation(
-        nodes: [_back, for (final id in ids) _node(id)],
-        child: SettingsScaffold(
-          title: _title,
-          backFocusNode: _back,
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: children),
+    return _page(children, ids);
+  }
+
+  Widget _page(List<Widget> children, List<String> ids) => withTvThemeIfNeeded(
+        context,
+        (context) => SyncNavigation(
+          nodes: [_back, for (final id in ids) _node(id)],
+          child: SettingsScaffold(
+            title: _title,
+            backFocusNode: _back,
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: children),
+            ),
           ),
         ),
-      ),
-    );
-  }
+      );
+
+  Widget _justMeTile() => _tile(
+      'justMe',
+      Icons.person_outline,
+      tr('Just me'),
+      subtitle: tr(
+          'Only you use VesperTV here. Your setup follows you to your other devices.'),
+      () => unawaited(_setUp(SyncHousehold.justMe)));
+
+  Widget _householdTile() => _tile(
+      'household',
+      Icons.groups_outlined,
+      tr('My household'),
+      subtitle: tr(
+          'Several people use VesperTV here. Everyone\'s profiles follow to your other devices.'),
+      () => unawaited(_setUp(SyncHousehold.household)));
+
+  Widget _recoveryTile(CloudSyncService sync) => _tile(
+      'recovery',
+      Icons.key,
+      tr('Show recovery code'),
+      subtitle: tr(
+          'The way back in if you lose all your devices. Keep it somewhere safe.'),
+      () => _run('recovery', () async {
+            if (!await _unlock() || !mounted) {
+              return;
+            }
+            final code = await sync.recoveryCode();
+            if (code != null) await _showCode(code);
+          }));
+
+  Widget _resetTile(CloudSyncService sync) => _tile(
+      'reset',
+      Icons.lock_reset,
+      tr('Reset sync code'),
+      subtitle: tr('Every other device stops syncing until you add it again.'),
+      () => _run('reset', () async {
+            if (!await _unlock() || !mounted) {
+              return;
+            }
+            if (!await _confirm(tr('Reset sync code'),
+                tr('Resetting the sync code removes all your encrypted data from the server. Every other device stops syncing and must be linked again with a new code. Save the new recovery code.'))) {
+              return;
+            }
+            if (!mounted) return;
+            await _showCode(await sync.resetCode(), first: true);
+          }));
+
+  Widget _stopTile(CloudSyncService sync) => _tile(
+      'stop',
+      Icons.sync_disabled,
+      tr('Stop syncing on this device'),
+      subtitle:
+          tr('Your data stays on this device. Other devices keep syncing.'),
+      () => _run('stop', () async {
+            if (!await _confirm(tr('Stop syncing on this device'),
+                tr('Your data stays on this device. Other devices keep syncing.'))) {
+              return;
+            }
+            if (mounted) await sync.stop();
+          }));
 
   Widget _addProfileTile() => _tile(
       'add-profile',
@@ -903,6 +1593,17 @@ class SyncNavigation extends StatelessWidget {
 /// the devices sealed (`SyncDeviceLabel`), most recently seen first; OK on
 /// another device = Remove (it stops at its next sync). On a device refused
 /// for the limit it makes room, then joins.
+/// A device's name on the sync, or the words for one without.
+String _slotName(SyncDeviceSlot d) =>
+    d.label?.name ?? tr('A device without a name');
+
+IconData _slotIcon(SyncDeviceSlot d) => switch (d.label?.kind) {
+      'tv' => Icons.tv,
+      'phone' => Icons.smartphone,
+      'computer' => Icons.computer,
+      _ => Icons.devices_other,
+    };
+
 class _SyncDevicesScreen extends StatefulWidget {
   const _SyncDevicesScreen();
 

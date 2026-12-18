@@ -2451,7 +2451,7 @@
     "id": "84dcb061f3168727",
     "category": "Sync",
     "title": "Set up sync without an account",
-    "answer": "Open Settings > Sync on your first device and answer Who uses VesperTV on this device?: Just me or My household (both start the same sync for now). No account, email or login is needed. Sync turns on and Add a device shows a code for your next device right away. Your recovery code is in Sync > Advanced > Show recovery code: save it somewhere safe. Your setup is encrypted on the device; the server stores only ciphertext and cannot read it.",
+    "answer": "Open Settings > Sync on your first device: the Sync page asks Who uses VesperTV on this device?: Just me or My household (both start the same sync for now). New to sync? See how it works opens five short slides (Left / Right or a swipe, OK = Next, Back closes). No account, email or login is needed. Sync turns on and Add a device shows a code for your next device right away. Your recovery code is in Sync > Advanced > Show recovery code: save it somewhere safe. Your setup is encrypted on the device; the server stores only ciphertext and cannot read it.",
     "controls": "Settings > Sync > Who uses VesperTV on this device?",
     "url": "https://vespertv.app/remote.html#Sync"
   },
@@ -2461,6 +2461,14 @@
     "title": "Add another device with a link code",
     "answer": "On a device that already syncs, choose Add a device. Enter its 16-digit link code under I have a code from another device on the other device; the QR contains the same code as text. Each link code is single-use: it works once, for one device, and expires after 10 minutes. Its first download uses it up. Create a new link code for each additional device; an expired or already used code needs a new one. Use the Sync code screen, not Transfer > Receive. All link codes and the recovery code share the same limit of 4 devices per sync; another code does not reset that count. If both devices already have the same server and username or M3U URL, sync matches that playlist so favourites and watch positions line up.",
     "controls": "Settings > Sync > Add a device; other device > I have a code from another device",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
+    "id": "662458b966fc10d0",
+    "category": "Sync",
+    "title": "The Sync page: Overview, Devices, Profiles, Advanced",
+    "answer": "Like Playlist Manager: tabs along the top and cards under them (two columns on a TV, one under the other on a phone). Left / Right walks the tabs, Down goes into the cards, Up from the top card goes back to the tabs, Up from the tabs to Back. Overview : this device (how the sync is doing, Sync now, Restart now when something waits for it, What this device syncs, Profiles on this device) and Your sync (its counts, where it is kept, the last sync, Add a device, Add a profile from another home). Devices : a card per device, this one first: its kind and VesperTV version, when it last synced, what it keeps to itself, What it syncs and Remove; a device on an older VesperTV says it needs the newer one for profile syncs. Profiles : a card per profile with its photo, whether it syncs with the household, has its own sync or was shared from another home, the devices that show it, and Change how (name) syncs. Advanced : where it is kept (and the move), the recovery code and Reset sync code, Stop syncing on this device, How sync works. With sync off the page only shows the first question. Settings > Sync's own rows open the matching tab.",
+    "controls": "Settings > Sync > the Sync page",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
@@ -2555,7 +2563,7 @@
     "id": "8b2b16db2844665d",
     "category": "Sync",
     "title": "Sync now and last sync time",
-    "answer": "The first row of Settings > Sync says how the sync is doing: In sync with how long ago it last worked, Waiting for the internet, or why the last sync didn't go through. OK on it syncs now. Linked devices also sync while VesperTV is open and when it returns to the screen. Some setup and settings changes appear after a full restart. The first join of an existing playlist can also wait until restart to keep its identity and favourites together.",
+    "answer": "The first row of Settings > Sync, and the top of the Sync page, says how the sync is doing: In sync with how long ago it last worked, Waiting for the internet, or why the last sync didn't go through. OK on it syncs now. Linked devices also sync while VesperTV is open and when it returns to the screen. Some setup and settings changes appear after a full restart. The first join of an existing playlist can also wait until restart to keep its identity and favourites together.",
     "controls": "Settings > Sync > the first row",
     "url": "https://vespertv.app/remote.html#Sync"
   },
@@ -2564,7 +2572,7 @@
     "category": "Sync",
     "title": "Only some profiles on this device",
     "answer": "With two profiles or more, pick which ones this device offers in \"Who is watching?\", on Home and in the profile switcher: untick a profile to leave it out here. It stays in the sync on your other devices, and its favourites and watch history keep syncing. Hidden profiles show under Not on this device in Settings > Profiles: Show here brings one back. The profile in use and the last one shown can't be hidden (switch to another profile first). With one profile shown, Launch with profiles selector has nothing to ask and opens that profile (a locked profile still asks its PIN). A profile made on another device shows here from the next start. Deleting a profile still deletes it on every device. This choice is this device's own: it is never transferred or backed up. While the device syncs, the mother ship can change it too (What this device syncs).",
-    "controls": "Settings > Profiles > Profiles on this device (also in Settings > Sync > This device)",
+    "controls": "Settings > Profiles > Profiles on this device (also in Settings > Sync > Overview)",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
@@ -2572,7 +2580,7 @@
     "category": "Sync",
     "title": "Choose what each device syncs",
     "answer": "Eight parts, all on: Playlists & guide, Favourites & groups, Watch history, Appearance (the look, tabs, Home rows, the guide and every setting not in another part), Playback, Media Hub, Sports Trak and V-Musik. Turn a part off and this device keeps its own copy: nothing of it goes to your other devices, their changes to it don't arrive here, and nothing is ever deleted on another device because of it. Bigger posters on the TV and smaller ones on the phone: turn Appearance off on one of them. Profiles, the parental PIN and sync itself always sync. Turning a part back on asks first: this device's own copy is replaced by the synced one (some of it after a restart). With Playlists & guide off, favourites, groups and history only match playlists that were added the same way on each device. A part turned off elsewhere takes effect at that device's next sync.",
-    "controls": "Settings > Sync > This device > What this device syncs",
+    "controls": "Settings > Sync > Overview > What this device syncs",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
@@ -2580,15 +2588,15 @@
     "category": "Sync",
     "title": "One device that sets up all the others",
     "answer": "The mother ship changes what every device syncs and which profiles it offers, from Sync > Devices > a device, and can lock a device so it can't change its choices itself (a household rule, not a security lock). Without a mother ship, or on a device that isn't locked, each device changes its own. Becoming the mother ship asks the parental PIN when one is set, or a confirm. Other devices see another device's choices but can't change them.",
-    "controls": "Settings > Sync > This device > What this device syncs > Make this the mother ship",
+    "controls": "Settings > Sync > Overview > What this device syncs > Make this the mother ship",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
     "id": "b3485f5bdd40fdf0",
     "category": "Sync",
     "title": "A sync of their own for each person",
-    "answer": "Profiles shows one card per profile: Syncs with the household, or Its own sync with how many devices show it. Open one (a Kids profile, or a profile locked with the PIN, asks the PIN first) and choose Give (name) their own sync: their favourites, watch history and look then sync on their own, and every device of the household that shows that profile joins it by itself. Sync (name) with the household again puts them back. Both ask first, with Cancel focused. While a device of the household still has an older VesperTV, the page says Update VesperTV on (that device) first instead.",
-    "controls": "Settings > Sync > Profiles > a profile",
+    "answer": "The Profiles tab shows one card per profile: With the household, Its own sync or Shared from another home, and the devices that show it. Change how (name) syncs opens it (a Kids profile, or a profile locked with the PIN, asks the PIN first) and choose Give (name) their own sync: their favourites, watch history and look then sync on their own, and every device of the household that shows that profile joins it by itself. Sync (name) with the household again puts them back. Both ask first, with Cancel focused. While a device of the household still has an older VesperTV, the page says Update VesperTV on (that device) first instead.",
+    "controls": "Settings > Sync > Profiles > Change how (name) syncs",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {

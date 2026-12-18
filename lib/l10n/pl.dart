@@ -6697,6 +6697,73 @@ const Map<String, String> kPl = {
       "Ulubione, historia i wygląd {name} wracają do głównej synchronizacji. Własna synchronizacja kończy się na każdym urządzeniu.",
   "Their settings go back into the main sync.":
       "Ustawienia wracają do głównej synchronizacji.",
+  // The Sync page: tabs and cards, How sync works (2026-12-18).
+  "Five short slides, for someone new to sync.":
+      "Pięć krótkich slajdów dla osób, które nie znają synchronizacji.",
+  "Start syncing":
+      "Zacznij synchronizację",
+  "New to sync? See how it works":
+      "Nowy? Zobacz, jak to działa",
+  "Your sync":
+      "Twoja synchronizacja",
+  "1 device":
+      "1 urządzenie",
+  "{n} devices":
+      "Urządzenia: {n}",
+  "1 profile":
+      "1 profil",
+  "Computer":
+      "Komputer",
+  "Device":
+      "Urządzenie",
+  "VesperTV {version}":
+      "VesperTV {version}",
+  "Needs the newer VesperTV for profile syncs":
+      "Potrzebna nowsza wersja VesperTV do synchronizacji profili",
+  "What it syncs":
+      "Co synchronizuje",
+  "No device limit.":
+      "Bez limitu urządzeń.",
+  "With your devices":
+      "Z twoimi urządzeniami",
+  "With the household":
+      "Z domem",
+  "It syncs with the home that shared it.":
+      "Synchronizuje się z domem, który go udostępnił.",
+  "Their favourites, history and look sync on their own, to the devices that show this profile.":
+      "Ulubione, historia i wygląd synchronizują się osobno, na urządzenia, które pokazują ten profil.",
+  "Their favourites, history and look sync to all your devices.":
+      "Ulubione, historia i wygląd synchronizują się na wszystkie twoje urządzenia.",
+  "Their favourites, history and look sync with the rest of the household.":
+      "Ulubione, historia i wygląd synchronizują się z resztą domu.",
+  "On {devices}":
+      "Na: {devices}",
+  "Change how {name} syncs":
+      "Zmień synchronizację: {name}",
+  "Where it's kept":
+      "Gdzie jest przechowywana",
+  "Recovery":
+      "Odzyskiwanie",
+  "How sync works":
+      "Jak działa synchronizacja",
+  "One setup on every device":
+      "Jedna konfiguracja na każdym urządzeniu",
+  "Your playlists, favourites and where you stopped watching are the same on each of your devices.":
+      "Twoje listy, ulubione i miejsce, w którym skończyłeś, są takie same na każdym urządzeniu.",
+  "Adding a device":
+      "Dodawanie urządzenia",
+  "On a device that already syncs, choose Add a device. On the new one, choose I have a code, then type it or scan it.":
+      "Na urządzeniu, które już synchronizuje, wybierz Dodaj urządzenie. Na nowym wybierz Mam kod, potem wpisz go lub zeskanuj.",
+  "A device can keep parts to itself":
+      "Urządzenie może zachować część dla siebie",
+  "For example, a phone can keep its own look and still get your playlists and favourites.":
+      "Na przykład telefon może mieć własny wygląd i nadal dostawać twoje listy i ulubione.",
+  "A profile syncs with the household, gets its own sync, or is shared with another home.":
+      "Profil synchronizuje się z domem, ma własną synchronizację albo jest udostępniony innemu domowi.",
+  "Private":
+      "Prywatnie",
+  "Everything is locked on your devices before it leaves, and the server only keeps it locked. No account. It is kept on VesperTV's server (up to {max} devices) or on your own Tuliprox or Dispatcharr.":
+      "Wszystko jest zamykane na twoich urządzeniach, zanim je opuści, a serwer przechowuje to tylko zamknięte. Bez konta. Jest na serwerze VesperTV (do {max} urządzeń) albo na twoim własnym Tuliprox lub Dispatcharr.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

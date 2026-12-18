@@ -1899,7 +1899,7 @@ class CloudSyncService extends ChangeNotifier {
               '${choice.offFor.values.any((p) => p.isNotEmpty) ? ', some off for a profile' : ''}');
         }
         out.writeln('Profile syncs known by $know of ${slots.devices.length} '
-            'device(s) (max ${slots.max})');
+            'device(s) ${slots.max == 0 ? '(no device limit)' : '(max ${slots.max})'}');
       } catch (e) {
         out.writeln('Devices: not listed (${err(e)})');
       }

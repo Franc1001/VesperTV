@@ -162,7 +162,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('refused the sign-in VesperTV keeps'),
         findsOneWidget);
-    await tap(tester, 'Devices');
+    await tester.tap(find.byKey(const ValueKey('sync-tab-devices')));
+    await tester.pumpAndSettle();
     expect(
         find.text('2 devices on this sync. Your Dispatcharr server has no '
             'device limit. Each device shows when it last sent a change.'),

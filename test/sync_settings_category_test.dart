@@ -125,12 +125,15 @@ void main() {
   });
 
   // CLAUDE.md §10: a page that closes itself leaves a focus target.
-  testWidgets('Advanced > Stop syncing: focus lands on the question row',
+  // CLAUDE.md §10: what replaces the focused row leaves a focus target.
+  testWidgets('Advanced > Stop syncing: the page shows the first question',
       (tester) async {
     await pump(tester, state: SyncStatus.on);
     await openSync(tester);
     await tester.tap(row('Advanced').last);
     await tester.pumpAndSettle();
+    // The Sync page, on its Advanced tab.
+    expect(find.byType(SyncScreen), findsOneWidget);
     final stop = find.widgetWithText(TvMenuTile, 'Stop syncing on this device');
     await tester.tap(stop);
     await tester.pumpAndSettle();
@@ -142,16 +145,16 @@ void main() {
         isTrue);
     await tester.tap(stop.last);
     await tester.pumpAndSettle();
-    // Advanced closed itself: back on Settings > Sync, now off.
-    expect(find.byType(SyncScreen), findsNothing);
-    expect(row(_question), findsOneWidget);
-    final focused = FocusManager.instance.primaryFocus?.context;
-    expect(focused, isNotNull);
+    // Off now: no tabs, the first question with Just me focused.
+    expect(find.byType(SyncScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('sync-tab-advanced')), findsNothing);
+    expect(find.text(_question), findsOneWidget);
     expect(
-        find.ancestor(
-            of: find.byElementPredicate((e) => identical(e, focused)),
-            matching: row(_question)),
-        findsOneWidget);
+        tester
+            .widget<TvMenuTile>(find.widgetWithText(TvMenuTile, 'Just me'))
+            .focusNode!
+            .hasFocus,
+        isTrue);
     expect(tester.takeException(), isNull);
   });
 

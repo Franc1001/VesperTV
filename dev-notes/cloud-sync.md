@@ -578,3 +578,34 @@ lines added: `ProfileSync: <profile> waits for N device(s) on an older VesperTV`
 round, `ProfileSync: N profile(s) with their own sync (...), G shared to this TV, this device runs E`.
 Test: profile_sync_test "the Send log's sync section ...".
 
+## The Sync page in Playlist Manager's look (2026-12-18, `claude/sync-panes`)
+Owner: the Sync settings weren't plain enough for new users; then a photo of Playlist Manager's detail pane: that look.
+`SyncScreen(page: home)` = the Sync page, `SyncScreen(tab:)` (`SyncTab` overview / devices / profiles / advanced):
+- **Layout:** title + the status in plain words (`syncStatusText`), `GlassFilterChip` tabs (sideways scroll on a narrow
+  screen), `SectionLabel` + `SettingsPanel` cards, two columns from 640 px, stacked below. Remote: Left / Right along the
+  tabs, Down = the body's first control (`_firstControl`), Up from a column's first control = its tab, Up from the tabs =
+  Back, Down from Back = the tab; side by side Right / Left cross columns (Playlist Manager's `_column` pattern, CLAUDE.md
+  §10). Focus after an action stays on the row; a status change (setup, stop) lands on Sync now / Just me.
+- **Overview:** This device (status, Restart now, Sync now, What this device syncs, Profiles on this device) and Your sync
+  (devices · profiles count, where it is kept, last sync, Add a device, Add a profile from another home). No "I have a
+  code" while on: joining another sync is refused there (a scanned code says "stop syncing here first").
+- **Devices:** `devices()` loaded once when the page opens with sync on (and after a device page, Remove, Add a device);
+  a card per device, this one first: kind · VesperTV version (`SyncDeviceLabel.app`), last synced, Mother ship (the word
+  the UI already used), Keeps its own, "Needs the newer VesperTV for profile syncs" (`syncFeatures` without
+  `kProfileSyncFeature`), What it syncs (`SyncDeviceScreen`), Remove (asks first); then the places line + Add a device.
+- **Profiles:** a card per profile: photo, tag (With the household / With your devices for a person alone / Its own
+  sync / Shared from another home), the devices that show it (`choiceOf(slot).profilesHidden`, from the loaded list), a
+  plain line on what that means, **Change how (name) syncs** = `openSyncProfile` (the PIN / kids / guardian rules of
+  `_unlockProfile`, then `SyncProfileScreen` with its actions as before).
+- **Advanced:** Where it's kept (+ the moves), Recovery (recovery code, Reset sync code), This device (Stop syncing),
+  How sync works (+ the restart / photos / file playlists note).
+- **Sync off:** no tabs, Overview only: the first question on the page (Just me / My household), I have a code, New to
+  sync? See how it works, Devices when refused for the limit, Add a profile from another home.
+- **How sync works** (`sync/sync_how_it_works.dart`): 5 slides, pictures drawn from Material icons (no image files),
+  PageView (swipe), Left / Right, OK = Next / Done on the last, dots, Back closes. Also Settings > Sync's
+  `sync_how` row with sync off.
+- Settings > Sync's rows now open the page's tabs (This device = Overview, Profiles, Devices, Advanced; the question =
+  the page); Add a profile from another home only with sync off (it's on the page otherwise).
+- Send log `== Sync`: "(no device limit)" instead of "(max 0)".
+- Tests: sync_tabs_test (10: each tab at 960x540 and phone size, Back / tab moves, sync off, the slideshow),
+  sync_screen_test's home cases rewritten for the tabs.
