@@ -523,8 +523,8 @@ on Part 2 (`claude/sync-device-choice`).
   key revoked -> the TV reads SyncRevoked), or the TV takes it off (`removeSharedProfile`): its entry, settings and
   playlists go there (`_endGuest`, `removeGuestProfile`) and `onProfilesChanged` (main.dart ->
   `ViewerProfileService.reloadProfiles`, which moves off it when it was in use). The profile's Devices page lists the
-  TVs it is shared to (`ProfileDevice.sharedTo`, from the profile sync's own device list). Photos don't travel (colour
-  avatar there).
+  TVs it is shared to (`ProfileDevice.sharedTo`, from the profile sync's own device list). Photos don't travel, on purpose (owner,
+  2026-12-18: saves space on the relay; colour avatar there; Transfer / backups still carry them).
 - **Step 8, Kids profiles with their own PIN and guardians:** `vesper_profile_pin` ({v, salt, hash} like the household
   PIN) and `vesper_profile_guardians` ([{id: a guardian profile's own sync id, name}]) are profile settings (in the
   registry by hand: stored with an explicit viewer id, `StorageService.getProfilePin` / `getProfileGuardians`), so they
