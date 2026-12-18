@@ -76,6 +76,13 @@ class PlaylistSession {
   /// (`PlaylistManager._myGroupOf`), so its title needs no allowing.
   bool Function(String title)? isOwnGroup;
 
+  /// Whether the viewer in use sees this playlist (set by the manager): the
+  /// `LiveLoad:` / `LiveRefresh:` Send-log lines say it, every profile's
+  /// playlists load (PlaylistManager.ensureLiveChannelsLoaded).
+  bool Function()? isShown;
+
+  String get _shownWord => (isShown?.call() ?? true) ? 'yes' : 'no';
+
   PlaylistProfile profile;
   final StorageService storage;
   final CatalogDatabase catalogDb;
@@ -877,6 +884,10 @@ class PlaylistSession {
   /// across every caller — see that method's doc comment for why this
   /// needs to be a shared Future rather than a plain boolean guard.
   Future<void>? liveChannelsFuture;
+
+  /// Live list loads that read the saved list or the provider (counted for
+  /// PlaylistManager's `LiveLoad:` summary line).
+  int liveLoads = 0;
 
   bool isGroupFavorited(String title) => favoritedGroups.contains(title);
 
@@ -1858,7 +1869,9 @@ class PlaylistSession {
     if (liveChannelsFuture == null && wait != null && clock().isBefore(wait)) {
       return Future<void>.value();
     }
-    return liveChannelsFuture ??= _loadLiveChannelsOnce();
+    // A task: MainStall's jobs= names it.
+    return liveChannelsFuture ??=
+        PerfDiagnostics.task('liveLoad', _loadLiveChannelsOnce);
   }
 
   /// The wait after the first, second and every later failed load in a row.
@@ -1928,6 +1941,7 @@ class PlaylistSession {
         Set<String> hidden,
         Map<String, String> keys
       })? read;
+      final isolate = Stopwatch()..start();
       if (path != null) {
         try {
           read = await compute(
@@ -1958,6 +1972,7 @@ class PlaylistSession {
         if (api == null) return;
         final categoryNames = {for (final c in liveCategories) c.id: c.name};
         loaded = await api.getLiveStreams(categoryNames: categoryNames);
+        isolate.stop();
         _noteFetch(null);
         liveListFetchedAt = DateTime.now();
         await storage.writeCacheFile(
@@ -1966,7 +1981,10 @@ class PlaylistSession {
               _encodeJsonList, loaded.map((c) => c.toJson()).toList()),
         );
       }
+      isolate.stop();
+      liveLoads++;
       final fromFile = loaded;
+      final main = Stopwatch()..start();
       PerfDiagnostics.timedSync('liveLoad n=${fromFile.length}', () {
         // Read from the file: the isolate already made the ids unique.
         final unique =
@@ -1993,6 +2011,14 @@ class PlaylistSession {
           applyEdits();
         }
       });
+      main.stop();
+      // Send log: ids and counts only. "isolate" = reading the saved list
+      // (or the provider's, with its download), "main" = the UI thread's part.
+      debugPrint('LiveLoad: playlist=${profile.id} shown=$_shownWord '
+          'n=${liveChannels.length} '
+          'from ${read != null ? 'file' : 'provider'}, '
+          'isolate ${isolate.elapsedMilliseconds} ms, '
+          'main ${main.elapsedMilliseconds} ms');
       lastLoadSummary = {...?lastLoadSummary, 'tv': liveChannels.length};
       _forgetLiveFailures();
     } catch (e) {
@@ -2063,6 +2089,9 @@ class PlaylistSession {
       _noteFetch(null);
       // A full update started meanwhile has the newer word.
       if (fresh.isEmpty || _listLoading) return false;
+      // The UI thread's share (Send log): the swap below, the listeners, and
+      // the maps handed to the cache's encoders (copied into the isolate).
+      final main = Stopwatch()..start();
       final unique = Channel.withUniqueIds(fresh);
       for (final channel in unique) {
         channel.isFavorite = favoriteIds().contains(channel.id);
@@ -2074,28 +2103,43 @@ class PlaylistSession {
       unawaited(storage.bumpLiveListGen(profile.id));
       applyEdits();
       _loadViewerScopedState();
-      debugPrint('LiveRefresh: playlist=${profile.id} n=${unique.length} '
-          'in ${watch.elapsedMilliseconds} ms');
+      final swapped = watch.elapsedMilliseconds;
       onNotify();
+      main.stop();
       try {
         await storage.writeCacheFile(
           _cacheName(AppConstants.cacheFileLiveCategories),
-          await compute(
-              _encodeJsonList, categories.map((c) => c.toJson()).toList()),
+          await _encodeTimed(
+              main, () => categories.map((c) => c.toJson()).toList()),
         );
         await storage.writeCacheFile(
           _cacheName(AppConstants.cacheFileLiveChannels),
-          await compute(
-              _encodeJsonList, unique.map((c) => c.toJson()).toList()),
+          await _encodeTimed(
+              main, () => unique.map((c) => c.toJson()).toList()),
         );
       } catch (e) {
         debugPrint('LiveRefresh: playlist=${profile.id} not saved: $e');
       }
+      debugPrint('LiveRefresh: playlist=${profile.id} shown=$_shownWord '
+          'n=${unique.length} in $swapped ms '
+          '(main ${main.elapsedMilliseconds} ms)');
       return true;
     } catch (e) {
       _noteFetch(e);
       debugPrint('LiveRefresh: playlist=${profile.id} failed: $e');
       return false;
+    }
+  }
+
+  /// [maps] built and handed to the JSON encoder's isolate, timed into
+  /// [main] (both run on the UI thread: the list is copied at the call).
+  static Future<String> _encodeTimed(
+      Stopwatch main, List<Map<String, dynamic>> Function() maps) {
+    main.start();
+    try {
+      return compute(_encodeJsonList, maps());
+    } finally {
+      main.stop();
     }
   }
 

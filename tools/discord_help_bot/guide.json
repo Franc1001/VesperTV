@@ -216,6 +216,14 @@
     "url": "https://vespertv.app/remote.html#Live%20TV"
   },
   {
+    "id": "bc6ea2cab6f58282",
+    "category": "Live TV",
+    "title": "Search the groups you hid",
+    "answer": "Off by default. Turn it on and Search also finds the channels, movies and shows of the groups you hid, so a group hidden to keep the TV tidy can still be searched; a channel found there says Hidden. The TV tab is unchanged. Channels you hid one by one and groups locked with the PIN stay out, and a Kids profile never searches hidden groups. Each profile has its own. With the switch off, an AI app (or Vesper AI) can still search them when you ask, for example \"search the hidden groups for TSN\".",
+    "controls": "Settings → Appearance → Live TV → Search in hidden groups",
+    "url": "https://vespertv.app/remote.html#Live%20TV"
+  },
+  {
     "id": "157a8deba6042e49",
     "category": "Live TV",
     "title": "Go to a day and time in catch-up",
@@ -267,7 +275,7 @@
     "id": "355b12455a4cbf02",
     "category": "Live TV",
     "title": "Frosted glass instead of plain black",
-    "answer": "The TV home and Home sit on a soft glow in your theme colours, or on your Home wallpaper, softly blurred. The tabs, the groups and the guide are frosted glass panels, the row the remote is on turns solid white, and the guide becomes flat light blocks. With Refined finish also on, the focused items and the guide's blocks become glass bubbles with a soft shadow. Cards and posters keep their gold ring. Not with OLED black; on a phone only the TV home turned sideways gets it. Off by default, just for this profile.",
+    "answer": "The TV home and Home sit on a soft glow in your theme colours, or on your Home wallpaper, softly blurred. The tabs, the groups and the guide are frosted glass panels, the row the remote is on turns solid white, and the guide becomes flat light blocks. With Refined finish also on, the focused items and the guide's blocks become glass bubbles with a soft shadow. Cards and posters keep their gold ring. Not with OLED black. Phones get it too: the groups, the guide and Home over your blurred wallpaper. Off by default, just for this profile.",
     "controls": "Settings → Appearance → Look → Frost theme",
     "url": "https://vespertv.app/remote.html#Live%20TV"
   },
@@ -448,6 +456,14 @@
     "url": "https://vespertv.app/remote.html#Full%20screen"
   },
   {
+    "id": "7fd6f8b90c069bad",
+    "category": "Full screen",
+    "title": "Change channel and volume with a swipe",
+    "answer": "In the full-screen player on a phone, swipe up for the next channel and down for the previous one (the list you opened the channel from, like a remote's channel buttons; live channels only). Swipe left or right to lower or raise the volume: a bar shows the level. On Android it is the phone's media volume (the volume buttons' one); on an iPhone, the player's own volume. A swipe right that starts near the left edge opens the side panel instead. The seek bar and the side panel's lists keep their own swipes.",
+    "controls": "Phone · swipe up / down · swipe left / right ANDROID · IPHONE",
+    "url": "https://vespertv.app/remote.html#Full%20screen"
+  },
+  {
     "id": "577e1f577d7de21e",
     "category": "Full screen",
     "title": "Lock touch controls",
@@ -507,7 +523,7 @@
     "id": "e6de9b283101b4b8",
     "category": "Full screen",
     "title": "Side panel",
-    "answer": "Last channels, Favourites, My Teams and Live now, without leaving the video. OK on one switches to it; Back closes the panel. Phone: swipe right to open, swipe left to close. Settings → Playback → Live TV: Keep the side panel open leaves it open after OK (OK on the channel already playing closes it), and Switch channels while moving in the side panel plays the row you stop on.",
+    "answer": "Last channels, Favourites, My Teams and Live now, without leaving the video. OK on one switches to it; Back closes the panel. Phone: swipe right starting near the left edge (the left fifth of the screen) or tap the tab on the left edge to open, swipe left to close. Settings → Playback → Live TV: Keep the side panel open leaves it open after OK (OK on the channel already playing closes it), and Switch channels while moving in the side panel plays the row you stop on.",
     "controls": "← LIVE",
     "url": "https://vespertv.app/remote.html#Full%20screen"
   },
@@ -1371,7 +1387,7 @@
     "id": "e08b942229c41509",
     "category": "Media Hub",
     "title": "What's New: the slideshow and the row",
-    "answer": "Movies and TV Shows open on a big slideshow, like Netflix's: films whose FIRST digital release (rent, buy or a streaming service) in your country was in the last 30 days, the best known first, with the day on the slide (\"On digital Nov 17\"), never films that are only in theatres and never older films that just moved to another service; and shows whose new season (or first one) started in the last 30 days, most watched first. With your own TMDB key (Settings) the films come from TMDB's digital release dates for your country. Each slide moves on by itself; ← on Play and → on More info change it, Play starts a film (a show opens its page), More info opens the page, ↓ goes to the rows and ↑ from the first row comes back. The remote's ⏯ Play/Pause plays the slide's trailer right in the slideshow, with sound, and the slides wait; Play/Pause again, another slide or going down to the rows stops it (on Home's slideshow too). On a phone or tablet, the round trailer button beside More info does the same. On a phone the slideshow sits at the top of the page and scrolls away with the rows. Apple TV plays Apple's own preview of a film (shows have none there); an iPhone plays the trailer in YouTube's own player. On Apple TV and iPhone, What's New shows once your own media server (Jellyfin, Emby, Plex or Silo) is connected, and its titles play from that server. The slideshow shows 10 of them: the newest among the 20 best known, in a new order every day; the What's New row lists them all, the best known first. Nothing to set up: the lists come from Trakt's release calendars, no account or key needed; they play from your stream add-ons, so it shows once you have one. Not on kids profiles. It stays when Show Cinemeta catalog is off (for add-ons with their own catalogs, like AIOMetadata or AIOStreams). Settings › Appearance › Movies & TV Shows › What's New turns the slideshow and the row off for your profile; What's New slideshow turns off only the slideshow (both on by default).",
+    "answer": "Movies and TV Shows open on a big slideshow, like Netflix's: films whose FIRST digital release (rent, buy or a streaming service) in your country was in the last 30 days, the best known first, with the day on the slide (\"On digital Nov 17\"), never films that are only in theatres and never older films that just moved to another service; and shows whose new season (or first one) started in the last 30 days, most watched first. With your own TMDB key (Settings) the films come from TMDB's digital release dates for your country. Each slide moves on by itself; ← on Play and → on More info change it (on a phone or tablet, swipe it left or right), Play starts a film (a show opens its page), More info opens the page, ↓ goes to the rows and ↑ from the first row comes back. The remote's ⏯ Play/Pause plays the slide's trailer right in the slideshow, with sound, and the slides wait; Play/Pause again, another slide or going down to the rows stops it (on Home's slideshow too). On a phone or tablet, the round trailer button beside More info does the same. On a phone the slideshow sits at the top of the page and scrolls away with the rows. Apple TV plays Apple's own preview of a film (shows have none there); an iPhone plays the trailer in YouTube's own player. On Apple TV and iPhone, What's New shows once your own media server (Jellyfin, Emby, Plex or Silo) is connected, and its titles play from that server. The slideshow shows 10 of them: the newest among the 20 best known, in a new order every day; the What's New row lists them all, the best known first. Nothing to set up: the lists come from Trakt's release calendars, no account or key needed; they play from your stream add-ons, so it shows once you have one. Not on kids profiles. It stays when Show Cinemeta catalog is off (for add-ons with their own catalogs, like AIOMetadata or AIOStreams). Settings › Appearance › Movies & TV Shows › What's New turns the slideshow and the row off for your profile; What's New slideshow turns off only the slideshow (both on by default).",
     "controls": "Media Hub › Movies / TV Shows › top",
     "url": "https://vespertv.app/remote.html#Media%20Hub"
   },
@@ -2104,6 +2120,22 @@
     "url": "https://vespertv.app/remote.html#Vesper%20AI"
   },
   {
+    "id": "4c46a9849b34ddf1",
+    "category": "Vesper AI",
+    "title": "Add a playlist or server with an AI",
+    "answer": "Paste a login into your AI app (an Xtream server, username and password, a get.php or M3U link, a Jellyfin, Emby or Silo server, Plex, or Media Hub add-on links) and ask it to add it. The TV asks you to press OK, tries the login first and saves it only when it works; a wrong or expired login says so and adds nothing. Then ask it to keep only some countries: every group of that playlist not starting with US or CA, for example, is hidden after one OK on the TV (groups with no country tag stay unless you say so), and Show brings them back. What you paste passes through your AI app and the VesperTV relay on its way to the TV; neither keeps it. Removing a playlist or server stays on the TV. Reconnect the connector to see the new tool.",
+    "controls": "Ask your AI: add this playlist and keep only the US and Canada groups",
+    "url": "https://vespertv.app/remote.html#Vesper%20AI"
+  },
+  {
+    "id": "def38b9200f483be",
+    "category": "Vesper AI",
+    "title": "Sort movies into your own groups with an AI",
+    "answer": "Linked AI apps and your own AI can make your own Movies and TV Shows groups and fill them, for example a Netflix group with the films that stream on Netflix. A title is copied in: it stays in its category and can be in several groups. Your groups show in the groups column near Favourites, each as a row of posters; OK opens a title, Hold OK on a title has Remove from the group first, Hold OK on a group has Expand catalog, Rename… and Delete this group. For a whole section, ask the AI to sort it by streaming service: it first tells you how many titles there are and about how long it takes (several minutes or hours for a big list), and starts only when you agree. VesperTV then does the work itself while it is open, with a small \"Sorting titles\" pill at the top, and carries on after a restart: one group per service (Netflix with ads counts as Netflix, Paramount+ through Amazon as Paramount+), services with few titles in Other services, the rest in Not on a streaming service, so nothing is lost. Ask it again later to refresh the groups. It can also hide the provider's categories so the tab shows only your groups; Hold OK on one of them > Show the provider's categories again brings them back. Where titles stream comes from TMDB (data by JustWatch) with your own TMDB key, for your country; titles without a TMDB id are skipped by the sort. Kids profiles see only what they are allowed. Reconnect the connector after updating VesperTV so the AI app sees the new actions.",
+    "controls": "Ask your AI: sort my movies into Netflix, Disney+... groups · Movies / TV Shows → your group → Hold OK",
+    "url": "https://vespertv.app/remote.html#Vesper%20AI"
+  },
+  {
     "id": "5eafa483c6868403",
     "category": "Vesper AI",
     "title": "Rename a group by voice",
@@ -2328,6 +2360,14 @@
     "url": "https://vespertv.app/remote.html#Settings"
   },
   {
+    "id": "f90f1b190498ca37",
+    "category": "Settings",
+    "title": "How much room VesperTV takes, and how to free some",
+    "answer": "The page shows what each part uses: the movies & shows catalog, the TV guide, posters & pictures, channel lists and the rest, with the free space on the device (a line at the top says when it is low). Clear posters & pictures: they download again as they show. Free space from turned-off playlists: asks first, then deletes the movies, shows and channel lists of playlists no profile uses (a playlist turned back on downloads them again). Compact the databases now: rebuilds the catalog and guide files without their empty space (a minute or two on a big catalog). Three switches for small devices, all off: Smaller picture cache (about 60 MB; posters not seen lately download again), Compact automatically when idle (only while nobody uses the box, and only when it takes a few seconds), Shorter TV guide (catch-up channels keep only 2 hours of past guide: for people who don't use catch-up).",
+    "controls": "Settings > Backup & devices > Storage",
+    "url": "https://vespertv.app/remote.html#Settings"
+  },
+  {
     "id": "f140a8c207fc6287",
     "category": "Settings",
     "title": "What changed in each version",
@@ -2363,7 +2403,7 @@
     "id": "32151ef6e4ada9ba",
     "category": "Settings",
     "title": "Poster size and shape",
-    "answer": "Posters switches the movie and show cards between Vertical posters and Wide (16:9) cards with the backdrop. Make it your own… opens a page with a preview of your own titles on the left, at the size they will really have, and the controls on the right: Card size (70 % to 150 %), Card width and Card height (30 % less to 30 % more, on top of the size: a slimmer, wider, taller or shorter poster; the title keeps its size), Rounded corners, Card spacing and Show titles. Left / Right move a control one step (Up / Down go to the next control); on a phone or with a mouse, tap or drag along it. The preview changes first; press Apply (the last button) to put it on every row and grid of movies and shows: the TV home's Movies / TV Shows and Favourites, Home, Expand catalog, Search and the Media Hub. With big cards the banner above the rows gets shorter (or goes) so a whole row still fits the screen. Reset to default goes back to the usual look. Back before Apply asks whether to apply or discard. On a phone the size stops at 120 % and cards don't get taller. Just for this profile.",
+    "answer": "Posters switches the movie and show cards between Vertical posters and Wide (16:9) cards with the backdrop. Make it your own… opens a page with a preview of your own titles on the left, at the size they will really have, and the controls on the right: Card size (70 % to 150 %), Card width and Card height (30 % less to 30 % more, on top of the size: a slimmer, wider, taller or shorter poster; the title keeps its size), Rounded corners, Card spacing and Show titles. Left / Right move a control one step (Up / Down go to the next control); on a phone or with a mouse, tap or drag along it. The preview changes first; press Apply (the last button) to put it on every row and grid of movies and shows: the TV home's Movies / TV Shows and Favourites, Home, Expand catalog, Search and the Media Hub. With big cards the banner above the rows gets shorter (or goes) so a whole row still fits the screen. Reset to default goes back to the usual look. Back before Apply asks whether to apply or discard. On a phone the size stops at 120 % and cards don't get taller; Wide cards show there too, a little smaller when the phone is upright (about two across). Just for this profile.",
     "controls": "Settings > Appearance > Look > Posters / Make it your own…",
     "url": "https://vespertv.app/remote.html#Settings"
   },
@@ -2451,16 +2491,24 @@
     "id": "84dcb061f3168727",
     "category": "Sync",
     "title": "Set up sync without an account",
-    "answer": "Open Sync on your first device and choose Set up sync. No account, email or login is needed. Save the recovery code shown once, then choose I saved my recovery code. Your setup is encrypted on the device; the server stores only ciphertext and cannot read it.",
-    "controls": "Settings > Backup & devices > Sync > Set up sync",
+    "answer": "Open Settings > Sync on your first device: the Sync page asks Who uses VesperTV on this device?: Just me or My household (both start the same sync for now). New to sync? See how it works opens five short slides (Left / Right or a swipe, OK = Next, Back closes). No account, email or login is needed. Sync turns on and Add a device shows a code for your next device right away. Your recovery code is in Sync > Advanced > Show recovery code: save it somewhere safe. Your setup is encrypted on the device; the server stores only ciphertext and cannot read it.",
+    "controls": "Settings > Sync > Who uses VesperTV on this device?",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
-    "id": "7954ed608bb73f76",
+    "id": "bfde88b415bc9d45",
     "category": "Sync",
-    "title": "Link another device to sync",
-    "answer": "On an already linked device, choose Link a device. Enter its 16-digit link code under I have a code on the other device; the QR contains the same code as text. Each link code is single-use: it works once, for one device, and expires after 10 minutes. Its first download uses it up. Create a new link code for each additional device; an expired or already used code needs a new one. Use the Sync code screen, not Transfer > Receive. All link codes and the recovery code share the same limit of 4 devices per sync; another code does not reset that count. If both devices already have the same server and username or M3U URL, sync matches that playlist so favourites and watch positions line up.",
-    "controls": "Sync > Link a device; other device > I have a code",
+    "title": "Add another device with a link code",
+    "answer": "On a device that already syncs, choose Add a device. Enter its 16-digit link code under I have a code from another device on the other device; the QR contains the same code as text. Each link code is single-use: it works once, for one device, and expires after 10 minutes. Its first download uses it up. Create a new link code for each additional device; an expired or already used code needs a new one. Use the Sync code screen, not Transfer > Receive. All link codes and the recovery code share the same limit of 4 devices per sync; another code does not reset that count. If both devices already have the same server and username or M3U URL, sync matches that playlist so favourites and watch positions line up.",
+    "controls": "Settings > Sync > Add a device; other device > I have a code from another device",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
+    "id": "662458b966fc10d0",
+    "category": "Sync",
+    "title": "The Sync page: Overview, Devices, Profiles, Advanced",
+    "answer": "Like Playlist Manager: on a TV the Sync page is Settings' right pane (resting on Sync in the categories shows it, Right goes in, Left from its left edge goes back to the categories); a phone opens it at once. Tabs along the top, compact cards under them: each tab fits on the screen. Left / Right walks the tabs, Down goes into the cards, Up from the top card goes back to the tabs. A row's explanation shows in the help line at the bottom. Overview : this device (how the sync is doing, Sync now, Restart now when something waits for it, What this device syncs, Profiles on this device) and Your sync (its counts, where it is kept, the last sync, Add a device, Add a profile from another home). Devices : a card per device, this one first: its kind and VesperTV version, when it last synced, what it keeps to itself, What it syncs and Remove; a device on an older VesperTV says it needs the newer one for profile syncs. Profiles : a card per profile with its photo, whether it syncs with the household, has its own sync or was shared from another home, the devices that show it, and Change how (name) syncs. Advanced : where it is kept (and the move), the recovery code and Reset sync code, Stop syncing on this device, How sync works. With sync off the page only shows the first question. Searching Settings for a sync row opens the page on its tab.",
+    "controls": "Settings > Sync > the Sync page",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
@@ -2468,15 +2516,15 @@
     "category": "Sync",
     "title": "What syncs between devices",
     "answer": "Playlists, viewer profiles, favourites and their order, hidden groups and channels, own groups, watch positions, recently played / Continue Watching lists, Sports Trak preferences, Media Hub sources/favourites/resume/history and shared settings sync. Layout, enabled playlists on this box, playlist/guide caches, current viewer, PIN lockout and backup timers stay on this device. Profile photos do not sync in this first version. A playlist added from a file (Add Playlist › File, Import from storage) stays on its device: Sync leaves it out, Transfer and backups take it along. Continue Watching and Media Hub Recently watched merge newest first. Sync copies your setup, not channels or video files.",
-    "controls": "Settings > Backup & devices > Sync",
+    "controls": "Settings > Sync",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
     "id": "6f16c535afa49a8d",
     "category": "Sync",
     "title": "See which devices sync and free a place",
-    "answer": "A sync takes up to 4 devices. Devices on this sync lists each one with its name and when it last synced; OK on another device and Remove frees its place at once (it stops syncing, and keeps what's on it). A device that was told the sync is full shows the list too, under the message: remove one there and it joins. Names show from VesperTV 1.0.74; older devices appear as \"A device without a name\". The names are encrypted with your sync code: our server can't read them.",
-    "controls": "Settings > Backup & devices > Sync > Devices on this sync",
+    "answer": "A sync takes up to 4 devices. Devices lists each one with its name, when it last synced, which one is the mother ship and the parts it keeps to itself. OK on a device opens what it syncs; on another device, Remove frees its place at once (it stops syncing, and keeps what's on it). A device that was told the sync is full shows the list too, under the message: remove one there and it joins. Names show from VesperTV 1.0.74; older devices appear as \"A device without a name\". The names are encrypted with your sync code: our server can't read them.",
+    "controls": "Settings > Sync > Devices",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
@@ -2555,47 +2603,103 @@
     "id": "8b2b16db2844665d",
     "category": "Sync",
     "title": "Sync now and last sync time",
-    "answer": "Last sync shows the time of the latest successful sync; Sync now requests another round. Check the error message if it cannot reach the server. Linked devices also sync while VesperTV is open and when it returns to the screen. Some setup and settings changes appear after a full restart. The first join of an existing playlist can also wait until restart to keep its identity and favourites together.",
-    "controls": "Sync > Sync now",
+    "answer": "The first row of Settings > Sync, and the top of the Sync page, says how the sync is doing: In sync with how long ago it last worked, Waiting for the internet, or why the last sync didn't go through. OK on it syncs now. Linked devices also sync while VesperTV is open and when it returns to the screen. Some setup and settings changes appear after a full restart. The first join of an existing playlist can also wait until restart to keep its identity and favourites together.",
+    "controls": "Settings > Sync > the first row",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
     "id": "8633df6a7bfccb86",
     "category": "Sync",
     "title": "Only some profiles on this device",
-    "answer": "With two profiles or more, pick which ones this device offers in \"Who is watching?\", on Home and in the profile switcher: untick a profile to leave it out here. It stays in the sync on your other devices, and its favourites and watch history keep syncing. Hidden profiles show under Not on this device in Settings > Profiles: Show here brings one back. The profile in use and the last one shown can't be hidden (switch to another profile first). With one profile shown, Launch with profiles selector has nothing to ask and opens that profile (a locked profile still asks its PIN). A profile made on another device shows here from the next start. Deleting a profile still deletes it on every device. This choice is this device's own: it is never synced, transferred or backed up.",
-    "controls": "Settings > Profiles > Profiles on this device (also in Settings > Backup & devices > Sync)",
+    "answer": "With two profiles or more, pick which ones this device offers in \"Who is watching?\", on Home and in the profile switcher: untick a profile to leave it out here. It stays in the sync on your other devices, and its favourites and watch history keep syncing. Hidden profiles show under Not on this device in Settings > Profiles: Show here brings one back. The profile in use and the last one shown can't be hidden (switch to another profile first). With one profile shown, Launch with profiles selector has nothing to ask and opens that profile (a locked profile still asks its PIN). A profile made on another device shows here from the next start. Deleting a profile still deletes it on every device. This choice is this device's own: it is never transferred or backed up. While the device syncs, the mother ship can change it too (What this device syncs).",
+    "controls": "Settings > Profiles > Profiles on this device (also in Settings > Sync > Overview)",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
+    "id": "a3cb1a93f809e021",
+    "category": "Sync",
+    "title": "Choose what each device syncs",
+    "answer": "Eight parts, all on: Playlists & guide, Favourites & groups, Watch history, Appearance (the look, tabs, Home rows, the guide and every setting not in another part), Playback, Media Hub, Sports Trak and V-Musik. Turn a part off and this device keeps its own copy: nothing of it goes to your other devices, their changes to it don't arrive here, and nothing is ever deleted on another device because of it. Bigger posters on the TV and smaller ones on the phone: turn Appearance off on one of them. Profiles, the parental PIN and sync itself always sync. Turning a part back on asks first: this device's own copy is replaced by the synced one (some of it after a restart). With Playlists & guide off, favourites, groups and history only match playlists that were added the same way on each device. A part turned off elsewhere takes effect at that device's next sync.",
+    "controls": "Settings > Sync > Overview > What this device syncs",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
+    "id": "fe3643560a5d7257",
+    "category": "Sync",
+    "title": "One device that sets up all the others",
+    "answer": "The mother ship changes what every device syncs and which profiles it offers, from Sync > Devices > a device, and can lock a device so it can't change its choices itself (a household rule, not a security lock). Without a mother ship, or on a device that isn't locked, each device changes its own. Becoming the mother ship asks the parental PIN when one is set, or a confirm. Other devices see another device's choices but can't change them.",
+    "controls": "Settings > Sync > Overview > What this device syncs > Make this the mother ship",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
+    "id": "b3485f5bdd40fdf0",
+    "category": "Sync",
+    "title": "A sync of their own for each person",
+    "answer": "The Profiles tab shows one card per profile: With the household, Its own sync or Shared from another home, and the devices that show it. Change how (name) syncs opens it (a Kids profile, or a profile locked with the PIN, asks the PIN first) and choose Give (name) their own sync: their favourites, watch history and look then sync on their own, and every device of the household that shows that profile joins it by itself. Sync (name) with the household again puts them back. Both ask first, with Cancel focused. While a device on the sync still has an older VesperTV, Give (name) their own sync and Share on another TV wait: the Profiles tab and the profile's page say which device (Sharing and their own sync wait for: (device)) and Open Sync > Devices is there to update it or remove it.",
+    "controls": "Settings > Sync > the Profiles tab > Change how (name) syncs",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
+    "id": "a7502c8457be17a3",
+    "category": "Sync",
+    "title": "What each device syncs for one person",
+    "answer": "Devices lists the devices that show the profile, this one first. OK on one shows the eight parts for that profile on that device: turn one off and that device keeps its own copy of it for that person. A part the whole device keeps to itself (Sync > This device) shows off, with Off for everyone on this device. A device can change these for a profile it shows, unless the mother ship locked it; otherwise the page says Change this on that device, or from the mother ship. Turning a part back on asks first: the synced copy replaces that device's own. Remove (name) from this device takes the profile off that device (asks first); its settings stay in the sync and on the other devices.",
+    "controls": "Settings > Sync > the Profiles tab > Change how (name) syncs > Devices > a device",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
+    "id": "35a18d99aff2c4c5",
+    "category": "Sync",
+    "title": "Take your profile to a TV in another home",
+    "answer": "At a friend's or a holiday home, your own favourites, history and look on their TV, without their playlists or their other profiles coming to yours. On your device, open Settings > Sync, the Profiles tab, your profile's Change how (name) syncs, and choose Share on another TV (not there? A device on the sync has an older VesperTV: the page names it): it shows a 16-digit code for 10 minutes, once. On the other TV: Settings > Sync > Add a profile from another home, type the code, and switch to it. Only that profile goes there. Your profile's Devices then lists that TV as Shared to another home: OK on it removes the profile from that TV. Change (name)'s key cuts off every TV it was shared to at once (your own devices keep working). On the other TV, the profile's page says Shared from another home and has Remove from this TV.",
+    "controls": "Settings > Sync > the Profiles tab > Change how (name) syncs > Share on another TV",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
+    "id": "5b64afc265c42585",
+    "category": "Sync",
+    "title": "A Kids profile's own PIN and its guardians",
+    "answer": "A Kids profile's page (it asks the PIN first) has Give (name) their own PIN: then leaving that profile asks its own PIN on every TV it is on, and this home's PIN works too. Change or Remove it there. A Kids profile shared to another home's TV needs its own PIN first (that home doesn't know yours): Share on another TV says so and goes on once the PIN is set. Guardians lists the profiles that look after the child: Add a guardian picks a profile of this TV (not a Kids one); a guardian opens the child's page without the PIN, on any TV, and can change what the child may see, its PIN and key. OK on a guardian removes it (asks first).",
+    "controls": "Settings > Sync > the Profiles tab > a Kids profile's Change how (name) syncs > its own PIN · Guardians",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
+    "id": "88b3bdd060e2fb51",
+    "category": "Sync",
+    "title": "A playlist for one person",
+    "answer": "With two profiles or more, adding a playlist asks Who is this playlist for?: Everyone in this home (the usual, focused first) or Just me. A playlist that belongs to one profile shows only on that profile (Live TV, Movies, TV Shows, Search, Sports Trak's Preferred playlist), and when that profile has its own sync the playlist goes with it to that person's other devices. Change it any time in Playlist Manager > the playlist > Belongs to: Everyone in this home or one profile.",
+    "controls": "Add Playlist > Who is this playlist for? · Playlist Manager > a playlist > Belongs to",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
     "id": "18dc697391130d01",
     "category": "Sync",
     "title": "Sync on your own Tuliprox: no device limit",
-    "answer": "If one of your playlists comes from a Tuliprox server (3.3.215 or newer) and its owner turned on Vesper sync for your user, the sync can live there instead of on VesperTV's server, with no limit on devices. Set up sync asks where to keep it; a sync that already runs shows Move the sync to your Tuliprox server. Everything keeps syncing, every playlist, Tuliprox or not: the server only stores your data sealed and can't read it. Your other devices follow at their next sync, and a new device you link gets the Tuliprox sign-in with the link code, so it doesn't need that playlist first. Devices on VesperTV 1.0.74 or older stay on the old copy until they're updated. Devices on this sync then shows how many devices sync, with no limit. If the server turns Vesper sync off, refuses the sign-in or runs out of room, Sync says so: choose Move the sync back to VesperTV's server (up to 4 devices).",
-    "controls": "Settings > Backup & devices > Sync > Move the sync to your Tuliprox server",
+    "answer": "If one of your playlists comes from a Tuliprox server (3.3.215 or newer) and its owner turned on Vesper sync for your user, the sync can live there instead of on VesperTV's server, with no limit on devices. Setting up sync asks where to keep it; a sync that already runs shows Move the sync to your Tuliprox server under Advanced. Everything keeps syncing, every playlist, Tuliprox or not: the server only stores your data sealed and can't read it. Your other devices follow at their next sync, and a new device you link gets the Tuliprox sign-in with the link code, so it doesn't need that playlist first. Devices on VesperTV 1.0.74 or older stay on the old copy until they're updated. Sync > Devices then shows how many devices sync, with no limit. If the server turns Vesper sync off, refuses the sign-in or runs out of room, Sync says so: choose Move the sync back to VesperTV's server (up to 4 devices).",
+    "controls": "Settings > Sync > Advanced > Move the sync to your Tuliprox server",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
     "id": "914d2585a83175dc",
     "category": "Sync",
     "title": "Sync on your own Dispatcharr: no device limit",
-    "answer": "Signed in at Settings › Dispatcharr (Dispatcharr 0.33 or newer)? A sync that runs shows Move the sync to your Dispatcharr server: the sync then lives in your Dispatcharr user's app data instead of on VesperTV's server, with no limit on devices. Everything keeps syncing, every playlist: Dispatcharr only stores your data sealed and can't read it. Dispatcharr keeps a limited amount for each app, 128 KB unless its admin raised it. A sync bigger than that isn't moved, and Sync says how big it is; one that grows past it later moves back to VesperTV's server on its own, and your devices follow. Your other devices follow at their next sync, and a new device you link gets the Dispatcharr sign-in with the link code. Devices on an older VesperTV stay on the old copy until they're updated. Devices on this sync shows each device and when it last sent a change. If Dispatcharr's Network Access settings keep a device's network out (a phone away from home, for example), that device can't sync from there, and Sync says so.",
-    "controls": "Settings > Backup & devices > Sync > Move the sync to your Dispatcharr server",
+    "answer": "Signed in at Settings › Dispatcharr (Dispatcharr 0.33 or newer)? A sync that runs shows Move the sync to your Dispatcharr server: the sync then lives in your Dispatcharr user's app data instead of on VesperTV's server, with no limit on devices. Everything keeps syncing, every playlist: Dispatcharr only stores your data sealed and can't read it. Dispatcharr keeps a limited amount for each app, 128 KB unless its admin raised it. A sync bigger than that isn't moved, and Sync says how big it is; one that grows past it later moves back to VesperTV's server on its own, and your devices follow. Your other devices follow at their next sync, and a new device you link gets the Dispatcharr sign-in with the link code. Devices on an older VesperTV stay on the old copy until they're updated. Sync > Devices shows each device and when it last sent a change. If Dispatcharr's Network Access settings keep a device's network out (a phone away from home, for example), that device can't sync from there, and Sync says so.",
+    "controls": "Settings > Sync > Advanced > Move the sync to your Dispatcharr server",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
     "id": "1fecb49a520781cd",
     "category": "Sync",
     "title": "Show or use a sync recovery code",
-    "answer": "The recovery code has 26 characters, displayed in groups with dashes, plus a QR. Show recovery code asks for the profile PIN when one is set. On the new device choose I have a code, then Use a recovery code, and enter it. Keep this code private: anyone holding it can join your sync. A 16-digit link code works once for one device; the recovery code is the lasting way back in. Both use the same 4-device limit for that sync.",
-    "controls": "Sync > Show recovery code; other device > I have a code > Use a recovery code",
+    "answer": "The recovery code has 26 characters, displayed in groups with dashes, plus a QR. Show recovery code asks for the profile PIN when one is set. On the new device choose I have a code from another device, then Use a recovery code, and enter it. Keep this code private: anyone holding it can join your sync. A 16-digit link code works once for one device; the recovery code is the lasting way back in. Both use the same 4-device limit for that sync.",
+    "controls": "Sync > Advanced > Show recovery code; other device > I have a code from another device > Use a recovery code",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
     "id": "0528114fdb4c0199",
     "category": "Sync",
     "title": "Lost sync recovery code",
-    "answer": "If you lost the recovery code but still have a linked device, open Sync > Show recovery code there (profile PIN when set). If you lose all linked devices and the recovery code, we cannot recover your old sync. Set up a new sync from the data you still have. No email or account can restore the old code.",
+    "answer": "If you lost the recovery code but still have a linked device, open Sync > Advanced > Show recovery code there (profile PIN when set). If you lose all linked devices and the recovery code, we cannot recover your old sync. Set up a new sync from the data you still have. No email or account can restore the old code.",
     "controls": "Keep a linked device or the saved recovery code",
     "url": "https://vespertv.app/remote.html#Sync"
   },
@@ -2604,7 +2708,7 @@
     "category": "Sync",
     "title": "Reset the sync code",
     "answer": "Reset sync code asks for the profile PIN when set, then confirmation. Reset removes all your encrypted data from the old server copy and clears its device slots. This device keeps its local data and starts a new sync. Save the new recovery code. Every other device stops syncing and must be linked again using a new link code or the new recovery code. Only a small reset notice remains for 30 days so offline devices can learn of the reset; the old snapshot cannot be uploaded again during that period. Use reset if a code was shared accidentally or a linked box was sold.",
-    "controls": "Sync > Reset sync code",
+    "controls": "Sync > Advanced > Reset sync code",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
@@ -2612,7 +2716,7 @@
     "category": "Sync",
     "title": "Stop syncing on this device",
     "answer": "Confirm Stop syncing on this device to unlink only this device. Your local setup stays, and other devices keep syncing. If this device can reach the server, stopping also frees its place among the 4 devices. This is different from Reset sync code, which requires other devices to link again.",
-    "controls": "Sync > Stop syncing on this device",
+    "controls": "Sync > Advanced > Stop syncing on this device",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
@@ -2627,8 +2731,8 @@
     "id": "d0540e5ac4eb3385",
     "category": "Sync",
     "title": "Sync device limit: 4 devices",
-    "answer": "Each sync supports 4 devices in total. Link codes and the recovery code all lead to the same sync, so generating another code does not reset the count. If you see “This sync already has 4 devices”, open Sync on one linked device and choose Stop syncing on this device, then try linking again. A device unused for 30 days frees its place automatically. A device returning after losing its place needs to link again if the sync is full.",
-    "controls": "Sync > Stop syncing on one linked device",
+    "answer": "Each sync supports 4 devices in total. Link codes and the recovery code all lead to the same sync, so generating another code does not reset the count. If you see “This sync already has 4 devices”, open Sync > Advanced on one linked device and choose Stop syncing on this device, then try linking again. A device unused for 30 days frees its place automatically. A device returning after losing its place needs to link again if the sync is full.",
+    "controls": "Sync > Advanced > Stop syncing on one linked device",
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {

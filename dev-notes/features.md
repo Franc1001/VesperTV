@@ -2393,3 +2393,109 @@ computers; every call site is behind `kAppStoreBinary` (the compiler drops it on
 Android: Playlist Manager > Updates > Update content at a set time (off by default): every playlist + the guide each
 day at that time, one household setting synced to every device (each 0-10 min later), waits while the box is in use;
 Vesper AI key `content_update_time` + action `update_content`. Details: dev-notes/closed-app-updates.md (last section).
+
+## AI apps add sources + keep only some countries (2026-12-17, Claude, `claude/ai-add-source`)
+
+Owner: "add this playlist <creds> and remove all non US and CA groups". Tool `add_source`
+(vesper_ai/add_source_tool.dart): list (never a password) / add kind xtream (server + user + pass, or a get.php /
+player_api.php link), m3u (a get.php link goes through its Xtream login), jellyfin / emby, silo (profile + pin),
+plex (a plex.tv/link code, then action status), addons (manifest links; not in App Store builds). A remote app
+asks on the TV; an Xtream login is tried (`XtreamApiService.authenticate`) before anything is saved, then Add
+Playlist's steps (addPlaylist + loadPlaylist, removed again on an error), the answer waits up to 60 s for the live
+groups; Movies / TV Shows warm up 90 s later (`addSourceWarmDelay`) so a hide in the next call is left out.
+Refusals: wrong_login / expired / not_reachable, secrets taken out of the words. Duplicates: same host + user or
+link. Kids profiles refused. No remove. groups hide `keep_prefixes` (+ `no_tag` keep / hide, `playlist`,
+`dry_run`): `groupHasPrefix` per tag, `groupCountryTag` (2-3 letters + a separator) for "no tag"; one TV question,
+one `setGroupsHidden` per playlist. vesper_help topic `add_source`; remote.html row; 5 strings x 8.
+test/vesper_add_source_tool_test.dart (10). Not run against real providers / servers.
+## Search in hidden groups (2026-12-17, Claude, `claude/search-hidden-groups`)
+Owner: "Do we have a toggle to allow search to look through hidden groups" -> "Yes. Even the ai could if *search in
+hidden groups* is mentioned". Sports Trak already had its own (dev-notes/sports-channels.md).
+- Settings > Appearance > Live TV > **Search in hidden groups** (`vesper_search_hidden_groups`, per viewer via `_vk`,
+  off). `PlaylistManager.searchesHiddenGroups` (never on a kids profile).
+- Live TV: `PlaylistManager.searchChannels({hiddenGroups})` = `visibleChannels('tv')` + each session's
+  `liveChannelsOfHiddenGroups()` (channels hidden one by one and PIN-locked groups stay out), cached as `tv/search`.
+  Search's live rows, the name folding and the Programmes row use it. A result from a hidden group says
+  "Hidden · playlist" (`SearchScreen._liveSource`).
+- Movies / TV Shows: `searchVisibleVod` / `searchVisibleSeries` take `hiddenGroups` (default the setting);
+  `_hiddenFromSearch` lets a saved hide through, never a PIN lock (not opened) or a kids profile's limits. No Hidden
+  tag on movie / show results (their rows group copies).
+- AI `search` tool: `hidden_groups: true` when the viewer asks ("search the hidden groups"); the setting on does it
+  too. Results from a hidden group carry `hidden_group: true`. A kids profile gets nothing more even when asked.
+- TV tab, Sports Trak, Multiview's picker and the AI's play-by-name are unchanged.
+- Tests: test/search_hidden_groups_test.dart (6). Not tested: the AI tool end to end (no tool-box test harness).
+## Own Movies / TV Shows groups, sorted by an AI (2026-12-18, Claude, `claude/ai-vod-groups`)
+
+Owner, 2026-12-18: "Would the MCP AI connector be able to go through the whole VOD and series group and then create
+new groups based on their streaming app ... Creates a group named Netflix and moves these 100 titles in", "I'd prefer
+keeping it for the AI MCP connector. It's smarter", then "The goal would be to clean up the vod and series list into
+known services" (catalogs up to 279k movies in one playlist). No in-app "group by service" button: an AI decides, the
+app gives it the titles, the facts and a background job.
+
+- **Groups** (`lib/services/user_vod_groups.dart`, `UserVodGroups` / `VodGroupList` / `VodGroup`): per viewer, synced
+  (`AppConstants.keyMyVodGroups` = `nox_my_vod_groups`, `sync_merge._json` remaps playlist ids in each group's number
+  map, its other ids and the hidden categories; ProfileCopy visibility). A title is **copied** in (stays in its
+  category, can be in several groups). Ids: an Xtream title `<pid>::xt_vod_<n>` / `<pid>::series_<n>` is kept as a
+  sorted `Int32List` per playlist and saved as base-36 gaps (~2.5 characters a title; a sorted 279k catalog ~1 MB);
+  other ids whole. At most 400,000 titles per tab. Read / written off the UI isolate when big (`decodeAsync` /
+  `encodeAsync`). Merges / removals copy runs (`setRange`), never every number, so a flush into a 200k group is cheap.
+  Row order: the AI's `order`, then each playlist's titles newest first (higher stream id), then other ids.
+- **PlaylistManager** ("Own Movies / TV Shows groups" section): `ensureVodGroupsRead`, `vodGroupsOf`,
+  `addToVodGroup` / `removeFromVodGroup` / rename / delete / move / order, `editVodGroupsOf(viewerId, ...)` (the sort
+  writes to the profile that started it), `ensureVodGroupRows` + `vodGroupItems` (each group's first 60 titles the
+  viewer can see, read 120 at a time from the catalog database), `catalogCategoryVisible` (playlist shown, category
+  not hidden / PIN-locked, a kids profile's allowlist, never an adult category for kids), `visibleCatalogCategories`.
+  Browse tabs rebuild on every change: nothing in `liveViewSignature`.
+- **TV home**: own groups in the groups column after All (`_myVodGroupsId`, `_GroupRow`), their rows after
+  Favourites (`_buildMyVodGroupRows`, not in the Favourites view). OK on a title = its page, hold OK = the title menu
+  with **Remove from {group}** first (`showTitleHoldMenu(removeFromGroup:)`). Hold OK on a group: Expand catalog (All's
+  grid with an ids filter: `GroupCatalogScreen.all(ids:)`, `CatalogDatabase.setAllCatalogGroups(ids:)`), Rename…,
+  Delete this group, Show the provider's categories again (when hidden), Stop sorting titles (while the sort fills
+  it).
+- **Hide the provider's categories**: one value per tab (`VodGroupList.hidden`: true = the whole tab, or a set of
+  `<pid>` NUL `<category>`), never the categories' own hidden state; the rail and the rows leave them out
+  (`vodCategoryHiddenByGroups`), All / Search / Favourites / Continue Watching / History still have every title.
+- **Watch providers** (`lib/services/watch_providers.dart`): TMDB `/movie|tv/{id}/watch/providers` with the viewer's
+  own key, the device locale's country (else US); flatrate, free + ads, rent, buy as TMDB provider ids, names apart.
+  Cached 30 days in `vesper_watch_providers.db` (own file, device-only, 300k titles max, `prune` at launch). 8 at a
+  time, at most 40 starts a second, a 429 pauses every request for its Retry-After (1-60 s, 4 tries). Data by
+  JustWatch: credited in the Settings footer. `StreamingBrands.brand`: one brand per service (plans with ads, Amazon /
+  Apple TV / Roku channel resellers, HBO Max = Max...), unknown names pass through cleaned.
+- **The sort** (`lib/services/streaming_sort_job.dart`, `StreamingSortJob`): `plan` (title count, with a TMDB id,
+  lookups still needed: exact under 20k, else from a 4,000-title sample; estimate at 40/s), `start`, `status`, `stop`,
+  `resumeSaved` (main.dart, once `StartupJobs.settled`). Pages of 200 titles by row id per category
+  (`CatalogDatabase.categoryBriefs`, `categoryTitleCounts`), a yield after each; titles placed in batches every 60 s
+  (one save), with the cursor (`AppConstants.keySortJob`, device-only, never transferred): a restart carries on there,
+  titles done come from the cache. Only while VesperTV is on screen (`AppLifecycleListener`). TMDB not answering = the
+  same page again after 15 s .. 5 min (3 rounds of some failing, then on); no key = stopped. Every service: groups by
+  brand (taken over when a hand-made group has the name), a title on several services in each, titles on none / no
+  TMDB id in "Not on a streaming service"; at the end services under `min_titles` (10) go into "Other services", the
+  groups are ordered by size, Other services, the leftovers last; hide_categories applied. A run on a section takes
+  each processed title out of the sorted groups it no longer belongs to (refresh); nothing leaves the catalog. Pill:
+  `widgets/sort_job_pill.dart` ("Sorting titles · 1,240 of 15,087", in `_TvTopBar` and `PillBarStatus`, its own
+  listener, at most once a second). Send log: `SortJob: start ...` / `SortJob: done ...` (counts, ms, no titles).
+- **AI** (`vesper_ai/my_vod_groups_tool.dart`, `my_groups` with `tab: movies | series`; tv unchanged): list,
+  categories, titles (pages up to 500: ref `v…` / `w…`, title, year, tmdb; `VesperToolbox.titleRef`, 60,000 kept),
+  create, add (500 a call, one TV question), remove, rename, delete, order, move, streaming (100 refs), sort_by_service
+  (estimate, then `confirm: true`; one TV question), job_status, job_stop, hide_categories, show_categories. vesper_help
+  topic `vod_groups` (the clean-up flow first). docs/remote.html "Sort movies into your own groups with an AI".
+- Tests: user_vod_groups_test, vod_groups_tool_test, streaming_sort_job_test, tv_own_vod_groups_test.
+- Not done: Move Up / Down of an own Movies / TV Shows group on the TV (the AI's move does it); an M3U kept in
+  memory has no catalog rows, so the listing, the sort and Expand catalog skip it (its titles can still be added by
+  search refs).
+## Phone player swipes: channel and volume (2026-12-18, Claude, `claude/phone-swipes`)
+Owner (Android phone): "I tried to switch live tv channel through swipe up down ... nothing switched, I couldnt find any
+buttons ... a swipe up or down should switch channels and a swipe left or right could raise or lower volume" -> "Yes, as
+described". `widgets/player_swipes.dart` (`PlayerSwipes`) over the full-screen picture, phones only (Android `_touch` =
+not a TV box; iPhone = `isIosTarget`, never Apple TV / computers):
+- Up = the next channel, down = the previous (`_zapChannel(+1 / -1)` = CH- / CH+, the list the channel came from); 60 px
+  or a 600 px/s flick; live only (`_zapChannel` refuses otherwise), none while the side panel is open.
+- Left / right = volume while the finger moves, four fifths of the width = the whole range, a bar (icon, level, %)
+  that fades 0.9 s after. Android: the phone's media volume (`MediaVolume`, channel `vespertv/media_volume`,
+  `MediaVolume.kt`, `setStreamVolume` without the system bar). iPhone: the player's own volume (mpv, the saved
+  desktop volume; iOS lets no app set the phone's volume).
+- The side panel: a swipe right that starts in the left fifth (`PlayerSwipes.panelZone`; was a swipe right anywhere),
+  or the left-edge tab as before; a swipe left closes it. Not at the very edge only: Android's back gesture is there.
+  The iPhone player had no swipe for it before.
+- Controls on top keep their drags (the seek bar, the side panel's list): the deepest drag recogniser wins.
+- Tests: test/player_swipes_test.dart (7). Not run on a phone.

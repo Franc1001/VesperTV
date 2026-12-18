@@ -26,6 +26,7 @@ import '../../widgets/tv_switch_list_tile.dart';
 import 'add_playlist_screen.dart';
 import 'group_management_screen.dart';
 import 'hidden_channels_screen.dart';
+import 'playlist_owner.dart';
 import 'playlist_priority_screen.dart';
 import 'wireguard_screen.dart';
 import '../../l10n/l10n.dart';
@@ -711,6 +712,8 @@ class _PlaylistDetailsPaneState extends State<_PlaylistDetailsPane> {
               }
             },
           ),
+          // Who it belongs to (profile-first sync, step 5).
+          PlaylistOwnerRow(playlistId: profile.id),
           // Same "only shown once actually reported" rule as the Login
           // tab's max connections: the provider's own count of devices
           // using the account.

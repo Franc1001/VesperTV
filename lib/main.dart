@@ -53,6 +53,7 @@ import 'screens/walkthrough/walkthrough_store.dart';
 import 'screens/from_another_device_screen.dart';
 import 'screens/startup_profile_screen.dart';
 import 'services/app_log.dart';
+import 'services/app_storage.dart';
 import 'services/audio_track_preferences.dart';
 import 'services/apple_tv_comeback.dart'
     show AppleTvComeback, appleTvRelaunchDue;
@@ -65,6 +66,8 @@ import 'services/remote_assist/assist_host.dart';
 import 'services/remote_buttons.dart';
 import 'services/channel_numbers.dart';
 import 'services/startup_jobs.dart';
+import 'services/streaming_sort_job.dart';
+import 'services/watch_providers.dart';
 import 'services/user_activity.dart';
 import 'services/key_flood_log.dart';
 import 'services/startup_quiet.dart';
@@ -1660,6 +1663,9 @@ class _NoxIptvAppState extends State<NoxIptvApp>
       // reload as a profile switch, no network); the rest waits for the
       // next launch. Their notifications mean the user may have changed
       // something worth sending.
+      // A profile shared to this TV from another home came or went.
+      _cloudSync.onProfilesChanged =
+          () => unawaited(_viewerProfileService.reloadProfiles());
       _cloudSync.onApplied = (keys) {
         _playlistManager.applyActiveViewer();
         unawaited(_playbackService.reloadForViewer());
@@ -1668,6 +1674,10 @@ class _NoxIptvAppState extends State<NoxIptvApp>
         // Update content at a set time is one household setting.
         if (keys.contains(AppConstants.keyContentUpdateTime)) {
           unawaited(ContentUpdates.schedule(_storage));
+        }
+        // The mother ship changed Profiles on this device.
+        if (keys.any((k) => k.startsWith(AppConstants.keySyncDevicePrefix))) {
+          _viewerProfileService.reloadHiddenHere();
         }
       };
       _cloudSync.startAutomatic();
@@ -1683,6 +1693,8 @@ class _NoxIptvAppState extends State<NoxIptvApp>
       _playlistManager.addListener(_cloudSync.noteLocalChange);
       _archiveService.addListener(_cloudSync.noteLocalChange);
       _playbackService.addListener(_cloudSync.noteLocalChange);
+      // Profiles on this device lives in this device's sync entry.
+      _viewerProfileService.addListener(_cloudSync.noteLocalChange);
       _syncLifecycle = AppLifecycleListener(onResume: () {
         _cloudSync.onResumed();
         Tuliprox.instance.onResumed();
@@ -1807,9 +1819,39 @@ class _NoxIptvAppState extends State<NoxIptvApp>
         unawaited(_autoResumeLastChannel());
       };
 
+      // Own Movies / TV Shows groups by streaming service (my_groups tab
+      // movies / series): TMDB's watch providers, cached on this device, and
+      // the sort an AI starts. A sort a restart stopped carries on once the
+      // launch settled.
+      final watchProviders = WatchProviders.instance ??=
+          WatchProviders(apiKey: _storage.getTmdbApiKey);
+      final sortJob = StreamingSortJob.instance ??= StreamingSortJob(
+          playlist: _playlistManager,
+          storage: _storage,
+          providers: watchProviders)
+        ..attachLifecycle();
+      void resumeSort() {
+        unawaited(watchProviders.prune());
+        unawaited(sortJob.resumeSaved());
+      }
+
+      if (StartupJobs.settled.value) {
+        resumeSort();
+      } else {
+        void onSettled() {
+          if (!StartupJobs.settled.value) return;
+          StartupJobs.settled.removeListener(onSettled);
+          resumeSort();
+        }
+
+        StartupJobs.settled.addListener(onSettled);
+      }
+
       // Vesper AI: one toolbox for the voice / typed commands, the viewer's
       // own AI and linked AI apps (lib/services/vesper_ai/).
       VesperAi.instance.attach(VesperToolbox(
+        watchProviders: watchProviders,
+        sortJob: sortJob,
         playlist: _playlistManager,
         playback: _playbackService,
         epg: _epgService,
@@ -2433,6 +2475,13 @@ class _NoxIptvAppState extends State<NoxIptvApp>
             MusicPlayer.instance.playing || MusicPlayer.instance.buffering;
         BoxInUse.recordingNow = () => RecordingService.instance.items
             .any((e) => e.state == RecState.recording);
+        // Storage care: leftovers, poster files, the low-space notice and
+        // (opt-in) compaction while idle; a minute after the launch settles.
+        AppStorage.attach(
+            storage: _storage,
+            catalog: _catalogDb,
+            guide: _epgService,
+            playlists: _playlistManager);
         ContentUpdates.attachApp(
           storage: _storage,
           refreshGuide: () =>
@@ -2583,8 +2632,10 @@ class _NoxIptvAppState extends State<NoxIptvApp>
   /// already moved on to another channel keeps it.
   Future<void> _checkResumedStillVisible(String id,
       {bool mediaKit = false}) async {
+    // Only what this viewer sees is searched below: the other profiles'
+    // lists load after it (PlaylistManager.ensureLiveChannelsLoaded).
     await PerfDiagnostics.task(
-        'liveList', _playlistManager.ensureLiveChannelsLoaded);
+        'liveList', _playlistManager.ensureShownLiveChannelsLoaded);
     PerfDiagnostics.mark('liveList');
     final visible =
         _playlistManager.visibleChannels(category: 'tv').any((c) => c.id == id);
@@ -2783,8 +2834,10 @@ class _NoxIptvAppState extends State<NoxIptvApp>
         return;
       }
     }
+    // Only what this viewer sees is searched below: the other profiles'
+    // lists load after it (PlaylistManager.ensureLiveChannelsLoaded).
     await PerfDiagnostics.task(
-        'liveList', _playlistManager.ensureLiveChannelsLoaded);
+        'liveList', _playlistManager.ensureShownLiveChannelsLoaded);
     PerfDiagnostics.mark('liveList');
     if (_episodeNotificationOpened ||
         LauncherChannels.instance.openedRecently) {

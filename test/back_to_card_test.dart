@@ -74,12 +74,12 @@ class _Playlist extends PlaylistManager {
   bool get hasCatalogDb => true;
   @override
   Future<List<Channel>> searchVisibleVod(String query, List<String> playlistIds,
-          {int limit = 200}) async =>
+          {int limit = 200, bool? hiddenGroups}) async =>
       _movies;
   @override
   Future<List<XtreamSeries>> searchVisibleSeries(
           String query, List<String> playlistIds,
-          {int limit = 200}) async =>
+          {int limit = 200, bool? hiddenGroups}) async =>
       _shows;
   @override
   List<M3uGroup> get vodGroups => [

@@ -16,6 +16,7 @@ import '../services/box_in_use.dart';
 import '../services/archive_playback_sources.dart';
 import '../services/live_sources.dart';
 import '../widgets/live_buffer_picker.dart';
+import '../widgets/player_swipes.dart';
 import '../widgets/live_source_drawer.dart';
 import '../widgets/episode_drawer.dart';
 import '../widgets/skip_step_picker.dart';
@@ -661,6 +662,25 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
       });
       _rootFocus.requestFocus();
     });
+  }
+
+  /// The iPhone's swipes over the picture, as Android phones'
+  /// (PlayerSwipes): up / down = the next / previous channel, left / right =
+  /// the player's volume (iOS lets no app set the phone's own), a swipe right
+  /// from the left fifth = the side panel. Apple TV / computers: none.
+  late final _swipeVolume = _MpvSwipeVolume(this);
+
+  Widget _withSwipes(Widget child) {
+    if (!_touch) return child;
+    return PlayerSwipes(
+      onZap: _zapChannel,
+      volume: _swipeVolume,
+      onPanelSwipe:
+          _isLive && !_inCatchup && !_panelOpen ? () => _openPanel() : null,
+      onPanelClose: _closePanel,
+      panelOpen: _panelOpen,
+      child: child,
+    );
   }
 
   void _openPanel({bool favourites = false}) {
@@ -5052,7 +5072,7 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
               // have started since this channel was looked up.
               if (_controlsVisible) _checkGame();
             },
-            child: Stack(
+            child: _withSwipes(Stack(
               fit: StackFit.expand,
               children: [
                 // NoVideoControls — Video defaults to its own built-in
@@ -5356,7 +5376,7 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
                     ),
                   ),
               ],
-            ),
+            )),
           ),
         ),
       ),
@@ -5397,6 +5417,33 @@ class _LiveRemainingLabel extends StatelessWidget {
 /// request, 2026-10-20). Volume and mute are remembered on this PC; mute
 /// is volume 0 on the player, so the slider shows 0 while muted and
 /// unmuting goes back to the saved level.
+/// The player's own volume for the iPhone's left / right swipes: the same
+/// level and saved value as the computers' volume slider.
+class _MpvSwipeVolume implements PlayerSwipeVolume {
+  _MpvSwipeVolume(this._screen);
+  final _DesktopPlayerScreenState _screen;
+  int? _saved;
+
+  @override
+  Future<double?> read() async {
+    final storage = _screen.context.read<StorageService>();
+    if (storage.getDesktopMuted()) return 0;
+    return (_screen._player.state.volume / 100).clamp(0.0, 1.0);
+  }
+
+  @override
+  void set(double level) {
+    final v = (level * 100).clamp(0.0, 100.0);
+    unawaited(_screen._player.setVolume(v));
+    final percent = v.round();
+    if (percent == _saved) return;
+    _saved = percent;
+    final storage = _screen.context.read<StorageService>();
+    unawaited(storage.setDesktopMuted(false));
+    unawaited(storage.setDesktopVolume(v));
+  }
+}
+
 class _DesktopVolume extends StatelessWidget {
   const _DesktopVolume({required this.player});
 

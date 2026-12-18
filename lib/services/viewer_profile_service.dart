@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 
 import '../models/viewer_profile.dart';
 import '../widgets/pin_pad.dart';
@@ -59,6 +60,38 @@ class ViewerProfileService extends ChangeNotifier {
   /// Profiles this device doesn't offer ([shownProfiles]).
   late Set<String> _hiddenHere;
 
+  /// Profiles came or went outside the Profiles screens: one shared to this
+  /// TV from another home was added, or its home stopped sharing it
+  /// (CloudSyncService.onProfilesChanged). The one in use gone = the first
+  /// profile this device offers.
+  Future<void> reloadProfiles() async {
+    _profiles = _storage.getViewerProfiles();
+    if (!_profiles.any((p) => p.id == _activeId)) {
+      final here =
+          _profiles.where((p) => !_hiddenHere.contains(p.id)).firstOrNull;
+      await _playbackService.stop();
+      _activeId = here?.id ?? ViewerProfile.mainId;
+      await _storage.setActiveViewerId(_activeId);
+      _playlistManager.applyActiveViewer();
+      await _playbackService.reloadForViewer();
+      _onViewerChanged?.call();
+    }
+    notifyListeners();
+  }
+
+  /// The sync's mother ship locked this device's choices: Profiles on this
+  /// device can't change here.
+  bool get lockedHere => _storage.syncChoiceLockedHere();
+
+  /// The sync brought this device's entry (the mother ship changed
+  /// Profiles on this device): read it again.
+  void reloadHiddenHere() {
+    final next = _storage.getProfilesHiddenHere();
+    if (setEquals(next, _hiddenHere)) return;
+    _hiddenHere = next;
+    notifyListeners();
+  }
+
   /// The profiles a viewer can pick on this device (Who is watching?, Home's
   /// profiles row, the switcher, Vesper AI): [profiles] minus the ones
   /// hidden here, the one in use always, never empty. [profiles] stays for
@@ -78,6 +111,7 @@ class ViewerProfileService extends ChangeNotifier {
   /// Why [id] can't be hidden here now, or null when it can: the profile in
   /// use, or the last one shown.
   String? whyNotHide(String id) {
+    if (lockedHere) return 'locked';
     if (id == _activeId) return 'active';
     final others = shownProfiles.where((p) => p.id != id);
     return others.isEmpty ? 'last' : null;
@@ -86,6 +120,7 @@ class ViewerProfileService extends ChangeNotifier {
   /// Shows or hides [id] on this device only (never synced). Hiding is
   /// refused ([whyNotHide]): false then.
   Future<bool> setShownHere(String id, bool shown) async {
+    if (lockedHere) return false;
     if (shown) {
       if (!_hiddenHere.contains(id)) return true;
       _hiddenHere = {..._hiddenHere}..remove(id);
@@ -280,7 +315,13 @@ class ViewerProfileService extends ChangeNotifier {
       {bool unlocked = false}) async {
     final target = _profiles.where((p) => p.id == targetId).firstOrNull;
     if (target == null) return false;
-    if (targetId == _activeId && !_lockedOut) return true;
+    // Send log: whether a pick switched anything, and how long the switch
+    // held the app (no names; LOG-CD29S7's freeze after Who's watching was
+    // the same viewer picked again).
+    if (targetId == _activeId && !_lockedOut) {
+      debugPrint('ProfilePick: same viewer');
+      return true;
+    }
     // Leaving a kids profile, or opening a locked one: the PIN.
     if (needsPinFor(target) && !unlocked) {
       final unlocked = await promptForPin(context);
@@ -290,16 +331,22 @@ class ViewerProfileService extends ChangeNotifier {
       // Back into the locked profile in use: nothing else changes.
       _lockedOut = false;
       notifyListeners();
+      debugPrint('ProfilePick: same viewer (unlocked)');
       return true;
     }
+    final watch = Stopwatch()..start();
     _lockedOut = false;
     await _playbackService.stop();
     _activeId = targetId;
     await _storage.setActiveViewerId(targetId);
+    final apply = Stopwatch()..start();
     _playlistManager.applyActiveViewer();
+    apply.stop();
     await _playbackService.reloadForViewer();
     _onViewerChanged?.call();
     notifyListeners();
+    debugPrint('ProfilePick: switched in ${watch.elapsedMilliseconds} ms '
+        '(playlists ${apply.elapsedMilliseconds} ms)');
     return true;
   }
 

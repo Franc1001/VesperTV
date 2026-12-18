@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../models/playlist_profile.dart';
 import '../utils/desktop_platform.dart' show isAppleTv;
+import 'app_storage.dart';
 import 'auto_start.dart';
 import 'content_updates.dart';
 import 'device_defaults.dart';
@@ -186,6 +187,10 @@ class AppLog {
       '${_two(now.hour)}:${_two(now.minute)}:${_two(now.second)}'
       '.${now.millisecond.toString().padLeft(3, '0')}';
 
+  /// The sync's own section ("== Sync", CloudSyncService.diagnostics), set
+  /// by the app's sync service; null = none (no sync service yet).
+  static Future<String> Function()? syncSection;
+
   /// Everything a send would contain, before redaction: device lines,
   /// this session, the previous session's tail, and (Android) logcat.
   static Future<String> collect() async {
@@ -195,6 +200,14 @@ class AppLog {
       out.writeln(line);
     }
     out.writeln();
+    final sync = syncSection;
+    if (sync != null) {
+      try {
+        out.writeln(await sync().timeout(const Duration(seconds: 12)));
+      } catch (e) {
+        out.writeln('== Sync\n(not read: ${e.runtimeType})\n');
+      }
+    }
     out.writeln('== This session (app)');
     _lines.forEach(out.writeln);
     try {
@@ -211,6 +224,8 @@ class AppLog {
         out.writeln(utf8.decode(bytes.sublist(from), allowMalformed: true));
       } catch (_) {}
     }
+    out.writeln();
+    out.write(await AppStorage.diagnostics());
     if (Platform.isAndroid) {
       out.writeln();
       out.writeln(await EpisodeAlertsBackground.diagnostics());

@@ -7,6 +7,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../utils/title_search.dart';
 import 'app_database_open.dart';
+import 'db_maintenance.dart';
 import 'perf_diagnostics.dart';
 import 'sports_text.dart';
 
@@ -138,14 +139,7 @@ class EpgDatabase {
         // A provider's guide refresh (~255k programmes) took 3.5 min on a
         // Google TV Streamer, 0.5-3 s per 1000-row commit (LOG-QSG4PB).
         // Optional: a failure keeps the old mode.
-        onConfigure: (db) async {
-          try {
-            await db.rawQuery('PRAGMA journal_mode=WAL');
-            await db.rawQuery('PRAGMA synchronous=NORMAL');
-          } catch (e) {
-            debugPrint('EpgDatabase: WAL skipped: $e');
-          }
-        },
+        onConfigure: configure,
         // The sports index is built lazily, outside cold-start guide loading.
         // 3: stop -> (stop, start), see [createSchema] (built once).
         // 4: `h`, what a row says ([rowHash]): a guide update writes only
@@ -157,6 +151,63 @@ class EpgDatabase {
             upgradeSchema(db, oldVersion),
         onCreate: (db, version) => createSchema(db),
       );
+
+  /// The main connection's setup (tests open theirs with it too).
+  @visibleForTesting
+  static Future<void> configure(Database db) async {
+    try {
+      await db.rawQuery('PRAGMA journal_mode=WAL');
+      await db.rawQuery('PRAGMA synchronous=NORMAL');
+    } catch (e) {
+      debugPrint('EpgDatabase: WAL skipped: $e');
+    }
+    // Without a limit the log stayed at the biggest update it ever held:
+    // 92 MB on a computer, 700 MB when the reader held a snapshot through
+    // a first load (test/benchmarks/storage_growth_benchmark.dart).
+    await DbMaintenance.limitJournal(db);
+  }
+
+  /// After a guide update: the write-ahead log goes into the file and is
+  /// emptied, on the database's own thread. A guide read on the Android
+  /// read connection in the middle of a query leaves it for a later try.
+  Future<bool> afterUpdate() async {
+    try {
+      return await DbMaintenance.truncateWal(await _database, label: 'guide');
+    } catch (e) {
+      debugPrint('EpgDatabase: log not emptied: $e');
+      return false;
+    }
+  }
+
+  /// The file's size, its log and its free pages (Storage page, Send log).
+  Future<DbFileStats> fileStats() async {
+    final db = await _database;
+    return DbMaintenance.stats(db, db.path);
+  }
+
+  /// SQLite's VACUUM (Storage page): see [DbMaintenance.compact].
+  Future<(CompactOutcome, DbFileStats, DbFileStats)> compact(
+      {required int freeStorage,
+      bool force = false,
+      bool copyInMemory = false}) async {
+    final db = await _database;
+    _invalidateSports();
+    return DbMaintenance.compact(db, db.path,
+        label: 'guide',
+        freeStorage: freeStorage,
+        force: force,
+        copyInMemory: copyInMemory);
+  }
+
+  /// Programmes stored, and those that ended before [beforeMs] (kept for
+  /// catch-up channels): the Shorter TV guide's estimate.
+  Future<(int, int)> programmeCounts(int beforeMs) async {
+    final db = await _database;
+    final all = await db.rawQuery('SELECT COUNT(*) AS n FROM programme');
+    final past = await db.rawQuery(
+        'SELECT COUNT(*) AS n FROM programme WHERE stop < ?', [beforeMs]);
+    return (all.first['n'] as int? ?? 0, past.first['n'] as int? ?? 0);
+  }
 
   /// From [oldVersion] to the current schema.
   @visibleForTesting

@@ -12,6 +12,7 @@ import '../models/xtream_series.dart';
 import '../utils/adult_groups.dart';
 import '../utils/title_search.dart';
 import 'app_database_open.dart';
+import 'db_maintenance.dart';
 import 'perf_diagnostics.dart';
 
 /// A catalog title as What's New's matching needs it.
@@ -46,6 +47,16 @@ typedef TitleCandidate = ({
 /// providers can both have, say, a "Sports" category; every query/write
 /// below is scoped by `(category_name, playlist_id)` together, not name
 /// alone.
+/// A title in short ([CatalogDatabase.categoryBriefs]): its row id, id,
+/// name, the provider's TMDB id (a number) and year.
+typedef CatalogBrief = ({
+  int key,
+  String id,
+  String name,
+  int? tmdbId,
+  int? year,
+});
+
 class CatalogDatabase {
   CatalogDatabase({String? databasePath, this.resetOnFailure = true})
       : _databasePath = databasePath;
@@ -133,6 +144,10 @@ class CatalogDatabase {
         } catch (e) {
           debugPrint('CatalogDatabase: busy_timeout skipped: $e');
         }
+        // The write-ahead log stayed at the biggest write it ever held
+        // (19-23 MB on computers, measured 2026-12-18): cut back at each
+        // reset ([afterBigWrite] empties it after a content update).
+        await DbMaintenance.limitJournal(db);
       },
       onCreate: (db, version) async {
         await db.execute('''
@@ -465,6 +480,9 @@ class CatalogDatabase {
     }
   }
 
+  /// A content update's write pass is going on.
+  bool get bulkWriting => _bulkPasses > 0;
+
   /// The last open pass ending makes the indexes again.
   Future<void> endBulkWrite() async {
     if (--_bulkPasses > 0) return;
@@ -473,6 +491,67 @@ class CatalogDatabase {
     _searchDropped = false;
     _searchBuildWanted = false;
     if (build) await buildSearchIndexes();
+    afterBigWrite();
+  }
+
+  /// [writeGeneration] when the log was last emptied.
+  int _emptiedAt = 0;
+
+  /// The pending [afterBigWrite], tests.
+  @visibleForTesting
+  Future<void>? debugAfterBigWrite;
+
+  /// After a big write (a content update's end, an M3U import, a playlist's
+  /// rows deleted): the write-ahead log goes into the file and is emptied,
+  /// on the database's own thread, never waiting for a reader. Nothing when
+  /// nothing was written since the last time.
+  void afterBigWrite() {
+    if (writeGeneration == _emptiedAt) return;
+    _emptiedAt = writeGeneration;
+    debugAfterBigWrite = () async {
+      try {
+        await DbMaintenance.truncateWal(await _database, label: 'catalog');
+      } catch (e) {
+        debugPrint('CatalogDatabase: log not emptied: $e');
+      }
+    }();
+  }
+
+  // ---- size ---------------------------------------------------------------
+
+  /// The file's size, its log and its free pages (Storage page, Send log).
+  Future<DbFileStats> fileStats() async {
+    final db = await _database;
+    return DbMaintenance.stats(db, db.path);
+  }
+
+  /// SQLite's VACUUM (Storage page): see [DbMaintenance.compact].
+  Future<(CompactOutcome, DbFileStats, DbFileStats)> compact(
+      {required int freeStorage,
+      bool force = false,
+      bool copyInMemory = false}) async {
+    final db = await _database;
+    return DbMaintenance.compact(db, db.path,
+        label: 'catalog',
+        freeStorage: freeStorage,
+        force: force,
+        copyInMemory: copyInMemory);
+  }
+
+  /// Movie, show and M3U episode rows per playlist id (Storage page: the
+  /// turned-off playlists' share).
+  Future<Map<String, int>> rowsPerPlaylist() async {
+    final db = await _database;
+    final out = <String, int>{};
+    for (final table in ['vod_channels', 'series_items', 'm3u_episodes']) {
+      final rows = await db.rawQuery(
+          'SELECT playlist_id, COUNT(*) AS n FROM $table GROUP BY playlist_id');
+      for (final r in rows) {
+        final id = r['playlist_id'] as String;
+        out[id] = (out[id] ?? 0) + (r['n'] as int? ?? 0);
+      }
+    }
+    return out;
   }
 
   /// Before [rows] rows are written.
@@ -1180,6 +1259,7 @@ class CatalogDatabase {
         }
       }
     });
+    afterBigWrite();
     return (gone.fold<int>(0, (n, g) => n + g.$2), gone.length);
   }
 
@@ -1670,8 +1750,21 @@ class CatalogDatabase {
   static const _inAllGroups = 'EXISTS (SELECT 1 FROM $_allGroupsTable g '
       'WHERE g.p = playlist_id AND g.c = category_name)';
 
+  /// An own Movies / TV Shows group's Expand catalog (`UserVodGroups`):
+  /// only these titles of the groups ([setAllCatalogGroups]' `ids`).
+  static const _allIdsTable = 'all_catalog_ids';
+  bool _allIdsOn = false;
+
+  /// [_inAllGroups], and the own group's titles when one is open.
+  String _inAll(String table) => _allIdsOn
+      ? '$_inAllGroups AND $table.id IN (SELECT id FROM $_allIdsTable)'
+      : _inAllGroups;
+
   /// The groups (category names by playlist id) the All catalog shows.
-  Future<void> setAllCatalogGroups(Map<String, List<String>> groups) async {
+  /// [ids]: only these titles of them (an own group's Expand catalog: tens
+  /// of thousands after a streaming-service sort, written 400 a statement).
+  Future<void> setAllCatalogGroups(Map<String, List<String>> groups,
+      {List<String>? ids}) async {
     final db = await _database;
     await db.execute('CREATE TEMP TABLE IF NOT EXISTS $_allGroupsTable '
         '(p TEXT NOT NULL, c TEXT NOT NULL, PRIMARY KEY (p, c)) WITHOUT ROWID');
@@ -1684,6 +1777,91 @@ class CatalogDatabase {
       }
     });
     await batch.commit(noResult: true);
+    _allIdsOn = false;
+    if (ids == null) return;
+    await db.execute('CREATE TEMP TABLE IF NOT EXISTS $_allIdsTable '
+        '(id TEXT PRIMARY KEY) WITHOUT ROWID');
+    await db.rawDelete('DELETE FROM $_allIdsTable');
+    for (var at = 0; at < ids.length; at += 10000) {
+      final part = db.batch();
+      final end = math.min(at + 10000, ids.length);
+      for (var from = at; from < end; from += 400) {
+        final chunk = ids.sublist(from, math.min(from + 400, end));
+        part.rawInsert(
+            'INSERT OR IGNORE INTO $_allIdsTable (id) VALUES '
+            '${List.filled(chunk.length, '(?)').join(',')}',
+            chunk);
+      }
+      await part.commit(noResult: true);
+    }
+    _allIdsOn = true;
+  }
+
+  /// Per category of [playlistIds]: its titles and how many carry a TMDB id
+  /// (an AI's streaming-service sort counts and estimates with it). One
+  /// pass over the table.
+  Future<List<({String playlistId, String category, int total, int withTmdb})>>
+      categoryTitleCounts(
+          {required bool series, required List<String> playlistIds}) async {
+    if (playlistIds.isEmpty) return const [];
+    final db = await _database;
+    final table = series ? 'series_items' : 'vod_channels';
+    final rows = await db.rawQuery(
+        'SELECT playlist_id AS p, category_name AS c, count(*) AS n, '
+        "sum(CASE WHEN tmdb_id IS NOT NULL AND tmdb_id NOT IN ('', '0') "
+        'THEN 1 ELSE 0 END) AS t FROM $table WHERE playlist_id IN '
+        '(${List.filled(playlistIds.length, '?').join(', ')}) '
+        'GROUP BY playlist_id, category_name',
+        playlistIds);
+    return [
+      for (final r in rows)
+        (
+          playlistId: r['p'] as String,
+          category: r['c'] as String,
+          total: r['n'] as int,
+          withTmdb: (r['t'] as int?) ?? 0,
+        )
+    ];
+  }
+
+  /// One category's titles in short (an AI's listing, the streaming-service
+  /// sort), in saved order: after row id [afterKey], skipping [offset], at
+  /// most [limit].
+  Future<List<CatalogBrief>> categoryBriefs({
+    required bool series,
+    required String playlistId,
+    required String category,
+    int afterKey = 0,
+    int offset = 0,
+    required int limit,
+  }) async {
+    final db = await _database;
+    final table = series ? 'series_items' : 'vod_channels';
+    final rows = await db.rawQuery(
+        'SELECT rowid AS k, id, name, tmdb_id, provider_year, release_date '
+        'FROM $table WHERE playlist_id = ? AND category_name = ? '
+        'AND rowid > ? ORDER BY rowid LIMIT ? OFFSET ?',
+        [playlistId, category, afterKey, limit, offset]);
+    return [
+      for (final r in rows)
+        (
+          key: r['k'] as int,
+          id: r['id'] as String,
+          name: r['name'] as String,
+          tmdbId: _tmdbNumber(r['tmdb_id']),
+          year: r['provider_year'] as int? ??
+              (r['release_date'] is int
+                  ? DateTime.fromMillisecondsSinceEpoch(
+                          r['release_date'] as int)
+                      .year
+                  : null),
+        )
+    ];
+  }
+
+  static int? _tmdbNumber(Object? raw) {
+    final n = int.tryParse('${raw ?? ''}'.trim());
+    return n == null || n <= 0 ? null : n;
   }
 
   /// The row ids of every title in [setAllCatalogGroups]' groups, in
@@ -1713,7 +1891,7 @@ class CatalogDatabase {
     await db.execute('CREATE TEMP TABLE $_allKeysTable '
         '(pos INTEGER PRIMARY KEY, k INTEGER NOT NULL)');
     await db.execute('INSERT INTO $_allKeysTable (k) '
-        'SELECT rowid FROM $table WHERE $_inAllGroups ORDER BY $order');
+        'SELECT rowid FROM $table WHERE ${_inAll(table)} ORDER BY $order');
     final total = Sqflite.firstIntValue(
             await db.rawQuery('SELECT count(*) FROM $_allKeysTable')) ??
         0;
@@ -1789,7 +1967,7 @@ class CatalogDatabase {
     while (true) {
       final rows = await db.rawQuery(
           'SELECT rowid AS k, name, provider_year, release_date FROM $table '
-          'WHERE rowid > ? AND $_inAllGroups ORDER BY rowid LIMIT 5000',
+          'WHERE rowid > ? AND ${_inAll(table)} ORDER BY rowid LIMIT 5000',
           [after]);
       if (rows.isEmpty) break;
       final names = [for (final r in rows) r['name'] as String];
@@ -2016,6 +2194,16 @@ class CatalogDatabase {
     }
     await _deleteInChunks(db, 'vod_channels', playlistId);
     await _deleteInChunks(db, 'series_items', playlistId);
+    // What its categories were made from: nothing to compare with now.
+    for (final table in ['category_sigs', 'prune_pending']) {
+      try {
+        await db
+            .delete(table, where: 'playlist_id = ?', whereArgs: [playlistId]);
+      } catch (_) {
+        // The table isn't there (an older file, or never made).
+      }
+    }
+    afterBigWrite();
   }
 
   static Future<void> _deleteInChunks(

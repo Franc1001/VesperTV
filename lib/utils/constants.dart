@@ -354,6 +354,14 @@ class AppConstants {
   /// `UserGroups` for the JSON). Per viewer, not per playlist.
   static const String keyMyGroups = 'nox_my_groups';
 
+  /// The viewer's own Movies / TV Shows groups (`UserVodGroups`: an AI
+  /// sorts titles into "Netflix", "Disney+"...). Per viewer, synced.
+  static const String keyMyVodGroups = 'nox_my_vod_groups';
+
+  /// The streaming-service sort running on this device (`StreamingSortJob`):
+  /// where it is, so it carries on after a restart. Device-only.
+  static const String keySortJob = 'vesper_sort_job_state';
+
   /// Playlists whose groups are hidden from one category's groups column
   /// and browse rows (groups column > Playlists > Right > Hide), per viewer;
   /// the key gets a `_<category>` suffix ('tv'/'vod'/'series'). Their
@@ -843,6 +851,29 @@ class AppConstants {
   /// Device-only: never transferred or synced, kept by a backup.
   static const String keyAutoStart = 'vesper_auto_start';
 
+  /// Settings > Backup & devices > Storage (`services/app_storage.dart`):
+  /// every key starts with this. Device-only: never transferred, synced or
+  /// backed up (each device has its own room).
+  static const String keyStoragePrefix = 'vesper_storage_';
+
+  /// Storage > Smaller picture cache (off): the posters' files on disk kept
+  /// to about 60 MB, least recently shown first out.
+  static const String keyStorageSmallPictures = 'vesper_storage_small_pictures';
+
+  /// Storage > Compact automatically when idle (off).
+  static const String keyStorageAutoCompact = 'vesper_storage_auto_compact';
+
+  /// Storage > Shorter TV guide (off): no past days kept for catch-up
+  /// channels (2 hours of past, like every other channel).
+  static const String keyStorageShortGuide = 'vesper_storage_short_guide';
+
+  /// The low-space notice was shown once on this device.
+  static const String keyStorageLowNotice = 'vesper_storage_low_notice';
+
+  /// How fast this device compacted last time (bytes per second): the idle
+  /// compaction's estimate.
+  static const String keyStorageCompactSpeed = 'vesper_storage_compact_speed';
+
   /// When that job next has something due (ms since epoch). Read natively,
   /// so a run with nothing due doesn't start a Flutter engine.
   static const String keyContentUpdatesNextDue = 'vesper_content_next_due';
@@ -1032,6 +1063,52 @@ class AppConstants {
   /// moved it to a Tuliprox (or back) writes it, the others follow. Synced,
   /// never transferred or backed up.
   static const String keySyncHome = 'vesper_sync_home';
+
+  /// What each device of the sync uses: `<prefix><deviceId>` = JSON {name,
+  /// off: [part ids], profilesHidden: [profile ids], locked, by, at}
+  /// (SyncDeviceChoice). Synced (any device may show / edit another's).
+  static const String keySyncDevicePrefix = 'vesper_sync_device_';
+
+  /// Which device is the mother ship: JSON {id: deviceId, at: ms}. Synced.
+  static const String keySyncMothership = 'vesper_sync_mothership';
+
+  /// Profiles with their own sync (profile-first sync, step 3,
+  /// lib/services/profile_sync.dart): `<prefix><viewer id>` = JSON {s:
+  /// secret, server, by, at} (ProfileSyncLink), one key per profile so two
+  /// devices giving two profiles their own sync at once don't overwrite each
+  /// other. Synced with the household only; the household leaves those
+  /// profiles' settings out.
+  static const String keySyncProfileSyncs = 'vesper_sync_profile_sync_';
+
+  /// Only inside a profile's own sync (profile_sync.dart), never saved under
+  /// this name: the playlists that belong to the profile (its entries of
+  /// [keyPlaylists] without their owner), and the profile itself (name,
+  /// colour, kids or not), for a TV it is shared to.
+  static const String keyProfilePlaylists = 'vesper_profile_playlists';
+
+  /// Profiles shared to this TV from another home (profile-first sync step
+  /// 6, Share on another TV): JSON [{profile: ViewerProfile JSON, link:
+  /// ProfileSyncLink JSON}]. Device-only: never synced with this TV's own
+  /// household, never transferred or backed up (the link is a key to
+  /// someone else's profile).
+  static const String keyGuestProfiles = 'vesper_guest_profiles';
+
+  /// A Kids profile's own PIN (profile-first sync step 8): {v, salt, hash}
+  /// like [keyParentalPin], under the profile's settings (`__vp_<id>`), so
+  /// it travels with the profile to every TV (a TV of another home doesn't
+  /// know this home's PIN). Leaving that profile asks it instead of the
+  /// household's.
+  static const String keyProfilePin = 'vesper_profile_pin';
+
+  /// A Kids profile's guardians: JSON [{id: the guardian profile's own sync
+  /// id, name}]. On any TV, a guardian in use manages the kid (what it may
+  /// see, its PIN, its key) without the PIN.
+  static const String keyProfileGuardians = 'vesper_profile_guardians';
+  static const String keyProfileRecord = 'vesper_profile_record';
+
+  /// This device's place on the sync it is on (the slot Devices on this sync
+  /// shows): which [keySyncDevicePrefix] entry is its own. Device-only.
+  static const String keySyncOwnSlot = 'vesper_sync_own_slot';
 
   /// UI language for the whole device (not per viewer): 'auto' follows the
   /// system language, or a language code ('en', 'fr', 'es', 'it'). See lib/l10n/l10n.dart.

@@ -15,8 +15,13 @@ Only the TV home and Home (`FrostScope`, `utils/frost_look.dart`); off = the scr
   blocks, light tint, 2 px apart.
 - With **Refined finish** on as well, the focus tiles and guide blocks are "bubbles": glass with an edge light and
   a soft shadow (`FrostKind.bubble*`).
-- Cards and posters keep their gold ring; Focus style Quiet keeps its own focus look; OLED black and phones never
-  get it.
+- Cards and posters keep their gold ring; Focus style Quiet keeps its own focus look; OLED black never gets it.
+- **Portrait phones too** (owner, 2026-12-17, photos from his Xiaomi 17 Pro Max: "Yes same thing frost over the selected home
+  wallpaper"; they were left out until then): the same backdrop (the Home wallpaper blurred and veiled, else the
+  glow) behind the TV home and Home; the groups page, the guide page (filter bar + guide, the preview stays above
+  the pages) and the plain live list each on a glass panel (`_phoneFrostPage`, `_frostPanel`); the bottom pill is the
+  glass panel unless Frosted tab bar is on (its live blur wins). Nothing baked there (`_frostBake` off on `_compact`).
+  No focus tile on touch, so the selected group is the lighter glass tile. `frost_theme_test` "portrait phone".
 
 ## How it stays cheap (Homatics, weak Mali GPU)
 

@@ -28,6 +28,9 @@ import '../../services/external_player.dart';
 import '../../services/launcher_channels.dart';
 import '../../services/launcher_search.dart';
 import '../../services/playback_service.dart';
+import '../../services/cloud_sync_service.dart';
+import '../../services/app_restart.dart';
+import '../../services/viewer_profile_service.dart';
 import '../../services/play_on_tv/play_on_tv.dart';
 import '../../services/playlist_manager.dart';
 import '../../services/home_rows.dart';
@@ -88,9 +91,11 @@ import 'remote_assist_screen.dart';
 import '../../services/remote_assist/assist_host.dart';
 import '../remote_assist/assist_helper_screen.dart';
 import 'speed_test_screen.dart';
+import 'storage_screen.dart';
 import 'sports_country_settings_screen.dart';
 import 'support_screen.dart';
 import 'sync_screen.dart';
+import 'sync/sync_how_it_works.dart';
 import 'tmdb_settings_screen.dart';
 import 'trackers_screen.dart';
 import 'transfer_screen.dart';
@@ -235,6 +240,12 @@ class SettingsSection {
   final bool highlight;
 }
 
+/// A category that is one page of its own ([SettingsCategory.page]): [entry]
+/// = Settings' right pane (the node its Right from the categories focuses,
+/// [help] its help line); both null = the page opened on its own (a phone).
+typedef SettingsPageBuilder = Widget Function(BuildContext context,
+    {FocusNode? entry, ValueNotifier<String?>? help});
+
 class SettingsCategory {
   const SettingsCategory(
       {required this.id,
@@ -242,7 +253,8 @@ class SettingsCategory {
       required this.title,
       required this.description,
       required this.sections,
-      this.advanced = false});
+      this.advanced = false,
+      this.page});
 
   final String id;
   final IconData icon;
@@ -252,6 +264,11 @@ class SettingsCategory {
 
   /// Shown last, after a divider: fixes and tools most people never need.
   final bool advanced;
+
+  /// The category is this page (Sync, box 1348: one layout, owner): shown in
+  /// Settings' right pane instead of [sections], opened at once on a phone.
+  /// [sections] still feed Settings search (each row opens its tab).
+  final SettingsPageBuilder? page;
 
   Iterable<SettingsItem> get items => sections.expand((s) => s.items);
 }
@@ -312,6 +329,15 @@ class SettingsCatalog {
     'auto_start',
     'ask_before_exit',
     'sync',
+    'sync_restart',
+    'sync_join',
+    'sync_add',
+    'sync_this_device',
+    'sync_profiles',
+    'sync_add_profile',
+    'sync_how',
+    'sync_devices',
+    'sync_advanced',
     'transfer',
     'backup',
     'updates',
@@ -331,7 +357,7 @@ class SettingsCatalog {
         for (final c in categories)
           if (c.id == 'vesper')
             c
-          else if (const {'appearance', 'profiles', 'devices', 'help'}
+          else if (const {'appearance', 'profiles', 'sync', 'devices', 'help'}
               .contains(c.id))
             SettingsCategory(
               id: c.id,
@@ -339,6 +365,7 @@ class SettingsCatalog {
               title: c.title,
               description: c.description,
               advanced: c.advanced,
+              page: c.page,
               sections: [
                 for (final section in c.sections)
                   if (section.items.any((i) =>
@@ -477,6 +504,7 @@ class SettingsCatalog {
       if (!kAppStoreBinary && NewsService.instance != null)
         newsSettingsCategory(prefs, NewsService.instance!, refresh),
       _profiles(prefs),
+      _sync(),
       if (RecordingService.downloadsSupported)
         _recordings()
       else if (RecordingService.networkBrowseOnly)
@@ -1254,6 +1282,17 @@ class SettingsCatalog {
                   'The TV tab\'s History row (the channels you watched last). Each profile has its own.'),
               value: !prefs.hideHistoryGroup,
               onChanged: (v) => prefs.setHideHistoryGroup(!v)),
+          // Owner, 2026-12-17: "a toggle to allow search to look through
+          // hidden groups" (Sports Trak had its own).
+          SettingsToggle(
+              id: 'search_hidden_groups',
+              icon: Icons.manage_search,
+              title: tr('Search in hidden groups'),
+              help: tr(
+                  'Search also finds the channels, movies and shows of the groups you hid. Channels you hid one by one and groups locked with the PIN stay out. Never on a Kids profile. Saved for this viewer.'),
+              value: _storage.getSearchHiddenGroups(),
+              onChanged: (v) =>
+                  _saveViewer(() => _storage.setSearchHiddenGroups(v))),
           if (!isDesktop)
             SettingsToggle(
                 id: 'catchup_group',
@@ -1456,12 +1495,12 @@ class SettingsCatalog {
                 help:
                     '${tr("How the player's PiP plays over other apps. Automatic: VesperTV's own window when the box allows Display over other apps, else Android's picture in picture. Google TV's home screen hides VesperTV's window: pick Android's picture in picture there.")} '
                     '${tr('On this box: {style}.', {
-                  'style': switch (TvPip.instance.styleNow) {
-                    TvPipStyle.system => tr("Android's picture in picture"),
-                    TvPipStyle.window => tr("VesperTV's window"),
-                    _ => tr('No PiP'),
-                  }
-                })}',
+                      'style': switch (TvPip.instance.styleNow) {
+                        TvPipStyle.system => tr("Android's picture in picture"),
+                        TvPipStyle.window => tr("VesperTV's window"),
+                        _ => tr('No PiP'),
+                      }
+                    })}',
                 options: [
                   SettingsOption(TvPipStyle.automatic.name, tr('Automatic')),
                   SettingsOption(
@@ -1896,7 +1935,12 @@ class SettingsCatalog {
     final preferred = _storage.getSportsPreferredPlaylist();
     // On for this profile (a playlist another profile keeps is off here).
     final off = _storage.getPlaylistsOff();
-    bool on(PlaylistProfile p) => p.enabled && !off.contains(p.id);
+    // Another profile's own playlist isn't offered (step 5).
+    final viewer = _storage.getActiveViewerId();
+    bool on(PlaylistProfile p) =>
+        p.enabled &&
+        !off.contains(p.id) &&
+        (p.owner == null || p.owner == viewer);
     final preferredGone =
         preferred != null && !playlists.any((p) => p.id == preferred && on(p));
     return SettingsCategory(
@@ -2726,6 +2770,130 @@ class SettingsCatalog {
   static bool get _recordingsTab =>
       RecordingService.supported || RecordingService.serverRecordingsOnly;
 
+  // -------------------------------------------------------------------- sync
+
+  /// Sync, its own category (owner, 2026-12-17: "intuitive for someone that
+  /// doesn't really know what they're doing"). Off: one question and I have a
+  /// code; on: the status (OK = Sync now), Add a device, This device,
+  /// Devices, Advanced. The first row is `sync` either way (search, links).
+  SettingsCategory _sync() {
+    final sync = context.watch<CloudSyncService?>();
+    final viewers = context.watch<ViewerProfileService?>();
+    final on = sync?.status == SyncStatus.on;
+    final status = sync == null ? null : syncStatusText(sync);
+    return SettingsCategory(
+      id: 'sync',
+      icon: Icons.sync,
+      title: tr('Sync'),
+      description: tr(
+          'Keep your playlists, favourites, settings and where you stopped the same on every device. No account needed.'),
+      // Box 1348 (owner: "Left being the settings tab and right the new
+      // layout"): the Sync page itself is the pane. The rows below are for
+      // Settings search only.
+      page: (context, {entry, help}) => SyncScreen(entry: entry, help: help),
+      sections: [
+        SettingsSection([
+          if (on) ...[
+            if (sync!.restartNeeded)
+              SettingsAction(
+                  id: 'sync_restart',
+                  icon: Icons.restart_alt,
+                  title: tr('Restart now'),
+                  subtitle: tr(
+                      'Your playlists and sources from your other devices are ready. Restart VesperTV to load them.'),
+                  run: (_) => restartApp()),
+            SettingsAction(
+                id: 'sync',
+                icon: Icons.sync,
+                title: status!.title,
+                subtitle: status.detail,
+                help: tr('Press OK to sync now.'),
+                run: syncNowFromSettings),
+            SettingsAction(
+                id: 'sync_add',
+                icon: Icons.add_to_queue,
+                title: tr('Add a device'),
+                subtitle:
+                    tr('Show a code to type or scan on the other device.'),
+                run: openSyncAddDevice),
+            if (syncThisDeviceOffered(sync, viewers))
+              SettingsLink(
+                  id: 'sync_this_device',
+                  icon: Icons.tune,
+                  title: tr('This device'),
+                  subtitle:
+                      tr('What this device syncs and which profiles it shows.'),
+                  page: (_) => const SyncScreen()),
+            if (viewers != null)
+              SettingsLink(
+                  id: 'sync_profiles',
+                  icon: Icons.people_alt_outlined,
+                  title: tr('Profiles'),
+                  subtitle: tr(
+                      'Each person\'s favourites, history and look, and the devices they use.'),
+                  page: (_) => const SyncScreen(tab: SyncTab.profiles)),
+            // Owner, 2026-12-18: the Sync page's tabs (Playlist Manager's
+            // look); each row opens its tab.
+            SettingsLink(
+                id: 'sync_devices',
+                icon: Icons.devices_other,
+                title: tr('Devices'),
+                subtitle: tr(
+                    'Every device on this sync. Remove one you no longer use.'),
+                page: (_) => const SyncScreen(tab: SyncTab.devices)),
+            SettingsLink(
+                id: 'sync_advanced',
+                icon: Icons.settings_outlined,
+                title: tr('Advanced'),
+                subtitle: tr(
+                    'Where the sync is stored, the recovery code, reset and stop.'),
+                page: (_) => const SyncScreen(tab: SyncTab.advanced)),
+          ] else ...[
+            // Refused for the device limit: make room first.
+            if (sync?.canListDevices ?? false)
+              SettingsLink(
+                  id: 'sync_devices',
+                  icon: Icons.devices_other,
+                  title: tr('Devices'),
+                  subtitle: tr('Remove one to make room for this device.'),
+                  page: (_) => syncDevicesPage()),
+            SettingsLink(
+                id: 'sync',
+                icon: Icons.people_outline,
+                title: tr('Who uses VesperTV on this device?'),
+                subtitle:
+                    status?.detail == null || sync?.status == SyncStatus.off
+                        ? tr('Answer one question to start syncing.')
+                        : status!.detail,
+                help: status?.detail,
+                page: (_) => const SyncScreen()),
+            SettingsLink(
+                id: 'sync_join',
+                icon: Icons.input,
+                title: tr('I have a code from another device'),
+                subtitle:
+                    tr('Another device already syncs: join it with its code.'),
+                page: (_) => syncJoinPage()),
+            SettingsAction(
+                id: 'sync_how',
+                icon: Icons.slideshow_outlined,
+                title: tr('New to sync? See how it works'),
+                subtitle: tr('Five short slides, for someone new to sync.'),
+                run: openSyncHowItWorks),
+            if (viewers != null) _addProfileRow(),
+          ],
+        ]),
+      ],
+    );
+  }
+
+  SettingsLink _addProfileRow() => SettingsLink(
+      id: 'sync_add_profile',
+      icon: Icons.person_add_alt,
+      title: tr('Add a profile from another home'),
+      subtitle: tr('Someone shared their profile with this TV: type its code.'),
+      page: (_) => syncAddProfilePage());
+
   // ----------------------------------------------------------------- devices
 
   SettingsCategory _devices() => SettingsCategory(
@@ -2740,13 +2908,6 @@ class SettingsCatalog {
         sections: [
           SettingsSection([
             SettingsLink(
-                id: 'sync',
-                icon: Icons.sync,
-                title: tr('Sync'),
-                subtitle: tr(
-                    'Keep your setup and watch progress together across devices'),
-                page: (_) => const SyncScreen()),
-            SettingsLink(
                 id: 'transfer',
                 icon: Icons.devices,
                 title: tr('Transfer to another device'),
@@ -2759,6 +2920,14 @@ class SettingsCatalog {
                   title: tr('Backup & restore'),
                   subtitle: tr('Save everything to a file on this device'),
                   page: (_) => const BackupScreen()),
+            // Discord (EyePeeTeeVee, an old TCL Fire TV): "Are there any
+            // settings to keep it less than 1GB". Every platform.
+            SettingsLink(
+                id: 'storage',
+                icon: Icons.sd_storage_outlined,
+                title: tr('Storage'),
+                subtitle: tr('What VesperTV keeps on this device, and room to free'),
+                page: (_) => const StorageScreen()),
             // App Store rules: Apple installs the updates.
             if (!appStoreBuild)
               SettingsLink(

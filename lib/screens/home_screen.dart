@@ -2533,9 +2533,10 @@ class _HomeScreenState extends State<HomeScreen> {
     // behind it").
     final spotHeight = (size.height * 0.58).clamp(240.0, 620.0);
     // Frost theme (utils/frost_look.dart): the glow or the wallpaper behind
-    // the glass, never the focused card's colours; not on a phone or with
-    // OLED black.
-    final frost = prefs.frostTheme && !prefs.oledBlack && !phone;
+    // the glass, never the focused card's colours; never with OLED black.
+    // Phones too since 2026-12-17 (owner: "frost over the selected home
+    // wallpaper").
+    final frost = prefs.frostTheme && !prefs.oledBlack;
     return Scaffold(
       backgroundColor: Colors.black,
       body: FrostScope(

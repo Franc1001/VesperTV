@@ -384,6 +384,10 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vespertv/remote_keys")
             .setMethodCallHandler { call, result -> RemoteKeysLink.handle(this, call, result) }
 
+        // The full-screen player's left / right swipes on a phone: the media volume (MediaVolume.kt).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vespertv/media_volume")
+            .setMethodCallHandler { call, result -> MediaVolume.handle(this, call, result) }
+
         // Sports Trak through the "VesperTV Sports helper" add-on (SportsHelperLink.kt).
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vespertv/sports_helper")
             .setMethodCallHandler { call, result -> SportsHelperLink.handle(this, call, result) }
@@ -487,6 +491,24 @@ class MainActivity : FlutterActivity() {
                 result.success(isTelevisionDevice())
             } else if (call.method == "sdkInt") {
                 result.success(Build.VERSION.SDK_INT)
+            } else if (call.method == "deviceName") {
+                // The name the owner gave this device in Android's settings
+                // (Settings.Global.DEVICE_NAME, API 25+). Null = none / can't
+                // read; Dart then falls back to the model.
+                result.success(
+                    try {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
+                            android.provider.Settings.Global.getString(
+                                contentResolver,
+                                android.provider.Settings.Global.DEVICE_NAME
+                            )?.trim()?.takeIf { it.isNotEmpty() }
+                        } else {
+                            null
+                        }
+                    } catch (e: Exception) {
+                        null
+                    }
+                )
             } else if (call.method == "takeFrontNote") {
                 // Who brought VesperTV back to the front (AppFront).
                 result.success(AppFront.take())
