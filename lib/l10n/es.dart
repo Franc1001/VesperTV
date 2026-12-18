@@ -6788,8 +6788,10 @@ const Map<String, String> kEs = {
       "Cambiar a {name}",
   "{name} is on this TV now.":
       "{name} ya está en esta TV.",
-  "That profile is already on 4 devices. Remove it from one of them first.":
-      "Ese perfil ya está en 4 dispositivos. Quítalo primero de uno de ellos.",
+  "That profile is already on {max} devices. Remove it from one of them first.":
+      "Ese perfil ya está en {max} dispositivos. Quítalo primero de uno de ellos.",
+  "Your sync is at its limit of {max} devices. Remove one in Devices to make room.":
+      "Tu sincronización ha llegado a su límite de {max} dispositivos. Quita uno en Dispositivos para hacer sitio.",
   "That code is wrong or has expired. Ask for a new one on the other TV.":
       "Ese código es incorrecto o ha caducado. Pide uno nuevo en la otra TV.",
   "Add the profile":

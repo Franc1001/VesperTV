@@ -6695,8 +6695,10 @@ const Map<String, String> kDe = {
       "Zu {name} wechseln",
   "{name} is on this TV now.":
       "{name} ist jetzt auf diesem Fernseher.",
-  "That profile is already on 4 devices. Remove it from one of them first.":
-      "Dieses Profil ist schon auf 4 Geräten. Entferne es zuerst von einem davon.",
+  "That profile is already on {max} devices. Remove it from one of them first.":
+      "Dieses Profil ist schon auf {max} Geräten. Entferne es zuerst von einem davon.",
+  "Your sync is at its limit of {max} devices. Remove one in Devices to make room.":
+      "Deine Synchronisierung hat ihr Limit von {max} Geräten erreicht. Entferne eines unter Geräte, um Platz zu schaffen.",
   "That code is wrong or has expired. Ask for a new one on the other TV.":
       "Der Code ist falsch oder abgelaufen. Lass dir auf dem anderen Fernseher einen neuen zeigen.",
   "Add the profile":

@@ -6763,8 +6763,10 @@ const Map<String, String> kEl = {
       "Αλλαγή σε {name}",
   "{name} is on this TV now.":
       "Το {name} είναι τώρα σε αυτή την τηλεόραση.",
-  "That profile is already on 4 devices. Remove it from one of them first.":
-      "Αυτό το προφίλ είναι ήδη σε 4 συσκευές. Αφαιρέστε το πρώτα από μία.",
+  "That profile is already on {max} devices. Remove it from one of them first.":
+      "Αυτό το προφίλ είναι ήδη σε {max} συσκευές. Αφαιρέστε το πρώτα από μία.",
+  "Your sync is at its limit of {max} devices. Remove one in Devices to make room.":
+      "Ο συγχρονισμός σας έφτασε στο όριο των {max} συσκευών. Αφαιρέστε μία στις Συσκευές για να κάνετε χώρο.",
   "That code is wrong or has expired. Ask for a new one on the other TV.":
       "Ο κωδικός είναι λάθος ή έχει λήξει. Ζητήστε νέο στην άλλη τηλεόραση.",
   "Add the profile":

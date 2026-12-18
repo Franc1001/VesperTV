@@ -6619,8 +6619,10 @@ const Map<String, String> kUk = {
       "Перейти до {name}",
   "{name} is on this TV now.":
       "{name} тепер на цьому телевізорі.",
-  "That profile is already on 4 devices. Remove it from one of them first.":
-      "Цей профіль уже на 4 пристроях. Спершу вилучіть його з одного з них.",
+  "That profile is already on {max} devices. Remove it from one of them first.":
+      "Цей профіль уже на {max} пристроях. Спершу вилучіть його з одного з них.",
+  "Your sync is at its limit of {max} devices. Remove one in Devices to make room.":
+      "Ваша синхронізація досягла ліміту в {max} пристроїв. Вилучіть один у розділі «Пристрої», щоб звільнити місце.",
   "That code is wrong or has expired. Ask for a new one on the other TV.":
       "Код неправильний або застарів. Попросіть новий на іншому телевізорі.",
   "Add the profile":

@@ -99,7 +99,7 @@ void main() {
     final client = await tv.client();
     final list = await client.devices();
     client.close();
-    expect(list.max, 4);
+    expect(list.max, kSyncMaxDevices);
     expect(list.devices, hasLength(2));
     final byName = {for (final d in list.devices) d.label!.name: d};
     expect(byName.keys, containsAll(['Living room TV', 'Pixel 9']));
@@ -137,7 +137,7 @@ void main() {
       () async {
     if (relay == null) return markTestSkipped('python not found');
     final secret = newSyncSecret();
-    final four = [for (var n = 1; n <= 4; n++) _Device('Box $n')];
+    final four = [for (var n = 1; n <= kSyncMaxDevices; n++) _Device('Box $n')];
     for (final d in four) {
       await d.engine.start(secret);
       await d.engine.sync();
@@ -157,7 +157,7 @@ void main() {
 
     final list = await service.devices();
     expect(list.devices.map((d) => d.label?.name),
-        unorderedEquals(['Box 1', 'Box 2', 'Box 3', 'Box 4']));
+        unorderedEquals([for (var n = 1; n <= kSyncMaxDevices; n++) 'Box $n']));
     expect(list.devices.any((d) => d.you), isFalse);
 
     final box2 = list.devices.firstWhere((d) => d.label?.name == 'Box 2');
@@ -165,8 +165,13 @@ void main() {
     await service.joinAgain();
     expect(service.status, SyncStatus.on);
     final after = await service.devices();
-    expect(after.devices.map((d) => d.label?.name),
-        unorderedEquals(['Box 1', 'Box 3', 'Box 4', 'New phone']));
+    expect(
+        after.devices.map((d) => d.label?.name),
+        unorderedEquals([
+          for (var n = 1; n <= kSyncMaxDevices; n++)
+            if (n != 2) 'Box $n',
+          'New phone'
+        ]));
     expect(after.devices.singleWhere((d) => d.you).label?.name, 'New phone');
 
     // The box that was removed is told so.

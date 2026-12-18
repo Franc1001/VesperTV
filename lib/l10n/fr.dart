@@ -6811,8 +6811,10 @@ const Map<String, String> kFr = {
       "Passer à {name}",
   "{name} is on this TV now.":
       "{name} est maintenant sur ce téléviseur.",
-  "That profile is already on 4 devices. Remove it from one of them first.":
-      "Ce profil est déjà sur 4 appareils. Retirez-le d'abord de l'un d'eux.",
+  "That profile is already on {max} devices. Remove it from one of them first.":
+      "Ce profil est déjà sur {max} appareils. Retirez-le d'abord de l'un d'eux.",
+  "Your sync is at its limit of {max} devices. Remove one in Devices to make room.":
+      "Votre synchronisation a atteint sa limite de {max} appareils. Retirez-en un dans Appareils pour faire de la place.",
   "That code is wrong or has expired. Ask for a new one on the other TV.":
       "Ce code est erroné ou a expiré. Demandez-en un nouveau sur l'autre téléviseur.",
   "Add the profile":

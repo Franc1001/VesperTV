@@ -138,7 +138,7 @@ void main() {
     expect(find.text('Where should the sync live?'), findsNothing);
     expect(sync.setups, 1);
     await tap(tester, 'Done');
-    expect(find.text("Kept on VesperTV's server (up to 4 devices)."),
+    expect(find.text("Kept on VesperTV's server (up to 6 devices)."),
         findsWidgets);
     expect(find.textContaining('Move the sync'), findsNothing);
   });
@@ -147,7 +147,7 @@ void main() {
       (tester) async {
     final sync =
         await pump(tester, state: SyncStatus.on, page: SyncPage.advanced);
-    expect(find.text('Kept on VesperTV\'s server (up to 4 devices).'),
+    expect(find.text('Kept on VesperTV\'s server (up to 6 devices).'),
         findsOneWidget);
     await tap(tester, 'Move the sync to your Tuliprox server');
     expect(

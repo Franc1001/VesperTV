@@ -20,6 +20,7 @@ import '../../services/cloud_sync.dart'
 import '../../services/cloud_transfer.dart';
 import '../../services/device_transfer.dart';
 import '../../services/parental_pin.dart';
+import '../../services/profile_sync.dart' show SyncHouseholdFull;
 import '../../services/viewer_profile_service.dart';
 import '../../services/sync_link.dart';
 import '../../utils/time_format.dart';
@@ -44,9 +45,17 @@ import 'profiles_here_screen.dart';
 import 'sync/profile_sync_screens.dart';
 import 'transfer_screen.dart' show TransferCodeKey;
 
-String _syncDeviceLimitText() => tr(
+String _syncDeviceLimitText([int max = kSyncMaxDevices]) => tr(
     'This sync already has {max} devices. Stop syncing on one of them, then try again. A device unused for 30 days frees its place on its own.',
-    {'max': kSyncMaxDevices});
+    {'max': max});
+
+/// A device limit in words: the server's for one sync ([SyncDeviceLimit.max]
+/// as it said it), or the household's across its syncs ([SyncHouseholdFull]).
+String syncLimitText(SyncDeviceLimit e) => e is SyncHouseholdFull
+    ? tr(
+        'Your sync is at its limit of {max} devices. Remove one in Devices to make room.',
+        {'max': e.max})
+    : _syncDeviceLimitText(e.max);
 
 /// [server]: where the sync lives (a Tuliprox is named when it can't be
 /// reached).
@@ -210,8 +219,8 @@ Future<void> openSyncAddDevice(BuildContext context) async {
     if (!context.mounted || link == null) return;
     await Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => _SyncCodeScreen(link: link)));
-  } on SyncDeviceLimit {
-    TopNotice.show(_syncDeviceLimitText());
+  } on SyncDeviceLimit catch (e) {
+    TopNotice.show(syncLimitText(e));
   } on TransferException catch (e) {
     TopNotice.show(_syncError(e, server: sync.server));
   } on SyncServerRefused catch (e) {
@@ -225,7 +234,7 @@ String syncAge(DateTime at) => _syncAge(at);
 /// What a failed sync action says ([TransferException], a server that
 /// refused, the device limit); null for anything else.
 String? syncErrorText(Object error, CloudSyncService sync) => switch (error) {
-      SyncDeviceLimit() => _syncDeviceLimitText(),
+      SyncDeviceLimit e => syncLimitText(e),
       TransferException e => _syncError(e, server: sync.server),
       SyncServerRefused e => _serverProblemText(e, sync.server),
       _ => null,
@@ -353,7 +362,7 @@ class _SyncScreenState extends State<SyncScreen> {
 
   /// What a failed action says on screen.
   String? _errorText(Object error) => switch (error) {
-        SyncDeviceLimit() => _syncDeviceLimitText(),
+        SyncDeviceLimit e => syncLimitText(e),
         TransferException e =>
           _syncError(e, server: context.read<CloudSyncService>().server),
         SyncServerRefused e => _serverProblemText(
@@ -2325,8 +2334,8 @@ class _SyncJoinScreenState extends State<_SyncJoinScreen> {
         throw const TransferException(TransferError.invalid);
       }
       Navigator.of(context).pop();
-    } on SyncDeviceLimit {
-      if (mounted) setState(() => _error = _syncDeviceLimitText());
+    } on SyncDeviceLimit catch (e) {
+      if (mounted) setState(() => _error = syncLimitText(e));
     } on TransferException catch (e) {
       if (mounted) setState(() => _error = _syncError(e));
     } finally {
@@ -2353,10 +2362,11 @@ class _SyncJoinScreenState extends State<_SyncJoinScreen> {
       // A switch can rebuild the screens under this one: only a page still
       // here closes itself.
       if (mounted) nav.pop();
-    } on SyncDeviceLimit {
+    } on SyncDeviceLimit catch (e) {
       if (mounted) {
         setState(() => _error = tr(
-            'That profile is already on 4 devices. Remove it from one of them first.'));
+            'That profile is already on {max} devices. Remove it from one of them first.',
+            {'max': e.max}));
       }
     } on TransferException catch (e) {
       if (mounted) {

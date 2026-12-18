@@ -6801,8 +6801,10 @@ const Map<String, String> kPt = {
       "Mudar para {name}",
   "{name} is on this TV now.":
       "{name} está agora nesta TV.",
-  "That profile is already on 4 devices. Remove it from one of them first.":
-      "Esse perfil já está em 4 dispositivos. Remova-o primeiro de um deles.",
+  "That profile is already on {max} devices. Remove it from one of them first.":
+      "Esse perfil já está em {max} dispositivos. Remova-o primeiro de um deles.",
+  "Your sync is at its limit of {max} devices. Remove one in Devices to make room.":
+      "A sua sincronização atingiu o limite de {max} dispositivos. Remova um em Dispositivos para libertar espaço.",
   "That code is wrong or has expired. Ask for a new one on the other TV.":
       "O código está errado ou expirou. Peça um novo na outra TV.",
   "Add the profile":
