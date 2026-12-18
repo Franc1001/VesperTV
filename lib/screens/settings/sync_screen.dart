@@ -238,7 +238,7 @@ Widget syncJoinPage() => const _SyncJoinScreen();
 /// Settings > Sync > Add a profile from another home.
 Widget syncAddProfilePage() => const _SyncJoinScreen(profile: true);
 
-/// A profile's Share on another TV: the one-time code + its QR.
+/// A profile's Share on another TV: the one-time code (no QR: a TV types it).
 Future<void> showProfileShareCode(BuildContext context, CloudTransfer link) =>
     Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => _SyncCodeScreen(link: link, share: true)));
@@ -1334,15 +1334,21 @@ class _SyncCodeScreenState extends State<_SyncCodeScreen> {
                     fontWeight: FontWeight.bold,
                     color: Theme.of(context).colorScheme.primary),
               )),
-              const SizedBox(height: 16),
-              ColoredBox(
-                  color: Colors.white,
-                  child: Builder(builder: (context) {
-                    final data =
-                        link == null || widget.share ? code : syncLinkUrl(code);
-                    return QrImageView(
-                        key: ValueKey('sync-qr:$data'), data: data, size: 180);
-                  })),
+              // Share on another TV: the code alone. The other side is a TV
+              // typing digits, and a QR that a phone reads as plain digits
+              // only confused (owner, 2026-12-18).
+              if (!widget.share) ...[
+                const SizedBox(height: 16),
+                ColoredBox(
+                    color: Colors.white,
+                    child: Builder(builder: (context) {
+                      final data = link == null ? code : syncLinkUrl(code);
+                      return QrImageView(
+                          key: ValueKey('sync-qr:$data'),
+                          data: data,
+                          size: 180);
+                    })),
+              ],
               if (link != null) ...[
                 const SizedBox(height: 8),
                 if (!widget.share) ...[

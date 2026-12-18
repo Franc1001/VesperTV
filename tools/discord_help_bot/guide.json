@@ -2603,7 +2603,7 @@
     "id": "35a18d99aff2c4c5",
     "category": "Sync",
     "title": "Take your profile to a TV in another home",
-    "answer": "At a friend's or a holiday home, your own favourites, history and look on their TV, without their playlists or their other profiles coming to yours. On your device, open your profile and choose Share on another TV: it shows a 16-digit code (and its QR) for 10 minutes, once. On the other TV: Settings > Sync > Add a profile from another home, type the code, and switch to it. Only that profile goes there. Your profile's Devices then lists that TV as Shared to another home: OK on it removes the profile from that TV. Change (name)'s key cuts off every TV it was shared to at once (your own devices keep working). On the other TV, the profile's page says Shared from another home and has Remove from this TV.",
+    "answer": "At a friend's or a holiday home, your own favourites, history and look on their TV, without their playlists or their other profiles coming to yours. On your device, open your profile and choose Share on another TV: it shows a 16-digit code for 10 minutes, once. On the other TV: Settings > Sync > Add a profile from another home, type the code, and switch to it. Only that profile goes there. Your profile's Devices then lists that TV as Shared to another home: OK on it removes the profile from that TV. Change (name)'s key cuts off every TV it was shared to at once (your own devices keep working). On the other TV, the profile's page says Shared from another home and has Remove from this TV.",
     "controls": "Settings > Sync > Profiles > a profile > Share on another TV",
     "url": "https://vespertv.app/remote.html#Sync"
   },

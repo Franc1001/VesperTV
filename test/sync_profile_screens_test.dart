@@ -402,7 +402,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Share on another TV: the code, its own words, a plain QR',
+  testWidgets('Share on another TV: the code and its own words, no QR',
       (tester) async {
     await pump(tester);
     await tap(tester, 'Bella');
@@ -412,9 +412,9 @@ void main() {
         find.text(
             'On the other TV: Settings > Sync > Add a profile from another home, then type this code.'),
         findsOneWidget);
-    expect(
-        find.byKey(const ValueKey('sync-qr:1234567890123456')), findsOneWidget);
-    expect(find.byType(QrImageView), findsOneWidget);
+    expect(find.text('1234 5678 9012 3456'), findsOneWidget);
+    // A TV types it: a QR a phone reads as plain digits only confused.
+    expect(find.byType(QrImageView), findsNothing);
     expect(find.text('Sync a phone? Scan the QR code'), findsNothing);
     expect(focused(tester, 'Done'), isTrue);
     await tap(tester, 'Done');
