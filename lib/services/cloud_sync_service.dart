@@ -1946,15 +1946,10 @@ class CloudSyncService extends ChangeNotifier {
           final l = d.label;
           final knows = l?.syncFeatures?.contains(kProfileSyncFeature) ?? false;
           if (knows) know++;
-          // A computer's name holds its host name: the OS only.
-          final name = l == null
-              ? 'no name (1.0.73 or older)'
-              : l.kind == 'computer'
-                  ? l.name.split(' · ').first
-                  : l.name;
           final choice = choiceOf(d.id);
           out.writeln('Device ${short(d.id)}${d.you ? ' (this one)' : ''}: '
-              '${l?.kind ?? '?'} $name, VesperTV '
+              // Never its name: Android's can be the one its owner gave it.
+              '${l == null ? 'no label (1.0.73 or older)' : l.kind}, VesperTV '
               '${l == null || l.app.isEmpty ? '?' : l.app}, profile syncs '
               '${knows ? 'yes' : 'no'}, seen ${age(d.seen)}, parts off '
               '${parts(choice.off)}'

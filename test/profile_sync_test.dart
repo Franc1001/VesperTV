@@ -278,7 +278,8 @@ void main() {
       expect(text, startsWith('== Sync'));
       expect(text, contains('Status: on'));
       expect(text, contains('Profile syncs known by 1 of 2 device(s)'));
-      expect(text, contains('phone Phone'));
+      expect(text, contains('(this one): phone, VesperTV'));
+      expect(text, isNot(contains('Phone,')), reason: 'never a name');
       expect(text, contains('profile syncs no'), reason: "the box's version");
 
       await box.engine.stop(leave: true);
