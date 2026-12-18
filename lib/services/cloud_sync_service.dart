@@ -1169,6 +1169,8 @@ class CloudSyncService extends ChangeNotifier {
         }
       }
       await _seedOwnChoice();
+      // A profile this device put back went up with this round.
+      _returning.clear();
       return result.pulled +
           await _syncProfiles(
               pushLocal: pushLocal,
@@ -1324,6 +1326,8 @@ class CloudSyncService extends ChangeNotifier {
       // names it during this round).
       await syncNow();
     } finally {
+      // Kept after a failed round: the next one that goes through takes the
+      // settings up ([_syncOnce] clears it).
       if (_lastError == null) _returning.remove(viewerId);
     }
     notifyListeners();
