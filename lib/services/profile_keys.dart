@@ -161,6 +161,7 @@ const Set<String> profileKeyNames = {
   AppConstants.keyPreferredSubtitleLanguage,
   AppConstants.keyTabOrder,
   AppConstants.keyColumnTabOrder,
+  AppConstants.keyTitleLinkOpens,
   AppConstants.keyTraktPausedHidden,
   AppConstants.keyUiSize,
   AppConstants.keyWallpaperOnProfiles,

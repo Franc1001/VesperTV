@@ -126,6 +126,7 @@ const Map<String, SyncPart> _partPrefixes = {
   AppConstants.keySeriesSubtitles: SyncPart.playback,
   AppConstants.keyOnlineSubtitleLangs: SyncPart.playback,
   AppConstants.keyAudioPassthrough: SyncPart.playback,
+  AppConstants.keyTitleLinkOpens: SyncPart.playback,
   AppConstants.keyAudioDelayMs: SyncPart.playback,
   AppConstants.keyLiveBufferMs: SyncPart.playback,
   AppConstants.keySkipSeconds: SyncPart.playback,
