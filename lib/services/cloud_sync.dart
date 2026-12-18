@@ -1579,6 +1579,12 @@ class SyncEngine {
   /// householdLeavesOut), set with [leaveOut].
   bool Function(String key, Set<String> viewers)? leavesOutKey;
 
+  /// A held key the merge left as it is here is no longer held (profile
+  /// syncs: [start]'s takeServer holds every key, and the ones already equal
+  /// would stay held, a restart asked for nothing). The household's engine
+  /// keeps today's behaviour.
+  bool trimSettledHeld = false;
+
   /// Keys whose copy here gives way to the server's in this round, given
   /// the last synced copy and the server's values (profile syncs: a profile
   /// another device put back into the household, whose latest that device
@@ -2180,7 +2186,8 @@ class SyncEngine {
                     if (!changed.containsKey(e.key) &&
                         !removed.contains(e.key) &&
                         // The merge kept it as it is here: nothing to write.
-                        !syncValuesEqual(e.value, merged.values[e.key]))
+                        !(trimSettledHeld &&
+                            syncValuesEqual(e.value, merged.values[e.key])))
                       e.key: e.value,
                   ...hold,
                 },

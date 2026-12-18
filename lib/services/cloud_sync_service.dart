@@ -1699,15 +1699,17 @@ class CloudSyncService extends ChangeNotifier {
     }
   }
 
-  SyncEngine _profileEngineFor(String viewerId) => _profileEngines[viewerId] ??=
-      SyncEngine(_profileStoreOf(viewerId), ProfileSyncData(_storage, viewerId),
+  SyncEngine _profileEngineFor(String viewerId) =>
+      _profileEngines[viewerId] ??= SyncEngine(
+          _profileStoreOf(viewerId), ProfileSyncData(_storage, viewerId),
           newestFirst: isHistoryKey,
           // Its keys are named as Main's.
           keepWhenMissing: (key) =>
               keepHistoryWhenMissing(key, const {AppConstants.mainViewerId}) ||
               keepSyncListWhenMissing(key, const {AppConstants.mainViewerId}),
           keepWhenServerMissing: (key, _) =>
-              keepSyncListWhenMissing(key, const {AppConstants.mainViewerId}));
+              keepSyncListWhenMissing(key, const {AppConstants.mainViewerId}))
+        ..trimSettledHeld = true;
 
   Future<void> _stopProfile(String viewerId, {required bool leave}) async {
     final engine = _profileEngineFor(viewerId);

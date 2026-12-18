@@ -513,6 +513,8 @@ void main() {
         't': 'l',
         'v': ['x']
       });
+      expect(profileStores['kid']!.state!.deferred, isEmpty,
+          reason: 'nothing left held: no restart asked for');
     });
 
     // Review #4: one note entry per profile.
