@@ -23,6 +23,7 @@ import 'package:nox_iptv/widgets/baked_backdrop.dart';
 import 'package:nox_iptv/widgets/frost_bake.dart';
 import 'package:nox_iptv/widgets/frost_glass.dart';
 import 'package:nox_iptv/widgets/tv_dialog_option.dart';
+import 'package:nox_iptv/widgets/video_tap_layer.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
@@ -101,7 +102,8 @@ void main() {
   Future<AppPreferences> pumpHome(WidgetTester tester,
       {required bool frost,
       bool fullVideo = false,
-      bool refined = false}) async {
+      bool refined = false,
+      bool television = true}) async {
     tester.view.physicalSize = const Size(1280, 720);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -110,7 +112,7 @@ void main() {
     await storage.init();
     final prefs = AppPreferences(storage);
     await prefs.init();
-    prefs.isTelevision = true;
+    prefs.isTelevision = television;
     prefs.guideViewMode = 'timeline';
     prefs.guideFullVideo = fullVideo;
     if (frost) prefs.setFrostTheme(true);
@@ -153,6 +155,65 @@ void main() {
     });
     return prefs;
   }
+
+  // Ruben2020 (Windows, 2026-12-18): the tabs strip a mouse leaves behind
+  // drew its icons off centre on a Frost panel (8 + 12 px row padding in a
+  // 46 px strip).
+  for (final frost in [true, false]) {
+    testWidgets(
+        'computers: the collapsed tabs strip centres its icons'
+        ' (frost $frost)', (tester) async {
+      await pumpHome(tester, frost: frost, television: false);
+      await tester.tap(find.text('Sports'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('One').first);
+      await tester.pumpAndSettle();
+      final row = find.byKey(const ValueKey('tab-row-TV'));
+      expect(row, findsOneWidget);
+      final icon = find.descendant(of: row, matching: find.byType(Icon)).first;
+      final strip = tester.getRect(row);
+      expect(strip.width, lessThan(60), reason: 'the tabs column collapsed');
+      final column = tester.getRect(frost
+          ? find.ancestor(of: row, matching: find.byType(FrostGlass)).first
+          : row);
+      // A squeezed Icon keeps its box centred but paints its glyph from
+      // the box's left edge: the icon must get its whole size.
+      final size = tester.widget<Icon>(icon).size ??
+          IconTheme.of(tester.element(icon)).size!;
+      expect(tester.getSize(icon).width, size);
+      expect(tester.getCenter(icon).dx, closeTo(column.center.dx, 1));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  // Owner (2026-12-18): on a computer the guide's channel search took the
+  // whole preview row (mini player gone); now a small box above the
+  // programme description, the video stays.
+  testWidgets('computers: the guide search is a small box, the video stays',
+      (tester) async {
+    await pumpHome(tester, frost: false, television: false);
+    await tester.tap(find.text('Sports'));
+    await tester.pumpAndSettle();
+    final previewBefore = find.byType(VideoTapLayer).evaluate().length +
+        find.text('Click to watch').evaluate().length;
+    await tester.tap(find.byWidgetPredicate(
+        (w) => w is Semantics && w.properties.label == 'Search channels'));
+    await tester.pumpAndSettle();
+    final field = find.byType(TextField);
+    expect(field, findsOneWidget);
+    expect(tester.getSize(field).height, lessThan(48));
+    expect(
+        find.byType(VideoTapLayer).evaluate().length +
+            find.text('Click to watch').evaluate().length,
+        previewBefore,
+        reason: 'the preview box is still there');
+    await tester.enterText(field, 'Two');
+    await tester.pumpAndSettle();
+    // 'One' can still name the focused channel in the info panel.
+    expect(find.text('Three'), findsNothing);
+    expect(find.text('Two'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
 
   test('per profile, off until turned on', () async {
     SharedPreferences.setMockInitialValues({});

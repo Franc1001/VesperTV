@@ -2,6 +2,7 @@ import '../utils/poster_look.dart';
 import '../utils/title_search.dart';
 import '../utils/typing_pause.dart';
 import '../widgets/tv_text_field_gate.dart';
+import '../widgets/desktop_row_scroller.dart';
 import '../widgets/vesper_keyboard.dart';
 import 'music/music_screen.dart';
 import '../services/home_rows.dart';
@@ -11043,7 +11044,23 @@ class _TvHomeScreenState extends State<TvHomeScreen>
   /// other reasons while still only having touch input) or
   /// `Platform.isWindows` (doesn't distinguish Android TV from phone at
   /// all).
-  Widget _buildTimelineFilterBar(Channel? channel) {
+  /// Computers: the guide's channel search as a small box above [below]
+  /// (the programme description) instead of the whole preview row.
+  Widget _withSmallFilter(bool small, Channel? channel, Widget below) =>
+      small
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                    height: 44,
+                    child: _buildTimelineFilterBar(channel, small: true)),
+                const SizedBox(height: 8),
+                Expanded(child: below),
+              ],
+            )
+          : below;
+
+  Widget _buildTimelineFilterBar(Channel? channel, {bool small = false}) {
     final isTv = context.watch<AppPreferences>().isTelevision;
     if (!isTv) {
       return Container(
@@ -11059,7 +11076,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
           border: Border.all(
               color: Colors.white.withValues(alpha: 0.18), width: 1.5),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: EdgeInsets.symmetric(horizontal: 12, vertical: small ? 0 : 8),
         child: Row(
           children: [
             const Icon(Icons.search, color: Colors.white70, size: 20),
@@ -11080,6 +11097,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
                   hintText: tr('Filter channels in this group...'),
                   hintStyle: const TextStyle(color: Colors.white54),
                   border: InputBorder.none,
+                  isDense: small,
                 ),
                 onChanged: (value) =>
                     setState(() => _timelineFilterQuery = value),
@@ -11228,7 +11246,14 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       // available against the system on-screen keyboard eating into an
       // already-small guide area once it pops up (see
       // _buildTimelineFilterBar's own doc comment).
-      final previewRow = _timelineFilterActive
+      // Computers (owner, 2026-12-18): a small search box above the
+      // programme description; the mini player stays. The whole-row bar
+      // was for an on-screen keyboard, which a computer doesn't have.
+      final smallFilter = _timelineFilterActive &&
+          isDesktopTarget &&
+          !_compact &&
+          !context.read<AppPreferences>().isTelevision;
+      final previewRow = _timelineFilterActive && !smallFilter
           ? _buildTimelineFilterBar(channel)
           : _compact
               // Portrait phone: no room beside the video for the
@@ -11306,17 +11331,22 @@ class _TvHomeScreenState extends State<TvHomeScreen>
                         // in the screen's top-right corner instead (drawn by
                         // build, _buildFullVideoNowCard) — this slot stays
                         // empty so the picture shows.
-                        child: _fullVideo
-                            ? const SizedBox.shrink()
-                            : ValueListenableBuilder<(Channel?, EpgProgram?)>(
-                                valueListenable: _guideFocus,
-                                builder: (context, focus, _) => _GuideNowPanel(
-                                  focusedChannel: focus.$1,
-                                  focusedProgram: focus.$2,
-                                  playingChannel: channel,
-                                  epg: epg,
+                        child: _withSmallFilter(
+                          smallFilter,
+                          channel,
+                          _fullVideo
+                              ? const SizedBox.shrink()
+                              : ValueListenableBuilder<(Channel?, EpgProgram?)>(
+                                  valueListenable: _guideFocus,
+                                  builder: (context, focus, _) =>
+                                      _GuideNowPanel(
+                                    focusedChannel: focus.$1,
+                                    focusedProgram: focus.$2,
+                                    playingChannel: channel,
+                                    epg: epg,
+                                  ),
                                 ),
-                              ),
+                        ),
                       ),
                     ],
                   );
@@ -13113,8 +13143,12 @@ class _SelectableRowState extends State<_SelectableRow> {
     // Compact UI: one size smaller than the row's own (14 = body text).
     final fontSize = _compactUi ? (widget.fontSize ?? 14) - 1 : widget.fontSize;
 
+    // Collapsed strip (56 px, 46 inside a Frost panel): the expanded row's
+    // 8 + 12 px side padding left 6-16 px for a 24 px icon, which then sat
+    // off centre (Ruben2020's Windows photo, Frost, 2026-12-18).
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 8, vertical: _rowOuterPadding),
+      padding: EdgeInsets.symmetric(
+          horizontal: widget.collapsed ? 4 : 8, vertical: _rowOuterPadding),
       child: Container(
         // Always present (even with an empty shadow list) rather than
         // conditionally wrapped — MinimalGlassFocus's own doc comment just
@@ -13233,7 +13267,8 @@ class _SelectableRowState extends State<_SelectableRow> {
                   ),
                   child: Padding(
                     padding: EdgeInsets.symmetric(
-                        horizontal: 12, vertical: _rowInnerPadding),
+                        horizontal: widget.collapsed ? 0 : 12,
+                        vertical: _rowInnerPadding),
                     child: widget.collapsed
                         ? Center(
                             child: Stack(
@@ -14078,7 +14113,13 @@ class _CategoryRow<T> extends StatelessWidget {
               // too large. Windows scales back up from there — see
               // _browseCardHeight's own doc comment.
               height: _browseCardHeight + 2 * _posterFocusPad,
-              child: ListView.builder(
+              // Computers: drag with the mouse + arrows at both ends, as
+              // Media Hub's rows (owner, 2026-12-18).
+              child: _MouseRow(
+                arrowTop: _posterFocusPad,
+                arrowHeight: _browsePosterHeight,
+                builder: (controller) => ListView.builder(
+                controller: controller,
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(
                     horizontal: 6, vertical: _posterFocusPad),
@@ -14095,10 +14136,48 @@ class _CategoryRow<T> extends StatelessWidget {
                     ScrollCacheExtent.pixels(_browsePosterWidth * 5),
                 itemBuilder: (context, i) => itemBuilder(items[i], i),
               ),
+              ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Computers: a poster row the mouse can drag, with arrows at both ends
+/// ([DesktopRowScroller], as Media Hub's rows). TV boxes / phones: the row
+/// as it is (a null controller).
+class _MouseRow extends StatefulWidget {
+  const _MouseRow(
+      {required this.builder, this.arrowTop = 0, this.arrowHeight});
+
+  final Widget Function(ScrollController? controller) builder;
+  final double arrowTop;
+  final double? arrowHeight;
+
+  @override
+  State<_MouseRow> createState() => _MouseRowState();
+}
+
+class _MouseRowState extends State<_MouseRow> {
+  ScrollController? _controller;
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!isDesktopTarget) return widget.builder(null);
+    final controller = _controller ??= ScrollController();
+    return DesktopRowScroller(
+      controller: controller,
+      arrowTop: widget.arrowTop,
+      arrowHeight: widget.arrowHeight,
+      child: widget.builder(controller),
     );
   }
 }
