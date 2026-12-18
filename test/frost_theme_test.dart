@@ -101,8 +101,10 @@ void main() {
   Future<AppPreferences> pumpHome(WidgetTester tester,
       {required bool frost,
       bool fullVideo = false,
-      bool refined = false}) async {
-    tester.view.physicalSize = const Size(1280, 720);
+      bool refined = false,
+      bool phone = false}) async {
+    tester.view.physicalSize =
+        phone ? const Size(390, 844) : const Size(1280, 720);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({AppConstants.keyShowClock: false});
@@ -110,7 +112,7 @@ void main() {
     await storage.init();
     final prefs = AppPreferences(storage);
     await prefs.init();
-    prefs.isTelevision = true;
+    prefs.isTelevision = !phone;
     prefs.guideViewMode = 'timeline';
     prefs.guideFullVideo = fullVideo;
     if (frost) prefs.setFrostTheme(true);
@@ -133,6 +135,24 @@ void main() {
             navigatorObservers: [appRouteObserver],
             home: const TvHomeScreen())));
     await tester.pumpAndSettle();
+    if (phone) {
+      // Opens on the guide page; the groups page is built beside it
+      // (IndexedStack).
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      addTearDown(() async {
+        await playback.stop();
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 20));
+        playback.dispose();
+        viewers.dispose();
+        playlist.dispose();
+        prefs.dispose();
+        epg.dispose();
+        await tester.pump();
+      });
+      return prefs;
+    }
     final tabFocus = Focus.of(tester.element(find.text('TV')));
     await tester.tap(find.text('Sports'));
     await tester.pumpAndSettle();
@@ -186,6 +206,35 @@ void main() {
     expect(kinds, containsAll([FrostKind.panel, FrostKind.block]));
     expect(FrostGlass.debugBaked, lessThan(16),
         reason: 'one image per kind and corner size, never one per row');
+    expect(tester.takeException(), isNull);
+  });
+
+  // Owner, 2026-12-17: "Yes same thing frost over the selected home
+  // wallpaper" (phones had none).
+  testWidgets('portrait phone: off = no frost, on = the glow + glass panels',
+      (tester) async {
+    await pumpHome(tester, frost: false, phone: true);
+    expect(find.byType(FrostGlass), findsNothing);
+    expect(find.byType(FrostBackdrop), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('portrait phone on: the guide page on a glass panel',
+      (tester) async {
+    await pumpHome(tester, frost: true, phone: true);
+    expect(find.byType(FrostBackdrop), findsOneWidget);
+    final kinds = {
+      for (final g in tester.widgetList<FrostGlass>(find.byType(FrostGlass)))
+        g.kind
+    };
+    expect(kinds, contains(FrostKind.panel));
+    // Groups page + guide page, each on its own panel.
+    expect(
+        tester
+            .widgetList<FrostGlass>(find.byType(FrostGlass, skipOffstage: false))
+            .where((g) => g.kind == FrostKind.panel && g.bake)
+            .length,
+        greaterThanOrEqualTo(2));
     expect(tester.takeException(), isNull);
   });
 
