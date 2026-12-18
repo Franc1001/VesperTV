@@ -5,9 +5,11 @@
 // (the phone), a box on the household's sync and a tablet on the profile's
 // own sync, on the local relay.
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nox_iptv/models/playlist_profile.dart';
 import 'package:nox_iptv/models/viewer_profile.dart';
 import 'package:nox_iptv/services/cloud_sync.dart';
 import 'package:nox_iptv/services/cloud_sync_service.dart';
@@ -202,6 +204,8 @@ void main() {
       final fresh = _Device(name: 'Fresh');
       await fresh.engine.start(store.state!.secret);
       await fresh.engine.sync();
+      // Frees its place: a sync holds 4 devices.
+      await fresh.engine.stop(leave: true);
       return fresh.values;
     }
 
@@ -347,6 +351,82 @@ void main() {
       await phone.removeProfileFrom(boxSlot, 'kid');
       expect((await phone.profileDevices('kid')).length, 1);
       expect((await phone.profileDevices('main')).length, 2);
+    });
+
+    test("a playlist that belongs to a profile goes with the profile's sync",
+        () async {
+      if (relay == null) return markTestSkipped('python not found');
+      await pair();
+      PlaylistProfile pl(String id, {String? owner}) => PlaylistProfile(
+          id: id,
+          name: id,
+          mode: 'm3u',
+          m3uUrl: 'http://example.com/$id.m3u',
+          sortOrder: 0,
+          createdAt: DateTime(2026),
+          owner: owner);
+      await storage.setPlaylists([pl('home'), pl('kids', owner: 'kid')]);
+      await phone.syncNow();
+      List<String> ids(Object? tagged) => [
+            for (final e in jsonDecode((tagged as Map)['v'] as String) as List)
+              (e as Map)['id'] as String
+          ];
+      expect(
+          ids((await household())[AppConstants.keyPlaylists]), ['home', 'kids'],
+          reason: 'with the household until Kid has its own sync');
+
+      await phone.giveOwnSync('kid');
+      await box.engine.sync();
+      expect(ids((await household())[AppConstants.keyPlaylists]), ['home']);
+      // A household device keeps its copy when the household's list comes
+      // without it: with the note already here, or arriving in the same
+      // changes (real storage; the test box is a plain map).
+      final note = storage.getProfileSyncs();
+      final homeOnly = {
+        't': 's',
+        'v': jsonEncode([pl('home').toJson()])
+      };
+      await storage
+          .applySyncChanges({AppConstants.keyPlaylists: homeOnly}, const {});
+      expect(storage.getPlaylists().map((p) => p.id),
+          containsAll(['home', 'kids']));
+      await storage.setProfileSyncs(const {});
+      await storage.applySyncChanges({
+        AppConstants.keyPlaylists: homeOnly,
+        AppConstants.keySyncProfileSyncs: {
+          't': 's',
+          'v': ProfileSyncLink.encodeAll(note)
+        },
+      }, const {});
+      expect(storage.getPlaylists().map((p) => p.id),
+          containsAll(['home', 'kids']));
+      expect(storage.getProfileSyncs().keys, ['kid']);
+      final tablet = await kidTablet();
+      final theirs = jsonDecode((tablet.values[AppConstants.keyProfilePlaylists]
+          as Map)['v'] as String) as List;
+      expect([for (final e in theirs) (e as Map)['id']], ['kids']);
+      expect((theirs.single as Map).containsKey('owner'), isFalse);
+
+      // Renamed on the tablet: it comes back as Kid's, the phone keeps both.
+      tablet.values[AppConstants.keyProfilePlaylists] = {
+        't': 's',
+        'v': jsonEncode([
+          {...theirs.single as Map, 'name': 'Cartoons'}
+        ]),
+      };
+      await tablet.engine.sync();
+      await phone.syncNow();
+      final here = storage.getPlaylists();
+      expect(here.map((p) => p.id), containsAll(['home', 'kids']));
+      final kids = here.firstWhere((p) => p.id == 'kids');
+      expect(kids.name, 'Cartoons');
+      expect(kids.owner, 'kid');
+      expect(ids((await household())[AppConstants.keyPlaylists]), ['home']);
+
+      // Back in the household: the playlist is the household's to sync again.
+      await phone.returnToHousehold('kid');
+      expect(ids((await household())[AppConstants.keyPlaylists]),
+          containsAll(['home', 'kids']));
     });
 
     test('stop syncing ends the profile syncs here too', () async {

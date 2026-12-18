@@ -260,7 +260,13 @@ class PlaylistManager extends ChangeNotifier {
   /// The playlists the viewer in use sees: on for the household
   /// ([PlaylistProfile.enabled]) and not turned off in their profile.
   bool _shown(PlaylistSession s) =>
-      s.profile.enabled && !_viewerOff.contains(s.profile.id);
+      s.profile.enabled &&
+      !_viewerOff.contains(s.profile.id) &&
+      _ownerShows(s.profile);
+
+  /// A playlist that belongs to a profile shows to that profile only.
+  bool _ownerShows(PlaylistProfile p) =>
+      p.owner == null || p.owner == _storage.getActiveViewerId();
 
   /// What the viewer in use sees (every list, count, search, pick).
   List<PlaylistSession> get _enabledSessionsSorted =>
@@ -352,7 +358,13 @@ class PlaylistManager extends ChangeNotifier {
   /// computers' / Apple's player (`desktopPlaylistOff`) leave its channels
   /// out.
   bool isPlaylistOffForViewer(String playlistId) =>
-      _viewerOff.contains(playlistId);
+      _viewerOff.contains(playlistId) ||
+      !_ownerShowsId(playlistId);
+
+  bool _ownerShowsId(String playlistId) {
+    final p = _sessionFor(playlistId)?.profile;
+    return p == null || _ownerShows(p);
+  }
 
   /// On for the household: some profile uses it, so it loads and updates.
   bool isPlaylistLoaded(String playlistId) =>
@@ -361,7 +373,7 @@ class PlaylistManager extends ChangeNotifier {
   /// The playlists the viewer in use sees, in the base order.
   List<PlaylistProfile> get shownProfiles => [
         for (final p in profiles)
-          if (p.enabled && !_viewerOff.contains(p.id)) p,
+          if (p.enabled && !_viewerOff.contains(p.id) && _ownerShows(p)) p,
       ];
 
   /// Turns [playlistId] on or off for the profile in use only (Settings >
@@ -377,10 +389,36 @@ class PlaylistManager extends ChangeNotifier {
   }
 
   /// Which profiles show [playlistId] (the Profiles row).
-  Set<String> playlistViewers(String playlistId) => {
-        for (final v in _viewerIds())
-          if (_onFor(v, playlistId)) v,
-      };
+  Set<String> playlistViewers(String playlistId) {
+    final owner = _sessionFor(playlistId)?.profile.owner;
+    return {
+      for (final v in _viewerIds())
+        if (_onFor(v, playlistId) && (owner == null || owner == v)) v,
+    };
+  }
+
+  /// Who [playlistId] belongs to: a profile's id, or null = the household's
+  /// (Add Playlist's "Just me / Everyone", a playlist's Belongs to row).
+  String? playlistOwner(String playlistId) =>
+      _sessionFor(playlistId)?.profile.owner;
+
+  /// Gives [playlistId] to [viewerId] alone (null = everyone in the
+  /// household again). Only that profile sees it then; when it has its own
+  /// sync the playlist goes with it.
+  Future<void> setPlaylistOwner(String playlistId, String? viewerId) async {
+    final session = _sessionFor(playlistId);
+    if (session == null || session.profile.owner == viewerId) return;
+    await updatePlaylist(viewerId == null
+        ? session.profile.copyWith(clearOwner: true)
+        : session.profile.copyWith(owner: viewerId));
+    if (viewerId != null && !session.profile.enabled) {
+      await setPlaylistProfiles(playlistId, {viewerId});
+    }
+    debugPrint('PlaylistManager: playlist ..${_tail(playlistId)} belongs to '
+        '${viewerId == null ? 'the household' : 'one profile'}');
+    _invalidateFavoriteCatalog(clear: true);
+    notifyListeners();
+  }
 
   /// Shows [playlistId] to exactly [viewerIds]; none = off for the
   /// household (stops loading, every profile's own choice cleared).

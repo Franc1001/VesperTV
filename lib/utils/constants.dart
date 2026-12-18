@@ -1047,6 +1047,20 @@ class AppConstants {
   /// household leaves those profiles' settings out.
   static const String keySyncProfileSyncs = 'vesper_sync_profile_syncs';
 
+  /// Only inside a profile's own sync (profile_sync.dart), never saved under
+  /// this name: the playlists that belong to the profile (its entries of
+  /// [keyPlaylists] without their owner), and the profile itself (name,
+  /// colour, kids or not), for a TV it is shared to.
+  static const String keyProfilePlaylists = 'vesper_profile_playlists';
+
+  /// Profiles shared to this TV from another home (profile-first sync step
+  /// 6, Share on another TV): JSON [{profile: ViewerProfile JSON, link:
+  /// ProfileSyncLink JSON}]. Device-only: never synced with this TV's own
+  /// household, never transferred or backed up (the link is a key to
+  /// someone else's profile).
+  static const String keyGuestProfiles = 'vesper_guest_profiles';
+  static const String keyProfileRecord = 'vesper_profile_record';
+
   /// This device's place on the sync it is on (the slot Devices on this sync
   /// shows): which [keySyncDevicePrefix] entry is its own. Device-only.
   static const String keySyncOwnSlot = 'vesper_sync_own_slot';

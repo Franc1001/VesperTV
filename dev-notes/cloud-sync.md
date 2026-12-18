@@ -496,11 +496,41 @@ on Part 2 (`claude/sync-device-choice`).
   `profileDevices(viewer)` (devices showing it, this one first; `ProfileDevice` = slot, off, deviceOff, canEdit),
   `setProfilePartsOff(slot, viewer, parts)`, `canEditProfileOn(slot, viewer)` (mother ship, or a device showing that
   profile unless the slot is locked), `removeProfileFrom(slot, viewer)`.
+- **Step 5, playlists that belong to a profile:** `PlaylistProfile.owner` (viewer id, JSON `owner` only when set; older
+  builds ignore it = everyone sees it, and drop it when they save). Only the owner sees it (`PlaylistManager._shown`,
+  `shownProfiles`, `isPlaylistOffForViewer`, `playlistViewers`); `setPlaylistOwner(id, viewer | null)`,
+  `playlistOwner(id)`. When the owner has its own sync (or is shared here from another home) the household export
+  leaves the entry out of `nox_playlists` and an incoming household list keeps this device's copy (the same path as
+  device-only file playlists, `_keepDeviceOnlyPlaylists`; the note arriving in the same changes counts), and the
+  profile's sync carries it as the virtual key `vesper_profile_playlists` (its entries without `owner`;
+  `StorageService.profilePlaylistsFor` / `setProfilePlaylists`, which puts the owner back with this device's id).
+  Returning to the household puts it back in the household's list. Still loaded by every device that has the entry,
+  even one not showing its owner (harmless, a provider connection only while something plays).
+- **Step 6, Share on another TV:** `shareProfile(viewer)` (gives it its own sync first when needed) = a one-time
+  10-minute code, transfer kind `profile-share` (`kProfileShareKind`; a sync link code never reads it).
+  `addSharedProfile(code)` on the other home's TV: a new local id (`g` + 10 characters: every home's first profile is
+  Main), the profile kept in the device-only `vesper_guest_profiles` [{profile, link}] (never synced with that TV's
+  household, never transferred / backed up; `StorageService.getViewerProfiles` = the household's list + these,
+  `setViewerProfiles` splits them back out, a deleted one takes its playlists along), then one sync before it is
+  offered (its details arrive as the virtual key `vesper_profile_record` {name, colorIndex, isRestricted, isLocked},
+  applied on shared-in profiles only; a Kids profile stays one). Its settings and playlists stay out of that TV's
+  household (`profilesOutOfHousehold` = own syncs + shared-in). It syncs on a TV whose own sync is off too (`syncNow`
+  runs the shared-in ones alone; change timers allow it, `_anySync`). Ends: its home removes that TV from the
+  profile's Devices page (`removeProfileFrom(slot, viewer, sharedTo: true)` -> the TV reads SyncRemoved), or changes
+  the profile's key (`changeProfileKey`: new key uploaded by this device, the household's note updated, then the old
+  key revoked -> the TV reads SyncRevoked), or the TV takes it off (`removeSharedProfile`): its entry, settings and
+  playlists go there (`_endGuest`, `removeGuestProfile`) and `onProfilesChanged` (main.dart ->
+  `ViewerProfileService.reloadProfiles`, which moves off it when it was in use). The profile's Devices page lists the
+  TVs it is shared to (`ProfileDevice.sharedTo`, from the profile sync's own device list). Photos don't travel (colour
+  avatar there).
 - **Known limits:** a household device can read every profile's secret (the note sits in the household's sync); it only
   downloads the profiles it shows. A device that stops showing a profile keeps its old copy of that profile's
   settings (nothing is deleted). Media Hub sources are a household list with per-profile switches, so they don't move
   into a profile's sync. A profile deleted while it has its own sync leaves its note entry (harmless; its engine stops
   everywhere since the profile is unknown).
-- Tests: test/profile_keys_test.dart (7), test/profile_sync_test.dart (phone service + box + tablet on the local relay:
+- Tests: test/profile_share_test.dart (10: his TV adds Anna, nothing of her in his household, a TV without its own
+  sync, the same code twice, removed / new key / taken off, deleting takes her playlists, Anna's side: Share, Devices
+  page Remove, new key), test/playlist_profiles_test.dart (+1 owner), test/profile_keys_test.dart (7),
+  test/profile_sync_test.dart (phone service + box + tablet on the local relay:
   waits for older devices, leaves the household, both ways, hidden = leaves, back in the household, Devices page,
   Appearance off for Main on the phone, stop).
