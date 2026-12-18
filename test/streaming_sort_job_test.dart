@@ -175,7 +175,8 @@ void main() {
     expect(preview['preview'], isTrue);
     expect(preview['titles'], 9);
     expect(preview['with_tmdb_id'], 8);
-    expect(preview['tmdb_lookups'], 8);
+    // 8 provider asks + Film 6 (no TMDB id): a search, then its providers.
+    expect(preview['tmdb_lookups'], 10);
     expect(preview['estimate'], 'about 1 min');
     expect(
         preview['say_first'],
@@ -304,7 +305,11 @@ void main() {
     await providers.lookupMany('vod', const [], 'US'); // names cache
     await job.resumeSaved();
     await job.idle;
-    expect(tmdb.requests.map((p) => p.split('/')[3]).toSet(),
+    expect(
+        tmdb.requests
+            .where((p) => p.contains('/watch/providers'))
+            .map((p) => p.split('/')[3])
+            .toSet(),
         {'104', '105', '108'},
         reason: 'only the titles after the saved place, 107 from the cache');
     final status = await job.status();

@@ -29,6 +29,10 @@ class FakeTmdb {
     101: [(2, 'Apple TV')],
   };
 
+  /// TMDB's search answers by query (the cleaned title): its results, as
+  /// /search/movie or /search/tv gives them. None = no results.
+  Map<String, List<Map<String, Object?>>> search = {};
+
   final requests = <String>[];
   int refuseFirst = 0;
 
@@ -45,6 +49,14 @@ class FakeTmdb {
     if (refuseFirst > 0) {
       refuseFirst--;
       return http.Response('{}', 429, headers: {'retry-after': '3'});
+    }
+    if (RegExp(r'/3/search/(movie|tv)$').hasMatch(path)) {
+      return http.Response(
+          jsonEncode({
+            'page': 1,
+            'results': search[r.url.queryParameters['query']] ?? const [],
+          }),
+          200);
     }
     final m = RegExp(r'/3/(movie|tv)/(\d+)/watch/providers$').firstMatch(path);
     if (m == null) return http.Response('{}', 404);

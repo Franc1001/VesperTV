@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 
 import '../l10n/l10n.dart';
+import 'catalog_database.dart' show CatalogBrief;
 import 'playlist_manager.dart';
 import 'storage_service.dart';
 import 'user_vod_groups.dart';
@@ -194,8 +195,11 @@ class StreamingSortJob {
     }
     // How many TMDB already answered: every title when there are few,
     // else the first 4,000 as a sample.
-    final exact = withTmdb <= 20000;
+    final exact = total <= 20000;
     final ids = <int>{};
+    // Titles without a provider TMDB id: found by name first (a search
+    // each, unless searched in the last 30 days), then their providers.
+    final named = <String>{};
     var looked = 0;
     for (final c in request.categories) {
       var after = 0;
@@ -210,8 +214,10 @@ class StreamingSortJob {
         for (final b in page) {
           if (b.tmdbId != null) {
             ids.add(b.tmdbId!);
-            looked++;
+          } else {
+            named.add(WatchProviders.titleOf(b.name, b.year).key);
           }
+          looked++;
         }
         after = page.last.key;
         if (page.length < 2000) break;
@@ -226,11 +232,29 @@ class StreamingSortJob {
               WatchProviders.keepFor.inMilliseconds);
       cached = hit.length;
     }
-    final lookups = exact
+    var searched = 0;
+    if (named.isNotEmpty) {
+      try {
+        searched = (await providers.store.readFound(request.kind, named.toList(),
+                notBeforeMs: _now().millisecondsSinceEpoch -
+                    WatchProviders.keepFor.inMilliseconds))
+            .length;
+      } catch (_) {}
+    }
+    final withoutTmdb = total - withTmdb;
+    final providerAsks = exact
         ? ids.length - cached
         : ids.isEmpty
             ? withTmdb
             : (withTmdb * (ids.length - cached) / ids.length).round();
+    final searches = exact
+        ? named.length - searched
+        : named.isEmpty
+            ? withoutTmdb
+            : (withoutTmdb * (named.length - searched) / named.length).round();
+    // A search, then the providers of what it found (counted as one ask
+    // each: some find nothing, so this is the most it takes).
+    final lookups = providerAsks + searches * 2;
     return SortPlan(request,
         total: total, withTmdb: withTmdb, lookups: lookups, exact: exact);
   }
@@ -262,6 +286,7 @@ class StreamingSortJob {
       'planned': plan.lookups,
       'done': 0,
       'noTmdb': 0,
+      'byName': 0,
       'noAnswer': 0,
       'found': <String, Object?>{},
       'started': _now().millisecondsSinceEpoch,
@@ -367,14 +392,29 @@ class StreamingSortJob {
         st['after'] = 0;
         continue;
       }
+      // No TMDB id from the provider (most panels give none): the title
+      // found by name + year first (owner's box, 1352: 1,343 of 1,343
+      // titles without one; the sort placed almost nothing).
+      final named = {
+        for (final b in page)
+          if (b.tmdbId == null) b.id: WatchProviders.titleOf(b.name, b.year)
+      };
+      final search = named.isEmpty
+          ? null
+          : await providers.searchMany(kind, named.values,
+              stop: () => _stop || _hidden);
+      if (_stop || _hidden) continue; // this page again later
+      int? idOf(CatalogBrief b) =>
+          b.tmdbId ?? search?.ids[named[b.id]?.key];
       final ids = {
         for (final b in page)
-          if (b.tmdbId != null) b.tmdbId!
+          if (idOf(b) case final id?) id
       };
       final found = await providers.lookupMany(kind, ids, country,
           stop: () => _stop || _hidden);
       if (_stop || _hidden) continue; // this page again later
-      if (found.failed.isNotEmpty) {
+      final searchFailed = search?.failed ?? const <String>{};
+      if (found.failed.isNotEmpty || searchFailed.isNotEmpty) {
         if (!providers.hasKey) {
           st['state'] = 'stopped';
           st['reason'] = 'The TMDB key is gone (Settings > TMDB).';
@@ -383,7 +423,8 @@ class StreamingSortJob {
         }
         // TMDB didn't answer (network, rate limit): the same page again
         // after a wait; after a few rounds of some failing, move on.
-        final all = found.failed.length == ids.length;
+        final all = found.failed.length == ids.length &&
+            searchFailed.length == named.length;
         if (all || failRounds < 3) {
           failRounds++;
           final wait = Duration(
@@ -402,14 +443,23 @@ class StreamingSortJob {
       final foundCounts = (st['found'] as Map).cast<String, Object?>();
       for (final b in page) {
         final Set<String> targets;
-        if (b.tmdbId == null) {
+        final id = idOf(b);
+        if (b.tmdbId == null && searchFailed.contains(named[b.id]!.key)) {
+          st['noAnswer'] = (st['noAnswer'] as int) + 1;
+          continue; // unknown: its groups stay as they are
+        }
+        if (id == null) {
+          // Not on TMDB, or not surely: Not on a streaming service.
           st['noTmdb'] = (st['noTmdb'] as int) + 1;
           targets = leftovers ? {'l'} : const {};
-        } else if (found.failed.contains(b.tmdbId)) {
+        } else if (found.failed.contains(id)) {
           st['noAnswer'] = (st['noAnswer'] as int) + 1;
           continue; // unknown: its groups stay as they are
         } else {
-          targets = _targetsFor(found.offers[b.tmdbId] ?? WatchOffers.none,
+          if (b.tmdbId == null) {
+            st['byName'] = ((st['byName'] as int?) ?? 0) + 1;
+          }
+          targets = _targetsFor(found.offers[id] ?? WatchOffers.none,
               services: services, leftovers: leftovers, free: includeFree);
         }
         pending[b.id] = targets;
@@ -441,7 +491,8 @@ class StreamingSortJob {
     debugPrint('SortJob: ${st['state']} ${series ? 'shows' : 'movies'} '
         '${st['done']} of ${st['total']} titles in '
         '${watch.elapsedMilliseconds} ms (${(st['found'] as Map).length} '
-        'groups, ${st['noTmdb']} without a TMDB id, ${st['noAnswer']} '
+        'groups, ${st['byName'] ?? 0} matched by name, ${st['noTmdb']} not '
+        'found on TMDB, ${st['noAnswer']} '
         'unanswered, ${providers.rateLimited} rate limits)');
   }
 
@@ -713,6 +764,10 @@ class StreamingSortJob {
           .take(40)
           .map((e) => {'group': e.key, 'titles': e.value})
           .toList(),
+      // Titles without a provider TMDB id are found by name and year.
+      'matched_by_name': st['byName'] ?? 0,
+      'not_found_on_tmdb': st['noTmdb'],
+      'unknown': st['noAnswer'] ?? 0,
       'skipped_no_tmdb': st['noTmdb'],
       if ((st['noAnswer'] as int? ?? 0) > 0) 'no_answer': st['noAnswer'],
       if (st['reason'] != null) 'reason': st['reason'],
