@@ -6574,6 +6574,10 @@ const Map<String, String> kEl = {
   'Update content at a set time': 'Ενημέρωση σε συγκεκριμένη ώρα',
   'Every playlist and the guide update at this time each day, on every device of your sync (a few minutes apart). Off: only on the schedule above.': 'Κάθε λίστα και ο οδηγός ενημερώνονται αυτή την ώρα κάθε μέρα, σε όλες τις συσκευές του συγχρονισμού σας (με λίγα λεπτά διαφορά). Ανενεργό: μόνο με το παραπάνω πρόγραμμα.',
   'No set time': 'Χωρίς συγκεκριμένη ώρα',
+  // Settings > Appearance > Live TV > Search in hidden groups (2026-12-17).
+  "Search in hidden groups": "Αναζήτηση στις κρυφές ομάδες",
+  "Search also finds the channels, movies and shows of the groups you hid. Channels you hid one by one and groups locked with the PIN stay out. Never on a Kids profile. Saved for this viewer.":
+      "Η αναζήτηση βρίσκει και τα κανάλια, τις ταινίες και τις σειρές των ομάδων που έκρυψες. Τα κανάλια που έκρυψες ένα ένα και οι ομάδες κλειδωμένες με το PIN μένουν έξω. Ποτέ σε προφίλ Παιδιών. Αποθηκεύεται για αυτό το προφίλ.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

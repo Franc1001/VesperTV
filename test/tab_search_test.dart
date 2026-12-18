@@ -73,12 +73,12 @@ class _Playlist extends PlaylistManager {
   bool get hasCatalogDb => search != null;
   @override
   Future<List<Channel>> searchVisibleVod(String query, List<String> playlistIds,
-          {int limit = 200}) async =>
+          {int limit = 200, bool? hiddenGroups}) async =>
       (await search!().future).cast();
   @override
   Future<List<XtreamSeries>> searchVisibleSeries(
           String query, List<String> playlistIds,
-          {int limit = 200}) async =>
+          {int limit = 200, bool? hiddenGroups}) async =>
       (await search!().future).cast();
 
   /// Movie categories after Action: a column long enough to scroll.

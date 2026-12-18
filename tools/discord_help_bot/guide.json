@@ -216,6 +216,14 @@
     "url": "https://vespertv.app/remote.html#Live%20TV"
   },
   {
+    "id": "bc6ea2cab6f58282",
+    "category": "Live TV",
+    "title": "Search the groups you hid",
+    "answer": "Off by default. Turn it on and Search also finds the channels, movies and shows of the groups you hid, so a group hidden to keep the TV tidy can still be searched; a channel found there says Hidden. The TV tab is unchanged. Channels you hid one by one and groups locked with the PIN stay out, and a Kids profile never searches hidden groups. Each profile has its own. With the switch off, an AI app (or Vesper AI) can still search them when you ask, for example \"search the hidden groups for TSN\".",
+    "controls": "Settings → Appearance → Live TV → Search in hidden groups",
+    "url": "https://vespertv.app/remote.html#Live%20TV"
+  },
+  {
     "id": "157a8deba6042e49",
     "category": "Live TV",
     "title": "Go to a day and time in catch-up",

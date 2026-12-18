@@ -1739,6 +1739,15 @@ class StorageService {
   Future<void> setSportsSearchHiddenGroups(bool value) =>
       _prefs.setBool(_vk('vesper_sports_hidden_groups'), value);
 
+  /// Settings > Appearance > Live TV > Search in hidden groups (owner,
+  /// 2026-12-17): Search also finds the channels, movies and shows of the
+  /// groups the viewer hid (`PlaylistManager.searchesHiddenGroups`; never on
+  /// a kids profile, never a PIN-locked group). Per viewer, off.
+  bool getSearchHiddenGroups() =>
+      _prefs.getBool(_vk('vesper_search_hidden_groups')) ?? false;
+  Future<void> setSearchHiddenGroups(bool value) =>
+      _prefs.setBool(_vk('vesper_search_hidden_groups'), value);
+
   /// Empty preserves the existing ranking. Per viewer; Backup/Transfer included.
   List<String> getSportsPreferredCountries() =>
       _prefs.getStringList(_vk(AppConstants.keySportsPreferredCountries)) ??

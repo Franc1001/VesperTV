@@ -2426,6 +2426,50 @@ class PlaylistManager extends ChangeNotifier {
     }());
   }
 
+  /// Whether Search also looks in hidden groups: Settings > Appearance >
+  /// Live TV > Search in hidden groups (owner, 2026-12-17), never on a kids
+  /// profile. An AI app's search asks for it on its own ([searchChannels]
+  /// `hiddenGroups: true`) when the viewer says so.
+  bool get searchesHiddenGroups =>
+      !_activeViewerRestricted && _storage.getSearchHiddenGroups();
+
+  /// The live channels Search looks through: [visibleChannels], plus the
+  /// channels of hidden groups when [hiddenGroups] (default
+  /// [searchesHiddenGroups]); never on a kids profile. Channels hidden one
+  /// by one and PIN-locked groups stay out (`liveChannelsOfHiddenGroups`).
+  List<Channel> searchChannels({bool? hiddenGroups}) {
+    final hidden = (hiddenGroups ?? searchesHiddenGroups) &&
+        !_activeViewerRestricted;
+    if (!hidden) return visibleChannels(category: 'tv');
+    return List.of(_visibleCache['tv/search'] ??= () {
+      final visible = visibleChannels(category: 'tv');
+      final ids = {for (final c in visible) c.id};
+      return [
+        ...visible,
+        for (final s in _enabledSessionsSortedFor('tv'))
+          for (final c in s.liveChannelsOfHiddenGroups())
+            if (ids.add(c.id)) c,
+      ];
+    }());
+  }
+
+  /// Search's Movies / TV Shows: whether a title of [group] on tab [type]
+  /// ('vod', 'series') stays out. With [hiddenGroups] a group the viewer hid
+  /// comes in; a PIN-locked one (not opened) and a kids profile's limits
+  /// never do.
+  bool _hiddenFromSearch(
+      String playlistId, String group, String type, bool hiddenGroups) {
+    if (!hiddenGroups || _activeViewerRestricted) {
+      return _isHiddenForActiveViewer(playlistId, group, type);
+    }
+    return _sessionFor(playlistId)?.isGroupLockedNow(group) ?? false;
+  }
+
+  /// Whether [group] of a movie ('vod') or show ('series') is one the viewer
+  /// hid (not a PIN lock): the AI's search names such results.
+  bool isSavedHiddenGroup(String playlistId, String group, String type) =>
+      _sessionFor(playlistId)?.isSavedHiddenIn(type, group) ?? false;
+
   /// Whether live [c] is in a group the viewer hid: with hidden groups
   /// searched, Sports Trak lists such channels with a Hidden tag
   /// (`HiddenChannelTag`).
@@ -2466,7 +2510,8 @@ class PlaylistManager extends ChangeNotifier {
   /// `CatalogDatabase.pruneUnlistedCategories`, this covers the time before
   /// one ran). cillfog, 1242: a trimmed Dispatcharr's old titles.
   Future<List<Channel>> searchVisibleVod(String query, List<String> playlistIds,
-      {int limit = 200}) async {
+      {int limit = 200, bool? hiddenGroups}) async {
+    final hidden = hiddenGroups ?? searchesHiddenGroups;
     final listed = <String, Set<String>?>{
       for (final id in playlistIds) id: listedVodCategories(id),
     };
@@ -2476,7 +2521,7 @@ class PlaylistManager extends ChangeNotifier {
     final rows = await _catalogDb.searchVod(query, playlistIds, limit: wider);
     return rows
         .where((c) =>
-            !_isHiddenForActiveViewer(c.playlistId, c.group, 'vod') &&
+            !_hiddenFromSearch(c.playlistId, c.group, 'vod', hidden) &&
             (listed[c.playlistId]?.contains(c.group) ?? true))
         .take(limit)
         .toList();
@@ -2606,7 +2651,8 @@ class PlaylistManager extends ChangeNotifier {
   /// the provider answered 404 for this run ([GoneSeries]).
   Future<List<XtreamSeries>> searchVisibleSeries(
       String query, List<String> playlistIds,
-      {int limit = 200}) async {
+      {int limit = 200, bool? hiddenGroups}) async {
+    final hidden = hiddenGroups ?? searchesHiddenGroups;
     final listed = <String, Set<String>?>{
       for (final id in playlistIds) id: listedSeriesCategories(id),
     };
@@ -2617,7 +2663,7 @@ class PlaylistManager extends ChangeNotifier {
         await _catalogDb.searchSeries(query, playlistIds, limit: wider);
     return rows
         .where((s) =>
-            !_isHiddenForActiveViewer(s.playlistId, s.categoryId, 'series') &&
+            !_hiddenFromSearch(s.playlistId, s.categoryId, 'series', hidden) &&
             !GoneSeries.has(s.id) &&
             (listed[s.playlistId]?.contains(s.categoryId) ?? true))
         .take(limit)

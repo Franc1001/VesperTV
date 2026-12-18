@@ -2393,3 +2393,20 @@ computers; every call site is behind `kAppStoreBinary` (the compiler drops it on
 Android: Playlist Manager > Updates > Update content at a set time (off by default): every playlist + the guide each
 day at that time, one household setting synced to every device (each 0-10 min later), waits while the box is in use;
 Vesper AI key `content_update_time` + action `update_content`. Details: dev-notes/closed-app-updates.md (last section).
+
+## Search in hidden groups (2026-12-17, Claude, `claude/search-hidden-groups`)
+Owner: "Do we have a toggle to allow search to look through hidden groups" -> "Yes. Even the ai could if *search in
+hidden groups* is mentioned". Sports Trak already had its own (dev-notes/sports-channels.md).
+- Settings > Appearance > Live TV > **Search in hidden groups** (`vesper_search_hidden_groups`, per viewer via `_vk`,
+  off). `PlaylistManager.searchesHiddenGroups` (never on a kids profile).
+- Live TV: `PlaylistManager.searchChannels({hiddenGroups})` = `visibleChannels('tv')` + each session's
+  `liveChannelsOfHiddenGroups()` (channels hidden one by one and PIN-locked groups stay out), cached as `tv/search`.
+  Search's live rows, the name folding and the Programmes row use it. A result from a hidden group says
+  "Hidden · playlist" (`SearchScreen._liveSource`).
+- Movies / TV Shows: `searchVisibleVod` / `searchVisibleSeries` take `hiddenGroups` (default the setting);
+  `_hiddenFromSearch` lets a saved hide through, never a PIN lock (not opened) or a kids profile's limits. No Hidden
+  tag on movie / show results (their rows group copies).
+- AI `search` tool: `hidden_groups: true` when the viewer asks ("search the hidden groups"); the setting on does it
+  too. Results from a hidden group carry `hidden_group: true`. A kids profile gets nothing more even when asked.
+- TV tab, Sports Trak, Multiview's picker and the AI's play-by-name are unchanged.
+- Tests: test/search_hidden_groups_test.dart (6). Not tested: the AI tool end to end (no tool-box test harness).

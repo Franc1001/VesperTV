@@ -6622,6 +6622,10 @@ const Map<String, String> kFr = {
   'Update content at a set time': 'Mettre à jour à une heure fixe',
   'Every playlist and the guide update at this time each day, on every device of your sync (a few minutes apart). Off: only on the schedule above.': 'Chaque liste et le guide se mettent à jour à cette heure chaque jour, sur tous les appareils de votre synchronisation (à quelques minutes d\'intervalle). Désactivé : seulement selon le calendrier ci-dessus.',
   'No set time': 'Pas d\'heure fixe',
+  // Settings > Appearance > Live TV > Search in hidden groups (2026-12-17).
+  "Search in hidden groups": "Chercher dans les groupes masqués",
+  "Search also finds the channels, movies and shows of the groups you hid. Channels you hid one by one and groups locked with the PIN stay out. Never on a Kids profile. Saved for this viewer.":
+      "La recherche trouve aussi les chaînes, films et séries des groupes que vous avez masqués. Les chaînes masquées une à une et les groupes verrouillés par le NIP restent exclus. Jamais sur un profil Enfants. Enregistré pour ce profil.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
