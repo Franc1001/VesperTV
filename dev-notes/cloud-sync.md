@@ -569,11 +569,11 @@ on Part 2 (`claude/sync-device-choice`).
 Owner: "Add lines to the log if you need to help us migrate better". Send log now has a **== Sync** section
 (`CloudSyncService.diagnostics`, hooked through `AppLog.syncSection`), written at send time: status + server kind, the
 household's counts (settings here, last merge, unsent, held, how many left out for profiles with their own sync), this
-device's place / mother ship / parts off / off for a profile / profiles hidden, **every device on the sync** (kind, model
-(a computer: its OS only), VesperTV version, profile syncs yes / no, last seen, parts off) + "Profile syncs known by N of M",
+device's place / mother ship / parts off / off for a profile / profiles hidden, **every device on the sync** (kind, never its
+name: Android's can be the one its owner gave it, VesperTV version, profile syncs yes / no, last seen, parts off) + "Profile syncs known by N of M",
 and **each profile** (kids / locked / shown here, own PIN + guardians, its settings count, own playlists, household or
 own sync: given by which place and when, joined here, unsent / held, last sync, error), plus notes for profiles not on
-this device. Never a secret, a sync id, an address or a computer's host name; places and profiles by 6 letters. Event
+this device. Never a secret, a sync id, an address or a device's name; places and profiles by 6 letters. Event
 lines added: `ProfileSync: <profile> waits for N device(s) on an older VesperTV` and, once a run after the first good
 round, `ProfileSync: N profile(s) with their own sync (...), G shared to this TV, this device runs E`.
 Test: profile_sync_test "the Send log's sync section ...".
