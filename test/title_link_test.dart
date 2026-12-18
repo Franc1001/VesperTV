@@ -1,6 +1,8 @@
 // Copyright (C) 2026 VesperTV contributors
 // SPDX-License-Identifier: GPL-3.0-only
 
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -128,6 +130,92 @@ void main() {
               client: MockClient(
                   (_) async => http.Response('{"imdb_id":null}', 200))),
           isNull);
+    });
+  });
+
+  group('Titles opened from other apps (TitleLinkOpens)', () {
+    test('saved values; anything else asks', () {
+      expect(TitleLinkOpens.of('hub'), TitleLinkOpens.hub);
+      expect(TitleLinkOpens.of('playlists'), TitleLinkOpens.playlists);
+      expect(TitleLinkOpens.of('ask'), TitleLinkOpens.ask);
+      expect(TitleLinkOpens.of(null), TitleLinkOpens.ask);
+      expect(TitleLinkOpens.of('Media Hub'), TitleLinkOpens.ask);
+    });
+
+    test('only one side has it: that one, whatever the setting', () {
+      for (final opens in TitleLinkOpens.values) {
+        expect(titleLinkPage(hub: true, playlists: false, opens: opens),
+            TitleLinkPage.hub);
+        expect(titleLinkPage(hub: false, playlists: true, opens: opens),
+            TitleLinkPage.playlists);
+        expect(titleLinkPage(hub: false, playlists: false, opens: opens),
+            TitleLinkPage.none);
+      }
+    });
+
+    test('both have it: the setting decides', () {
+      expect(
+          titleLinkPage(hub: true, playlists: true, opens: TitleLinkOpens.ask),
+          TitleLinkPage.ask);
+      expect(
+          titleLinkPage(hub: true, playlists: true, opens: TitleLinkOpens.hub),
+          TitleLinkPage.hub);
+      expect(
+          titleLinkPage(
+              hub: true, playlists: true, opens: TitleLinkOpens.playlists),
+          TitleLinkPage.playlists);
+    });
+  });
+
+  group('askTitleLinkSide (both have it, Ask each time)', () {
+    Future<Future<TitleLinkPage?>> open(WidgetTester tester,
+        {String playlist = 'Dom'}) async {
+      late BuildContext ctx;
+      await tester.pumpWidget(MaterialApp(home: Builder(builder: (c) {
+        ctx = c;
+        return const Scaffold(body: Text('Guide'));
+      })));
+      final answer =
+          askTitleLinkSide(ctx, title: 'The Matrix', playlistName: playlist);
+      await tester.pumpAndSettle();
+      return answer;
+    }
+
+    testWidgets('Media Hub first and focused; the playlist by its name',
+        (tester) async {
+      final answer = await open(tester);
+      expect(find.text('The Matrix'), findsOneWidget);
+      expect(find.text('Media Hub'), findsOneWidget);
+      expect(find.text('Dom'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pumpAndSettle();
+      expect(await answer, TitleLinkPage.hub);
+    });
+
+    testWidgets('Down + OK = the playlist', (tester) async {
+      final answer = await open(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pumpAndSettle();
+      expect(await answer, TitleLinkPage.playlists);
+    });
+
+    testWidgets('Back = nothing opens, the page stays', (tester) async {
+      final answer = await open(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(await answer, isNull);
+      expect(find.text('Guide'), findsOneWidget);
+      expect(find.text('Media Hub'), findsNothing);
+    });
+
+    testWidgets('a playlist with no name: "Your playlists"', (tester) async {
+      final answer = await open(tester, playlist: ' ');
+      expect(find.text('Your playlists'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(await answer, isNull);
     });
   });
 }

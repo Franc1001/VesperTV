@@ -944,6 +944,14 @@
     "url": "https://vespertv.app/remote.html#Home"
   },
   {
+    "id": "eb37e43419af875a",
+    "category": "Home",
+    "title": "Choose where a title opened from another app goes",
+    "answer": "A launcher such as Vesper Home can open a movie or show in VesperTV. When both the Media Hub and one of your playlists have it, VesperTV asks each time: OK on Media Hub or on the playlist's name opens that page, Back opens nothing and leaves you where you were. Pick Media Hub or My playlists in Settings to skip the question. A title only one of them has opens there; hidden groups, groups locked with the PIN and a Kids profile's limits still apply. The cards VesperTV puts on the TV home screen also carry the title's TMDB / IMDb ids, so such launchers can show the right artwork.",
+    "controls": "Settings > Playback > Titles opened from other apps",
+    "url": "https://vespertv.app/remote.html#Home"
+  },
+  {
     "id": "f299f699a6bfbfe6",
     "category": "Home",
     "title": "One Continue Watching row, or two",

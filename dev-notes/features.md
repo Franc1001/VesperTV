@@ -1895,6 +1895,33 @@ pending-link path as `vespertv://play`: waits for the UI and a picked profile).
   not found` (no ids in the log). Test: test/title_link_test.dart.
 - Not tried with Vesper Home itself or on a box; an IPTV title only matches when its catalog row has a TMDB id (the
   provider's own, or TMDB enrichment with the viewer's key).
+- **Media Hub or the playlists (owner, 2026-12-18, `claude/vesper-home-ids`):** both sides are looked up at once
+  (`_hubPage`: hubSourceFor + TMDB external_ids + `archive.meta`; `_playlistPage`: movieByTmdb / showByTmdb). Only one
+  has it = that one. Both = Settings > Playback > Movies & TV Shows > **Titles opened from other apps** (Android, per
+  viewer `vesper_title_link_opens`: `ask` default / `hub` / `playlists`, `TitleLinkOpens`; AI `settings` key
+  `title_link_opens`): Ask = a small glass menu (`askTitleLinkSide`: Media Hub focused, then the playlist's name or
+  "Your playlists"; Back / a tap outside = nothing opens). The page the viewer was on stays until a page opens
+  (`openLauncherCard` hands title links over before its popUntil), so Back in the question and "not found" leave it.
+  Send log `TitleLink: ... -> Media Hub page | playlist page [(both, setting)] | asked (both) | not found`, then
+  `TitleLink: chose Media Hub | chose playlist | chose nothing (Back)`. Decision: `titleLinkPage` (test/title_link_test.dart).
+- **Ids on the Watch Next cards (same branch; Vesper Home's dev: "include the TMDB or IMDb ID on your Watch Next cards
+  and let me know where to read it"):** the card's intent URI (TvContract `COLUMN_INTENT_URI`), extra query parameters
+  after `k` (and a live card's `v`) on `vespertv://launcher/open`, in the title link's words, each only when known:
+  `type=movie|series`, `tmdb=` (positive number), `imdb=` (`tt` + digits); an episode / show card carries the SHOW's
+  ids, an episode also `season=` / `episode=` (Media Hub's own numbers, an IPTV episode's from its "S2E4 — " name).
+  Live channels and games: none. E.g. `vespertv://launcher/open?k=cw:…&type=movie&tmdb=603&imdb=tt0133093`,
+  `vespertv://launcher/open?k=hub:…&type=series&tmdb=1399&imdb=tt0944947&season=2&episode=4`; the column holds it as
+  `intent://launcher/open?k=…&type=…#Intent;scheme=vespertv;launchFlags=…;component=com.nox.nox_iptv/.MainActivity;end`,
+  read with `Intent.parseUri(uri, Intent.URI_INTENT_SCHEME).data?.getQueryParameter("tmdb")` (alpha build: scheme
+  `vespertv-alpha`). Sources: `LauncherCard.tmdb` / `imdb` (Media Hub
+  `meta.imdb` + a `tmdb:` meta id = `LauncherChannels.hubIds`; IPTV movies `Channel.tmdbId`; IPTV shows
+  `XtreamSeries.tmdbId` / `FollowedShow.tmdbId`; an IPTV episode card's show id from the catalog,
+  `PlaylistManager.catalogTmdbIds` in `fillCatalogIds`, one lookup per send), checked by `realTmdb` / `realImdb`.
+  `LauncherCard.linkIds` -> map field `link` -> `LauncherChannels.kt cardLink` (fixed order type, tmdb, imdb, season,
+  episode). Dart's `launcher/open` handler reads only `k`. Existing cards update once: the payload changes (Dart's
+  `_lastSent`) and the new intent URI differs (`hasAnyUpdatedValues`). XtreamSeries has no IMDb id, so IPTV show cards
+  carry TMDB only. Apple TV's Top Shelf links are unchanged. Tests: test/launcher_channels_test.dart (title ids group).
+  Not run on a box or with Vesper Home.
 
 ## Channel links (vespertv://play)
 

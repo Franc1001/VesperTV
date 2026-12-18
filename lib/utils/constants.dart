@@ -563,6 +563,12 @@ class AppConstants {
   /// on On Demand picks it (owner, 2026-12-08).
   static const String keyOnDemandDefault = 'vesper_on_demand_default';
 
+  /// Settings > Playback > Movies & TV Shows > Titles opened from other
+  /// apps (per viewer): 'ask', 'hub' or 'playlists' (TitleLinkOpens). Where
+  /// a vespertv://title link (Vesper Home) opens when both Media Hub and
+  /// the playlists have the title.
+  static const String keyTitleLinkOpens = 'vesper_title_link_opens';
+
   /// The main tabs' order and which of them live in More (per viewer;
   /// owner, 2026-12-08: "Hold - move - left right ... so a user can
   /// reorganize the main tab/pill"): JSON `{"tabs": [ids], "more": [ids]}`

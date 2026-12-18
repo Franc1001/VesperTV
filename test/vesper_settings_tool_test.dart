@@ -432,6 +432,21 @@ void main() {
     expect(storage.getFrostTheme(), isTrue);
   });
 
+  // Vesper Home (KC900/vesper-home#9): where a title link opens.
+  test('title_link_opens: ask by default, then Media Hub or the playlists',
+      () async {
+    final list = await box.call('settings', {'action': 'list'});
+    expect(setting(list, 'title_link_opens')['value'], 'ask');
+    final r = await box.call('settings',
+        {'action': 'set', 'key': 'title_link_opens', 'value': 'playlists'});
+    expect(r['error'], isNull, reason: '$r');
+    expect(storage.getTitleLinkOpens(), 'playlists');
+    final bad = await box.call('settings',
+        {'action': 'set', 'key': 'title_link_opens', 'value': 'iptv'});
+    expect(bad['error'], isNotNull);
+    expect(storage.getTitleLinkOpens(), 'playlists');
+  });
+
   // Owner, 2026-12-05: the opt-in Favourites tab (movies + shows).
   test('favourites_tab: off by default, turns the tab on', () async {
     final list = await box.call('settings', {'action': 'list'});

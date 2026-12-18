@@ -16,6 +16,12 @@ const Map<String, String> kEl = {
       'Δεν βρέθηκε κανάλι για αυτόν τον σύνδεσμο',
   'Title not found for this link':
       'Δεν βρέθηκε τίτλος για αυτόν τον σύνδεσμο',
+  "Titles opened from other apps":
+      "Τίτλοι που ανοίγουν από άλλες εφαρμογές",
+  "When another app (a launcher such as Vesper Home) opens a movie or show that both Media Hub and your playlists have: ask each time, or open its Media Hub page or its playlist page right away. A title only one of them has opens there.":
+      "Όταν μια άλλη εφαρμογή (ένας launcher όπως το Vesper Home) ανοίγει μια ταινία ή σειρά που έχουν και το Media Hub και οι λίστες σας: ερώτηση κάθε φορά, ή άνοιγμα αμέσως της σελίδας της στο Media Hub ή της σελίδας της στη λίστα. Ένας τίτλος που τον έχει μόνο το ένα από τα δύο ανοίγει εκεί.",
+  "My playlists":
+      "Οι λίστες μου",
   'Opening this link on an Android device with VesperTV plays this channel. Use it in a remote or automation app.':
       'Αν ανοίξετε αυτόν τον σύνδεσμο σε συσκευή Android με VesperTV, παίζει αυτό το κανάλι. Χρησιμοποιήστε τον σε εφαρμογή τηλεχειρισμού ή αυτοματισμού.',
   "New episodes": "Νέα επεισόδια",

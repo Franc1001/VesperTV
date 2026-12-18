@@ -70,3 +70,37 @@ class TitleLink {
       '${imdb != null ? ' imdb' : ''}${tmdb != null ? ' tmdb' : ''}'
       '${season != null ? ' S$season' : ''}${episode != null ? 'E$episode' : ''}';
 }
+
+/// Settings > Playback > Movies & TV Shows > Titles opened from other apps
+/// (per viewer, `AppConstants.keyTitleLinkOpens`): where a [TitleLink]
+/// opens when both Media Hub and the playlists have the title (owner,
+/// 2026-12-18). A title only one of them has opens there whatever this is.
+enum TitleLinkOpens {
+  ask,
+  hub,
+  playlists;
+
+  /// A saved value; anything unknown = [ask].
+  static TitleLinkOpens of(String? name) =>
+      values.where((v) => v.name == name).firstOrNull ?? ask;
+}
+
+/// Which page a [TitleLink] opens.
+enum TitleLinkPage { hub, playlists, ask, none }
+
+/// [hub] / [playlists]: whether that side has the title for the viewer.
+TitleLinkPage titleLinkPage(
+    {required bool hub,
+    required bool playlists,
+    required TitleLinkOpens opens}) {
+  if (hub && playlists) {
+    return switch (opens) {
+      TitleLinkOpens.ask => TitleLinkPage.ask,
+      TitleLinkOpens.hub => TitleLinkPage.hub,
+      TitleLinkOpens.playlists => TitleLinkPage.playlists,
+    };
+  }
+  if (hub) return TitleLinkPage.hub;
+  if (playlists) return TitleLinkPage.playlists;
+  return TitleLinkPage.none;
+}

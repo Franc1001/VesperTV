@@ -1503,6 +1503,13 @@ class StorageService {
       _prefs.getString(_vk(AppConstants.keyOnDemandDefault)) ?? 'movies';
   Future<void> setOnDemandDefault(String id) =>
       _prefs.setString(_vk(AppConstants.keyOnDemandDefault), id);
+
+  /// See [AppConstants.keyTitleLinkOpens]; 'ask' unless set
+  /// ([TitleLinkOpens]).
+  String getTitleLinkOpens() =>
+      _prefs.getString(_vk(AppConstants.keyTitleLinkOpens)) ?? 'ask';
+  Future<void> setTitleLinkOpens(String id) =>
+      _prefs.setString(_vk(AppConstants.keyTitleLinkOpens), id);
   bool getMinimalist() =>
       _prefs.getBool(_vk(AppConstants.keyMinimalist)) ?? false;
   Future<void> setMinimalist(bool value) =>
