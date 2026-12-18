@@ -7011,6 +7011,71 @@ const Map<String, String> kEl = {
       "Η ομάδα {group} διαγράφηκε. Οι τίτλοι της μένουν στις κατηγορίες τους.",
   "Where-to-watch data by JustWatch (via TMDB), not affiliated with VesperTV.":
       "Δεδομένα για το πού να δείτε από το JustWatch (μέσω TMDB), χωρίς σχέση με το VesperTV.",
+  // Settings > Help > Reset VesperTV (2026-12-18).
+  "Your backups and your other devices on the sync stay.":
+      "Τα αντίγραφα ασφαλείας και οι άλλες συγχρονισμένες συσκευές σας μένουν.",
+  "Reset VesperTV":
+      "Επαναφορά του VesperTV",
+  "Erase this device and start like a fresh install":
+      "Διαγραφή αυτής της συσκευής και εκκίνηση σαν νέα εγκατάσταση",
+  "Reset VesperTV isn't available on a Kids profile.":
+      "Η επαναφορά του VesperTV δεν είναι διαθέσιμη σε παιδικό προφίλ.",
+  "Reset VesperTV is off while someone helps you through Remote assistance.":
+      "Η επαναφορά του VesperTV είναι ανενεργή όσο κάποιος σας βοηθά μέσω απομακρυσμένης βοήθειας.",
+  "Couldn't erase VesperTV. Nothing was changed.":
+      "Δεν ήταν δυνατή η διαγραφή του VesperTV. Δεν άλλαξε τίποτα.",
+  "Settings, playlists, profiles and their photos":
+      "Ρυθμίσεις, λίστες, προφίλ και οι φωτογραφίες τους",
+  "The TV guide and the movie and show catalogs":
+      "Ο οδηγός TV και οι κατάλογοι ταινιών και σειρών",
+  "Media Hub sources and every sign-in: Trakt, Simkl, Dispatcharr, Tuliprox, V-Musik, WireGuard":
+      "Οι πηγές του Media Hub και κάθε σύνδεση: Trakt, Simkl, Dispatcharr, Tuliprox, V-Musik, WireGuard",
+  "Recordings and downloads on this device, also those in VesperTV's folder on a USB drive or SD card":
+      "Οι εγγραφές και οι λήψεις σε αυτή τη συσκευή, και όσες βρίσκονται στον φάκελο του VesperTV σε USB ή κάρτα SD",
+  "Recordings and downloads kept in VesperTV's own storage":
+      "Οι εγγραφές και οι λήψεις στον χώρο αποθήκευσης του VesperTV",
+  "Saved pictures, caches and the log":
+      "Οι αποθηκευμένες εικόνες, η προσωρινή μνήμη και το αρχείο καταγραφής",
+  "Your backups ({place})":
+      "Τα αντίγραφα ασφαλείας σας ({place})",
+  "Files on a network folder":
+      "Τα αρχεία σε φάκελο δικτύου",
+  "Files on a USB drive or SD card":
+      "Τα αρχεία σε USB ή κάρτα SD",
+  "Your other devices on the sync":
+      "Οι άλλες συγχρονισμένες συσκευές σας",
+  "Close VesperTV and open it again. It starts like a fresh install.":
+      "Κλείστε το VesperTV και ανοίξτε το ξανά. Ξεκινά σαν νέα εγκατάσταση.",
+  "Erases everything VesperTV keeps on this device. It then starts like a fresh install.":
+      "Διαγράφει ό,τι κρατά το VesperTV σε αυτή τη συσκευή. Μετά ξεκινά σαν νέα εγκατάσταση.",
+  "What goes":
+      "Τι διαγράφεται",
+  "What stays":
+      "Τι μένει",
+  "Make a backup first":
+      "Δημιουργήστε πρώτα αντίγραφο ασφαλείας",
+  "Opens Backup & restore":
+      "Ανοίγει τα Αντίγραφα ασφαλείας και επαναφορά",
+  "Also take this device off the sync":
+      "Αφαίρεση και αυτής της συσκευής από τον συγχρονισμό",
+  "Frees its place for another device. Your other devices keep everything.":
+      "Ελευθερώνει τη θέση του για άλλη συσκευή. Οι άλλες συσκευές σας τα κρατούν όλα.",
+  "Erasing...":
+      "Διαγραφή...",
+  "Erase and start fresh":
+      "Διαγραφή και νέα αρχή",
+  "VesperTV starts again on its own.":
+      "Το VesperTV ξεκινά ξανά μόνο του.",
+  "VesperTV closes. Open it again to start fresh.":
+      "Το VesperTV κλείνει. Ανοίξτε το ξανά για νέα αρχή.",
+  "Then close VesperTV and open it again.":
+      "Μετά κλείστε το VesperTV και ανοίξτε το ξανά.",
+  "Erase everything on this device?":
+      "Διαγραφή όλων σε αυτή τη συσκευή;",
+  "This can't be undone.":
+      "Δεν μπορεί να αναιρεθεί.",
+  "Erase":
+      "Διαγραφή",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

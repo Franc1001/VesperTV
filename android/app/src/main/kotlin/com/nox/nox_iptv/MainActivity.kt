@@ -538,6 +538,11 @@ class MainActivity : FlutterActivity() {
                 // Warm exit (AppExit.warm): like the remote's Home key, the
                 // process and engine stay, so the next launch is instant.
                 result.success(moveTaskToBack(true))
+            } else if (call.method == "resetApp") {
+                // Settings > Help > Reset VesperTV: the process ends when it
+                // worked (AppReset.kt).
+                val ok = AppReset.run(applicationContext)
+                result.success(ok)
             } else if (call.method == "restartApp") {
                 // Sync's Restart now: a cold start loads the settings held for
                 // the next launch. Fire TV only has the Leanback launch intent.

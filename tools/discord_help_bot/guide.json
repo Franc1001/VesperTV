@@ -2360,6 +2360,14 @@
     "url": "https://vespertv.app/remote.html#Settings"
   },
   {
+    "id": "b8e7bca086da31ab",
+    "category": "Settings",
+    "title": "Start over like a fresh install",
+    "answer": "Erases everything VesperTV keeps on this device: settings, playlists, profiles and their photos, the TV guide and the catalogs, Media Hub sources and every sign-in (Trakt, Simkl, Dispatcharr, Tuliprox, V-Musik, WireGuard), recordings and downloads in its own storage, caches and the log. Your backups stay, and so do files on a network folder and your other devices on the sync. On an Android device, recordings and downloads in VesperTV's folder on a USB drive or SD card go too: copy them first. Make a backup first opens Backup & restore. With Sync on, Also take this device off the sync (on) frees its place; without internet the reset goes on anyway. Then Erase and start fresh : the question opens on Cancel, and Erase only answers a new press after a moment (a held OK can't erase). Android closes VesperTV (open it again); a Windows or Linux computer starts it again by itself; a Mac closes it; on an iPhone or Apple TV close VesperTV and open it again. Not on a Kids profile; with a parental PIN it asks the PIN first; never while someone helps you through Remote assistance.",
+    "controls": "Settings > Help > Reset VesperTV",
+    "url": "https://vespertv.app/remote.html#Settings"
+  },
+  {
     "id": "296731d117dd94ae",
     "category": "Settings",
     "title": "How fast is my internet, and my provider?",

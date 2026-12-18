@@ -2526,3 +2526,34 @@ not a TV box; iPhone = `isIosTarget`, never Apple TV / computers):
   The iPhone player had no swipe for it before.
 - Controls on top keep their drags (the seek bar, the side panel's list): the deepest drag recogniser wins.
 - Tests: test/player_swipes_test.dart (7). Not run on a phone.
+## Reset VesperTV (2026-12-18, Claude, `claude/reset-app`)
+Owner: a setting that wipes this device and starts like a fresh install. Settings > Help > **Reset VesperTV**
+(`SettingsAction` `reset_app`, every platform, Settings search, kept in Music only). Never a Vesper AI / AI-app tool.
+- **Who:** hidden on a kids profile (and refused there by `openAppReset`); refused while Remote assistance hosts
+  (`remoteAssistHosting`: any state but idle / ended, so a helper can't wipe the box); a household parental PIN is
+  asked first (`promptForPin`). Rules in `resetBlock` (screens/settings/reset_app_screen.dart).
+- **Page:** what goes / what stays, **Make a backup first** (Backup & restore, where `BackupService.supported`),
+  with Sync on **Also take this device off the sync** (on: `AppReset.leaveSync` = `devices()` -> the `you` slot ->
+  `removeDevice`, 8 s cap, any failure / offline = the reset goes on), **Erase and start fresh** -> `confirmErase`:
+  Cancel focused, Erase deaf for 1.2 s (a Timer) and until the OK that opened it is released, `SwallowHeldActivate`.
+- **Android:** `AppReset.kt` (channel `com.nox.nox_iptv/device_type`, `resetApp`): our TvProvider preview channels
+  and Watch Next rows deleted (best effort), then `ActivityManager.clearApplicationUserData()`: the process ends, the
+  app does not reopen by itself. Backups (MediaStore Download/VesperTV) stay. Recordings / downloads on a USB drive or
+  SD card are in the app's folder there (`getExternalFilesDirs`, RecorderScheduler.kt), so the page says they go too
+  (not checked on a device whether Android empties a removable volume's app folder).
+- **Everywhere else** (an open SQLite file can't be deleted on Windows): `AppReset.markForNextLaunch` writes
+  `vesper_reset_pending` in the support folder, and `AppReset.wipeIfMarked` runs in main.dart's `_launchSetup`
+  (AppLog's setup, before the log file, SharedPreferences or any database opens; on Apple TV before
+  `AppleTvStorage.install`). It erases the support folder (Windows `%APPDATA%\com.nox\nox_iptv`: prefs JSON, guide,
+  profiles, logs, cloud_sync.json...), the app's own cache folder (`getApplicationCacheDirectory`: app-specific on
+  every platform), the iPhone's tmp, and from Documents only `nox_catalog.db*` / `vesper_archive.db*` (Documents may be
+  OneDrive\Documents and holds the backups: never swept). Never the shared temp folder on a computer. Apple TV: Caches
+  swept around Caches/Documents (backups). iPhone / Mac / Apple TV: NSUserDefaults `flutter.` keys cleared too. A file
+  that won't go is tried 5 times 300 ms apart (the old process may still hold it right after a restart), then left
+  and logged as `folder/name` (no user path); the marker always goes.
+- **Restart:** Windows / Linux `restartApp()` (Sync's Restart now); Mac quits (`restartApp` has no relaunch there);
+  iPhone / Apple TV never quit (App Store rule): the page stays on "Close VesperTV and open it again", the next launch
+  erases. Log lines `AppReset:`, logcat `VesperReset`.
+- Tests: test/app_reset_test.dart (16: marker / no marker, held-open file on Windows, missing folders, Apple TV layout,
+  backups and other Documents files kept, leaving the sync incl. offline / hanging, the gate, the confirm guard).
+  Not run on any device.
