@@ -87,6 +87,8 @@ import 'send_log_screen.dart';
 import 'remote_assist_screen.dart';
 import '../../services/remote_assist/assist_host.dart';
 import '../remote_assist/assist_helper_screen.dart';
+import 'reset_app_screen.dart';
+import '../../services/viewer_profile_service.dart';
 import 'speed_test_screen.dart';
 import 'sports_country_settings_screen.dart';
 import 'support_screen.dart';
@@ -321,6 +323,7 @@ class SettingsCatalog {
     'discord',
     'send_log',
     'support',
+    'reset_app',
   };
 
   /// [categories] with only [musicOnlyRows] (custom rows, such as the
@@ -3082,6 +3085,20 @@ class SettingsCatalog {
                 subtitle:
                     tr('Playlist, groups, the look and more, step by step'),
                 run: WalkthroughScreen.rerunFrom),
+            // Owner, 2026-12-18: this device back to a fresh install
+            // (services/app_reset.dart). Never on a kids profile; the page
+            // asks the household PIN and refuses during Remote assistance.
+            if (!(context.watch<ViewerProfileService?>()?.isActiveRestricted ??
+                false))
+              SettingsAction(
+                  id: 'reset_app',
+                  icon: Icons.restart_alt,
+                  title: tr('Reset VesperTV'),
+                  subtitle:
+                      tr('Erase this device and start like a fresh install'),
+                  help: tr(
+                      'Your backups and your other devices on the sync stay.'),
+                  run: openAppReset),
           ]),
         ],
       );

@@ -184,6 +184,7 @@ import 'widgets/wireguard_down_dialog.dart';
 import 'services/news/news_service.dart';
 import 'widgets/breaking_news_overlay.dart';
 import 'services/app_purchase.dart';
+import 'services/app_reset.dart';
 import 'screens/purchase/paywall_screen.dart';
 
 @pragma('vm:entry-point')
@@ -191,14 +192,15 @@ void sportsPhoneGoalMain() => sportsGoalBackgroundMain();
 
 // AppLog keeps print/errors for Settings > Send log; the binding must be
 // initialized inside its zone (same zone as runApp).
-Future<void> main() =>
-    AppLog.capture(_main, setup: isAppleTv ? _appleTvSetup : null);
+Future<void> main() => AppLog.capture(_main, setup: _launchSetup);
 
-/// Apple TV: writable folders and settings storage before anything opens a
-/// file (`services/apple_tv_storage.dart`).
-Future<void> _appleTvSetup() async {
+/// Before anything opens a file: Settings > Help > Reset VesperTV's erase
+/// (computers, iPhone, Apple TV; services/app_reset.dart), then on Apple TV
+/// the writable folders and settings storage (services/apple_tv_storage.dart).
+Future<void> _launchSetup() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await AppleTvStorage.install();
+  await AppReset.wipeIfMarked();
+  if (isAppleTv) await AppleTvStorage.install();
 }
 
 Future<void> _main() async {

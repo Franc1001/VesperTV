@@ -6506,6 +6506,71 @@ const Map<String, String> kDe = {
   'Update content at a set time': 'Zu einer festen Uhrzeit aktualisieren',
   'Every playlist and the guide update at this time each day, on every device of your sync (a few minutes apart). Off: only on the schedule above.': 'Jede Playlist und der Programmführer werden jeden Tag zu dieser Uhrzeit aktualisiert, auf allen Geräten deiner Synchronisierung (ein paar Minuten versetzt). Aus: nur nach dem Zeitplan oben.',
   'No set time': 'Keine feste Uhrzeit',
+  // Settings > Help > Reset VesperTV (2026-12-18).
+  "Your backups and your other devices on the sync stay.":
+      "Deine Sicherungen und deine anderen synchronisierten Geräte bleiben.",
+  "Reset VesperTV":
+      "VesperTV zurücksetzen",
+  "Erase this device and start like a fresh install":
+      "Dieses Gerät löschen und wie neu installiert starten",
+  "Reset VesperTV isn't available on a Kids profile.":
+      "VesperTV zurücksetzen ist in einem Kinderprofil nicht verfügbar.",
+  "Reset VesperTV is off while someone helps you through Remote assistance.":
+      "VesperTV zurücksetzen ist aus, während dir jemand per Fernhilfe hilft.",
+  "Couldn't erase VesperTV. Nothing was changed.":
+      "VesperTV konnte nicht gelöscht werden. Nichts wurde geändert.",
+  "Settings, playlists, profiles and their photos":
+      "Einstellungen, Playlists, Profile und ihre Fotos",
+  "The TV guide and the movie and show catalogs":
+      "Der TV-Guide und die Film- und Serienkataloge",
+  "Media Hub sources and every sign-in: Trakt, Simkl, Dispatcharr, Tuliprox, V-Musik, WireGuard":
+      "Media-Hub-Quellen und jede Anmeldung: Trakt, Simkl, Dispatcharr, Tuliprox, V-Musik, WireGuard",
+  "Recordings and downloads on this device, also those in VesperTV's folder on a USB drive or SD card":
+      "Aufnahmen und Downloads auf diesem Gerät, auch die im VesperTV-Ordner auf einem USB-Stick oder einer SD-Karte",
+  "Recordings and downloads kept in VesperTV's own storage":
+      "Aufnahmen und Downloads im eigenen Speicher von VesperTV",
+  "Saved pictures, caches and the log":
+      "Gespeicherte Bilder, Caches und das Protokoll",
+  "Your backups ({place})":
+      "Deine Sicherungen ({place})",
+  "Files on a network folder":
+      "Dateien in einem Netzwerkordner",
+  "Files on a USB drive or SD card":
+      "Dateien auf einem USB-Stick oder einer SD-Karte",
+  "Your other devices on the sync":
+      "Deine anderen synchronisierten Geräte",
+  "Close VesperTV and open it again. It starts like a fresh install.":
+      "Schließe VesperTV und öffne es wieder. Es startet wie neu installiert.",
+  "Erases everything VesperTV keeps on this device. It then starts like a fresh install.":
+      "Löscht alles, was VesperTV auf diesem Gerät speichert. Danach startet es wie neu installiert.",
+  "What goes":
+      "Was gelöscht wird",
+  "What stays":
+      "Was bleibt",
+  "Make a backup first":
+      "Zuerst eine Sicherung machen",
+  "Opens Backup & restore":
+      "Öffnet Sichern und Wiederherstellen",
+  "Also take this device off the sync":
+      "Dieses Gerät auch aus der Synchronisierung nehmen",
+  "Frees its place for another device. Your other devices keep everything.":
+      "Gibt seinen Platz für ein anderes Gerät frei. Deine anderen Geräte behalten alles.",
+  "Erasing...":
+      "Wird gelöscht...",
+  "Erase and start fresh":
+      "Löschen und neu anfangen",
+  "VesperTV starts again on its own.":
+      "VesperTV startet von selbst neu.",
+  "VesperTV closes. Open it again to start fresh.":
+      "VesperTV schließt sich. Öffne es wieder, um neu anzufangen.",
+  "Then close VesperTV and open it again.":
+      "Schließe VesperTV danach und öffne es wieder.",
+  "Erase everything on this device?":
+      "Alles auf diesem Gerät löschen?",
+  "This can't be undone.":
+      "Das kann nicht rückgängig gemacht werden.",
+  "Erase":
+      "Löschen",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
