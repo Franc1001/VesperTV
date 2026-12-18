@@ -65,6 +65,8 @@ import 'services/remote_assist/assist_host.dart';
 import 'services/remote_buttons.dart';
 import 'services/channel_numbers.dart';
 import 'services/startup_jobs.dart';
+import 'services/streaming_sort_job.dart';
+import 'services/watch_providers.dart';
 import 'services/user_activity.dart';
 import 'services/key_flood_log.dart';
 import 'services/startup_quiet.dart';
@@ -1807,9 +1809,39 @@ class _NoxIptvAppState extends State<NoxIptvApp>
         unawaited(_autoResumeLastChannel());
       };
 
+      // Own Movies / TV Shows groups by streaming service (my_groups tab
+      // movies / series): TMDB's watch providers, cached on this device, and
+      // the sort an AI starts. A sort a restart stopped carries on once the
+      // launch settled.
+      final watchProviders = WatchProviders.instance ??=
+          WatchProviders(apiKey: _storage.getTmdbApiKey);
+      final sortJob = StreamingSortJob.instance ??= StreamingSortJob(
+          playlist: _playlistManager,
+          storage: _storage,
+          providers: watchProviders)
+        ..attachLifecycle();
+      void resumeSort() {
+        unawaited(watchProviders.prune());
+        unawaited(sortJob.resumeSaved());
+      }
+
+      if (StartupJobs.settled.value) {
+        resumeSort();
+      } else {
+        void onSettled() {
+          if (!StartupJobs.settled.value) return;
+          StartupJobs.settled.removeListener(onSettled);
+          resumeSort();
+        }
+
+        StartupJobs.settled.addListener(onSettled);
+      }
+
       // Vesper AI: one toolbox for the voice / typed commands, the viewer's
       // own AI and linked AI apps (lib/services/vesper_ai/).
       VesperAi.instance.attach(VesperToolbox(
+        watchProviders: watchProviders,
+        sortJob: sortJob,
         playlist: _playlistManager,
         playback: _playbackService,
         epg: _epgService,

@@ -46,6 +46,16 @@ typedef TitleCandidate = ({
 /// providers can both have, say, a "Sports" category; every query/write
 /// below is scoped by `(category_name, playlist_id)` together, not name
 /// alone.
+/// A title in short ([CatalogDatabase.categoryBriefs]): its row id, id,
+/// name, the provider's TMDB id (a number) and year.
+typedef CatalogBrief = ({
+  int key,
+  String id,
+  String name,
+  int? tmdbId,
+  int? year,
+});
+
 class CatalogDatabase {
   CatalogDatabase({String? databasePath, this.resetOnFailure = true})
       : _databasePath = databasePath;
@@ -1670,8 +1680,21 @@ class CatalogDatabase {
   static const _inAllGroups = 'EXISTS (SELECT 1 FROM $_allGroupsTable g '
       'WHERE g.p = playlist_id AND g.c = category_name)';
 
+  /// An own Movies / TV Shows group's Expand catalog (`UserVodGroups`):
+  /// only these titles of the groups ([setAllCatalogGroups]' `ids`).
+  static const _allIdsTable = 'all_catalog_ids';
+  bool _allIdsOn = false;
+
+  /// [_inAllGroups], and the own group's titles when one is open.
+  String _inAll(String table) => _allIdsOn
+      ? '$_inAllGroups AND $table.id IN (SELECT id FROM $_allIdsTable)'
+      : _inAllGroups;
+
   /// The groups (category names by playlist id) the All catalog shows.
-  Future<void> setAllCatalogGroups(Map<String, List<String>> groups) async {
+  /// [ids]: only these titles of them (an own group's Expand catalog: tens
+  /// of thousands after a streaming-service sort, written 400 a statement).
+  Future<void> setAllCatalogGroups(Map<String, List<String>> groups,
+      {List<String>? ids}) async {
     final db = await _database;
     await db.execute('CREATE TEMP TABLE IF NOT EXISTS $_allGroupsTable '
         '(p TEXT NOT NULL, c TEXT NOT NULL, PRIMARY KEY (p, c)) WITHOUT ROWID');
@@ -1684,6 +1707,91 @@ class CatalogDatabase {
       }
     });
     await batch.commit(noResult: true);
+    _allIdsOn = false;
+    if (ids == null) return;
+    await db.execute('CREATE TEMP TABLE IF NOT EXISTS $_allIdsTable '
+        '(id TEXT PRIMARY KEY) WITHOUT ROWID');
+    await db.rawDelete('DELETE FROM $_allIdsTable');
+    for (var at = 0; at < ids.length; at += 10000) {
+      final part = db.batch();
+      final end = math.min(at + 10000, ids.length);
+      for (var from = at; from < end; from += 400) {
+        final chunk = ids.sublist(from, math.min(from + 400, end));
+        part.rawInsert(
+            'INSERT OR IGNORE INTO $_allIdsTable (id) VALUES '
+            '${List.filled(chunk.length, '(?)').join(',')}',
+            chunk);
+      }
+      await part.commit(noResult: true);
+    }
+    _allIdsOn = true;
+  }
+
+  /// Per category of [playlistIds]: its titles and how many carry a TMDB id
+  /// (an AI's streaming-service sort counts and estimates with it). One
+  /// pass over the table.
+  Future<List<({String playlistId, String category, int total, int withTmdb})>>
+      categoryTitleCounts(
+          {required bool series, required List<String> playlistIds}) async {
+    if (playlistIds.isEmpty) return const [];
+    final db = await _database;
+    final table = series ? 'series_items' : 'vod_channels';
+    final rows = await db.rawQuery(
+        'SELECT playlist_id AS p, category_name AS c, count(*) AS n, '
+        "sum(CASE WHEN tmdb_id IS NOT NULL AND tmdb_id NOT IN ('', '0') "
+        'THEN 1 ELSE 0 END) AS t FROM $table WHERE playlist_id IN '
+        '(${List.filled(playlistIds.length, '?').join(', ')}) '
+        'GROUP BY playlist_id, category_name',
+        playlistIds);
+    return [
+      for (final r in rows)
+        (
+          playlistId: r['p'] as String,
+          category: r['c'] as String,
+          total: r['n'] as int,
+          withTmdb: (r['t'] as int?) ?? 0,
+        )
+    ];
+  }
+
+  /// One category's titles in short (an AI's listing, the streaming-service
+  /// sort), in saved order: after row id [afterKey], skipping [offset], at
+  /// most [limit].
+  Future<List<CatalogBrief>> categoryBriefs({
+    required bool series,
+    required String playlistId,
+    required String category,
+    int afterKey = 0,
+    int offset = 0,
+    required int limit,
+  }) async {
+    final db = await _database;
+    final table = series ? 'series_items' : 'vod_channels';
+    final rows = await db.rawQuery(
+        'SELECT rowid AS k, id, name, tmdb_id, provider_year, release_date '
+        'FROM $table WHERE playlist_id = ? AND category_name = ? '
+        'AND rowid > ? ORDER BY rowid LIMIT ? OFFSET ?',
+        [playlistId, category, afterKey, limit, offset]);
+    return [
+      for (final r in rows)
+        (
+          key: r['k'] as int,
+          id: r['id'] as String,
+          name: r['name'] as String,
+          tmdbId: _tmdbNumber(r['tmdb_id']),
+          year: r['provider_year'] as int? ??
+              (r['release_date'] is int
+                  ? DateTime.fromMillisecondsSinceEpoch(
+                          r['release_date'] as int)
+                      .year
+                  : null),
+        )
+    ];
+  }
+
+  static int? _tmdbNumber(Object? raw) {
+    final n = int.tryParse('${raw ?? ''}'.trim());
+    return n == null || n <= 0 ? null : n;
   }
 
   /// The row ids of every title in [setAllCatalogGroups]' groups, in
@@ -1713,7 +1821,7 @@ class CatalogDatabase {
     await db.execute('CREATE TEMP TABLE $_allKeysTable '
         '(pos INTEGER PRIMARY KEY, k INTEGER NOT NULL)');
     await db.execute('INSERT INTO $_allKeysTable (k) '
-        'SELECT rowid FROM $table WHERE $_inAllGroups ORDER BY $order');
+        'SELECT rowid FROM $table WHERE ${_inAll(table)} ORDER BY $order');
     final total = Sqflite.firstIntValue(
             await db.rawQuery('SELECT count(*) FROM $_allKeysTable')) ??
         0;
@@ -1789,7 +1897,7 @@ class CatalogDatabase {
     while (true) {
       final rows = await db.rawQuery(
           'SELECT rowid AS k, name, provider_year, release_date FROM $table '
-          'WHERE rowid > ? AND $_inAllGroups ORDER BY rowid LIMIT 5000',
+          'WHERE rowid > ? AND ${_inAll(table)} ORDER BY rowid LIMIT 5000',
           [after]);
       if (rows.isEmpty) break;
       final names = [for (final r in rows) r['name'] as String];

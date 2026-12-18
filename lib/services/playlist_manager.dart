@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
@@ -33,6 +34,7 @@ import 'storage_service.dart';
 import 'local_playlist_files.dart';
 import 'tmdb_enrichment_service.dart';
 import 'user_groups.dart';
+import 'user_vod_groups.dart';
 import 'xtream_switch.dart';
 import '../utils/xtream.dart';
 import 'channel_copy_fallback.dart';
@@ -474,6 +476,7 @@ class PlaylistManager extends ChangeNotifier {
       _activeViewerRestricted = _activeViewerIsRestricted();
       _viewerOff = _storage.getPlaylistsOff();
       _myGroups.load(_storage.getMyGroups());
+      _loadVodGroups();
       _myGroupColors = _storage.getGroupColors(GroupColor.ownScope);
       _logFavorites('start');
 
@@ -633,6 +636,7 @@ class PlaylistManager extends ChangeNotifier {
     _savedLiveChecked.clear();
     _favoriteSeriesIds = _storage.getFavoriteSeries();
     _myGroups.load(_storage.getMyGroups());
+    _loadVodGroups();
     _myGroupColors = _storage.getGroupColors(GroupColor.ownScope);
     _reloadingViewer = true;
     try {
@@ -4753,6 +4757,299 @@ class PlaylistManager extends ChangeNotifier {
       notifyListeners();
     });
   }
+
+  // --- Own Movies / TV Shows groups (`UserVodGroups`, owner 2026-12-18) ---
+  //
+  // An AI sorts titles into "Netflix", "Disney+"... groups (the my_groups
+  // tool, the streaming-service sort). A title is copied in: it stays in
+  // its category. Shown on the Movies / TV Shows tabs only, which rebuild on
+  // every change (never part of [liveViewSignature]).
+
+  UserVodGroups _myVodGroups = UserVodGroups();
+
+  /// The saved text, read off the UI isolate on first use
+  /// ([ensureVodGroupsRead]): a sorted 279k-film catalog is ~1 MB of it.
+  String? _vodGroupsRaw;
+  Future<void>? _vodGroupsReading;
+  bool _vodGroupsRead = true;
+  int _vodGroupsGen = 0;
+  Future<void> _vodGroupsSave = Future.value();
+
+  /// Bumped on every change of the viewer's own Movies / TV Shows groups.
+  int get vodGroupsVersion => _vodGroupsGen;
+
+  /// The CatalogDatabase the catalog's titles come from (the streaming-
+  /// service sort reads it a page at a time).
+  CatalogDatabase get catalogDatabase => _catalogDb;
+
+  void _loadVodGroups() {
+    _myVodGroups = UserVodGroups();
+    final raw = _storage.getMyVodGroups();
+    _vodGroupsRaw = raw;
+    _vodGroupsRead = raw == null || raw.isEmpty;
+    _vodGroupsReading = null;
+    _vodGroupsGen++;
+    _vodRows.clear();
+    _vodRowsKey.clear();
+  }
+
+  /// Reads the saved groups once (a big one off the UI isolate).
+  Future<void> ensureVodGroupsRead() {
+    if (_vodGroupsRead) return Future.value();
+    return _vodGroupsReading ??= () async {
+      final gen = _vodGroupsGen;
+      final read = await UserVodGroups.decodeAsync(_vodGroupsRaw);
+      if (gen != _vodGroupsGen) return; // another profile meanwhile
+      _myVodGroups = read;
+      _vodGroupsRaw = null;
+      _vodGroupsRead = true;
+      _vodGroupsGen++;
+      notifyListeners();
+    }();
+  }
+
+  /// The viewer's own groups of [kind] ('vod' / 'series'), in order.
+  List<VodGroup> vodGroupsOf(String kind) => _myVodGroups.of(kind).groups;
+
+  List<String> vodGroupTitles(String kind) =>
+      [for (final g in _myVodGroups.of(kind).groups) g.title];
+
+  VodGroup? vodGroupNamed(String kind, String title) =>
+      _myVodGroups.of(kind).named(title);
+
+  /// Whether the own groups hide provider category [category] of
+  /// [playlistId] on [kind]'s tab (Hide the provider's categories).
+  bool vodCategoryHiddenByGroups(
+          String kind, String playlistId, String category) =>
+      _myVodGroups.of(kind).hidesCategory(playlistId, category);
+
+  /// Whether Hide the provider's categories is on for [kind].
+  bool vodCategoriesHidden(String kind) =>
+      _myVodGroups.of(kind).hidden != null;
+
+  Future<T> _editVodGroups<T>(T Function(UserVodGroups g) edit) async {
+    await ensureVodGroupsRead();
+    final out = edit(_myVodGroups);
+    _vodGroupsGen++;
+    _vodRowsKey.clear();
+    notifyListeners();
+    await _saveVodGroups();
+    return out;
+  }
+
+  /// One save after another (the latest groups each time), off the UI
+  /// isolate when they are big.
+  Future<void> _saveVodGroups() {
+    final viewer = _storage.getActiveViewerId();
+    return _vodGroupsSave =
+        _vodGroupsSave.catchError((Object _) {}).then((_) async {
+      if (viewer != _storage.getActiveViewerId()) return;
+      final json = await _myVodGroups.encodeAsync();
+      await _storage.setMyVodGroups(json, viewerId: viewer);
+    });
+  }
+
+  /// [edit] on profile [viewerId]'s groups (the streaming-service sort fills
+  /// the groups of the profile that started it, whoever watches now).
+  Future<void> editVodGroupsOf(
+      String viewerId, void Function(UserVodGroups g) edit) async {
+    if (viewerId == _storage.getActiveViewerId()) {
+      await _editVodGroups(edit);
+      return;
+    }
+    final groups = await UserVodGroups.decodeAsync(
+        _storage.getMyVodGroups(viewerId: viewerId));
+    edit(groups);
+    await _storage.setMyVodGroups(await groups.encodeAsync(),
+        viewerId: viewerId);
+  }
+
+  Future<String> createVodGroup(String kind, String name) =>
+      _editVodGroups((g) => g.of(kind).create(name).title);
+
+  /// [ids] into own group [title] (made if new); the group's title and how
+  /// many were new there. A kind's groups hold [UserVodGroups.maxEntries]
+  /// titles at most together.
+  Future<({String title, int added, int full})> addToVodGroup(
+          String kind, String title, List<String> ids) =>
+      _editVodGroups((g) {
+        final list = g.of(kind);
+        final group = list.named(title) ?? list.create(title);
+        final room = math.max(0, UserVodGroups.maxEntries - list.total);
+        final take = ids.length <= room ? ids : ids.sublist(0, room);
+        return (
+          title: group.title,
+          added: group.addAll(kind, take),
+          full: ids.length - take.length,
+        );
+      });
+
+  Future<int> removeFromVodGroup(String kind, String title, List<String> ids) =>
+      _editVodGroups((g) => g.of(kind).named(title)?.removeAll(kind, ids) ?? 0);
+
+  /// Null when [to] is another group's name.
+  Future<String?> renameVodGroup(String kind, String from, String to) =>
+      _editVodGroups((g) => g.of(kind).rename(from, to));
+
+  Future<bool> deleteVodGroup(String kind, String title) =>
+      _editVodGroups((g) => g.of(kind).delete(title));
+
+  Future<int?> moveVodGroup(String kind, String title, int delta) =>
+      _editVodGroups((g) => g.of(kind).move(title, delta));
+
+  Future<void> orderVodGroup(String kind, String title, List<String> ids) =>
+      _editVodGroups((g) => g.of(kind).named(title)?.setOrder(kind, ids));
+
+  /// Hide the provider's categories: true = every category of [kind]'s
+  /// tab, a set of [VodGroupList.categoryRef]s = those, null = shown again.
+  Future<void> setVodCategoriesHidden(String kind, Object? hidden) =>
+      _editVodGroups((g) => g.of(kind).hidden = hidden);
+
+  /// Whether the viewer sees titles of [category] of [playlistId] ([kind]
+  /// 'vod' / 'series'): its playlist shown, the category not hidden nor
+  /// locked, a kids profile's allowlist, never an adult one for kids. The
+  /// own groups' Hide the provider's categories doesn't count.
+  bool catalogCategoryVisible(
+      String kind, String playlistId, String category) {
+    final s = _sessionFor(playlistId);
+    if (s == null || !_shown(s)) return false;
+    if (_activeViewerRestricted && isAdultGroupName(category)) return false;
+    return _isFavoriteGroupVisible(
+        playlistId, category, kind == 'series' ? 'series' : 'vod');
+  }
+
+  /// The categories of [kind] the viewer sees, in the tab's order, from the
+  /// catalog database ([catalogOnly]: an M3U kept in memory has no TMDB ids).
+  List<M3uGroup> visibleCatalogCategories(String kind,
+          {bool catalogOnly = true}) =>
+      (kind == 'series' ? seriesGroups : vodGroups)
+          .where((g) =>
+              !g.isHidden &&
+              (!catalogOnly ||
+                  (_sessionFor(g.playlistId)?.catalogInDb ?? false)) &&
+              catalogCategoryVisible(kind, g.playlistId, g.title))
+          .toList();
+
+  /// Every own group's first titles, by `kind` NUL `title`: what the rows
+  /// show ([vodGroupItems]), read on demand ([ensureVodGroupRows]).
+  final Map<String, List<Object>> _vodRows = {};
+  final Map<String, String> _vodRowsKey = {};
+  final Map<String, Future<void>> _vodRowsLoading = {};
+
+  /// Titles a group's row shows.
+  static const vodGroupRowItems = 60;
+
+  /// Own group [title]'s first titles the viewer can see ([Channel]s for
+  /// 'vod', [XtreamSeries] for 'series'); a title gone from its provider is
+  /// left out (it stays in the group).
+  List<Object> vodGroupItems(String kind, String title) {
+    final out = <Object>[];
+    // A group's titles share a few categories: each checked once (a kids
+    // profile's allowlist is read from storage).
+    final checked = <String, bool>{};
+    bool shown(String playlistId, String category) =>
+        checked.putIfAbsent('$playlistId\u0000$category',
+            () => catalogCategoryVisible(kind, playlistId, category));
+    for (final o in _vodRows['$kind\u0000$title'] ?? const <Object>[]) {
+      final visible = switch (o) {
+        Channel c => shown(c.playlistId, c.group),
+        XtreamSeries s =>
+          !GoneSeries.has(s.id) && shown(s.playlistId, s.categoryId),
+        _ => false,
+      };
+      if (visible) out.add(o);
+      if (out.length >= vodGroupRowItems) break;
+    }
+    return out;
+  }
+
+  /// Loads the rows' titles of [kind]'s own groups (each group's first
+  /// titles, 120 at a time, 960 looked at most); notifies once when done.
+  Future<void> ensureVodGroupRows(String kind) async {
+    await ensureVodGroupsRead();
+    final key = '${_storage.getActiveViewerId()}|$_vodGroupsGen|'
+        '${_enabledSessionsSorted.map((s) => s.profile.id).join(',')}';
+    if (_vodRowsKey[kind] == key) return;
+    final running = _vodRowsLoading[kind];
+    if (running != null) return running;
+    final groups = List.of(_myVodGroups.of(kind).groups);
+    if (groups.isEmpty &&
+        !_vodRows.keys.any((k) => k.startsWith('$kind\u0000'))) {
+      _vodRowsKey[kind] = key; // nothing to show, nothing to tell
+      return;
+    }
+    final load = () async {
+      final rows = <String, List<Object>>{};
+      for (final g in groups) {
+        final found = <Object>[];
+        final ids = g.ids(kind).take(960).toList();
+        for (var at = 0;
+            at < ids.length && found.length < vodGroupRowItems * 2;
+            at += 120) {
+          found.addAll(await resolveCatalogTitles(
+              kind, ids.sublist(at, math.min(at + 120, ids.length))));
+        }
+        rows['$kind\u0000${g.title}'] = found;
+      }
+      _vodRows.removeWhere((k, _) => k.startsWith('$kind\u0000'));
+      _vodRows.addAll(rows);
+      _vodRowsKey[kind] = key;
+      notifyListeners();
+    }();
+    _vodRowsLoading[kind] = load;
+    try {
+      await load;
+    } catch (e) {
+      debugPrint('Own groups: rows not loaded ($e)');
+    } finally {
+      _vodRowsLoading.remove(kind);
+    }
+  }
+
+  /// The titles of [ids] ([kind] 'vod' / 'series') in [ids]' order: from
+  /// the catalog database, or an M3U kept in memory; an id gone is left
+  /// out.
+  Future<List<Object>> resolveCatalogTitles(
+      String kind, List<String> ids) async {
+    if (ids.isEmpty) return const [];
+    final byId = <String, Object>{};
+    final inDb = <String>[];
+    Map<String, Channel>? memory;
+    for (final id in ids) {
+      final at = id.indexOf('::');
+      final s = at > 0 ? _sessionFor(id.substring(0, at)) : null;
+      if (s == null) continue;
+      if (s.catalogInDb) {
+        inDb.add(id);
+      } else if (kind == 'vod') {
+        memory ??= {
+          for (final x in _sessions.where((x) => !x.catalogInDb))
+            for (final c in x.m3uEntriesOf('vod')) c.id: c
+        };
+        if (memory[id] case final c?) byId[id] = c;
+      }
+    }
+    for (var at = 0; at < inDb.length; at += 400) {
+      final chunk = inDb.sublist(at, math.min(at + 400, inDb.length));
+      if (kind == 'series') {
+        for (final s in await _catalogDb.getSeriesByIds(chunk)) {
+          byId[s.id] = s;
+        }
+      } else {
+        for (final c in await _catalogDb.getVodByIds(chunk)) {
+          byId[c.id] = c;
+        }
+      }
+    }
+    return [
+      for (final id in ids)
+        if (byId[id] case final o?) o
+    ];
+  }
+
+  /// Every id of own group [title] (its Expand catalog), in the row's order.
+  List<String> vodGroupIds(String kind, String title) =>
+      _myVodGroups.of(kind).named(title)?.ids(kind).toList() ?? const [];
 
   /// The viewer's own live groups, in display order (top of the TV tab's
   /// groups column, under Favourites / History).

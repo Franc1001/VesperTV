@@ -6430,6 +6430,29 @@ const Map<String, String> kUk = {
   'Update content at a set time': 'Оновлювати у визначений час',
   'Every playlist and the guide update at this time each day, on every device of your sync (a few minutes apart). Off: only on the schedule above.': 'Кожен плейлист і програма передач оновлюються щодня в цей час на всіх пристроях вашої синхронізації (з різницею в кілька хвилин). Вимкнено: лише за розкладом вище.',
   'No set time': 'Без визначеного часу',
+  // Own Movies / TV Shows groups, the streaming-service sort.
+  "An AI app wants to add {count} titles to your group {group}.":
+      "ШІ-застосунок хоче додати {count} назв до вашої групи {group}.",
+  "An AI app wants to remove {count} titles from your group {group}.":
+      "ШІ-застосунок хоче прибрати {count} назв із вашої групи {group}.",
+  "An AI app wants to sort {count} titles into groups by streaming service.":
+      "ШІ-застосунок хоче розсортувати {count} назв у групи за стримінговими сервісами.",
+  "An AI app wants to hide the provider's categories in {tab}.":
+      "ШІ-застосунок хоче приховати категорії провайдера в {tab}.",
+  "Sorting titles · {n} of {total}":
+      "Сортування назв · {n} з {total}",
+  "Other services":
+      "Інші сервіси",
+  "Not on a streaming service":
+      "Немає в жодному стримінговому сервісі",
+  "Show the provider's categories again":
+      "Знову показати категорії провайдера",
+  "Stop sorting titles":
+      "Зупинити сортування назв",
+  "{group} deleted. Its titles stay in their categories.":
+      "{group} видалено. Її назви лишаються у своїх категоріях.",
+  "Where-to-watch data by JustWatch (via TMDB), not affiliated with VesperTV.":
+      "Дані про те, де дивитися, від JustWatch (через TMDB), не пов’язаного з VesperTV.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

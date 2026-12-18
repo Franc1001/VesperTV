@@ -2735,6 +2735,21 @@ class StorageService {
   /// [AppConstants.keyMyGroups]'s raw JSON (parsed by `UserGroups`).
   String? getMyGroups() => _prefs.getString(_vk(AppConstants.keyMyGroups));
 
+  /// [AppConstants.keyMyVodGroups]'s raw JSON (parsed by `UserVodGroups`);
+  /// [viewerId]: another profile's (the streaming-service sort fills the
+  /// groups of the profile that started it).
+  String? getMyVodGroups({String? viewerId}) => _prefs
+      .getString(_vk(AppConstants.keyMyVodGroups, viewerId: viewerId));
+  Future<void> setMyVodGroups(String json, {String? viewerId}) =>
+      _prefs.setString(
+          _vk(AppConstants.keyMyVodGroups, viewerId: viewerId), json);
+
+  /// [AppConstants.keySortJob] (device-only).
+  String? getSortJob() => _prefs.getString(AppConstants.keySortJob);
+  Future<void> setSortJob(String? json) => json == null
+      ? _prefs.remove(AppConstants.keySortJob)
+      : _prefs.setString(AppConstants.keySortJob, json);
+
   /// Pending game reminders stay on this device and belong to one viewer.
   String? getGameReminders({String? viewerId}) =>
       _prefs.getString(_vk(AppConstants.keyGameReminders, viewerId: viewerId));
@@ -3431,6 +3446,9 @@ class StorageService {
     AppConstants.keyWalkthrough,
     // This device's minutes after the household's Update content time.
     AppConstants.keyContentTimeOffset,
+    // Where this device's streaming-service sort is (rewritten every
+    // minute while it runs; the groups it fills sync on their own).
+    AppConstants.keySortJob,
   ];
 
   static const _goalPhoneCheckpoint = 'vesper_goal_phone_checkpoint';

@@ -6574,6 +6574,29 @@ const Map<String, String> kEl = {
   'Update content at a set time': 'Ενημέρωση σε συγκεκριμένη ώρα',
   'Every playlist and the guide update at this time each day, on every device of your sync (a few minutes apart). Off: only on the schedule above.': 'Κάθε λίστα και ο οδηγός ενημερώνονται αυτή την ώρα κάθε μέρα, σε όλες τις συσκευές του συγχρονισμού σας (με λίγα λεπτά διαφορά). Ανενεργό: μόνο με το παραπάνω πρόγραμμα.',
   'No set time': 'Χωρίς συγκεκριμένη ώρα',
+  // Own Movies / TV Shows groups, the streaming-service sort.
+  "An AI app wants to add {count} titles to your group {group}.":
+      "Μια εφαρμογή AI θέλει να προσθέσει {count} τίτλους στην ομάδα σας {group}.",
+  "An AI app wants to remove {count} titles from your group {group}.":
+      "Μια εφαρμογή AI θέλει να αφαιρέσει {count} τίτλους από την ομάδα σας {group}.",
+  "An AI app wants to sort {count} titles into groups by streaming service.":
+      "Μια εφαρμογή AI θέλει να ταξινομήσει {count} τίτλους σε ομάδες ανά υπηρεσία streaming.",
+  "An AI app wants to hide the provider's categories in {tab}.":
+      "Μια εφαρμογή AI θέλει να κρύψει τις κατηγορίες του παρόχου στο {tab}.",
+  "Sorting titles · {n} of {total}":
+      "Ταξινόμηση τίτλων · {n} από {total}",
+  "Other services":
+      "Άλλες υπηρεσίες",
+  "Not on a streaming service":
+      "Σε καμία υπηρεσία streaming",
+  "Show the provider's categories again":
+      "Εμφάνιση ξανά των κατηγοριών του παρόχου",
+  "Stop sorting titles":
+      "Διακοπή ταξινόμησης τίτλων",
+  "{group} deleted. Its titles stay in their categories.":
+      "Η ομάδα {group} διαγράφηκε. Οι τίτλοι της μένουν στις κατηγορίες τους.",
+  "Where-to-watch data by JustWatch (via TMDB), not affiliated with VesperTV.":
+      "Δεδομένα για το πού να δείτε από το JustWatch (μέσω TMDB), χωρίς σχέση με το VesperTV.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

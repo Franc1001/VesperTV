@@ -6599,6 +6599,29 @@ const Map<String, String> kEs = {
   'Update content at a set time': 'Actualizar a una hora fija',
   'Every playlist and the guide update at this time each day, on every device of your sync (a few minutes apart). Off: only on the schedule above.': 'Cada lista y la guía se actualizan a esta hora cada día, en todos los dispositivos de tu sincronización (con unos minutos de diferencia). Desactivado: solo según la programación de arriba.',
   'No set time': 'Sin hora fija',
+  // Own Movies / TV Shows groups, the streaming-service sort.
+  "An AI app wants to add {count} titles to your group {group}.":
+      "Una app de IA quiere añadir {count} títulos a tu grupo {group}.",
+  "An AI app wants to remove {count} titles from your group {group}.":
+      "Una app de IA quiere quitar {count} títulos de tu grupo {group}.",
+  "An AI app wants to sort {count} titles into groups by streaming service.":
+      "Una app de IA quiere ordenar {count} títulos en grupos por servicio de streaming.",
+  "An AI app wants to hide the provider's categories in {tab}.":
+      "Una app de IA quiere ocultar las categorías del proveedor en {tab}.",
+  "Sorting titles · {n} of {total}":
+      "Ordenando títulos · {n} de {total}",
+  "Other services":
+      "Otros servicios",
+  "Not on a streaming service":
+      "En ningún servicio de streaming",
+  "Show the provider's categories again":
+      "Mostrar de nuevo las categorías del proveedor",
+  "Stop sorting titles":
+      "Detener la ordenación de títulos",
+  "{group} deleted. Its titles stay in their categories.":
+      "{group} eliminado. Sus títulos siguen en sus categorías.",
+  "Where-to-watch data by JustWatch (via TMDB), not affiliated with VesperTV.":
+      "Datos de dónde ver de JustWatch (vía TMDB), sin afiliación con VesperTV.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
