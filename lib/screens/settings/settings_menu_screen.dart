@@ -203,9 +203,11 @@ class _SettingsMenuScreenState extends State<SettingsMenuScreen>
                       title: c.title,
                       subtitle: c.description,
                       trailing: const SettingValue(),
+                      // A category that is a page opens it at once.
                       onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                          builder: (_) =>
-                              SettingsCategoryScreen(categoryId: c.id))),
+                          builder: (context) => c.page != null
+                              ? c.page!(context)
+                              : SettingsCategoryScreen(categoryId: c.id))),
                     ),
                   const SettingsFooter(),
                 ])
@@ -325,6 +327,29 @@ class _SettingsMenuScreenState extends State<SettingsMenuScreen>
   }
 
   Widget _buildPane(SettingsCategory c) {
+    // A category that is a page (Sync): the page itself, Left at its left
+    // edge back to the categories (_paneKey), its explanations in the help
+    // line.
+    if (c.page case final page?) {
+      return FocusScope(
+        node: _paneScope,
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onKeyEvent: _paneKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                  child: KeyedSubtree(
+                      key: ValueKey('settings-page-${c.id}'),
+                      child: page(context, entry: _firstEntryNode, help: _help))),
+              SettingsHelpStrip(help: _help),
+            ],
+          ),
+        ),
+      );
+    }
     final first = c.items.where((i) => i is! SettingsCustom).firstOrNull;
     return FocusScope(
       node: _paneScope,
@@ -1138,6 +1163,7 @@ class _SettingsCategoryScreenState extends State<SettingsCategoryScreen>
       if (category == null) {
         return SettingsScaffold(title: tr('Settings'), body: const SizedBox());
       }
+      if (category.page case final page?) return page(context);
       return SettingsScaffold(
         title: category.title,
         // Non-lazy, like the TV pane: every row is reachable (a keyboard,

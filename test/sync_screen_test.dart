@@ -13,10 +13,11 @@ import 'package:nox_iptv/services/parental_pin.dart';
 import 'package:nox_iptv/services/storage_service.dart';
 import 'package:nox_iptv/services/sync_link.dart';
 import 'package:nox_iptv/widgets/glass_filter_chip.dart';
-import 'package:nox_iptv/widgets/tv_menu_tile.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'sync_rows.dart';
 
 const limitMessage =
     'This sync already has 4 devices. Stop syncing on one of them, then try again. A device unused for 30 days frees its place on its own.';
@@ -140,14 +141,14 @@ void main() {
   }
 
   Future<void> tap(WidgetTester tester, String title) async {
-    final target = find.widgetWithText(TvMenuTile, title).last;
+    final target = syncRow(title).last;
     await tester.ensureVisible(target);
     await tester.tap(target);
     await tester.pumpAndSettle();
   }
 
-  TvMenuTile tile(WidgetTester tester, String title) =>
-      tester.widget<TvMenuTile>(find.widgetWithText(TvMenuTile, title).last);
+  SyncRowView tile(WidgetTester tester, String title) =>
+      syncRowView(tester, title);
 
   Future<void> key(WidgetTester tester, LogicalKeyboardKey k) async {
     await tester.sendKeyEvent(k);
@@ -193,7 +194,7 @@ void main() {
           // No tabs without a sync: only the first question.
           expect(find.byKey(const ValueKey('sync-tab-devices')), findsNothing);
           for (final hidden in ['Add a device', 'Advanced']) {
-            expect(find.widgetWithText(TvMenuTile, hidden), findsNothing);
+            expect(syncRow(hidden), findsNothing);
           }
           for (final title in [
             'My household',
@@ -203,10 +204,7 @@ void main() {
             await key(tester, LogicalKeyboardKey.arrowDown);
             expect(tile(tester, title).focusNode!.hasFocus, isTrue,
                 reason: title);
-            expect(
-                tester
-                    .getRect(find.widgetWithText(TvMenuTile, title))
-                    .overlaps(Offset.zero & size),
+            expect(tester.getRect(syncRow(title)).overlaps(Offset.zero & size),
                 isTrue);
           }
         } else {
@@ -229,14 +227,12 @@ void main() {
           expect(tabFocused(tester, 'overview'), isTrue);
           await key(tester, LogicalKeyboardKey.arrowRight);
           expect(tabFocused(tester, 'devices'), isTrue);
-          expect(
-              find.widgetWithText(TvMenuTile, 'Add a device'), findsOneWidget);
+          expect(syncRow('Add a device'), findsOneWidget);
           await key(tester, LogicalKeyboardKey.arrowRight);
           expect(tabFocused(tester, 'advanced'), isTrue);
           await key(tester, LogicalKeyboardKey.arrowDown);
           expect(find.text("Where it's kept"), findsOneWidget);
-          expect(
-              find.widgetWithText(TvMenuTile, 'Show recovery code'), findsOne);
+          expect(syncRow('Show recovery code'), findsOne);
         }
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox());
@@ -264,8 +260,8 @@ void main() {
       // The answers are on the page itself, the first focused.
       expect(find.text(question), findsOneWidget);
       expect(tile(tester, 'Just me').focusNode!.hasFocus, isTrue);
-      expect(find.widgetWithText(TvMenuTile, 'My household'), findsOneWidget);
-      expect(find.widgetWithText(TvMenuTile, haveCode), findsOneWidget);
+      expect(syncRow('My household'), findsOneWidget);
+      expect(syncRow(haveCode), findsOneWidget);
       await tap(tester, who);
       expect(sync.setups, 1);
       expect(sync.reveals, 0); // the recovery code waits in Advanced

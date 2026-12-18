@@ -609,3 +609,16 @@ Owner: the Sync settings weren't plain enough for new users; then a photo of Pla
 - Send log `== Sync`: "(no device limit)" instead of "(max 0)".
 - Tests: sync_tabs_test (10: each tab at 960x540 and phone size, Back / tab moves, sync off, the slideshow),
   sync_screen_test's home cases rewritten for the tabs.
+
+**Box 1348 follow-up (owner's photos: "Rookie mistake", "way too big"):** one Sync layout. The Sync category is the page
+(`SettingsCategory.page`, `SettingsPageBuilder`): Settings' right pane shows `SyncScreen(entry:, help:)` (Right from the
+categories focuses `entry`, the page hands it to the tab showing or Just me; Left at the page's left edge / the first tab
+is ignored, so Settings' `_paneKey` goes back to the categories; nothing takes the remote while the categories have it);
+a phone's Settings > Sync opens the page (also `SettingsCategoryScreen`); the category's rows stay for Settings search
+only. Compact like Playlist Manager: Settings' `SettingRow`s (one line, the explanation in the help line), 15 / 12.5
+text, cards 8 px padding; device cards = icon + name, "Phone · 1.0.77-dev.1346 · 09:45", tags, small icon actions (What
+it syncs, Remove) 3 to a row; profiles 2x2 with a small icon action; the places line under the cards; the card header
+no longer repeats the status (the page's top line says it); Advanced's restart / photos / file-playlists note is the help
+line of How sync works. Remote inside a tab: each arrow goes to the nearest control that way by position (`_bodyKey`).
+`sync_tabs_test` "Settings pane 960x540: every tab fits": scroll extent 0 on every tab with 3 devices (mother ship,
+keeps Appearance, test-build versions) and 4 profiles. Shared row finder for tests: test/sync_rows.dart.
