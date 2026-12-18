@@ -166,6 +166,7 @@ void main() {
         String uiSize = 'normal',
         bool whatsNew = true,
         bool tv = true,
+        bool wide = false,
         int moreGroups = 0}) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
@@ -182,6 +183,7 @@ void main() {
       prefs.setMainTabs(pill ? 'pill' : 'column');
       prefs.setUiSize(uiSize);
       prefs.hideWhatsNew = !whatsNew;
+      if (wide) prefs.setWideCards(true);
       final playlist = _Playlist(storage, moreGroups: moreGroups);
       final playback = PlaybackService(storage, playlist);
       final epg = EpgService(storage);
@@ -1086,6 +1088,44 @@ void main() {
         under.onTap();
         await tester.pumpAndSettle();
         expect(find.byType(MovieDetailScreen), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+      // Posters: Wide on a portrait phone (2026-12-18: it kept posters):
+      // two 16:9 cards a line, smaller.
+      testWidgets('phone, Wide: two wide cards a line', (tester) async {
+        _Playlist.search = () => Completer()..complete(many(true, 40));
+        addTearDown(() => _Playlist.search = null);
+        await pumpHome(tester,
+            pill: false, size: const Size(390, 844), tv: false, wide: true);
+        await tester.tap(find.text('On Demand'));
+        await tester.pumpAndSettle();
+        if (find.byKey(const ValueKey('tv-tab-search')).evaluate().isEmpty) {
+          await tester.tap(find.text('Movies').last);
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(find.byKey(const ValueKey('tv-tab-search')));
+        await tester.pumpAndSettle();
+        await tester.enterText(input(), 'found');
+        await tester.testTextInput.receiveAction(TextInputAction.search);
+        await tester.pumpAndSettle();
+        expect(tester.widget<PosterCard>(card('Found 1')).wideStyle, isTrue,
+            reason: 'the rows show wide cards');
+        // (The row's second card is mostly past the edge.)
+        await tester.longPress(card('Found 1'));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Show results in a grid'));
+        await tester.tap(find.text('Show results in a grid'));
+        await tester.pumpAndSettle();
+        expect(find.byKey(grid), findsOneWidget);
+        expect(columns(tester), 2);
+        final first = tester.widget<PosterCard>(card('Found 1'));
+        expect(first.wideStyle, isTrue);
+        expect(
+            first.cardWidth / first.cardPosterHeight,
+            closeTo(
+                PosterCard.wideStyleWidth / PosterCard.wideStylePosterHeight,
+                0.001));
+        expect(tester.getRect(card('Found 2')).right, lessThanOrEqualTo(390));
         expect(tester.takeException(), isNull);
       });
     });

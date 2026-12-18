@@ -440,6 +440,44 @@ void main() {
     await done(tester);
   });
 
+  // Posters: Wide on a phone (owner, 2026-12-18: a portrait phone kept
+  // posters): upright, two smaller 16:9 cards a line; on its side, the
+  // cards at their own size as before.
+  for (final size in const [Size(390, 844), Size(844, 390)]) {
+    testWidgets(
+        'Wide cards on a ${size.width.toInt()}x${size.height.toInt()} phone',
+        (tester) async {
+      await pump(tester,
+          vod: 12, views: {'movies': 'list'}, wide: true, size: size);
+      final card = gridCard(tester, 0);
+      expect(card.wideStyle, isTrue);
+      expect(
+          card.cardWidth / card.cardPosterHeight,
+          closeTo(PosterCard.wideStyleWidth / PosterCard.wideStylePosterHeight,
+              0.001));
+      final upright = size.height > size.width;
+      final cols = upright
+          ? 2
+          : ((size.width - 20) / (PosterCard.wideStyleWidth + PosterCard.gap))
+              .floor();
+      if (!upright) {
+        expect(card.cardWidth, closeTo(PosterCard.wideStyleWidth, 0.01));
+      }
+      final first =
+          tester.getTopLeft(find.byKey(const ValueKey('moviesg_vod1')));
+      final last = find.byKey(ValueKey('moviesg_vod$cols'));
+      expect(tester.getTopLeft(last).dy, first.dy,
+          reason: 'the line holds $cols');
+      expect(tester.getTopRight(last).dx, lessThanOrEqualTo(size.width + 0.5));
+      final next = find.byKey(ValueKey('moviesg_vod${cols + 1}'));
+      if (next.evaluate().isNotEmpty) {
+        expect(tester.getTopLeft(next).dy, greaterThan(first.dy));
+      }
+      expect(tester.takeException(), isNull);
+      await done(tester);
+    });
+  }
+
   // Apple session's review: the sizes the owner sees. The Apple TV draws on
   // a 960x540 canvas (TvCanvas); an Android TV box at 1080p. Cards at a TV's
   // size (not a computer's x1.26), Wide cards off and on.
