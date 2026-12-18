@@ -1409,8 +1409,9 @@ class CloudSyncService extends ChangeNotifier {
       link = ProfileSyncLink(
           secret: base64Url.decode(data['s'] as String),
           server: SyncServer.fromJson(data['server']));
-      if (link.secret.length != kSyncSecretLength)
+      if (link.secret.length != kSyncSecretLength) {
         throw const FormatException();
+      }
     } catch (_) {
       throw const TransferException(TransferError.invalid);
     }
