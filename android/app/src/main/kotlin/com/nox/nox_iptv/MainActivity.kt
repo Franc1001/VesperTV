@@ -384,6 +384,10 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vespertv/remote_keys")
             .setMethodCallHandler { call, result -> RemoteKeysLink.handle(this, call, result) }
 
+        // The full-screen player's left / right swipes on a phone: the media volume (MediaVolume.kt).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vespertv/media_volume")
+            .setMethodCallHandler { call, result -> MediaVolume.handle(this, call, result) }
+
         // Sports Trak through the "VesperTV Sports helper" add-on (SportsHelperLink.kt).
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vespertv/sports_helper")
             .setMethodCallHandler { call, result -> SportsHelperLink.handle(this, call, result) }

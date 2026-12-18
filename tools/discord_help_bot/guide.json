@@ -448,6 +448,14 @@
     "url": "https://vespertv.app/remote.html#Full%20screen"
   },
   {
+    "id": "7fd6f8b90c069bad",
+    "category": "Full screen",
+    "title": "Change channel and volume with a swipe",
+    "answer": "In the full-screen player on a phone, swipe up for the next channel and down for the previous one (the list you opened the channel from, like a remote's channel buttons; live channels only). Swipe left or right to lower or raise the volume: a bar shows the level. On Android it is the phone's media volume (the volume buttons' one); on an iPhone, the player's own volume. A swipe right that starts near the left edge opens the side panel instead. The seek bar and the side panel's lists keep their own swipes.",
+    "controls": "Phone · swipe up / down · swipe left / right ANDROID · IPHONE",
+    "url": "https://vespertv.app/remote.html#Full%20screen"
+  },
+  {
     "id": "577e1f577d7de21e",
     "category": "Full screen",
     "title": "Lock touch controls",
@@ -507,7 +515,7 @@
     "id": "e6de9b283101b4b8",
     "category": "Full screen",
     "title": "Side panel",
-    "answer": "Last channels, Favourites, My Teams and Live now, without leaving the video. OK on one switches to it; Back closes the panel. Phone: swipe right to open, swipe left to close. Settings → Playback → Live TV: Keep the side panel open leaves it open after OK (OK on the channel already playing closes it), and Switch channels while moving in the side panel plays the row you stop on.",
+    "answer": "Last channels, Favourites, My Teams and Live now, without leaving the video. OK on one switches to it; Back closes the panel. Phone: swipe right starting near the left edge (the left fifth of the screen) or tap the tab on the left edge to open, swipe left to close. Settings → Playback → Live TV: Keep the side panel open leaves it open after OK (OK on the channel already playing closes it), and Switch channels while moving in the side panel plays the row you stop on.",
     "controls": "← LIVE",
     "url": "https://vespertv.app/remote.html#Full%20screen"
   },

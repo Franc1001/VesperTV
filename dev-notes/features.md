@@ -2393,3 +2393,20 @@ computers; every call site is behind `kAppStoreBinary` (the compiler drops it on
 Android: Playlist Manager > Updates > Update content at a set time (off by default): every playlist + the guide each
 day at that time, one household setting synced to every device (each 0-10 min later), waits while the box is in use;
 Vesper AI key `content_update_time` + action `update_content`. Details: dev-notes/closed-app-updates.md (last section).
+
+## Phone player swipes: channel and volume (2026-12-18, Claude, `claude/phone-swipes`)
+Owner (Android phone): "I tried to switch live tv channel through swipe up down ... nothing switched, I couldnt find any
+buttons ... a swipe up or down should switch channels and a swipe left or right could raise or lower volume" -> "Yes, as
+described". `widgets/player_swipes.dart` (`PlayerSwipes`) over the full-screen picture, phones only (Android `_touch` =
+not a TV box; iPhone = `isIosTarget`, never Apple TV / computers):
+- Up = the next channel, down = the previous (`_zapChannel(+1 / -1)` = CH- / CH+, the list the channel came from); 60 px
+  or a 600 px/s flick; live only (`_zapChannel` refuses otherwise), none while the side panel is open.
+- Left / right = volume while the finger moves, four fifths of the width = the whole range, a bar (icon, level, %)
+  that fades 0.9 s after. Android: the phone's media volume (`MediaVolume`, channel `vespertv/media_volume`,
+  `MediaVolume.kt`, `setStreamVolume` without the system bar). iPhone: the player's own volume (mpv, the saved
+  desktop volume; iOS lets no app set the phone's volume).
+- The side panel: a swipe right that starts in the left fifth (`PlayerSwipes.panelZone`; was a swipe right anywhere),
+  or the left-edge tab as before; a swipe left closes it. Not at the very edge only: Android's back gesture is there.
+  The iPhone player had no swipe for it before.
+- Controls on top keep their drags (the seek bar, the side panel's list): the deepest drag recogniser wins.
+- Tests: test/player_swipes_test.dart (7). Not run on a phone.
