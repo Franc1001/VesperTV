@@ -720,6 +720,26 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
+    testWidgets(
+        'tabs and groups: no wash behind a row the remote is not on '
+        '(like the guide\'s channel names)', (tester) async {
+      int washed() => tester
+          .widgetList<Material>(find.byType(Material))
+          .where((m) =>
+              m.color != null &&
+              m.color!.a > 0 &&
+              m.color!.a < 0.05 &&
+              m.color!.r > 0.9)
+          .length;
+      final prefs = await pumpHome(tester, frost: false);
+      final before = washed();
+      expect(before, greaterThan(0), reason: 'the original look washes rows');
+      prefs.setDeepBlue(true);
+      await tester.pumpAndSettle();
+      expect(washed(), 0);
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('at rest nothing ticks between shooting stars',
         (tester) async {
       final prefs = await pumpHome(tester, frost: false);

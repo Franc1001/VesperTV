@@ -13444,7 +13444,9 @@ class _SelectableRowState extends State<_SelectableRow> {
     // tinted/outlined treatment instead.
     final isPlaying = widget.selected && !_focused;
     // OLED black: no wash behind a row the remote isn't on.
-    final unfocusedColor = isPlaying || OledBlack.of(context)
+    // Deep blue too: the rows read like the guide's channel names.
+    final unfocusedColor =
+        isPlaying || OledBlack.of(context) || DeepBlue.of(context)
         ? Colors.transparent
         : Colors.white.withValues(alpha: 0.04);
     // Focus style Quiet (FocusLook): tint + off-white outline + white text
@@ -14010,7 +14012,11 @@ class _GroupRowState extends State<_GroupRow> {
     // grey slabs; owner's photo, 2026-11-30).
     // OLED black: none behind a row the remote isn't on either.
     final backgroundColor =
-        (_focused || widget.selected || OledBlack.of(context) || frost)
+        (_focused ||
+                widget.selected ||
+                OledBlack.of(context) ||
+                DeepBlue.of(context) ||
+                frost)
             ? Colors.transparent
             : Colors.white
                 .withValues(alpha: GlassBlur.cheapShadows ? 0.02 : 0.04);
@@ -19638,12 +19644,20 @@ class _ProgramBlockState extends State<_ProgramBlock> {
                                 ? (quiet ? FocusLook.tint : null)
                                 : widget.isNow
                                     ? (widget.translucent
-                                        ? Colors.black.withValues(
+                                        ? (DeepBlue.of(context)
+                                                ? DeepBlue.panel
+                                                : Colors.black)
+                                            .withValues(
                                             alpha: guideNowFillAlpha(
                                                 context
                                                     .read<AppPreferences>()
                                                     .guideOverlayOpacity))
-                                        : Colors.black87)
+                                        // Deep blue: a see-through navy,
+                                        // not a black box (owner's 1354
+                                        // photo).
+                                        : DeepBlue.of(context)
+                                            ? DeepBlue.panelFill
+                                            : Colors.black87)
                                     : Colors.white.withValues(alpha: 0.06),
                             // Same real diagonal sheen as `_SelectableRow`'s own focus
                             // fix — see its doc comment for why a flat `black87` fill

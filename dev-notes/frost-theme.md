@@ -147,3 +147,10 @@ default; AI settings key `deep_blue`).
 - Not measured on the Homatics (no APK on this branch): one baked full-screen image as the Settings backdrop already
   is, plus a streak layer that's empty between streaks.
 - Tests: test/deep_blue_test.dart (11), frost_theme_test "Deep blue on the TV home" (3).
+- Round 2 (owner's 1354 photo: "a bit darker ... the top pill is still grey/black ... remove the shadow behind the
+  groups and tab options matching the channel names"): the sky a step darker (navy 020716 -> night 061740 -> sky
+  0C2E63); `DeepBlue.panelFill` (navy 040F2C at 62 %) replaces the near-black boxes: Refined finish's glass
+  (`RefinedFinish.surface` skips the grey lift), the guide's blocks on now (black87 / the translucent black), the top
+  pill and Home's (`PhonePillShell`, light edge kept, no sheen, like OLED black). OLED black's row rule applies:
+  unfocused tabs / groups / list rows have no wash, `RefinedFinish.decorate` gives an unfocused box back as it came (no
+  glass, no shadow). Tests: deep_blue_test "read from the scope" (3), frost_theme_test rows without a wash.
