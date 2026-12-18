@@ -94,6 +94,16 @@ class _Sync extends CloudSyncService {
             deviceOff: choiceOf('box').off,
             canEdit: editable),
       ];
+
+  /// Step 7: another device on the sync, or this one alone.
+  bool others = true;
+
+  @override
+  Future<SyncDeviceSlots> devices() async => SyncDeviceSlots(4, [
+        SyncDeviceSlot(id: 'me', seen: DateTime(2026, 12), you: true),
+        if (others) SyncDeviceSlot(id: 'box', seen: DateTime(2026, 12)),
+      ]);
+
   @override
   SyncDeviceChoice choiceOf(String slot) =>
       choices[slot] ?? const SyncDeviceChoice(profilesHidden: {});
@@ -198,7 +208,10 @@ void main() {
   String bellaId() => viewers.profiles.firstWhere((p) => p.name == 'Bella').id;
 
   Future<void> pump(WidgetTester tester,
-      {Widget? home, bool bellaOwn = false, bool bella = true}) async {
+      {Widget? home,
+      bool bellaOwn = false,
+      bool bella = true,
+      bool others = true}) async {
     tester.view.physicalSize = const Size(1280, 720);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -215,7 +228,9 @@ void main() {
           name: 'Bella', colorIndex: 2, isRestricted: false);
     }
     pin = ParentalPin(storage);
-    sync = _Sync(storage)..store = storage;
+    sync = _Sync(storage)
+      ..store = storage
+      ..others = others;
     if (bellaOwn) sync.own.add(bellaId());
     addTearDown(sync.dispose);
     await tester.pumpWidget(MultiProvider(
@@ -594,5 +609,33 @@ void main() {
         find.text(
             'On the other TV: Settings > Sync > Add a profile from another home, then type this code.'),
         findsOneWidget);
+  });
+
+  // Step 7: a person alone (one profile, no other device) never reads
+  // "household".
+  testWidgets('alone: no household on the cards or the profile page',
+      (tester) async {
+    await pump(tester, bella: false, others: false);
+    expect(find.textContaining('household'), findsNothing);
+    expect(find.text('Syncs with your devices'), findsOneWidget);
+    await tap(tester, 'Main');
+    expect(find.text('Syncs with your devices'), findsOneWidget);
+    await tap(tester, 'Give Main their own sync');
+    await tap(tester, 'Give Main their own sync');
+    expect(tile('Sync Main with the others again'), findsOneWidget);
+    expect(find.text('Their settings go back into the main sync.'),
+        findsOneWidget);
+    await tap(tester, 'Sync Main with the others again');
+    expect(
+        find.text(
+            "Main's favourites, history and look go back into the main sync. Their own sync ends on every device."),
+        findsOneWidget);
+    expect(find.textContaining('household'), findsNothing);
+  });
+
+  testWidgets('one profile with another device: the household words',
+      (tester) async {
+    await pump(tester, bella: false);
+    expect(find.text('Syncs with the household'), findsOneWidget);
   });
 }

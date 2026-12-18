@@ -6843,6 +6843,15 @@ const Map<String, String> kEs = {
       "¿Para quién es esta lista?",
   "A playlist for one person shows only on their profile, and goes with them to their other devices.":
       "Una lista para una sola persona solo aparece en su perfil y la acompaña a sus otros dispositivos.",
+  // Sync words for a person alone (2026-12-17).
+  "Syncs with your devices":
+      "Se sincroniza con tus dispositivos",
+  "Sync {name} with the others again":
+      "Volver a sincronizar a {name} con los demás",
+  "{name}'s favourites, history and look go back into the main sync. Their own sync ends on every device.":
+      "Los favoritos, el historial y el aspecto de {name} vuelven a la sincronización principal. Su propia sincronización termina en todos los dispositivos.",
+  "Their settings go back into the main sync.":
+      "Sus ajustes vuelven a la sincronización principal.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

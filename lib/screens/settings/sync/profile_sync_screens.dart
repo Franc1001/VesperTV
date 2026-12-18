@@ -37,9 +37,27 @@ String _updateFirst(List<String> names) => tr(
     'Update VesperTV on {names} first',
     {'names': names.map(_deviceName).join(', ')});
 
+/// Step 7: a person alone (one profile, no other device on the sync)
+/// never reads "household". Unknown devices count as none.
+Future<bool> syncAlone(
+    CloudSyncService sync, ViewerProfileService viewers) async {
+  if (viewers.profiles.length > 1) return false;
+  try {
+    return !(await sync.devices()).devices.any((d) => !d.you);
+  } catch (e) {
+    debugPrint('SyncProfiles: devices not listed ($e)');
+    return true;
+  }
+}
+
+/// "Syncs with the household", or with your devices for a person alone.
+String _withOthers(bool alone) =>
+    alone ? tr('Syncs with your devices') : tr('Syncs with the household');
+
 /// A profile's sync in a few words.
-String profileSyncLine(CloudSyncService sync, String viewerId) {
-  if (!sync.hasOwnSync(viewerId)) return tr('Syncs with the household');
+String profileSyncLine(CloudSyncService sync, String viewerId,
+    {bool alone = false}) {
+  if (!sync.hasOwnSync(viewerId)) return _withOthers(alone);
   if (sync.profileSyncError(viewerId) case final error?) {
     return syncErrorText(error, sync) ?? tr('The last sync didn\'t go through');
   }
@@ -81,12 +99,22 @@ class _SyncProfilesScreenState extends State<SyncProfilesScreen> {
   /// How many devices show each profile with its own sync (loaded once).
   final _devices = <String, int>{};
 
+  /// A person alone ([syncAlone]): no "household".
+  late bool _alone = context.read<ViewerProfileService>().profiles.length == 1;
+
   FocusNode _node(String id) => _nodes.putIfAbsent(id, FocusNode.new);
 
   @override
   void initState() {
     super.initState();
     unawaited(_count());
+    unawaited(_checkAlone());
+  }
+
+  Future<void> _checkAlone() async {
+    final alone = await syncAlone(
+        context.read<CloudSyncService>(), context.read<ViewerProfileService>());
+    if (mounted && alone != _alone) setState(() => _alone = alone);
   }
 
   Future<void> _count() async {
@@ -114,7 +142,7 @@ class _SyncProfilesScreenState extends State<SyncProfilesScreen> {
 
   String _line(CloudSyncService sync, String id) {
     if (sync.isSharedHere(id)) return tr('Shared from another home');
-    if (!sync.hasOwnSync(id)) return tr('Syncs with the household');
+    if (!sync.hasOwnSync(id)) return _withOthers(_alone);
     final n = _devices[id];
     if (n == null) return tr('Its own sync');
     return n == 1
@@ -197,6 +225,9 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
 
   /// Sharing a Kids profile waits for its own PIN (ProfileSyncNeedsPin).
   bool _needsPin = false;
+
+  /// A person alone ([syncAlone]): no "household".
+  late bool _alone = context.read<ViewerProfileService>().profiles.length == 1;
   String? _error;
 
   /// Devices still on an older VesperTV (null = not known yet).
@@ -206,7 +237,18 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
   void initState() {
     super.initState();
     unawaited(_loadOlder());
+    unawaited(_checkAlone());
   }
+
+  Future<void> _checkAlone() async {
+    final alone = await syncAlone(
+        context.read<CloudSyncService>(), context.read<ViewerProfileService>());
+    if (mounted && alone != _alone) setState(() => _alone = alone);
+  }
+
+  String _backTitle(String name) => _alone
+      ? tr('Sync {name} with the others again', {'name': name})
+      : tr('Sync {name} with the household again', {'name': name});
 
   Future<void> _loadOlder() async {
     final sync = context.read<CloudSyncService>();
@@ -293,9 +335,18 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
     final ok = own
         ? await confirmSync(
             context,
-            tr('Sync {name} with the household again', {'name': name}),
-            tr('{name}\'s favourites, history and look go back into the household\'s sync. Their own sync ends on every device.',
-                {'name': name}))
+            _backTitle(name),
+            _alone
+                ? tr(
+                    '{name}\'s favourites, history and look go back into the main sync. Their own sync ends on every device.',
+                    {
+                        'name': name
+                      })
+                : tr(
+                    '{name}\'s favourites, history and look go back into the household\'s sync. Their own sync ends on every device.',
+                    {
+                        'name': name
+                      }))
         : await confirmSync(
             context,
             tr('Give {name} their own sync', {'name': name}),
@@ -419,7 +470,8 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
                       child: Text(
                           shared
                               ? tr('Shared from another home')
-                              : profileSyncLine(sync, widget.viewerId),
+                              : profileSyncLine(sync, widget.viewerId,
+                                  alone: _alone),
                           style: const TextStyle(
                               fontSize: 18, fontWeight: FontWeight.w600)),
                     ),
@@ -487,12 +539,13 @@ class _SyncProfileScreenState extends State<SyncProfileScreen> {
                       focusNode: _switch,
                       icon: own ? Icons.group_outlined : Icons.person_outline,
                       title: own
-                          ? tr('Sync {name} with the household again',
-                              {'name': name})
+                          ? _backTitle(name)
                           : tr('Give {name} their own sync', {'name': name}),
                       subtitle: own
-                          ? tr(
-                              'Their settings go back into the household\'s sync.')
+                          ? _alone
+                              ? tr('Their settings go back into the main sync.')
+                              : tr(
+                                  'Their settings go back into the household\'s sync.')
                           : tr(
                               'Their favourites, history and look sync on their own.'),
                       onTap: () => unawaited(_toggle(name)),

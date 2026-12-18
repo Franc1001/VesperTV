@@ -6818,6 +6818,15 @@ const Map<String, String> kEl = {
       "Για ποιον είναι αυτή η λίστα;",
   "A playlist for one person shows only on their profile, and goes with them to their other devices.":
       "Μια λίστα για ένα άτομο εμφανίζεται μόνο στο προφίλ του και το ακολουθεί στις άλλες συσκευές του.",
+  // Sync words for a person alone (2026-12-17).
+  "Syncs with your devices":
+      "Συγχρονίζεται με τις συσκευές σας",
+  "Sync {name} with the others again":
+      "Συγχρονισμός του {name} ξανά με τα υπόλοιπα",
+  "{name}'s favourites, history and look go back into the main sync. Their own sync ends on every device.":
+      "Τα αγαπημένα, το ιστορικό και η εμφάνιση του {name} επιστρέφουν στον κύριο συγχρονισμό. Ο δικός του συγχρονισμός τελειώνει σε κάθε συσκευή.",
+  "Their settings go back into the main sync.":
+      "Οι ρυθμίσεις του επιστρέφουν στον κύριο συγχρονισμό.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

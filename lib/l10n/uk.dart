@@ -6674,6 +6674,15 @@ const Map<String, String> kUk = {
       "Для кого цей плейлист?",
   "A playlist for one person shows only on their profile, and goes with them to their other devices.":
       "Плейлист для однієї людини показується лише в її профілі й переходить з нею на інші пристрої.",
+  // Sync words for a person alone (2026-12-17).
+  "Syncs with your devices":
+      "Синхронізується з вашими пристроями",
+  "Sync {name} with the others again":
+      "Знову синхронізувати {name} з іншими",
+  "{name}'s favourites, history and look go back into the main sync. Their own sync ends on every device.":
+      "Обране, історія та вигляд {name} повертаються до основної синхронізації. Власна синхронізація завершується на кожному пристрої.",
+  "Their settings go back into the main sync.":
+      "Налаштування повертаються до основної синхронізації.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
