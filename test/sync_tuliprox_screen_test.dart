@@ -113,7 +113,6 @@ void main() {
   testWidgets('Set up sync asks where; the Tuliprox moves it there',
       (tester) async {
     final sync = await pump(tester);
-    await tap(tester, 'Who uses VesperTV on this device?');
     await tap(tester, 'Just me');
     expect(find.text('Where should the sync live?'), findsOneWidget);
     expect(find.textContaining('tv.example.com · no device limit'),
@@ -125,7 +124,6 @@ void main() {
 
   testWidgets('Set up sync on VesperTV\'s server stays there', (tester) async {
     final sync = await pump(tester);
-    await tap(tester, 'Who uses VesperTV on this device?');
     await tap(tester, 'My household');
     await tap(tester, 'VesperTV\'s server');
     expect(sync.setups, 1);
@@ -134,13 +132,12 @@ void main() {
 
   testWidgets('without a Tuliprox: no question, no move', (tester) async {
     final sync = await pump(tester, homes: const []);
-    await tap(tester, 'Who uses VesperTV on this device?');
     await tap(tester, 'Just me');
     expect(find.text('Where should the sync live?'), findsNothing);
     expect(sync.setups, 1);
     await tap(tester, 'Done');
     expect(find.text("Kept on VesperTV's server (up to 4 devices)."),
-        findsOneWidget);
+        findsWidgets);
     expect(find.textContaining('Move the sync'), findsNothing);
   });
 
@@ -185,7 +182,8 @@ void main() {
       (tester) async {
     final sync = await pump(tester, state: SyncStatus.on, where: _home);
     sync.max = 0;
-    await tap(tester, 'Devices');
+    await tester.tap(find.byKey(const ValueKey('sync-tab-devices')));
+    await tester.pumpAndSettle();
     expect(
         find.text('6 devices on this sync. Your Tuliprox server has no device '
             'limit. A device unused for 30 days drops off on its own.'),

@@ -84,6 +84,14 @@ Future<bool> _unlockProfile(BuildContext context, ViewerProfile profile) async {
   return promptForPin(context);
 }
 
+/// A profile's page (its sync, devices, PIN...), after the PIN when its
+/// rules ask for it: the Sync page's Profiles tab.
+Future<void> openSyncProfile(BuildContext context, ViewerProfile p) async {
+  if (!await _unlockProfile(context, p) || !context.mounted) return;
+  await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => SyncProfileScreen(viewerId: p.id)));
+}
+
 /// Settings > Sync > Profiles: one card per profile.
 class SyncProfilesScreen extends StatefulWidget {
   const SyncProfilesScreen({super.key});

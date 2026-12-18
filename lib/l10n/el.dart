@@ -6837,6 +6837,73 @@ const Map<String, String> kEl = {
   "Search in hidden groups": "Αναζήτηση στις κρυφές ομάδες",
   "Search also finds the channels, movies and shows of the groups you hid. Channels you hid one by one and groups locked with the PIN stay out. Never on a Kids profile. Saved for this viewer.":
       "Η αναζήτηση βρίσκει και τα κανάλια, τις ταινίες και τις σειρές των ομάδων που έκρυψες. Τα κανάλια που έκρυψες ένα ένα και οι ομάδες κλειδωμένες με το PIN μένουν έξω. Ποτέ σε προφίλ Παιδιών. Αποθηκεύεται για αυτό το προφίλ.",
+  // The Sync page: tabs and cards, How sync works (2026-12-18).
+  "Five short slides, for someone new to sync.":
+      "Πέντε σύντομες διαφάνειες, για όποιον δεν έχει συγχρονίσει ποτέ.",
+  "Start syncing":
+      "Έναρξη συγχρονισμού",
+  "New to sync? See how it works":
+      "Νέος στον συγχρονισμό; Δείτε πώς λειτουργεί",
+  "Your sync":
+      "Ο συγχρονισμός σας",
+  "1 device":
+      "1 συσκευή",
+  "{n} devices":
+      "{n} συσκευές",
+  "1 profile":
+      "1 προφίλ",
+  "Computer":
+      "Υπολογιστής",
+  "Device":
+      "Συσκευή",
+  "VesperTV {version}":
+      "VesperTV {version}",
+  "Needs the newer VesperTV for profile syncs":
+      "Χρειάζεται τη νεότερη έκδοση του VesperTV για τον συγχρονισμό προφίλ",
+  "What it syncs":
+      "Τι συγχρονίζει",
+  "No device limit.":
+      "Χωρίς όριο συσκευών.",
+  "With your devices":
+      "Με τις συσκευές σας",
+  "With the household":
+      "Με το νοικοκυριό",
+  "It syncs with the home that shared it.":
+      "Συγχρονίζεται με το σπίτι που το κοινοποίησε.",
+  "Their favourites, history and look sync on their own, to the devices that show this profile.":
+      "Τα αγαπημένα, το ιστορικό και η εμφάνισή του συγχρονίζονται χωριστά, στις συσκευές που δείχνουν αυτό το προφίλ.",
+  "Their favourites, history and look sync to all your devices.":
+      "Τα αγαπημένα, το ιστορικό και η εμφάνισή του συγχρονίζονται σε όλες τις συσκευές σας.",
+  "Their favourites, history and look sync with the rest of the household.":
+      "Τα αγαπημένα, το ιστορικό και η εμφάνισή του συγχρονίζονται με το υπόλοιπο νοικοκυριό.",
+  "On {devices}":
+      "Σε: {devices}",
+  "Change how {name} syncs":
+      "Αλλαγή συγχρονισμού για {name}",
+  "Where it's kept":
+      "Πού φυλάσσεται",
+  "Recovery":
+      "Ανάκτηση",
+  "How sync works":
+      "Πώς λειτουργεί ο συγχρονισμός",
+  "One setup on every device":
+      "Μία ρύθμιση σε κάθε συσκευή",
+  "Your playlists, favourites and where you stopped watching are the same on each of your devices.":
+      "Οι λίστες, τα αγαπημένα και το σημείο όπου σταματήσατε είναι ίδια σε κάθε συσκευή σας.",
+  "Adding a device":
+      "Προσθήκη συσκευής",
+  "On a device that already syncs, choose Add a device. On the new one, choose I have a code, then type it or scan it.":
+      "Σε μια συσκευή που ήδη συγχρονίζει, επιλέξτε Προσθήκη συσκευής. Στη νέα, επιλέξτε Έχω κωδικό και πληκτρολογήστε ή σαρώστε τον.",
+  "A device can keep parts to itself":
+      "Μια συσκευή μπορεί να κρατά κάποια μέρη για τον εαυτό της",
+  "For example, a phone can keep its own look and still get your playlists and favourites.":
+      "Για παράδειγμα, ένα τηλέφωνο μπορεί να κρατά τη δική του εμφάνιση και να παίρνει τις λίστες και τα αγαπημένα σας.",
+  "A profile syncs with the household, gets its own sync, or is shared with another home.":
+      "Ένα προφίλ συγχρονίζεται με το νοικοκυριό, έχει δικό του συγχρονισμό ή κοινοποιείται σε άλλο σπίτι.",
+  "Private":
+      "Ιδιωτικό",
+  "Everything is locked on your devices before it leaves, and the server only keeps it locked. No account. It is kept on VesperTV's server (up to {max} devices) or on your own Tuliprox or Dispatcharr.":
+      "Όλα κλειδώνουν στις συσκευές σας πριν φύγουν, και ο διακομιστής τα κρατά μόνο κλειδωμένα. Χωρίς λογαριασμό. Φυλάσσονται στον διακομιστή του VesperTV (έως {max} συσκευές) ή στο δικό σας Tuliprox ή Dispatcharr.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

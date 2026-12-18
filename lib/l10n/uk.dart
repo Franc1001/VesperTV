@@ -6693,6 +6693,73 @@ const Map<String, String> kUk = {
   "Search in hidden groups": "Шукати в прихованих групах",
   "Search also finds the channels, movies and shows of the groups you hid. Channels you hid one by one and groups locked with the PIN stay out. Never on a Kids profile. Saved for this viewer.":
       "Пошук також знаходить канали, фільми й серіали з груп, які ви приховали. Канали, приховані поодинці, і групи, заблоковані PIN-кодом, залишаються поза пошуком. Ніколи в дитячому профілі. Зберігається для цього профілю.",
+  // The Sync page: tabs and cards, How sync works (2026-12-18).
+  "Five short slides, for someone new to sync.":
+      "П'ять коротких слайдів для тих, хто ще не синхронізував.",
+  "Start syncing":
+      "Почати синхронізацію",
+  "New to sync? See how it works":
+      "Вперше? Подивіться, як це працює",
+  "Your sync":
+      "Ваша синхронізація",
+  "1 device":
+      "1 пристрій",
+  "{n} devices":
+      "Пристроїв: {n}",
+  "1 profile":
+      "1 профіль",
+  "Computer":
+      "Комп'ютер",
+  "Device":
+      "Пристрій",
+  "VesperTV {version}":
+      "VesperTV {version}",
+  "Needs the newer VesperTV for profile syncs":
+      "Потрібна новіша версія VesperTV для синхронізації профілів",
+  "What it syncs":
+      "Що він синхронізує",
+  "No device limit.":
+      "Без обмеження пристроїв.",
+  "With your devices":
+      "З вашими пристроями",
+  "With the household":
+      "З родиною",
+  "It syncs with the home that shared it.":
+      "Синхронізується з домом, який ним поділився.",
+  "Their favourites, history and look sync on their own, to the devices that show this profile.":
+      "Обране, історія та вигляд синхронізуються окремо, на пристрої, що показують цей профіль.",
+  "Their favourites, history and look sync to all your devices.":
+      "Обране, історія та вигляд синхронізуються на всі ваші пристрої.",
+  "Their favourites, history and look sync with the rest of the household.":
+      "Обране, історія та вигляд синхронізуються з рештою родини.",
+  "On {devices}":
+      "На: {devices}",
+  "Change how {name} syncs":
+      "Змінити синхронізацію: {name}",
+  "Where it's kept":
+      "Де вона зберігається",
+  "Recovery":
+      "Відновлення",
+  "How sync works":
+      "Як працює синхронізація",
+  "One setup on every device":
+      "Одне налаштування на кожному пристрої",
+  "Your playlists, favourites and where you stopped watching are the same on each of your devices.":
+      "Ваші плейлисти, обране та місце, де ви зупинилися, однакові на кожному пристрої.",
+  "Adding a device":
+      "Додавання пристрою",
+  "On a device that already syncs, choose Add a device. On the new one, choose I have a code, then type it or scan it.":
+      "На пристрої, що вже синхронізується, виберіть Додати пристрій. На новому виберіть У мене є код, потім введіть або відскануйте його.",
+  "A device can keep parts to itself":
+      "Пристрій може залишати частини собі",
+  "For example, a phone can keep its own look and still get your playlists and favourites.":
+      "Наприклад, телефон може мати власний вигляд і все одно отримувати ваші плейлисти та обране.",
+  "A profile syncs with the household, gets its own sync, or is shared with another home.":
+      "Профіль синхронізується з родиною, має власну синхронізацію або поширюється в інший дім.",
+  "Private":
+      "Приватно",
+  "Everything is locked on your devices before it leaves, and the server only keeps it locked. No account. It is kept on VesperTV's server (up to {max} devices) or on your own Tuliprox or Dispatcharr.":
+      "Усе замикається на ваших пристроях, перш ніж їх покинути, а сервер зберігає лише замкнене. Без облікового запису. Зберігається на сервері VesperTV (до {max} пристроїв) або на вашому власному Tuliprox чи Dispatcharr.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

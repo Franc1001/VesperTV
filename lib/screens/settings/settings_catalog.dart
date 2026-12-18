@@ -94,7 +94,7 @@ import 'speed_test_screen.dart';
 import 'sports_country_settings_screen.dart';
 import 'support_screen.dart';
 import 'sync_screen.dart';
-import 'sync/profile_sync_screens.dart';
+import 'sync/sync_how_it_works.dart';
 import 'tmdb_settings_screen.dart';
 import 'trackers_screen.dart';
 import 'transfer_screen.dart';
@@ -322,6 +322,7 @@ class SettingsCatalog {
     'sync_this_device',
     'sync_profiles',
     'sync_add_profile',
+    'sync_how',
     'sync_devices',
     'sync_advanced',
     'transfer',
@@ -2804,7 +2805,7 @@ class SettingsCatalog {
                   title: tr('This device'),
                   subtitle:
                       tr('What this device syncs and which profiles it shows.'),
-                  page: (_) => const SyncScreen(page: SyncPage.thisDevice)),
+                  page: (_) => const SyncScreen()),
             if (viewers != null)
               SettingsLink(
                   id: 'sync_profiles',
@@ -2812,22 +2813,23 @@ class SettingsCatalog {
                   title: tr('Profiles'),
                   subtitle: tr(
                       'Each person\'s favourites, history and look, and the devices they use.'),
-                  page: (_) => const SyncProfilesScreen()),
-            if (viewers != null) _addProfileRow(),
+                  page: (_) => const SyncScreen(tab: SyncTab.profiles)),
+            // Owner, 2026-12-18: the Sync page's tabs (Playlist Manager's
+            // look); each row opens its tab.
             SettingsLink(
                 id: 'sync_devices',
                 icon: Icons.devices_other,
                 title: tr('Devices'),
                 subtitle: tr(
                     'Every device on this sync. Remove one you no longer use.'),
-                page: (_) => syncDevicesPage()),
+                page: (_) => const SyncScreen(tab: SyncTab.devices)),
             SettingsLink(
                 id: 'sync_advanced',
                 icon: Icons.settings_outlined,
                 title: tr('Advanced'),
                 subtitle: tr(
                     'Where the sync is stored, the recovery code, reset and stop.'),
-                page: (_) => const SyncScreen(page: SyncPage.advanced)),
+                page: (_) => const SyncScreen(tab: SyncTab.advanced)),
           ] else ...[
             // Refused for the device limit: make room first.
             if (sync?.canListDevices ?? false)
@@ -2846,7 +2848,7 @@ class SettingsCatalog {
                         ? tr('Answer one question to start syncing.')
                         : status!.detail,
                 help: status?.detail,
-                page: (_) => const SyncScreen(page: SyncPage.start)),
+                page: (_) => const SyncScreen()),
             SettingsLink(
                 id: 'sync_join',
                 icon: Icons.input,
@@ -2854,6 +2856,12 @@ class SettingsCatalog {
                 subtitle:
                     tr('Another device already syncs: join it with its code.'),
                 page: (_) => syncJoinPage()),
+            SettingsAction(
+                id: 'sync_how',
+                icon: Icons.slideshow_outlined,
+                title: tr('New to sync? See how it works'),
+                subtitle: tr('Five short slides, for someone new to sync.'),
+                run: openSyncHowItWorks),
             if (viewers != null) _addProfileRow(),
           ],
         ]),
