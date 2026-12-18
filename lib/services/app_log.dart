@@ -239,7 +239,7 @@ class AppLog {
         exits.forEach(out.writeln);
         out.writeln();
       }
-      out.writeln('== Android logcat (this process)');
+      out.writeln('== Android logcat (this process, without the app\'s own lines)');
       out.writeln(await _logcat());
     }
     return out.toString();
@@ -284,11 +284,14 @@ class AppLog {
       // Codec2 decoders log every frame's metadata (a Xiaomi phone's HEVC
       // decoder: ~1,600 lines a second for a 4K channel with captions), which
       // left 6 s of logcat and pushed the app section past the size cap
-      // (LOG-58LMP2). Silenced here.
+      // (LOG-58LMP2). Silenced here. The app's own lines (tag flutter) are
+      // in "This session" already: here they took 243 of 311 lines and
+      // pushed out the box's own player lines from the moment playback
+      // broke (LOG-LDW3EL, Fire TV, 2026-12-18).
       final r = await Process.run('logcat', [
         '-d', '-v', 'time', '-t', '$_logcatLines', '--pid', '$pid', //
         'CCodecBuffers:S', 'CCodecConfig:S', 'CCodecBufferChannel:S',
-        'CCodec:S', 'InsetsSource:S', '*:V',
+        'CCodec:S', 'InsetsSource:S', 'flutter:S', '*:V',
       ]);
       var text = '${r.stdout}';
       // The app's own lines come first and must survive the send cap.
