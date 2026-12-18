@@ -20,6 +20,7 @@ import 'package:nox_iptv/services/viewer_profile_service.dart';
 import 'package:nox_iptv/utils/constants.dart';
 import 'package:nox_iptv/utils/route_observer.dart';
 import 'package:nox_iptv/widgets/baked_backdrop.dart';
+import 'package:nox_iptv/widgets/deep_blue_backdrop.dart';
 import 'package:nox_iptv/widgets/frost_bake.dart';
 import 'package:nox_iptv/widgets/frost_glass.dart';
 import 'package:nox_iptv/widgets/tv_dialog_option.dart';
@@ -683,6 +684,53 @@ void main() {
       // picture (the TV home disposes its bake first).
       await tester.pumpWidget(const SizedBox());
       bake.dispose();
+    });
+  });
+
+  // Deep blue (owner, 2026-12-18): the original look on a night sky, never
+  // with Frost or OLED black.
+  group('Deep blue on the TV home', () {
+    Finder sky() =>
+        find.byKey(const ValueKey('deep-blue-sky'), skipOffstage: false);
+
+    testWidgets('on: the night sky behind the columns, no Frost glass',
+        (tester) async {
+      final prefs = await pumpHome(tester, frost: false);
+      expect(sky(), findsNothing);
+      prefs.setDeepBlue(true);
+      await tester.pumpAndSettle();
+      expect(sky(), findsOneWidget);
+      expect(find.byType(ShootingStars), findsOneWidget);
+      expect(find.byType(FrostBakedBackdrop), findsNothing);
+      // Frost on: Deep blue goes; off: nothing comes back by itself.
+      prefs.setFrostTheme(true);
+      await tester.pumpAndSettle();
+      expect(sky(), findsNothing);
+      expect(prefs.deepBlue, isFalse);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('full-video guide: no sky, no shooting stars (the video is '
+        'the background)', (tester) async {
+      final prefs = await pumpHome(tester, frost: false, fullVideo: true);
+      prefs.setDeepBlue(true);
+      await tester.pumpAndSettle();
+      expect(sky(), findsNothing);
+      expect(find.byType(ShootingStars), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('at rest nothing ticks between shooting stars',
+        (tester) async {
+      final prefs = await pumpHome(tester, frost: false);
+      prefs.setDeepBlue(true);
+      await tester.pumpAndSettle();
+      // The shortest gap is 10 s: the first 9 s are quiet.
+      for (var i = 0; i < 9; i++) {
+        await tester.pump(const Duration(seconds: 1));
+        expect(tester.binding.hasScheduledFrame, isFalse, reason: 'second $i');
+      }
+      await tester.pumpWidget(const SizedBox());
     });
   });
 }

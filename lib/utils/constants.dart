@@ -1240,6 +1240,17 @@ class AppConstants {
   /// it back (owner, 2026-12-15).
   static const String keyOledBeforeFrost = 'vesper_oled_before_frost';
 
+  /// Settings > Appearance > Look > Deep blue (per viewer, off; owner,
+  /// 2026-12-18: "use the original non frost theme and create a deep blue
+  /// toggle for it which takes the black and make it deep sky blue. Add some
+  /// shooting stars or golden stars"). Never with Frost or OLED black
+  /// (`DeepBlue`, utils/deep_blue.dart).
+  static const String keyDeepBlue = 'vesper_deep_blue';
+
+  /// What Deep blue turned off (per viewer): 'frost' or 'oled'; Deep blue off
+  /// puts it back.
+  static const String keyDeepBlueBefore = 'vesper_deep_blue_before';
+
   /// Settings > Appearance > Guide text (per viewer): the Timeline guide's
   /// programme titles and channel names. '' = white, 'accent' = the
   /// palette colour, or a `GroupColor` id (`guideTextColorOf`).

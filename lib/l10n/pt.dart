@@ -7114,6 +7114,11 @@ const Map<String, String> kPt = {
       "Não é possível anular.",
   "Erase":
       "Apagar",
+  // Settings > Appearance > Look > Deep blue (2026-12-18).
+  "Deep blue":
+      "Azul profundo",
+  "The original look on a deep night-sky blue with golden stars, and now and then a shooting star. Turns Frost theme and OLED black off. Just for this profile.":
+      "O aspeto original sobre um azul de céu noturno com estrelas douradas e, de vez em quando, uma estrela cadente. Desliga Tema gelo e Preto OLED. Só para este perfil.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

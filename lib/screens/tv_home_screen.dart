@@ -20,6 +20,8 @@ import '../utils/frost_look.dart';
 import '../widgets/frost_bake.dart';
 import '../widgets/frost_glass.dart';
 import '../utils/oled_black.dart';
+import '../utils/deep_blue.dart';
+import '../widgets/deep_blue_backdrop.dart';
 import '../utils/name_order.dart';
 import '../utils/refined_finish.dart';
 import 'dart:async';
@@ -419,6 +421,9 @@ class _TvHomeScreenState extends State<TvHomeScreen>
 
   /// Frost theme on for this screen (set in [build], see [FrostScope]).
   bool _frost = false;
+
+  /// Deep blue on for this build (`AppPreferences.deepBlueOn`).
+  bool _deepBlue = false;
   bool _frostWarmed = false;
 
   /// Frost: the backdrop and the panels lying still on it as one picture
@@ -8358,6 +8363,9 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     // list pages sit on the same glass panels (_phoneFrostPage), nothing
     // baked (_frostBake is off on _compact).
     _frost = prefs.frostTheme && !prefs.oledBlack;
+    // Deep blue (utils/deep_blue.dart): the original look on a night sky,
+    // never with Frost or OLED black.
+    _deepBlue = prefs.deepBlueOn;
     // The glass images made now, the first frame, not on a remote press.
     if (_frost && !_frostWarmed) {
       _frostWarmed = true;
@@ -8366,12 +8374,15 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     final built = TimedSubtree('home',
         child: OledBlack(
             on: prefs.oledBlack,
-            child: FrostScope(
+            child: DeepBlue(
+              on: _deepBlue,
+              child: FrostScope(
                 on: _frost,
                 child: FrostBakeScope(
                     bake: _frostBake,
                     child: PerfDiagnostics.timedSync(
-                        'homeBuild', () => _build(context))))));
+                        'homeBuild', () => _build(context)))),
+            )));
     PerfDiagnostics.part('homeMake', sw.elapsedMicroseconds);
     _lastBuilt = built;
     if (isAppleTv) {
@@ -8546,7 +8557,13 @@ class _TvHomeScreenState extends State<TvHomeScreen>
                                   bake: _frostBake,
                                   primary: prefs.palette.primary,
                                   secondary: prefs.palette.secondary))
-                          : const SettingsGradientBackground())),
+                          // Deep blue: the night sky; none under the
+                          // full-video guide (the video is the background).
+                          : _deepBlue
+                              ? (_fullVideo
+                                  ? const SizedBox.expand()
+                                  : const DeepBlueBackdrop())
+                              : const SettingsGradientBackground())),
               if (_fullVideo)
                 Positioned.fill(
                   child: ColoredBox(

@@ -662,6 +662,16 @@ class SettingsCatalog {
                   'Frosted glass panels over a soft glow in your theme colours, or over your Home wallpaper. Just for this profile.'),
               value: prefs.frostTheme,
               onChanged: prefs.setFrostTheme),
+          // Owner, 2026-12-18 (utils/deep_blue.dart): the original look,
+          // the black made a night-sky blue with golden stars.
+          SettingsToggle(
+              id: 'deep_blue',
+              icon: Icons.nights_stay_outlined,
+              title: tr('Deep blue'),
+              help: tr(
+                  'The original look on a deep night-sky blue with golden stars, and now and then a shooting star. Turns Frost theme and OLED black off. Just for this profile.'),
+              value: prefs.deepBlue,
+              onChanged: prefs.setDeepBlue),
           SettingsToggle(
               id: 'minimalist',
               icon: Icons.crop_square,

@@ -7124,6 +7124,11 @@ const Map<String, String> kFr = {
       "Cette action est irréversible.",
   "Erase":
       "Effacer",
+  // Settings > Appearance > Look > Deep blue (2026-12-18).
+  "Deep blue":
+      "Bleu nuit",
+  "The original look on a deep night-sky blue with golden stars, and now and then a shooting star. Turns Frost theme and OLED black off. Just for this profile.":
+      "L'apparence d'origine sur un bleu de ciel nocturne avec des étoiles dorées et, de temps en temps, une étoile filante. Désactive Thème givré et Noir OLED. Pour ce profil seulement.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

@@ -280,6 +280,14 @@
     "url": "https://vespertv.app/remote.html#Live%20TV"
   },
   {
+    "id": "e142c5356884139e",
+    "category": "Live TV",
+    "title": "A night-sky blue instead of black",
+    "answer": "The original look (not Frost) with its black made a deep night-sky blue: navy at the edges, a deeper sky blue where the tabs and groups are, small golden stars, and now and then a shooting star crossing the sky (one every 10 to 20 seconds, none while a video plays full screen or behind the full-video guide). It shows on the TV home, Home and the Settings pages. Focus highlights, gold accents, group colours and live styles stay the same. Deep blue turns Frost theme or OLED black off, and turning Deep blue off puts that one back. Just for this profile.",
+    "controls": "Settings → Appearance → Look → Deep blue",
+    "url": "https://vespertv.app/remote.html#Live%20TV"
+  },
+  {
     "id": "c251932bd4adae38",
     "category": "Live TV",
     "title": "A quieter look: less glow and flash",

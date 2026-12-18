@@ -125,3 +125,25 @@ never runs them: run one by path, e.g. `flutter test tool/frost_bubble_margin_te
   that doesn't move with the clock.
 - `tool/frost_tv_screens_test.dart`: TV home screens as PNGs (`OUT=<existing folder>`; the guide follows the clock,
   so two runs never diff clean).
+
+## Deep blue (2026-12-18, Claude, `claude/deep-blue`)
+Owner: "use the original non frost theme and create a deep blue toggle for it which takes the black and make it deep
+sky blue. Add some shooting stars or golden stars in there to keep our originality." Settings > Appearance > Look >
+**Deep blue** (per viewer `vesper_deep_blue` via `_vk`, off; profile_keys, ProfileCopy look, sync part Appearance by
+default; AI settings key `deep_blue`).
+- Never with Frost or OLED black: `AppPreferences.setDeepBlue` on turns them off and remembers which
+  (`vesper_deep_blue_before` 'frost' / 'oled'), off puts it back; Frost / OLED black on turns Deep blue off
+  (`_deepBlueOff`). Shown = `deepBlueOn` (= deepBlue && !frostTheme && !oledBlack).
+- `DeepBlue` (utils/deep_blue.dart) scope set by TvHomeScreen and Home; `DeepBlue.effective` = the scope, else the
+  preference (Settings pages are their own routes): SettingsGradientBackground and SettingsBackdrop (no wallpaper)
+  show the sky with still stars. RefinedFinish.surface: the glass base navy (0B1A3D) instead of 14171C.
+- `DeepBlueBackdrop` (widgets/deep_blue_backdrop.dart): the radial gradient (navy 040C26 -> night 0A2257 -> sky
+  12407F, light upper left) + ~1 gold dot per 9000 px² + a few four-point sparkles with a blur glow, painted ONCE into
+  an image at the logical size (cached per size, 4 at most), drawn as a RawImage (§10 rule 19). `ShootingStars`: a
+  Timer every 10-20 s starts one 0.8 s streak (one-shot AnimationController, never repeating, §10 rule 1); covered
+  (TickerMode off or another route current) = skipped, the next one scheduled. Nothing ticks between streaks (tests).
+- TV home: the sky in SettingsGradientBackground's place; none under the full-video guide (the video is the
+  background), like Frost's glow. Home: the sky under its art / wallpaper / glow backdrop (their scrims stay).
+- Not measured on the Homatics (no APK on this branch): one baked full-screen image as the Settings backdrop already
+  is, plus a streak layer that's empty between streaks.
+- Tests: test/deep_blue_test.dart (11), frost_theme_test "Deep blue on the TV home" (3).

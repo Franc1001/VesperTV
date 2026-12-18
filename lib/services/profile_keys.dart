@@ -54,6 +54,8 @@ const Set<String> profileKeyNames = {
   AppConstants.keyFavoriteLiveSort,
   AppConstants.keyFocusStyle,
   AppConstants.keyFrostTheme,
+  AppConstants.keyDeepBlue,
+  AppConstants.keyDeepBlueBefore,
   AppConstants.keyFrostedTabBar,
   AppConstants.keyGameReminders,
   AppConstants.keyGoalAlertDelay,

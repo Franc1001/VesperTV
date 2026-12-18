@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'deep_blue.dart';
+
 import 'desktop_platform.dart' show isAppleTv;
 import 'focus_look.dart';
 import 'oled_black.dart';
@@ -295,7 +297,12 @@ class RefinedFinish extends ThemeExtension<RefinedFinish> {
     if (!of(context)) return original;
     // Low-alpha white/accent fills were designed over OLED black. Resolve that
     // appearance first; raising their alpha directly would create a white panel.
-    final resolved = Color.alphaBlend(original, const Color(0xFF14171C));
+    // Deep blue: the glass sits on navy, not near-black.
+    final resolved = Color.alphaBlend(
+        original,
+        DeepBlue.of(context)
+            ? const Color(0xFF0B1A3D)
+            : const Color(0xFF14171C));
     // Apple TV (no blur behind it): half the cool grey-blue lift, so panels
     // stay dark glass instead of grey slabs (owner's photo, 2026-11-30).
     final tinted = Color.alphaBlend(
