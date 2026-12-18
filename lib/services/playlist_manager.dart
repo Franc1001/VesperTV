@@ -2690,6 +2690,23 @@ class PlaylistManager extends ChangeNotifier {
     return null;
   }
 
+  /// The TMDB ids the catalog has for these movies ([vodIds], `Channel.id`)
+  /// and shows ([seriesIds], `XtreamSeries.id`), by id: the provider's own
+  /// (a searched one is never stored there). For the TV launcher's Watch
+  /// Next cards (LauncherChannels; Vesper Home, KC900/vesper-home#9).
+  Future<Map<String, String>> catalogTmdbIds(
+      {List<String> vodIds = const [],
+      List<String> seriesIds = const []}) async {
+    final out = <String, String>{};
+    for (final c in await _catalogDb.getVodByIds(vodIds)) {
+      if (c.tmdbId case final t?) out[c.id] = t;
+    }
+    for (final s in await _catalogDb.getSeriesByIds(seriesIds)) {
+      if (s.tmdbId case final t?) out[s.id] = t;
+    }
+    return out;
+  }
+
   /// [movieByTmdb] for a show.
   Future<XtreamSeries?> showByTmdb(String tmdbId) async {
     for (final id in await _catalogDb.idsWithTmdb(tmdbId, series: true)) {

@@ -16,6 +16,12 @@ const Map<String, String> kUk = {
       'Канал за цим посиланням не знайдено',
   'Title not found for this link':
       'За цим посиланням не знайдено фільм чи серіал',
+  "Titles opened from other apps":
+      "Фільми й серіали з інших застосунків",
+  "When another app (a launcher such as Vesper Home) opens a movie or show that both Media Hub and your playlists have: ask each time, or open its Media Hub page or its playlist page right away. A title only one of them has opens there.":
+      "Коли інший застосунок (лаунчер, як-от Vesper Home) відкриває фільм чи серіал, який є і в Media Hub, і у ваших плейлистах: питати щоразу або одразу відкривати його сторінку в Media Hub чи сторінку в плейлисті. Те, що є лише в одному з них, відкривається там.",
+  "My playlists":
+      "Мої плейлисти",
   'Opening this link on an Android device with VesperTV plays this channel. Use it in a remote or automation app.':
       'Якщо відкрити це посилання на пристрої Android з VesperTV, увімкнеться цей канал. Використовуйте його в застосунку пульта або автоматизації.',
   "New episodes": "Нові епізоди",

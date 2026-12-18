@@ -43,6 +43,7 @@ import '../../widgets/settings_scaffold.dart';
 import '../../services/remote_buttons.dart';
 import '../../services/storage_service.dart';
 import '../../services/subtitle_tracks.dart';
+import '../../services/title_link.dart';
 import '../../services/vod_buffering.dart';
 import '../../services/faster_downloads.dart';
 import '../../widgets/mode_button.dart';
@@ -1833,6 +1834,26 @@ class SettingsCatalog {
                     'When you start a Media Hub movie or episode, its Sources list also offers the same title from your IPTV playlists (matched by name and year, or TMDB id). Off by default.'),
                 value: archive.iptvSources,
                 onChanged: archive.setIptvSources),
+          // Vesper Home (KC900/vesper-home#9; owner, 2026-12-18): a
+          // vespertv://title link from another app, when both Media Hub and
+          // the playlists have the title (TitleLinkOpens). Title links reach
+          // Android only (Apple TV's AppDelegate takes launcher links alone).
+          if (archive != null && Platform.isAndroid)
+            SettingsChoice(
+                id: 'title_link_opens',
+                icon: Icons.open_in_browser,
+                title: tr('Titles opened from other apps'),
+                help: tr(
+                    'When another app (a launcher such as Vesper Home) opens a movie or show that both Media Hub and your playlists have: ask each time, or open its Media Hub page or its playlist page right away. A title only one of them has opens there.'),
+                options: [
+                  SettingsOption(TitleLinkOpens.ask.name, tr('Ask each time')),
+                  SettingsOption(TitleLinkOpens.hub.name, tr('Media Hub')),
+                  SettingsOption(
+                      TitleLinkOpens.playlists.name, tr('My playlists')),
+                ],
+                selected: TitleLinkOpens.of(_storage.getTitleLinkOpens()).name,
+                onPick: (v) =>
+                    _saveViewer(() => _storage.setTitleLinkOpens(v))),
           // The Android player only (vendored ExoPlayer's ReadAhead).
           if (Platform.isAndroid) ...fasterDownloads(),
           SettingsLink(

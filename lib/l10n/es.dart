@@ -16,6 +16,12 @@ const Map<String, String> kEs = {
       'No se encontró ningún canal para este enlace',
   'Title not found for this link':
       'No se encontró ningún título para este enlace',
+  "Titles opened from other apps":
+      "Títulos abiertos desde otras apps",
+  "When another app (a launcher such as Vesper Home) opens a movie or show that both Media Hub and your playlists have: ask each time, or open its Media Hub page or its playlist page right away. A title only one of them has opens there.":
+      "Cuando otra app (un lanzador como Vesper Home) abre una película o serie que tienen tanto Media Hub como tus listas: preguntar cada vez, o abrir enseguida su página de Media Hub o su página en la lista. Un título que solo tiene uno de los dos se abre allí.",
+  "My playlists":
+      "Mis listas",
   'Opening this link on an Android device with VesperTV plays this channel. Use it in a remote or automation app.':
       'Al abrir este enlace en un dispositivo Android con VesperTV se reproduce este canal. Úsalo en una app de control remoto o automatización.',
   "New episodes": "Nuevos episodios",

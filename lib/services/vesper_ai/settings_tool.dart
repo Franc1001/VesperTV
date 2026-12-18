@@ -362,6 +362,24 @@ final List<_AiSetting> _aiSettings = [
           'title.',
       (b) => _hubPlayback(b).avoidHdr,
       (b, on) => _setHubPlayback(b, avoidHdr: on)),
+  // Vesper Home (KC900/vesper-home#9): a vespertv://title link (per
+  // viewer, TitleLinkOpens). Title links reach Android only.
+  _AiSetting(
+      'title_link_opens',
+      'playback',
+      'Titles opened from other apps',
+      'Where a movie or show another app opens (a vespertv://title link, '
+          'e.g. the Vesper Home launcher) goes when both Media Hub and the '
+          'playlists have it: ask on the TV each time, Media Hub\'s page or '
+          'the playlist\'s page. A title only one of them has opens there.',
+      choices: const [
+        ('ask', 'Ask each time'),
+        ('hub', 'Media Hub'),
+        ('playlists', 'My playlists'),
+      ],
+      read: (b) => TitleLinkOpens.of(b.storage.getTitleLinkOpens()).name,
+      write: (b, v) => b.storage.setTitleLinkOpens('$v'),
+      androidOnly: true),
   _switch(
       'keep_live_on_pages',
       'playback',

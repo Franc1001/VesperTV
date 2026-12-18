@@ -26,6 +26,11 @@ import 'title_link_open.dart';
 /// longer on: Sports Trak). Over whatever was open, like a fresh pick. The
 /// launcher's search results (LauncherSearch) open the same ways.
 Future<void> openLauncherCard(NavigatorState nav, LauncherCard card) async {
+  if (card.titleLink case final link?) {
+    // Leaves the page open until it knows what to open (it may ask first).
+    await openTitleLink(nav, link);
+    return;
+  }
   nav.popUntil((r) => r.isFirst);
   final context = nav.context;
   if (card.type == 'search') {
@@ -33,10 +38,6 @@ Future<void> openLauncherCard(NavigatorState nav, LauncherCard card) async {
     await nav.push(MaterialPageRoute(
         builder: (_) =>
             SearchScreen(initialScope: 'TV', initialQuery: card.title)));
-    return;
-  }
-  if (card.titleLink case final link?) {
-    await openTitleLink(nav, link);
     return;
   }
   if (card.hubItem case final item?) {
