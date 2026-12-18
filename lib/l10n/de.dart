@@ -6759,6 +6759,12 @@ const Map<String, String> kDe = {
       "Favoriten, Verlauf und Aussehen von {name} kommen zurück in die Hauptsynchronisierung. Die eigene Synchronisierung endet auf jedem Gerät.",
   "Their settings go back into the main sync.":
       "Die Einstellungen kommen zurück in die Hauptsynchronisierung.",
+  // AI apps add sources (add_source) and keep only some countries.
+  'An AI app wants to add the playlist {name} ({host}).': 'Eine KI-App möchte die Playlist {name} ({host}) hinzufügen.',
+  'An AI app wants to add the media server {host}.': 'Eine KI-App möchte den Medienserver {host} hinzufügen.',
+  'An AI app wants to sign in to Plex on this TV.': 'Eine KI-App möchte sich auf diesem Fernseher bei Plex anmelden.',
+  'An AI app wants to add {count} Media Hub add-ons.': 'Eine KI-App möchte {count} Media-Hub-Add-ons hinzufügen.',
+  'An AI app wants to hide {count} groups of {playlist}.': 'Eine KI-App möchte {count} Gruppen von {playlist} ausblenden.',
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

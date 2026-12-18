@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show SocketException;
 
 import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'package:media_kit/media_kit.dart' as mk;
 import 'package:video_player_hdr/video_player_hdr.dart';
 
@@ -16,6 +18,7 @@ import '../../models/archive_models.dart';
 import '../../models/channel.dart';
 import '../../models/epg_program.dart';
 import '../../models/hub_collection.dart';
+import '../../models/m3u_group.dart';
 import '../../models/playlist_profile.dart';
 import '../../models/sports.dart';
 import '../../models/viewer_profile.dart';
@@ -24,6 +27,7 @@ import '../../utils/group_colors.dart';
 import '../../utils/poster_look.dart';
 import '../../utils/subtitle_style.dart';
 import '../../utils/title_search.dart';
+import '../addon_import.dart';
 import '../addon_service.dart';
 import '../app_preferences.dart';
 import '../archive_playback_preferences.dart';
@@ -41,6 +45,12 @@ import '../device_memory_service.dart';
 import '../dispatcharr.dart';
 import '../episode_alerts.dart';
 import '../live_sources.dart';
+import '../media_server_api.dart';
+import '../plex_api.dart';
+import '../silo_api.dart';
+import '../xtream_api_service.dart';
+import '../xtream_switch.dart';
+import '../../utils/xtream.dart';
 import '../music/music_library.dart';
 import '../music/music_lyrics.dart' show cleanSongTitle;
 import '../music/music_models.dart';
@@ -82,6 +92,7 @@ import '../../widgets/data_pool_card.dart';
 import '../../widgets/desktop_data_pool_card.dart';
 import '../../widgets/desktop_subtitles.dart';
 
+part 'add_source_tool.dart';
 part 'desktop_player_tools.dart';
 part 'epg_matching_tool.dart';
 part 'collections_tool.dart';
@@ -1686,6 +1697,8 @@ final List<VesperTool> vesperTools = [
         'of one group with their guide now / next (action channels, e.g. '
         'every "NBA League Pass" channel), hide / show the groups whose '
         'name contains some words (e.g. hide every group with "Turkish"), '
+        'or keep only some countries (hide keep_prefixes ["US", "CA"]: every '
+        'other group of the playlist is hidden; dry_run first), '
         'or colour TV groups (action colour: the row wears it in the TV '
         'groups column; one group by its exact name, or every group whose '
         'name contains some words; the viewer\'s own groups and the '
@@ -1706,6 +1719,31 @@ final List<VesperTool> vesperTools = [
         'action': {
           'type': 'string',
           'enum': ['list', 'channels', 'hide', 'show', 'colour', 'move'],
+        },
+        'keep_prefixes': {
+          'type': 'array',
+          'items': {'type': 'string'},
+          'description': 'For hide: hide every group of a playlist that does '
+              'NOT start with one of these country tags (["US", "CA"]: keeps '
+              '"US| ESPN" and "|CA| News", hides "UK| BBC" and "USA '
+              'Network"\'s neighbours tagged otherwise; the prefix rule of '
+              'move). Give playlist; dry_run first.',
+        },
+        'no_tag': {
+          'type': 'string',
+          'enum': ['keep', 'hide'],
+          'description': 'With keep_prefixes: groups with no country tag at '
+              'all (default keep).',
+        },
+        'playlist': {
+          'type': 'string',
+          'description': 'With keep_prefixes: the playlist, by name (needed '
+              'with several playlists).',
+        },
+        'dry_run': {
+          'type': 'boolean',
+          'description': 'With keep_prefixes: only count, and show some of '
+              'the groups it would hide.',
         },
         'prefix': {
           'type': 'string',
@@ -1796,6 +1834,9 @@ final List<VesperTool> vesperTools = [
         throw VesperToolError('This profile cannot change groups.');
       }
       if (action == 'move') return _moveGroups(box, args, tab);
+      if (action == 'hide' && args['keep_prefixes'] != null) {
+        return _keepOnlyPrefixes(box, args, caller, tab, groups);
+      }
       final words = _str(args, 'contains');
       if (words.isEmpty) throw VesperToolError('Say which groups.');
       final search = TitleSearch(words);
@@ -1843,6 +1884,7 @@ final List<VesperTool> vesperTools = [
   _epgMatchingTool,
   _settingsTool,
   _networkFolderTool,
+  _addSourceTool,
   _sourcesTool,
   _profilesTool,
   _parentalTool,
@@ -2322,6 +2364,107 @@ Future<Map<String, Object?>> _moveGroups(
     if (box._manyPlaylists)
       'playlists': [for (final id in moved.keys) box._playlistName(id)],
   };
+}
+
+/// The groups tool's hide with `keep_prefixes`: every group of one
+/// playlist whose name doesn't start with one of the tags is hidden (the
+/// [groupHasPrefix] rule); `no_tag` keep (default) / hide decides the ones
+/// with no country tag at all ([groupCountryTag]). One TV question, one
+/// save per playlist; show undoes it.
+Future<Map<String, Object?>> _keepOnlyPrefixes(
+    VesperToolbox box,
+    Map<String, Object?> args,
+    VesperCaller caller,
+    String tab,
+    List<M3uGroup> groups) async {
+  final raw = args['keep_prefixes'];
+  final keep = [
+    for (final p in raw is List ? raw : [raw])
+      if ('$p'.trim().isNotEmpty) '$p'.trim()
+  ];
+  if (keep.isEmpty) throw VesperToolError('keep_prefixes: e.g. ["US", "CA"].');
+  final hideUntagged = _str(args, 'no_tag') == 'hide';
+  final type = switch (tab) {
+    'movies' => 'vod',
+    'series' => 'series',
+    _ => 'tv',
+  };
+  final wanted = _str(args, 'playlist');
+  final ids = {for (final g in groups) g.playlistId};
+  String? found;
+  if (wanted.isNotEmpty) {
+    final folded = TitleSearch.fold(wanted);
+    found = ids
+        .where((i) => TitleSearch.fold(box._playlistName(i)) == folded)
+        .firstOrNull;
+    found ??= ids
+        .where((i) => TitleSearch.fold(box._playlistName(i)).contains(folded))
+        .firstOrNull;
+    if (found == null) {
+      throw VesperToolError('No playlist named "$wanted". Playlists: '
+          '${ids.map(box._playlistName).join(', ')}.');
+    }
+  } else if (ids.length == 1) {
+    found = ids.single;
+  } else {
+    throw VesperToolError('Say which playlist (playlist): '
+        '${ids.map(box._playlistName).join(', ')}.');
+  }
+  final id = found;
+  final mine = [for (final g in groups) if (g.playlistId == id) g.title];
+  final hide = <String>[];
+  var keptTagged = 0, keptUntagged = 0;
+  for (final title in mine) {
+    if (keep.any((p) => groupHasPrefix(title, p))) {
+      keptTagged++;
+    } else if (groupCountryTag(title) == null && !hideUntagged) {
+      keptUntagged++;
+    } else {
+      hide.add(title);
+    }
+  }
+  final name = box._playlistName(id);
+  final summary = {
+    'playlist': name,
+    'keep_prefixes': keep,
+    'hide_count': hide.length,
+    'kept_tagged': keptTagged,
+    'kept_untagged': keptUntagged,
+    'examples': hide.take(20).toList(),
+  };
+  if (args['dry_run'] == true) {
+    return {
+      'dry_run': true,
+      ...summary,
+      'note': 'Nothing changed. Call again without dry_run to hide them.',
+    };
+  }
+  if (hide.isEmpty) {
+    return {...summary, 'note': 'Nothing to hide.'};
+  }
+  await _confirmRemote(
+      box,
+      caller,
+      'An AI app wants to hide {count} groups of {playlist}.',
+      {'count': hide.length, 'playlist': name});
+  await box.playlist.setGroupsHidden(id, hide.toSet(), true, type: type);
+  return {
+    'done': 'hide',
+    ...summary,
+    'note': 'Hidden. To undo: groups show with the same words, or Settings > '
+        'Playlists & sources > Playlist Manager > Groups.',
+  };
+}
+
+/// The country tag a group's name starts with ("US| ESPN", "|UK| News",
+/// "[FR] Canal", "CA: Sports", "DE - Kino" -> US, UK, FR, CA, DE); null =
+/// none (a tag needs a separator after its 2-3 letters, so "NBA League
+/// Pass" and "USA Network" have none).
+@visibleForTesting
+String? groupCountryTag(String title) {
+  final m = RegExp(r'^[\s|\[\](){}#*•·:\-_.]*([A-Za-z]{2,3})\s*[|:\]\)\-•·]')
+      .firstMatch(title);
+  return m?.group(1)?.toUpperCase();
 }
 
 /// Whether the group [title] starts with [prefix] as a tag or word: "US"

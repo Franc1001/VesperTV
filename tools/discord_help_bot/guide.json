@@ -2104,6 +2104,14 @@
     "url": "https://vespertv.app/remote.html#Vesper%20AI"
   },
   {
+    "id": "4c46a9849b34ddf1",
+    "category": "Vesper AI",
+    "title": "Add a playlist or server with an AI",
+    "answer": "Paste a login into your AI app (an Xtream server, username and password, a get.php or M3U link, a Jellyfin, Emby or Silo server, Plex, or Media Hub add-on links) and ask it to add it. The TV asks you to press OK, tries the login first and saves it only when it works; a wrong or expired login says so and adds nothing. Then ask it to keep only some countries: every group of that playlist not starting with US or CA, for example, is hidden after one OK on the TV (groups with no country tag stay unless you say so), and Show brings them back. What you paste passes through your AI app and the VesperTV relay on its way to the TV; neither keeps it. Removing a playlist or server stays on the TV. Reconnect the connector to see the new tool.",
+    "controls": "Ask your AI: add this playlist and keep only the US and Canada groups",
+    "url": "https://vespertv.app/remote.html#Vesper%20AI"
+  },
+  {
     "id": "5eafa483c6868403",
     "category": "Vesper AI",
     "title": "Rename a group by voice",

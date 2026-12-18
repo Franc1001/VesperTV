@@ -6827,6 +6827,12 @@ const Map<String, String> kEl = {
       "Τα αγαπημένα, το ιστορικό και η εμφάνιση του {name} επιστρέφουν στον κύριο συγχρονισμό. Ο δικός του συγχρονισμός τελειώνει σε κάθε συσκευή.",
   "Their settings go back into the main sync.":
       "Οι ρυθμίσεις του επιστρέφουν στον κύριο συγχρονισμό.",
+  // AI apps add sources (add_source) and keep only some countries.
+  'An AI app wants to add the playlist {name} ({host}).': 'Μια εφαρμογή ΤΝ θέλει να προσθέσει τη λίστα {name} ({host}).',
+  'An AI app wants to add the media server {host}.': 'Μια εφαρμογή ΤΝ θέλει να προσθέσει τον διακομιστή πολυμέσων {host}.',
+  'An AI app wants to sign in to Plex on this TV.': 'Μια εφαρμογή ΤΝ θέλει να συνδεθεί στο Plex σε αυτή την τηλεόραση.',
+  'An AI app wants to add {count} Media Hub add-ons.': 'Μια εφαρμογή ΤΝ θέλει να προσθέσει {count} πρόσθετα στο Media Hub.',
+  'An AI app wants to hide {count} groups of {playlist}.': 'Μια εφαρμογή ΤΝ θέλει να κρύψει {count} ομάδες της λίστας {playlist}.',
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

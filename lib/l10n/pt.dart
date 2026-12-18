@@ -6865,6 +6865,12 @@ const Map<String, String> kPt = {
       "Os favoritos, o histórico e o aspeto de {name} voltam à sincronização principal. A sincronização própria termina em todos os dispositivos.",
   "Their settings go back into the main sync.":
       "As definições voltam à sincronização principal.",
+  // AI apps add sources (add_source) and keep only some countries.
+  'An AI app wants to add the playlist {name} ({host}).': 'Uma app de IA quer adicionar a lista {name} ({host}).',
+  'An AI app wants to add the media server {host}.': 'Uma app de IA quer adicionar o servidor multimédia {host}.',
+  'An AI app wants to sign in to Plex on this TV.': 'Uma app de IA quer iniciar sessão no Plex nesta TV.',
+  'An AI app wants to add {count} Media Hub add-ons.': 'Uma app de IA quer adicionar {count} extras ao Media Hub.',
+  'An AI app wants to hide {count} groups of {playlist}.': 'Uma app de IA quer ocultar {count} grupos de {playlist}.',
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

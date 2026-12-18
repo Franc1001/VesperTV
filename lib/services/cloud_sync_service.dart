@@ -6,7 +6,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/widgets.dart'
-    show AppLifecycleListener, AppLifecycleState;
+    show AppLifecycleListener, AppLifecycleState, StringCharacters;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -98,8 +98,12 @@ Future<SyncDeviceLabel> describeSyncDevice() async {
     try {
       tv = await DeviceTypeService.isTelevision();
     } catch (_) {}
+    String? given;
+    try {
+      given = await DeviceTypeService.deviceName();
+    } catch (_) {}
     return SyncDeviceLabel(
-        name: syncDeviceName(maker, model,
+        name: pickSyncDeviceName(given, maker, model,
             fallback: tv ? 'Android TV' : 'Android'),
         kind: tv ? 'tv' : 'phone',
         app: app);
@@ -123,6 +127,59 @@ Future<SyncDeviceLabel> describeSyncDevice() async {
       kind: 'computer',
       app: app);
 }
+
+/// The name the user gave the device in Android's settings when there is
+/// one that says more than the model ("Living room box" over "Formuler Z11
+/// Pro MAX"); else [syncDeviceName]. A name equal to the model or to maker +
+/// model (case and spaces aside) is the factory default, not a choice, and
+/// so is a generic one a box ships with ("Android TV", "Google TV", ...).
+/// Trimmed, at most 40 characters (whole characters: no split emoji).
+@visibleForTesting
+String pickSyncDeviceName(String? given, String maker, String model,
+    {required String fallback}) {
+  final model0 = syncDeviceName(maker, model, fallback: fallback);
+  final name = (given ?? '').trim();
+  if (name.isEmpty) return model0;
+  String key(String s) =>
+      s.toLowerCase().replaceAll(RegExp(r'[\s\p{P}]+', unicode: true), '');
+  final k = key(name);
+  if (k == key(model) ||
+      k == key(model0) ||
+      k == key('$maker$model') ||
+      _genericDeviceNames.contains(k) ||
+      _amazonAccountName.hasMatch(name)) {
+    return model0;
+  }
+  final chars = name.characters;
+  return chars.length <= 40 ? name : chars.take(40).toString().trimRight();
+}
+
+/// Names a device carries without anyone choosing them (compared through
+/// the case-, space- and punctuation-blind key): they say less than the
+/// model does.
+const _genericDeviceNames = {
+  'androidtv',
+  'googletv',
+  'smarttv',
+  'tvbox',
+  'androidbox',
+  'androidtvbox',
+  'android',
+  'tv',
+  'box',
+  'firetv',
+  'amazonfiretv',
+  'androidtvdevice',
+  'mediaplayer',
+  'streamingdevice',
+};
+
+/// Amazon makes these from the account's first name ("Alex's Fire TV",
+/// "Alex’s 2nd Fire TV Stick"): never shown, they would put that name on
+/// the Wi-Fi, in Remote assistance and as the V-Musik server's name.
+final _amazonAccountName = RegExp(
+    r"^.+['\u2019]s( \d+(st|nd|rd|th))? fire tv( stick| cube| \w+)*$",
+    caseSensitive: false);
 
 /// "onn" + "onn 4K Pro Streaming Device" -> the model alone; a model
 /// without its maker gets it in front ("Homatics Box R 4K Plus").

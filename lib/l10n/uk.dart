@@ -6683,6 +6683,12 @@ const Map<String, String> kUk = {
       "Обране, історія та вигляд {name} повертаються до основної синхронізації. Власна синхронізація завершується на кожному пристрої.",
   "Their settings go back into the main sync.":
       "Налаштування повертаються до основної синхронізації.",
+  // AI apps add sources (add_source) and keep only some countries.
+  'An AI app wants to add the playlist {name} ({host}).': 'Застосунок ШІ хоче додати плейлист {name} ({host}).',
+  'An AI app wants to add the media server {host}.': 'Застосунок ШІ хоче додати медіасервер {host}.',
+  'An AI app wants to sign in to Plex on this TV.': 'Застосунок ШІ хоче увійти в Plex на цьому телевізорі.',
+  'An AI app wants to add {count} Media Hub add-ons.': 'Застосунок ШІ хоче додати {count} доповнень до Media Hub.',
+  'An AI app wants to hide {count} groups of {playlist}.': 'Застосунок ШІ хоче приховати {count} груп із {playlist}.',
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

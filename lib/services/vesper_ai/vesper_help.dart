@@ -55,6 +55,11 @@ VesperTV tools act on the viewer's TV right now.
   playlist ends in "Fallback"; quality is what the source really played
   at when it was measured (stream test, Multiview, full screen), else
   what its name claims.
+- add_source: add an IPTV playlist (Xtream login or M3U link), a
+  Jellyfin / Emby / Silo / Plex server or Media Hub add-ons from what the
+  viewer pastes; the login is tried first. Read topic "add_source" first.
+  Then "keep only US and Canada": groups hide keep_prefixes ["US","CA"]
+  (dry_run first).
 - network_folder: the shared folder (SMB) for recordings and downloads:
   get / set (tested before saving) / clear; the password is never shown.
 $_overviewMusic- settings: read or change the app's settings (playback, startup, look and
@@ -525,6 +530,48 @@ never updates by itself.
 
 Example "update my content at 04:30 every morning, my server refreshes at
 04:00": settings set key content_update_time value "04:30".''',
+  'add_source': '''
+ADDING SOURCES (tool add_source)
+
+Privacy: what the viewer pastes passes through the AI app and the VesperTV
+relay on its way to the TV; neither keeps it. Answers never repeat a
+password or a token. Removing a source is on the TV only.
+
+- add kind xtream: server + username + password, or url = a get.php /
+  player_api.php link holding the login. kind m3u: url (a get.php link is
+  read as its Xtream login, like the TV's Add Playlist). Optional name
+  (default the server's host) and epg_url. The login is tried first;
+  refused = reason wrong_login / expired / not_reachable and nothing saved.
+  The same server + user (or link) already there = already_added. Works:
+  added, then live_groups / groups (waits up to a minute for them; else a
+  note to ask groups list later). Movies and TV Shows of an Xtream login
+  start downloading about 90 s later: hide their categories before that to
+  leave them out.
+- add kind jellyfin / emby: address, username, password. kind silo: address,
+  username, password (+ profile by name; a profile with a PIN is added on
+  the TV: no tool takes a PIN).
+- add kind plex: answers a code: the viewer enters it at plex.tv/link,
+  then call action status (again until added; plex_server = which server
+  when the account has several).
+- add kind addons: links = one or many manifest.json links (pasted text is
+  fine). Not in App Store builds.
+- list: what is already added (name, kind, host, has_password).
+- A remote AI app's add asks the viewer to press OK on the TV. Kids
+  profiles cannot add.
+
+Then clean the groups (tool groups, action hide, tab tv / movies / series):
+keep_prefixes ["US","CA"] hides every group of that playlist not starting
+with one of those tags ("US| ESPN", "|CA| News" kept; "UK| BBC" hidden;
+"USA Network" has no tag). no_tag: keep (default) or hide for groups with
+no country tag at all. playlist = which one by name (needed with several).
+dry_run: true first: hide_count, kept_tagged, kept_untagged and 20
+examples. One OK on the TV; undo with groups show (same words) or the TV's
+Playlist Manager > Groups.
+
+Example "add this playlist <server> <user> <pass> and remove all non US and
+CA groups": add_source add kind xtream ... -> groups hide tab tv
+keep_prefixes ["US","CA"] playlist <name> dry_run true -> tell the viewer
+the count -> the same without dry_run.''',
 };
 
 final _vesperHelpTool = VesperTool(
@@ -532,7 +579,7 @@ final _vesperHelpTool = VesperTool(
   description: 'The manual for VesperTV\'s tools: what they can do, their '
       'rules and limits, with examples. Topics: "overview", '
       '"playlist_editor", "epg_matching", "sports", "music", "profiles", '
-      '"watched", "content_updates". '
+      '"watched", "content_updates", "add_source". '
       'Read the topic before playlist_editor, epg_matching, game_channel, '
       'profiles, parental or making music playlists.',
   schema: {
