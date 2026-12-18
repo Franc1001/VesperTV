@@ -2078,8 +2078,10 @@ class SyncEngine {
             pending: remapped
                 ? stampLocalChanges(
                     base, matched, const {}, _now().millisecondsSinceEpoch)
-                : _without(state.pending, (k) =>
-                    (drop?.call(k) ?? false) || (take?.call(k) ?? false)),
+                : _without(
+                    state.pending,
+                    (k) =>
+                        (drop?.call(k) ?? false) || (take?.call(k) ?? false)),
             newestFirst: newestFirst);
         // Keep remapped references together until the loaded playlists and
         // viewer profiles can adopt their new identities at cold start.
