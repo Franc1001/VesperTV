@@ -15,6 +15,7 @@ import 'package:nox_iptv/models/viewer_profile.dart';
 import 'package:nox_iptv/services/cloud_sync.dart';
 import 'package:nox_iptv/services/cloud_sync_service.dart';
 import 'package:nox_iptv/services/cloud_transfer.dart';
+import 'package:nox_iptv/services/parental_pin.dart';
 import 'package:nox_iptv/services/profile_sync.dart';
 import 'package:nox_iptv/services/storage_service.dart';
 import 'package:nox_iptv/utils/constants.dart';
@@ -255,6 +256,23 @@ void main() {
     expect(storage.exportForSync()['$pos$sfx${added.id}'], i(99));
   });
 
+  test("a Kids profile's own PIN guards it on his TV", () async {
+    if (relay == null) return markTestSkipped('python not found');
+    await boyfriendsTv();
+    final (anna, code) = await annasSync(kids: true);
+    // Her home set the kid's own PIN (2468) before sharing (the record made
+    // here under a spare id, then taken away).
+    await ParentalPin(storage, viewerId: 'spare').setPin('2468');
+    final record = storage.getProfilePin('spare')!;
+    await storage.setProfilePin('spare', null);
+    anna.values[AppConstants.keyProfilePin] = s(jsonEncode(record));
+    await anna.engine.sync();
+    final kid = await tv.addSharedProfile(code);
+    expect(storage.getProfilePin(kid.id), record);
+    await storage.setActiveViewerId(kid.id);
+    expect(await ParentalPin(storage).verify('2468'), isTrue);
+  });
+
   test('the same code twice keeps one profile', () async {
     if (relay == null) return markTestSkipped('python not found');
     await boyfriendsTv();
@@ -380,6 +398,41 @@ void main() {
           annaStorage.getProfileSyncs()['kid']!.secret);
       // A sync link code doesn't read it.
       await expectLater(downloadSyncLink(share.code), throwsA(anything));
+    });
+
+    test('a Kids profile needs its own PIN before it is shared', () async {
+      if (relay == null) return markTestSkipped('python not found');
+      await annasHome();
+      await annaStorage.setViewerProfiles([
+        ViewerProfile.main(),
+        ViewerProfile(
+            id: 'kid',
+            name: 'Kid',
+            colorIndex: 2,
+            isRestricted: true,
+            createdAt: DateTime(2026)),
+      ]);
+      await expectLater(
+          annasPhone.shareProfile('kid'), throwsA(isA<ProfileSyncNeedsPin>()));
+      await ParentalPin(annaStorage, viewerId: 'kid').setPin('1357');
+      expect((await annasPhone.shareProfile('kid')).code, isNotEmpty);
+    });
+
+    test('a guardian manages the kid without the PIN, on any TV', () async {
+      if (relay == null) return markTestSkipped('python not found');
+      await annasHome();
+      await annasPhone.addGuardian('kid', AppConstants.mainViewerId);
+      expect(annasPhone.hasOwnSync(AppConstants.mainViewerId), isTrue,
+          reason: 'a guardian needs its own sync');
+      final mainId = await annasPhone.profileSyncId(AppConstants.mainViewerId);
+      expect(annasPhone.guardiansOf('kid').single.id, mainId);
+      await annaStorage.setActiveViewerId(AppConstants.mainViewerId);
+      expect(await annasPhone.activeIsGuardianOf('kid'), isTrue);
+      await annaStorage.setActiveViewerId('kid');
+      expect(await annasPhone.activeIsGuardianOf('kid'), isFalse);
+      await annasPhone.removeGuardian('kid', mainId!);
+      await annaStorage.setActiveViewerId(AppConstants.mainViewerId);
+      expect(await annasPhone.activeIsGuardianOf('kid'), isFalse);
     });
 
     test("its Devices page lists the TV it is shared to; Remove frees it",

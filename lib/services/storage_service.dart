@@ -15,6 +15,7 @@ import 'profile_photos.dart';
 import 'local_playlist_files.dart';
 import 'm3u_refusal.dart';
 import 'playlist_user_agent.dart';
+import 'profile_keys.dart' show localProfileKey;
 import 'profile_sync.dart' show ProfileSyncLink;
 import 'sync_device_choice.dart';
 import 'sync_profile_match.dart' show syncProfileNameKey;
@@ -4404,6 +4405,60 @@ class StorageService {
   /// from another home.
   Set<String> profilesOutOfHousehold() =>
       {...getProfileSyncs().keys, ...getGuestProfileIds()};
+
+  /// [viewerId]'s own PIN (a Kids profile's, AppConstants.keyProfilePin);
+  /// null = none (the household's PIN applies).
+  Map<String, dynamic>? getProfilePin(String viewerId) {
+    final raw =
+        _prefs.getString(localProfileKey(AppConstants.keyProfilePin, viewerId));
+    if (raw == null) return null;
+    try {
+      return jsonDecode(raw) as Map<String, dynamic>;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> setProfilePin(String viewerId, Map<String, dynamic>? record) {
+    final key = localProfileKey(AppConstants.keyProfilePin, viewerId);
+    return record == null
+        ? _prefs.remove(key)
+        : _prefs.setString(key, jsonEncode(record));
+  }
+
+  /// [viewerId]'s guardians (AppConstants.keyProfileGuardians): each a
+  /// profile's own sync id with the name it had.
+  List<({String id, String name})> getProfileGuardians(String viewerId) {
+    final raw = _prefs
+        .getString(localProfileKey(AppConstants.keyProfileGuardians, viewerId));
+    if (raw == null) return const [];
+    try {
+      final list = jsonDecode(raw);
+      if (list is! List) return const [];
+      return [
+        for (final e in list)
+          if (e is Map && e['id'] is String)
+            (
+              id: e['id'] as String,
+              name: e['name'] is String ? e['name'] as String : ''
+            ),
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<void> setProfileGuardians(
+      String viewerId, List<({String id, String name})> guardians) {
+    final key = localProfileKey(AppConstants.keyProfileGuardians, viewerId);
+    return guardians.isEmpty
+        ? _prefs.remove(key)
+        : _prefs.setString(
+            key,
+            jsonEncode([
+              for (final g in guardians) {'id': g.id, 'name': g.name},
+            ]));
+  }
 
   /// `{v, salt, hash}` — see `ParentalPin` for how this is produced/checked.
   /// Null means no PIN has ever been set (no restricted profile exists yet).

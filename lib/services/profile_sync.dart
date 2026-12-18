@@ -217,3 +217,11 @@ class ProfileDevice {
   /// there: `removeProfileFrom(..., sharedTo: true)`).
   final bool sharedTo;
 }
+
+/// A Kids profile needs its own PIN before it is shared to another home's
+/// TV (that home doesn't know this one's PIN).
+class ProfileSyncNeedsPin implements Exception {
+  const ProfileSyncNeedsPin();
+  @override
+  String toString() => 'ProfileSyncNeedsPin';
+}

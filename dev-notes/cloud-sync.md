@@ -523,12 +523,24 @@ on Part 2 (`claude/sync-device-choice`).
   `ViewerProfileService.reloadProfiles`, which moves off it when it was in use). The profile's Devices page lists the
   TVs it is shared to (`ProfileDevice.sharedTo`, from the profile sync's own device list). Photos don't travel (colour
   avatar there).
+- **Step 8, Kids profiles with their own PIN and guardians:** `vesper_profile_pin` ({v, salt, hash} like the household
+  PIN) and `vesper_profile_guardians` ([{id: a guardian profile's own sync id, name}]) are profile settings (in the
+  registry by hand: stored with an explicit viewer id, `StorageService.getProfilePin` / `getProfileGuardians`), so they
+  travel with the Kids profile to every TV. `ParentalPin(storage, viewerId:)` = that profile's own PIN (setPin /
+  clearPin / hasOwnPin); the default instance checks, while a Kids profile with its own PIN is in use, that PIN
+  (leaving it, Settings from it), else the household's. Failure counts / lockout stay the device's. `promptForPin` /
+  `setupPinFlow` take `pin:` for a given profile's PIN. `shareProfile` of a Kids profile without its own PIN throws
+  `ProfileSyncNeedsPin` (another home doesn't know this one's PIN). Guardians: `addGuardian(kid, guardian)` (gives the
+  guardian its own sync first: its identity on every TV is that sync's id, `profileSyncId`), `removeGuardian`,
+  `guardiansOf`, `activeIsGuardianOf(kid)` (the screens skip the PIN on the kid's page when true). The kid's allowed
+  groups are its own settings and travel too (they only match where both homes' playlists name groups the same).
 - **Known limits:** a household device can read every profile's secret (the note sits in the household's sync); it only
   downloads the profiles it shows. A device that stops showing a profile keeps its old copy of that profile's
   settings (nothing is deleted). Media Hub sources are a household list with per-profile switches, so they don't move
   into a profile's sync. A profile deleted while it has its own sync leaves its note entry (harmless; its engine stops
   everywhere since the profile is unknown).
-- Tests: test/profile_share_test.dart (10: his TV adds Anna, nothing of her in his household, a TV without its own
+- Tests: test/profile_kids_pin_test.dart (2), test/profile_share_test.dart (13 with the Kids PIN, sharing a Kids
+  profile and guardians; his TV adds Anna, nothing of her in his household, a TV without its own
   sync, the same code twice, removed / new key / taken off, deleting takes her playlists, Anna's side: Share, Devices
   page Remove, new key), test/playlist_profiles_test.dart (+1 owner), test/profile_keys_test.dart (7),
   test/profile_sync_test.dart (phone service + box + tablet on the local relay:

@@ -1387,6 +1387,14 @@ class CloudSyncService extends ChangeNotifier {
   /// first when it has none (throws what [giveOwnSync] throws). Only
   /// [viewerId] goes there: nothing of the household or the other profiles.
   Future<CloudTransfer> shareProfile(String viewerId) async {
+    // A Kids profile on another home's TV is guarded by its own PIN only
+    // (that home doesn't know this one's).
+    final kid = _storage
+        .getViewerProfiles()
+        .any((p) => p.id == viewerId && p.isRestricted);
+    if (kid && _storage.getProfilePin(viewerId) == null) {
+      throw const ProfileSyncNeedsPin();
+    }
     if (!hasOwnSync(viewerId)) await giveOwnSync(viewerId);
     final link = _storage.getProfileSyncs()[viewerId];
     if (link == null) throw StateError('No profile sync');
@@ -1505,6 +1513,62 @@ class CloudSyncService extends ChangeNotifier {
     }
     debugPrint('ProfileSync: ${_profileLabel(viewerId)} has a new key');
     notifyListeners();
+  }
+
+  // ------------------------------------------------------------- guardians
+
+  /// [viewerId]'s identity on every TV: its own sync's id (or the one of the
+  /// profile shared here); null when it has none (a guardian needs one).
+  Future<String?> profileSyncId(String viewerId) async {
+    final link = _storage.getProfileSyncs()[viewerId] ??
+        _storage.getGuestProfileLinks()[viewerId];
+    return link == null ? null : (await VaultKeys.fromMaster(link.secret)).id;
+  }
+
+  /// The guardians of Kids profile [kidId]: their sync ids and names.
+  List<({String id, String name})> guardiansOf(String kidId) =>
+      _storage.getProfileGuardians(kidId);
+
+  /// Makes [guardianId] (a profile of this TV with its own sync) a guardian
+  /// of [kidId]: on any TV, with [guardianId] in use, the kid's page opens
+  /// without the PIN. Gives [guardianId] its own sync first when needed.
+  Future<void> addGuardian(String kidId, String guardianId) async {
+    if (!hasOwnSync(guardianId) && !isSharedHere(guardianId)) {
+      await giveOwnSync(guardianId);
+    }
+    final id = await profileSyncId(guardianId);
+    if (id == null) return;
+    final name = _storage
+            .getViewerProfiles()
+            .where((p) => p.id == guardianId)
+            .firstOrNull
+            ?.name ??
+        '';
+    await _storage.setProfileGuardians(kidId, [
+      for (final g in guardiansOf(kidId))
+        if (g.id != id) g,
+      (id: id, name: name),
+    ]);
+    noteLocalChange();
+    notifyListeners();
+  }
+
+  Future<void> removeGuardian(String kidId, String guardianSyncId) async {
+    await _storage.setProfileGuardians(kidId, [
+      for (final g in guardiansOf(kidId))
+        if (g.id != guardianSyncId) g,
+    ]);
+    noteLocalChange();
+    notifyListeners();
+  }
+
+  /// The profile in use is a guardian of [kidId]: its page (what it may
+  /// see, its PIN, its key) opens without the PIN.
+  Future<bool> activeIsGuardianOf(String kidId) async {
+    final guardians = guardiansOf(kidId);
+    if (guardians.isEmpty) return false;
+    final id = await profileSyncId(_storage.getActiveViewerId());
+    return id != null && guardians.any((g) => g.id == id);
   }
 
   /// The devices on [viewerId]'s own sync that aren't in this household (a
