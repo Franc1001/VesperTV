@@ -19,6 +19,7 @@ import 'profile_sync.dart';
 import 'cloud_transfer.dart'
     show CloudTransfer, VaultKeys, downloadCloudTransfer, uploadCloudTransfer;
 import 'device_memory_service.dart' show DeviceTypeService;
+import 'app_log.dart' show AppLog;
 import 'device_transfer.dart' show TransferError, TransferException;
 import 'dispatcharr.dart' show Dispatcharr;
 import 'perf_diagnostics.dart';
@@ -149,6 +150,7 @@ class CloudSyncService extends ChangeNotifier {
       {SyncStore? store, SyncStore Function(String viewerId)? profileStore})
       : _store = store,
         _profileStore = profileStore {
+    AppLog.syncSection = diagnostics;
     SyncServer.authFor ??= _tuliproxAuth;
   }
 
@@ -1158,6 +1160,15 @@ class CloudSyncService extends ChangeNotifier {
       if (_appLoaded && result.applied.isNotEmpty) {
         onApplied?.call(result.applied);
       }
+      if (!_profileSummaryLogged) {
+        _profileSummaryLogged = true;
+        final links = _storage.getProfileSyncs();
+        final guests = _storage.getGuestProfileIds();
+        debugPrint('ProfileSync: ${links.length} profile(s) with their own '
+            'sync${links.isEmpty ? '' : ' (${links.keys.map(_profileLabel).join(', ')})'}, '
+            '${guests.length} shared to this TV, this device runs '
+            '${_profileEngines.length}');
+      }
       // The mother ship changed this device's parts: a part back on takes
       // the synced copy now (one more round).
       if (await _followOwnChoice(engine) && !_followingChoice) {
@@ -1263,7 +1274,12 @@ class CloudSyncService extends ChangeNotifier {
     if (_status != SyncStatus.on) throw StateError('Sync is off');
     if (hasOwnSync(viewerId)) return;
     final older = await devicesWithoutProfileSyncs();
-    if (older.isNotEmpty) throw ProfileSyncNotReady(older);
+    if (older.isNotEmpty) {
+      debugPrint('ProfileSync: ${_profileLabel(viewerId)} waits for '
+          '${older.length} device(s) on an older VesperTV (Send log: '
+          '== Sync lists them)');
+      throw ProfileSyncNotReady(older);
+    }
     // The other devices' latest changes to the profile first: this device's
     // copy becomes the profile's sync.
     await syncNow();
@@ -1779,6 +1795,177 @@ class CloudSyncService extends ChangeNotifier {
       ? 'Main'
       : 'profile ${viewerId.length > 6 ? viewerId.substring(0, 6) : viewerId}';
 
+  // ------------------------------------------------------------- Send log
+
+  /// Send log's "== Sync" section (owner, 2026-12-18: what moving to
+  /// profile syncs needs us to see): the household's sync, every device's
+  /// VesperTV and whether it knows profile syncs, this device's switches,
+  /// and each profile's sync here. Never a secret, a sync's id, an address
+  /// or a computer's name; places and profiles by their first 6 letters.
+  Future<String> diagnostics() async {
+    final out = StringBuffer()..writeln('== Sync');
+    String short(String? id) => id == null || id.isEmpty
+        ? '-'
+        : id.length > 6
+            ? id.substring(0, 6)
+            : id;
+    String age(DateTime? t) {
+      if (t == null) return 'never';
+      final d = DateTime.now().difference(t);
+      if (d.inMinutes < 1) return '${d.inSeconds} s ago';
+      if (d.inHours < 1) return '${d.inMinutes} min ago';
+      if (d.inDays < 1) return '${d.inHours} h ago';
+      return '${d.inDays} d ago';
+    }
+
+    String who(String id) =>
+        id == AppConstants.mainViewerId ? 'Main' : short(id);
+    String parts(Iterable<SyncPart> p) =>
+        p.isEmpty ? 'none' : p.map((e) => e.name).join(',');
+    String where(SyncServer? s) =>
+        s == null ? "VesperTV's server" : 'own server';
+    String err(Object? e) => e == null
+        ? 'none'
+        : e is TransferException
+            ? e.kind.name
+            : e.runtimeType.toString();
+
+    out.writeln('Status: ${_status.name}, ${where(_server)}, last sync '
+        '${age(_lastSync)}, error ${err(_lastError)}'
+        '${_refusal == null ? '' : ', server refused (${_refusal!.problem.name})'}'
+        '${_restartNeeded ? ', restart asked' : ''}, this build knows '
+        'profile syncs');
+    if (_status == SyncStatus.off) {
+      final guests = _storage.getGuestProfileIds();
+      if (guests.isEmpty) {
+        out.writeln();
+        return out.toString();
+      }
+    }
+
+    // The household's sync on this device.
+    final links = _storage.getProfileSyncs();
+    try {
+      if (_status != SyncStatus.off) {
+        final engine = await _ensureEngine();
+        final state = await engine.store.load();
+        final exported = await engine.data.exportForSync();
+        final viewers = _profileSyncViewers(state?.base?.values ?? const {});
+        final leftOut =
+            exported.keys.where((k) => householdLeavesOut(k, viewers)).length;
+        out.writeln('Household: ${exported.length} settings here, '
+            '${state?.base?.values.length ?? 0} in the last merge, '
+            '${state?.pending.length ?? 0} unsent, '
+            '${state?.deferred.length ?? 0} held for a launch, $leftOut left '
+            'out for ${viewers.length} profile(s) with their own sync or '
+            'shared here');
+      }
+    } catch (e) {
+      out.writeln('Household: not read (${err(e)})');
+    }
+
+    // This device and its switches.
+    final own = ownSlot;
+    final ship = mothership;
+    if (own != null) {
+      final choice = choiceOf(own);
+      final offFor = choice.offFor.entries
+          .where((e) => e.value.isNotEmpty)
+          .map((e) => '${who(e.key)}=${parts(e.value)}')
+          .join('; ');
+      out.writeln('This device: ${short(own)}'
+          '${isMothership ? ', the mother ship' : ship == null ? ', no mother ship' : ', mother ship ${short(ship.slot)}'}'
+          '${choice.locked ? ', locked' : ''}, parts off: ${parts(choice.off)}'
+          '${offFor.isEmpty ? '' : ', off for a profile: $offFor'}'
+          ', profiles hidden: ${choice.profilesHidden == null ? 'not set yet' : choice.profilesHidden!.isEmpty ? 'none' : choice.profilesHidden!.map(who).join(', ')}');
+    }
+
+    // Every device on the household's sync.
+    if (_status == SyncStatus.on) {
+      try {
+        final slots = await devices().timeout(const Duration(seconds: 8));
+        var know = 0;
+        for (final d in slots.devices) {
+          final l = d.label;
+          final knows = l?.syncFeatures?.contains(kProfileSyncFeature) ?? false;
+          if (knows) know++;
+          // A computer's name holds its host name: the OS only.
+          final name = l == null
+              ? 'no name (1.0.73 or older)'
+              : l.kind == 'computer'
+                  ? l.name.split(' · ').first
+                  : l.name;
+          final choice = choiceOf(d.id);
+          out.writeln('Device ${short(d.id)}${d.you ? ' (this one)' : ''}: '
+              '${l?.kind ?? '?'} $name, VesperTV '
+              '${l == null || l.app.isEmpty ? '?' : l.app}, profile syncs '
+              '${knows ? 'yes' : 'no'}, seen ${age(d.seen)}, parts off '
+              '${parts(choice.off)}'
+              '${choice.offFor.values.any((p) => p.isNotEmpty) ? ', some off for a profile' : ''}');
+        }
+        out.writeln('Profile syncs known by $know of ${slots.devices.length} '
+            'device(s) (max ${slots.max})');
+      } catch (e) {
+        out.writeln('Devices: not listed (${err(e)})');
+      }
+    }
+
+    // Each profile here.
+    final hidden = _storage.getProfilesHiddenHere();
+    final guests = _storage.getGuestProfileIds();
+    final seen = <String>{};
+    for (final p in _storage.getViewerProfiles()) {
+      seen.add(p.id);
+      final guest = guests.contains(p.id);
+      final link = links[p.id];
+      final b = StringBuffer('Profile ${who(p.id)}'
+          '${guest ? ' (shared from another home)' : ''}: '
+          '${p.isRestricted ? 'kids' : 'regular'}'
+          '${p.isLocked ? ', locked' : ''}'
+          ', shown here ${hidden.contains(p.id) ? 'no' : 'yes'}');
+      if (p.isRestricted) {
+        b.write(
+            ', own PIN ${_storage.getProfilePin(p.id) == null ? 'no' : 'yes'}'
+            ', guardians ${_storage.getProfileGuardians(p.id).length}');
+      }
+      try {
+        b.write(', settings '
+            '${(await ProfileSyncData(_storage, p.id).exportForSync()).length}');
+      } catch (_) {}
+      final playlists = _storage.profilePlaylistsFor(p.id);
+      if (playlists != null) {
+        try {
+          b.write(', own playlists ${(jsonDecode(playlists) as List).length}');
+        } catch (_) {}
+      }
+      if (link == null && !guest) {
+        b.write(', syncs with the household');
+      } else {
+        if (link != null) {
+          b.write(', own sync given by ${short(link.by)} '
+              '${age(DateTime.fromMillisecondsSinceEpoch(link.at))} on '
+              '${where(link.server)}');
+        }
+        try {
+          final state = await _profileStoreOf(p.id).load();
+          b.write(state == null
+              ? ', not joined here'
+              : ', joined here, ${state.pending.length} unsent, '
+                  '${state.deferred.length} held');
+        } catch (_) {}
+        b.write(', last sync ${age(_profileLastSync[p.id])}, error '
+            '${err(_profileError[p.id])}');
+      }
+      out.writeln(b);
+    }
+    for (final id in links.keys.where((id) => !seen.contains(id))) {
+      out.writeln('Note for ${who(id)}: own sync, no such profile '
+          'on this device');
+    }
+    out.writeln();
+    return out.toString();
+  }
+
   // ------------------------------------------------------------- lifecycle
 
   /// How long the splash waits for the sync before the services load.
@@ -1792,6 +1979,9 @@ class CloudSyncService extends ChangeNotifier {
   static const _changeEvery = Duration(minutes: 2);
 
   bool _appLoaded = false;
+
+  /// [_syncOnce] wrote where profile syncs stand once this run.
+  bool _profileSummaryLogged = false;
   DateTime? _lastAttempt;
   Timer? _periodic;
   Timer? _changeTimer;
@@ -1959,6 +2149,7 @@ class CloudSyncService extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    if (AppLog.syncSection == diagnostics) AppLog.syncSection = null;
     _periodic?.cancel();
     _changeTimer?.cancel();
     _lifecycle?.dispose();

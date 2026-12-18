@@ -11,6 +11,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nox_iptv/models/playlist_profile.dart';
 import 'package:nox_iptv/models/viewer_profile.dart';
+import 'package:nox_iptv/services/app_log.dart';
 import 'package:nox_iptv/services/cloud_sync.dart';
 import 'package:nox_iptv/services/cloud_sync_service.dart';
 import 'package:nox_iptv/services/cloud_transfer.dart';
@@ -267,6 +268,36 @@ void main() {
           reason: 'no household or device setting in a profile sync');
       expect(
           tablet.values.containsKey(AppConstants.keyViewerProfiles), isFalse);
+    });
+
+    test("the Send log's sync section says where devices and profiles stand",
+        () async {
+      if (relay == null) return markTestSkipped('python not found');
+      await pair(boxKnows: false);
+      var text = await AppLog.syncSection!();
+      expect(text, startsWith('== Sync'));
+      expect(text, contains('Status: on'));
+      expect(text, contains('Profile syncs known by 1 of 2 device(s)'));
+      expect(text, contains('phone Phone'));
+      expect(text, contains('profile syncs no'), reason: "the box's version");
+
+      await box.engine.stop(leave: true);
+      box = _Device();
+      await box.engine.start(store.state!.secret);
+      await box.engine.sync();
+      await phone.giveOwnSync('kid');
+      await box.engine.sync();
+      text = await AppLog.syncSection!();
+      expect(text, contains('Profile syncs known by 2 of 2 device(s)'));
+      expect(text, contains('Profile Main: regular, shown here yes'));
+      expect(text, contains('syncs with the household'));
+      expect(text, contains('Profile kid: regular, shown here yes'));
+      expect(text, contains('own sync given by'));
+      expect(text, contains('joined here, 0 unsent, 0 held'));
+      expect(text, contains('left out for 1 profile(s)'));
+      final secret = base64Url.encode(storage.getProfileSyncs()['kid']!.secret);
+      expect(text, isNot(contains(secret)), reason: 'never a secret');
+      expect(text, isNot(contains(base64Url.encode(store.state!.secret))));
     });
 
     test('changes travel both ways through the profile sync only', () async {
