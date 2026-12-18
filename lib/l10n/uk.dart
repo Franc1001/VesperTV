@@ -6763,6 +6763,79 @@ const Map<String, String> kUk = {
       "Поширення і власна синхронізація чекають на: {device} (потрібен новіший VesperTV). Оновіть його або вилучіть у Пристроях.",
   "Sharing and their own sync wait for: {devices} (they need the newer VesperTV). Update them or remove them in Devices.":
       "Поширення і власна синхронізація чекають на: {devices} (їм потрібен новіший VesperTV). Оновіть їх або вилучіть у Пристроях.",
+  // Settings > Backup & devices > Storage.
+  "Clearing posters & pictures…":
+      "Видалення постерів і зображень…",
+  "Posters & pictures cleared.":
+      "Постери й зображення видалено.",
+  "No turned-off playlist keeps a catalog here.":
+      "Жоден вимкнений плейлист не тримає тут каталог.",
+  "Free space from turned-off playlists?":
+      "Звільнити місце від вимкнених плейлистів?",
+  "The movies, shows and channel lists of playlists that are turned off (about {size}) are deleted. Turn one back on and it downloads them again at its next content update.":
+      "Фільми, серіали та списки каналів вимкнених плейлистів (близько {size}) буде видалено. Якщо знову ввімкнути плейлист, він завантажить їх під час наступного оновлення вмісту.",
+  "Free space":
+      "Звільнити місце",
+  "Freeing space…":
+      "Звільнення місця…",
+  "Turned-off playlists cleared.":
+      "Вимкнені плейлисти очищено.",
+  "Compacting the databases…":
+      "Ущільнення баз даних…",
+  "Not enough free space to compact. Free some space first.":
+      "Недостатньо вільного місця для ущільнення. Спершу звільніть місце.",
+  "The catalog is too big to compact safely on this device. Free space from turned-off playlists instead.":
+      "Каталог завеликий, щоб безпечно ущільнити його на цьому пристрої. Натомість звільніть місце від вимкнених плейлистів.",
+  "The databases are already compact.":
+      "Бази даних уже ущільнені.",
+  "{size} saved.":
+      "Заощаджено {size}.",
+  "This device is low on space. The options below can help.":
+      "На цьому пристрої мало місця. Параметри нижче можуть допомогти.",
+  "VesperTV uses {size}.":
+      "VesperTV займає {size}.",
+  "VesperTV uses {size}. Free on this device: {free}.":
+      "VesperTV займає {size}. Вільно на цьому пристрої: {free}.",
+  "Movies & shows catalog":
+      "Каталог фільмів і серіалів",
+  "Posters & pictures":
+      "Постери й зображення",
+  "Channel lists":
+      "Списки каналів",
+  "Live pause copy (while a channel plays)":
+      "Копія паузи ефіру (поки грає канал)",
+  "Clear posters & pictures":
+      "Видалити постери й зображення",
+  "{size}. They download again as they show.":
+      "{size}. Вони знову завантажуються, коли з'являються.",
+  "Free space from turned-off playlists":
+      "Звільнити місце від вимкнених плейлистів",
+  "About {size}. Asks first; their catalog downloads again if you turn one back on.":
+      "Близько {size}. Спершу питає; їхній каталог завантажиться знову, якщо ввімкнути один із них.",
+  "Compact the databases now":
+      "Ущільнити бази даних зараз",
+  "Rebuilds the catalog and guide files without their free space ({size} free inside them). On a big catalog it can take a minute or two.":
+      "Перебудовує файли каталогу й телегіда без вільного місця в них ({size} вільно всередині). З великим каталогом це може тривати хвилину-дві.",
+  "For small devices (off unless you turn them on)":
+      "Для малих пристроїв (вимкнено, доки ви їх не ввімкнете)",
+  "Smaller picture cache (about 60 MB)":
+      "Менший кеш зображень (близько 60 МБ)",
+  "Saves up to {size}. Posters you haven't seen in a while download again when they show, so a row can show empty cards for a moment.":
+      "Заощаджує до {size}. Постери, які ви давно не бачили, знову завантажуються, коли з'являються, тож ряд може на мить показати порожні картки.",
+  "Compact automatically when idle":
+      "Автоматично ущільнювати під час простою",
+  "Keeps the catalog and guide files small. It runs only when VesperTV isn't in use, and only when it takes a few seconds; a longer one is left to Compact the databases now.":
+      "Тримає файли каталогу й телегіда малими. Працює лише тоді, коли VesperTV не використовується, і лише якщо це займе кілька секунд; довше ущільнення залишається для «Ущільнити бази даних зараз».",
+  "Shorter TV guide":
+      "Коротший телегід",
+  "Catch-up channels keep only the last 2 hours of the guide. Their past programmes come back after the next guide update when you turn this off.":
+      "Канали з catch-up зберігають лише останні 2 години телегіда. Їхні минулі передачі повернуться після наступного оновлення телегіда, коли ви це вимкнете.",
+  "Saves about {size}. Catch-up channels keep only the last 2 hours of the guide, so their past programmes show no names. For people who don't use catch-up.":
+      "Заощаджує близько {size}. Канали з catch-up зберігають лише останні 2 години телегіда, тож їхні минулі передачі не мають назв. Для тих, хто не користується catch-up.",
+  "This device is low on space. {path} can help.":
+      "На цьому пристрої мало місця. {path} може допомогти.",
+  "What VesperTV keeps on this device, and room to free":
+      "Що VesperTV зберігає на цьому пристрої і скільки місця можна звільнити",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

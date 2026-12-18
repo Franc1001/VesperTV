@@ -91,6 +91,7 @@ import 'remote_assist_screen.dart';
 import '../../services/remote_assist/assist_host.dart';
 import '../remote_assist/assist_helper_screen.dart';
 import 'speed_test_screen.dart';
+import 'storage_screen.dart';
 import 'sports_country_settings_screen.dart';
 import 'support_screen.dart';
 import 'sync_screen.dart';
@@ -2919,6 +2920,14 @@ class SettingsCatalog {
                   title: tr('Backup & restore'),
                   subtitle: tr('Save everything to a file on this device'),
                   page: (_) => const BackupScreen()),
+            // Discord (EyePeeTeeVee, an old TCL Fire TV): "Are there any
+            // settings to keep it less than 1GB". Every platform.
+            SettingsLink(
+                id: 'storage',
+                icon: Icons.sd_storage_outlined,
+                title: tr('Storage'),
+                subtitle: tr('What VesperTV keeps on this device, and room to free'),
+                page: (_) => const StorageScreen()),
             // App Store rules: Apple installs the updates.
             if (!appStoreBuild)
               SettingsLink(

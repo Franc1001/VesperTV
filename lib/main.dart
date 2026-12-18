@@ -53,6 +53,7 @@ import 'screens/walkthrough/walkthrough_store.dart';
 import 'screens/from_another_device_screen.dart';
 import 'screens/startup_profile_screen.dart';
 import 'services/app_log.dart';
+import 'services/app_storage.dart';
 import 'services/audio_track_preferences.dart';
 import 'services/apple_tv_comeback.dart'
     show AppleTvComeback, appleTvRelaunchDue;
@@ -2442,6 +2443,13 @@ class _NoxIptvAppState extends State<NoxIptvApp>
             MusicPlayer.instance.playing || MusicPlayer.instance.buffering;
         BoxInUse.recordingNow = () => RecordingService.instance.items
             .any((e) => e.state == RecState.recording);
+        // Storage care: leftovers, poster files, the low-space notice and
+        // (opt-in) compaction while idle; a minute after the launch settles.
+        AppStorage.attach(
+            storage: _storage,
+            catalog: _catalogDb,
+            guide: _epgService,
+            playlists: _playlistManager);
         ContentUpdates.attachApp(
           storage: _storage,
           refreshGuide: () =>

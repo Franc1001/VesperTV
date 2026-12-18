@@ -12,6 +12,7 @@ import '../models/xtream_series.dart';
 import '../utils/adult_groups.dart';
 import '../utils/title_search.dart';
 import 'app_database_open.dart';
+import 'db_maintenance.dart';
 import 'perf_diagnostics.dart';
 
 /// A catalog title as What's New's matching needs it.
@@ -133,6 +134,10 @@ class CatalogDatabase {
         } catch (e) {
           debugPrint('CatalogDatabase: busy_timeout skipped: $e');
         }
+        // The write-ahead log stayed at the biggest write it ever held
+        // (19-23 MB on computers, measured 2026-12-18): cut back at each
+        // reset ([afterBigWrite] empties it after a content update).
+        await DbMaintenance.limitJournal(db);
       },
       onCreate: (db, version) async {
         await db.execute('''
@@ -465,6 +470,9 @@ class CatalogDatabase {
     }
   }
 
+  /// A content update's write pass is going on.
+  bool get bulkWriting => _bulkPasses > 0;
+
   /// The last open pass ending makes the indexes again.
   Future<void> endBulkWrite() async {
     if (--_bulkPasses > 0) return;
@@ -473,6 +481,67 @@ class CatalogDatabase {
     _searchDropped = false;
     _searchBuildWanted = false;
     if (build) await buildSearchIndexes();
+    afterBigWrite();
+  }
+
+  /// [writeGeneration] when the log was last emptied.
+  int _emptiedAt = 0;
+
+  /// The pending [afterBigWrite], tests.
+  @visibleForTesting
+  Future<void>? debugAfterBigWrite;
+
+  /// After a big write (a content update's end, an M3U import, a playlist's
+  /// rows deleted): the write-ahead log goes into the file and is emptied,
+  /// on the database's own thread, never waiting for a reader. Nothing when
+  /// nothing was written since the last time.
+  void afterBigWrite() {
+    if (writeGeneration == _emptiedAt) return;
+    _emptiedAt = writeGeneration;
+    debugAfterBigWrite = () async {
+      try {
+        await DbMaintenance.truncateWal(await _database, label: 'catalog');
+      } catch (e) {
+        debugPrint('CatalogDatabase: log not emptied: $e');
+      }
+    }();
+  }
+
+  // ---- size ---------------------------------------------------------------
+
+  /// The file's size, its log and its free pages (Storage page, Send log).
+  Future<DbFileStats> fileStats() async {
+    final db = await _database;
+    return DbMaintenance.stats(db, db.path);
+  }
+
+  /// SQLite's VACUUM (Storage page): see [DbMaintenance.compact].
+  Future<(CompactOutcome, DbFileStats, DbFileStats)> compact(
+      {required int freeStorage,
+      bool force = false,
+      bool copyInMemory = false}) async {
+    final db = await _database;
+    return DbMaintenance.compact(db, db.path,
+        label: 'catalog',
+        freeStorage: freeStorage,
+        force: force,
+        copyInMemory: copyInMemory);
+  }
+
+  /// Movie, show and M3U episode rows per playlist id (Storage page: the
+  /// turned-off playlists' share).
+  Future<Map<String, int>> rowsPerPlaylist() async {
+    final db = await _database;
+    final out = <String, int>{};
+    for (final table in ['vod_channels', 'series_items', 'm3u_episodes']) {
+      final rows = await db.rawQuery(
+          'SELECT playlist_id, COUNT(*) AS n FROM $table GROUP BY playlist_id');
+      for (final r in rows) {
+        final id = r['playlist_id'] as String;
+        out[id] = (out[id] ?? 0) + (r['n'] as int? ?? 0);
+      }
+    }
+    return out;
   }
 
   /// Before [rows] rows are written.
@@ -1180,6 +1249,7 @@ class CatalogDatabase {
         }
       }
     });
+    afterBigWrite();
     return (gone.fold<int>(0, (n, g) => n + g.$2), gone.length);
   }
 
@@ -2016,6 +2086,16 @@ class CatalogDatabase {
     }
     await _deleteInChunks(db, 'vod_channels', playlistId);
     await _deleteInChunks(db, 'series_items', playlistId);
+    // What its categories were made from: nothing to compare with now.
+    for (final table in ['category_sigs', 'prune_pending']) {
+      try {
+        await db
+            .delete(table, where: 'playlist_id = ?', whereArgs: [playlistId]);
+      } catch (_) {
+        // The table isn't there (an older file, or never made).
+      }
+    }
+    afterBigWrite();
   }
 
   static Future<void> _deleteInChunks(
