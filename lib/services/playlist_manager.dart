@@ -938,8 +938,53 @@ class PlaylistManager extends ChangeNotifier {
     }
     _viewerOff = _storage.getPlaylistsOff();
     await _catalogDb.clearForPlaylist(playlistId);
+    // Its live list and category lists stayed in the cache folder for ever.
+    await _storage.deletePlaylistCacheFiles({playlistId});
     if (_foregroundSession?.profile.id == playlistId) _foregroundSession = null;
     notifyListeners();
+  }
+
+  /// Storage page: the playlists no profile uses (turned off in Playlist
+  /// Manager), and catalog rows of playlists that are gone.
+  Future<({Set<String> off, Set<String> gone})> idleCatalogPlaylists() async {
+    final playlists = _storage.getPlaylists();
+    final known = {for (final p in playlists) p.id};
+    final off = {
+      for (final p in playlists)
+        if (!p.enabled) p.id
+    };
+    final stored = (await _catalogDb.rowsPerPlaylist()).keys;
+    return (
+      off: off,
+      gone: {
+        for (final id in stored)
+          if (!known.contains(id)) id
+      },
+    );
+  }
+
+  /// Storage page's Free space from turned-off playlists (only from there,
+  /// never by itself): their movies, shows and episodes, their cache files,
+  /// and rows of playlists that are gone. A playlist turned on again gets a
+  /// fresh session and downloads its lists and catalog again, as a new one
+  /// would. Returns the playlists cleared.
+  Future<int> freeTurnedOffPlaylists() async {
+    final idle = await idleCatalogPlaylists();
+    for (final id in idle.off) {
+      await _sessionFor(id)?.deleteM3uFiles();
+      await _catalogDb.clearForPlaylist(id);
+      final index = _sessions.indexWhere((s) => s.profile.id == id);
+      if (index >= 0) _sessions[index] = _newSession(_sessions[index].profile);
+      if (_foregroundSession?.profile.id == id) _foregroundSession = null;
+    }
+    for (final id in idle.gone) {
+      await _catalogDb.clearForPlaylist(id);
+    }
+    await _storage.deletePlaylistCacheFiles({...idle.off, ...idle.gone});
+    debugPrint('Storage: freed ${idle.off.length} turned-off playlist(s), '
+        '${idle.gone.length} gone');
+    notifyListeners();
+    return idle.off.length + idle.gone.length;
   }
 
   Future<void> setPlaylistEnabled(String playlistId, bool enabled) async {

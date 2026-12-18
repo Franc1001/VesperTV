@@ -436,6 +436,66 @@ class StorageService {
     }
   }
 
+  /// The cache files named after a playlist (`<base>_<playlist id>.json` /
+  /// `.m3u`, `PlaylistSession._cacheName`): its live list, category lists
+  /// and M3U copies.
+  static const _playlistCacheBases = [
+    AppConstants.cacheFileLiveFirstSeen,
+    AppConstants.cacheFileM3uChannels,
+    AppConstants.cacheFileM3uSource,
+    AppConstants.cacheFileM3uCatalog,
+    AppConstants.cacheFileLiveChannels,
+    AppConstants.cacheFileLiveCategories,
+    AppConstants.cacheFileVodCategories,
+    AppConstants.cacheFileSeriesCategories,
+  ];
+
+  static final _playlistCacheName =
+      RegExp('^(${_playlistCacheBases.join('|')})_(.+)\\.(json|m3u)\$');
+
+  /// The playlist id a cache file [name] belongs to, or null.
+  @visibleForTesting
+  static String? playlistOfCacheFile(String name) =>
+      _playlistCacheName.firstMatch(name)?.group(2);
+
+  /// Bytes of the cache files per playlist id (Storage page).
+  Future<Map<String, int>> playlistCacheBytes() async {
+    final out = <String, int>{};
+    try {
+      final dir = await _ensureCacheDir();
+      await for (final f in dir.list()) {
+        if (f is! File) continue;
+        final id = playlistOfCacheFile(f.uri.pathSegments.last);
+        if (id == null) continue;
+        try {
+          out[id] = (out[id] ?? 0) + await f.length();
+        } catch (_) {}
+      }
+    } catch (_) {}
+    return out;
+  }
+
+  /// Deletes the cache files of [ids] (a removed or turned-off playlist's
+  /// lists: they download again if it comes back). Returns the bytes freed.
+  Future<int> deletePlaylistCacheFiles(Set<String> ids) async {
+    if (ids.isEmpty) return 0;
+    var bytes = 0;
+    try {
+      final dir = await _ensureCacheDir();
+      await for (final f in dir.list()) {
+        if (f is! File) continue;
+        final id = playlistOfCacheFile(f.uri.pathSegments.last);
+        if (id == null || !ids.contains(id)) continue;
+        try {
+          final size = await f.length();
+          await f.delete();
+          bytes += size;
+        } catch (_) {}
+      }
+    } catch (_) {}
+    return bytes;
+  }
+
   // --- Multi-playlist list --------------------------------------------------
 
   /// Every read and write of the list also tells [PlaylistUserAgent] each
@@ -1050,6 +1110,30 @@ class StorageService {
       AutoStart.normalize(_prefs.getString(AppConstants.keyAutoStart));
   Future<void> setAutoStart(String value) =>
       _prefs.setString(AppConstants.keyAutoStart, AutoStart.normalize(value));
+
+  /// Settings > Backup & devices > Storage's switches (device-only, off).
+  bool getStorageSmallPictures() =>
+      _prefs.getBool(AppConstants.keyStorageSmallPictures) ?? false;
+  Future<void> setStorageSmallPictures(bool on) =>
+      _prefs.setBool(AppConstants.keyStorageSmallPictures, on);
+  bool getStorageAutoCompact() =>
+      _prefs.getBool(AppConstants.keyStorageAutoCompact) ?? false;
+  Future<void> setStorageAutoCompact(bool on) =>
+      _prefs.setBool(AppConstants.keyStorageAutoCompact, on);
+  bool getStorageShortGuide() =>
+      _prefs.getBool(AppConstants.keyStorageShortGuide) ?? false;
+  Future<void> setStorageShortGuide(bool on) =>
+      _prefs.setBool(AppConstants.keyStorageShortGuide, on);
+  bool getStorageLowNoticeShown() =>
+      _prefs.getBool(AppConstants.keyStorageLowNotice) ?? false;
+  Future<void> setStorageLowNoticeShown() =>
+      _prefs.setBool(AppConstants.keyStorageLowNotice, true);
+
+  /// Bytes per second this device compacted at last time; null = never.
+  int? getStorageCompactSpeed() =>
+      _prefs.getInt(AppConstants.keyStorageCompactSpeed);
+  Future<void> setStorageCompactSpeed(int bytesPerSecond) =>
+      _prefs.setInt(AppConstants.keyStorageCompactSpeed, bytesPerSecond);
 
   /// See [AppConstants.keyContentUpdatesNextDue]. 0 = check at the next run.
   Future<void> setContentUpdatesNextDue(DateTime? at) => _prefs.setInt(
@@ -3431,6 +3515,9 @@ class StorageService {
     AppConstants.keyWalkthrough,
     // This device's minutes after the household's Update content time.
     AppConstants.keyContentTimeOffset,
+
+    // Storage page: this device's room and switches.
+    AppConstants.keyStoragePrefix,
   ];
 
   static const _goalPhoneCheckpoint = 'vesper_goal_phone_checkpoint';

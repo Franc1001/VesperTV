@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../models/playlist_profile.dart';
 import '../utils/desktop_platform.dart' show isAppleTv;
+import 'app_storage.dart';
 import 'auto_start.dart';
 import 'content_updates.dart';
 import 'device_defaults.dart';
@@ -211,6 +212,8 @@ class AppLog {
         out.writeln(utf8.decode(bytes.sublist(from), allowMalformed: true));
       } catch (_) {}
     }
+    out.writeln();
+    out.write(await AppStorage.diagnostics());
     if (Platform.isAndroid) {
       out.writeln();
       out.writeln(await EpisodeAlertsBackground.diagnostics());

@@ -6622,6 +6622,79 @@ const Map<String, String> kFr = {
   'Update content at a set time': 'Mettre à jour à une heure fixe',
   'Every playlist and the guide update at this time each day, on every device of your sync (a few minutes apart). Off: only on the schedule above.': 'Chaque liste et le guide se mettent à jour à cette heure chaque jour, sur tous les appareils de votre synchronisation (à quelques minutes d\'intervalle). Désactivé : seulement selon le calendrier ci-dessus.',
   'No set time': 'Pas d\'heure fixe',
+  // Settings > Backup & devices > Storage.
+  "Clearing posters & pictures…":
+      "Suppression des affiches et images…",
+  "Posters & pictures cleared.":
+      "Affiches et images supprimées.",
+  "No turned-off playlist keeps a catalog here.":
+      "Aucune liste désactivée ne garde de catalogue ici.",
+  "Free space from turned-off playlists?":
+      "Libérer l'espace des listes désactivées ?",
+  "The movies, shows and channel lists of playlists that are turned off (about {size}) are deleted. Turn one back on and it downloads them again at its next content update.":
+      "Les films, séries et listes de chaînes des listes désactivées (environ {size}) sont supprimés. Réactivez-en une et elle les télécharge à nouveau à sa prochaine mise à jour du contenu.",
+  "Free space":
+      "Libérer l'espace",
+  "Freeing space…":
+      "Libération de l'espace…",
+  "Turned-off playlists cleared.":
+      "Listes désactivées vidées.",
+  "Compacting the databases…":
+      "Compactage des bases de données…",
+  "Not enough free space to compact. Free some space first.":
+      "Pas assez d'espace libre pour compacter. Libérez d'abord de l'espace.",
+  "The catalog is too big to compact safely on this device. Free space from turned-off playlists instead.":
+      "Le catalogue est trop gros pour être compacté sans risque sur cet appareil. Libérez plutôt l'espace des listes désactivées.",
+  "The databases are already compact.":
+      "Les bases de données sont déjà compactes.",
+  "{size} saved.":
+      "{size} libérés.",
+  "This device is low on space. The options below can help.":
+      "Cet appareil manque d'espace. Les options ci-dessous peuvent aider.",
+  "VesperTV uses {size}.":
+      "VesperTV utilise {size}.",
+  "VesperTV uses {size}. Free on this device: {free}.":
+      "VesperTV utilise {size}. Libre sur cet appareil : {free}.",
+  "Movies & shows catalog":
+      "Catalogue des films et séries",
+  "Posters & pictures":
+      "Affiches et images",
+  "Channel lists":
+      "Listes de chaînes",
+  "Live pause copy (while a channel plays)":
+      "Copie de la pause du direct (pendant qu'une chaîne joue)",
+  "Clear posters & pictures":
+      "Supprimer les affiches et images",
+  "{size}. They download again as they show.":
+      "{size}. Elles se téléchargent à nouveau quand elles s'affichent.",
+  "Free space from turned-off playlists":
+      "Libérer l'espace des listes désactivées",
+  "About {size}. Asks first; their catalog downloads again if you turn one back on.":
+      "Environ {size}. Demande d'abord ; leur catalogue se télécharge à nouveau si vous en réactivez une.",
+  "Compact the databases now":
+      "Compacter les bases de données",
+  "Rebuilds the catalog and guide files without their free space ({size} free inside them). On a big catalog it can take a minute or two.":
+      "Reconstruit les fichiers du catalogue et du guide sans leur espace libre ({size} libres à l'intérieur). Sur un gros catalogue, cela peut prendre une minute ou deux.",
+  "For small devices (off unless you turn them on)":
+      "Pour les petits appareils (désactivés sauf si vous les activez)",
+  "Smaller picture cache (about 60 MB)":
+      "Cache d'images réduit (environ 60 Mo)",
+  "Saves up to {size}. Posters you haven't seen in a while download again when they show, so a row can show empty cards for a moment.":
+      "Libère jusqu'à {size}. Les affiches que vous n'avez pas vues depuis un moment se téléchargent à nouveau quand elles s'affichent : une rangée peut montrer des cartes vides un instant.",
+  "Compact automatically when idle":
+      "Compacter automatiquement au repos",
+  "Keeps the catalog and guide files small. It runs only when VesperTV isn't in use, and only when it takes a few seconds; a longer one is left to Compact the databases now.":
+      "Garde les fichiers du catalogue et du guide petits. Ne s'exécute que quand VesperTV n'est pas utilisé, et seulement si cela prend quelques secondes ; un compactage plus long est laissé à Compacter les bases de données.",
+  "Shorter TV guide":
+      "Guide TV plus court",
+  "Catch-up channels keep only the last 2 hours of the guide. Their past programmes come back after the next guide update when you turn this off.":
+      "Les chaînes de rattrapage ne gardent que les 2 dernières heures du guide. Leurs émissions passées reviennent après la prochaine mise à jour du guide quand vous désactivez ceci.",
+  "Saves about {size}. Catch-up channels keep only the last 2 hours of the guide, so their past programmes show no names. For people who don't use catch-up.":
+      "Libère environ {size}. Les chaînes de rattrapage ne gardent que les 2 dernières heures du guide : leurs émissions passées n'ont plus de nom. Pour ceux qui n'utilisent pas le rattrapage.",
+  "This device is low on space. {path} can help.":
+      "Cet appareil manque d'espace. {path} peut aider.",
+  "What VesperTV keeps on this device, and room to free":
+      "Ce que VesperTV garde sur cet appareil, et l'espace à libérer",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

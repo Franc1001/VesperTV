@@ -6574,6 +6574,79 @@ const Map<String, String> kEl = {
   'Update content at a set time': 'Ενημέρωση σε συγκεκριμένη ώρα',
   'Every playlist and the guide update at this time each day, on every device of your sync (a few minutes apart). Off: only on the schedule above.': 'Κάθε λίστα και ο οδηγός ενημερώνονται αυτή την ώρα κάθε μέρα, σε όλες τις συσκευές του συγχρονισμού σας (με λίγα λεπτά διαφορά). Ανενεργό: μόνο με το παραπάνω πρόγραμμα.',
   'No set time': 'Χωρίς συγκεκριμένη ώρα',
+  // Settings > Backup & devices > Storage.
+  "Clearing posters & pictures…":
+      "Διαγραφή αφισών και εικόνων…",
+  "Posters & pictures cleared.":
+      "Οι αφίσες και οι εικόνες διαγράφηκαν.",
+  "No turned-off playlist keeps a catalog here.":
+      "Καμία απενεργοποιημένη λίστα δεν κρατά κατάλογο εδώ.",
+  "Free space from turned-off playlists?":
+      "Απελευθέρωση χώρου από απενεργοποιημένες λίστες;",
+  "The movies, shows and channel lists of playlists that are turned off (about {size}) are deleted. Turn one back on and it downloads them again at its next content update.":
+      "Οι ταινίες, οι σειρές και οι λίστες καναλιών των απενεργοποιημένων λιστών (περίπου {size}) διαγράφονται. Αν ενεργοποιήσετε ξανά μία, τα κατεβάζει ξανά στην επόμενη ενημέρωση περιεχομένου.",
+  "Free space":
+      "Απελευθέρωση χώρου",
+  "Freeing space…":
+      "Απελευθέρωση χώρου…",
+  "Turned-off playlists cleared.":
+      "Οι απενεργοποιημένες λίστες άδειασαν.",
+  "Compacting the databases…":
+      "Συμπίεση των βάσεων δεδομένων…",
+  "Not enough free space to compact. Free some space first.":
+      "Δεν υπάρχει αρκετός ελεύθερος χώρος για συμπίεση. Ελευθερώστε πρώτα χώρο.",
+  "The catalog is too big to compact safely on this device. Free space from turned-off playlists instead.":
+      "Ο κατάλογος είναι πολύ μεγάλος για ασφαλή συμπίεση σε αυτή τη συσκευή. Απελευθερώστε αντί γι' αυτό χώρο από τις απενεργοποιημένες λίστες.",
+  "The databases are already compact.":
+      "Οι βάσεις δεδομένων είναι ήδη συμπιεσμένες.",
+  "{size} saved.":
+      "Εξοικονομήθηκαν {size}.",
+  "This device is low on space. The options below can help.":
+      "Αυτή η συσκευή έχει λίγο χώρο. Οι παρακάτω επιλογές μπορούν να βοηθήσουν.",
+  "VesperTV uses {size}.":
+      "Το VesperTV χρησιμοποιεί {size}.",
+  "VesperTV uses {size}. Free on this device: {free}.":
+      "Το VesperTV χρησιμοποιεί {size}. Ελεύθερα σε αυτή τη συσκευή: {free}.",
+  "Movies & shows catalog":
+      "Κατάλογος ταινιών και σειρών",
+  "Posters & pictures":
+      "Αφίσες και εικόνες",
+  "Channel lists":
+      "Λίστες καναλιών",
+  "Live pause copy (while a channel plays)":
+      "Αντίγραφο παύσης ζωντανού (όσο παίζει ένα κανάλι)",
+  "Clear posters & pictures":
+      "Διαγραφή αφισών και εικόνων",
+  "{size}. They download again as they show.":
+      "{size}. Κατεβαίνουν ξανά όταν εμφανίζονται.",
+  "Free space from turned-off playlists":
+      "Απελευθέρωση χώρου από απενεργοποιημένες λίστες",
+  "About {size}. Asks first; their catalog downloads again if you turn one back on.":
+      "Περίπου {size}. Ρωτά πρώτα· ο κατάλογός τους κατεβαίνει ξανά αν ενεργοποιήσετε μία.",
+  "Compact the databases now":
+      "Συμπίεση των βάσεων δεδομένων τώρα",
+  "Rebuilds the catalog and guide files without their free space ({size} free inside them). On a big catalog it can take a minute or two.":
+      "Ξαναφτιάχνει τα αρχεία του καταλόγου και του οδηγού χωρίς τον ελεύθερο χώρο τους ({size} ελεύθερα μέσα τους). Σε μεγάλο κατάλογο μπορεί να πάρει ένα ή δύο λεπτά.",
+  "For small devices (off unless you turn them on)":
+      "Για μικρές συσκευές (ανενεργές αν δεν τις ενεργοποιήσετε)",
+  "Smaller picture cache (about 60 MB)":
+      "Μικρότερη μνήμη εικόνων (περίπου 60 MB)",
+  "Saves up to {size}. Posters you haven't seen in a while download again when they show, so a row can show empty cards for a moment.":
+      "Εξοικονομεί έως {size}. Οι αφίσες που δεν έχετε δει για λίγο κατεβαίνουν ξανά όταν εμφανίζονται, οπότε μια σειρά μπορεί να δείξει κενές κάρτες για μια στιγμή.",
+  "Compact automatically when idle":
+      "Αυτόματη συμπίεση σε αδράνεια",
+  "Keeps the catalog and guide files small. It runs only when VesperTV isn't in use, and only when it takes a few seconds; a longer one is left to Compact the databases now.":
+      "Κρατά μικρά τα αρχεία του καταλόγου και του οδηγού. Εκτελείται μόνο όταν το VesperTV δεν χρησιμοποιείται, και μόνο όταν διαρκεί λίγα δευτερόλεπτα· μια μεγαλύτερη αφήνεται στη Συμπίεση των βάσεων δεδομένων τώρα.",
+  "Shorter TV guide":
+      "Μικρότερος οδηγός TV",
+  "Catch-up channels keep only the last 2 hours of the guide. Their past programmes come back after the next guide update when you turn this off.":
+      "Τα κανάλια catch-up κρατούν μόνο τις τελευταίες 2 ώρες του οδηγού. Τα περασμένα προγράμματά τους επιστρέφουν μετά την επόμενη ενημέρωση του οδηγού όταν το απενεργοποιήσετε.",
+  "Saves about {size}. Catch-up channels keep only the last 2 hours of the guide, so their past programmes show no names. For people who don't use catch-up.":
+      "Εξοικονομεί περίπου {size}. Τα κανάλια catch-up κρατούν μόνο τις τελευταίες 2 ώρες του οδηγού, οπότε τα περασμένα προγράμματά τους δεν έχουν όνομα. Για όσους δεν χρησιμοποιούν το catch-up.",
+  "This device is low on space. {path} can help.":
+      "Αυτή η συσκευή έχει λίγο χώρο. Το {path} μπορεί να βοηθήσει.",
+  "What VesperTV keeps on this device, and room to free":
+      "Τι κρατά το VesperTV σε αυτή τη συσκευή, και χώρος για απελευθέρωση",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

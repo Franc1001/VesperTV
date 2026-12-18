@@ -74,6 +74,9 @@ class M3uImport {
       progress.close();
       catalog.writeGeneration++;
       if (bulk) await catalog.endBulkWrite();
+      // The import's log, moved into the file and emptied (endBulkWrite
+      // does it too; a second call finds nothing new).
+      catalog.afterBigWrite();
     }
   }
 

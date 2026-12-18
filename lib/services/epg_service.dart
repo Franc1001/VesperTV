@@ -106,6 +106,24 @@ class EpgService extends ChangeNotifier {
   /// The guide database's queue wait ([PerfDiagnostics]).
   Future<void> pingDatabase() => _db.ping();
 
+  /// The guide's file (Settings > Backup & devices > Storage).
+  EpgDatabase get database => _db;
+
+  /// Storage > Shorter TV guide turned on or off: the catch-up channels'
+  /// past goes at once (off: it comes back with the next guide update, as
+  /// far back as the guide still sends).
+  Future<void> shortGuideChanged() async {
+    _readCatchupDays();
+    _full.clear();
+    if (_storage.getStorageShortGuide()) {
+      final now = DateTime.now();
+      await _db.deleteEndedBefore(
+          now.subtract(AppConstants.epgPastRetention).millisecondsSinceEpoch);
+      unawaited(_db.afterUpdate());
+    }
+    guideRowsLoaded.value++;
+  }
+
   /// The guide's read connection ([EpgDatabase.pingReader]).
   Future<bool> pingReadConnection() => _db.pingReader();
 
@@ -260,7 +278,11 @@ class EpgService extends ChangeNotifier {
   /// Re-reads the catch-up list; true when it changed.
   bool _readCatchupDays() {
     try {
-      final next = catchupDaysProvider?.call() ?? const <String, int>{};
+      // Storage > Shorter TV guide: no channel keeps more past than the
+      // usual 2 hours (catch-up channels show no past programmes).
+      final next = _storage.getStorageShortGuide()
+          ? const <String, int>{}
+          : catchupDaysProvider?.call() ?? const <String, int>{};
       _catchupDaysReadAt = DateTime.now();
       if (mapEquals(next, _catchupDays)) return false;
       _catchupDays = next;
@@ -1016,6 +1038,9 @@ class EpgService extends ChangeNotifier {
         // Search's title list, on the update's own connection (a guide
         // without the title index gets both from buildSearchIndexWhenIdle).
         if (await _db.hasTitleIndex()) await _db.rebuildTitleList();
+        // The update's write-ahead log, into the file and emptied (on the
+        // database's thread; never waits for a guide read).
+        unawaited(_db.afterUpdate());
         await _measureRunsOut();
         _scheduleRunsOut();
       }

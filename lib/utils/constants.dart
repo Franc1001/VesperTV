@@ -843,6 +843,29 @@ class AppConstants {
   /// Device-only: never transferred or synced, kept by a backup.
   static const String keyAutoStart = 'vesper_auto_start';
 
+  /// Settings > Backup & devices > Storage (`services/app_storage.dart`):
+  /// every key starts with this. Device-only: never transferred, synced or
+  /// backed up (each device has its own room).
+  static const String keyStoragePrefix = 'vesper_storage_';
+
+  /// Storage > Smaller picture cache (off): the posters' files on disk kept
+  /// to about 60 MB, least recently shown first out.
+  static const String keyStorageSmallPictures = 'vesper_storage_small_pictures';
+
+  /// Storage > Compact automatically when idle (off).
+  static const String keyStorageAutoCompact = 'vesper_storage_auto_compact';
+
+  /// Storage > Shorter TV guide (off): no past days kept for catch-up
+  /// channels (2 hours of past, like every other channel).
+  static const String keyStorageShortGuide = 'vesper_storage_short_guide';
+
+  /// The low-space notice was shown once on this device.
+  static const String keyStorageLowNotice = 'vesper_storage_low_notice';
+
+  /// How fast this device compacted last time (bytes per second): the idle
+  /// compaction's estimate.
+  static const String keyStorageCompactSpeed = 'vesper_storage_compact_speed';
+
   /// When that job next has something due (ms since epoch). Read natively,
   /// so a run with nothing due doesn't start a Flutter engine.
   static const String keyContentUpdatesNextDue = 'vesper_content_next_due';

@@ -2328,6 +2328,14 @@
     "url": "https://vespertv.app/remote.html#Settings"
   },
   {
+    "id": "f90f1b190498ca37",
+    "category": "Settings",
+    "title": "How much room VesperTV takes, and how to free some",
+    "answer": "The page shows what each part uses: the movies & shows catalog, the TV guide, posters & pictures, channel lists and the rest, with the free space on the device (a line at the top says when it is low). Clear posters & pictures: they download again as they show. Free space from turned-off playlists: asks first, then deletes the movies, shows and channel lists of playlists no profile uses (a playlist turned back on downloads them again). Compact the databases now: rebuilds the catalog and guide files without their empty space (a minute or two on a big catalog). Three switches for small devices, all off: Smaller picture cache (about 60 MB; posters not seen lately download again), Compact automatically when idle (only while nobody uses the box, and only when it takes a few seconds), Shorter TV guide (catch-up channels keep only 2 hours of past guide: for people who don't use catch-up).",
+    "controls": "Settings > Backup & devices > Storage",
+    "url": "https://vespertv.app/remote.html#Settings"
+  },
+  {
     "id": "f140a8c207fc6287",
     "category": "Settings",
     "title": "What changed in each version",
