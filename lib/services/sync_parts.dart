@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 import '../utils/constants.dart';
+import 'profile_keys.dart';
 
 /// The parts a device can leave out of sync ("What this device syncs").
 /// A part that is off on a device = that device keeps its own copy: it never
@@ -41,6 +42,8 @@ const List<String> _alwaysSynced = [
   AppConstants.keySyncHome,
   AppConstants.keySyncDevicePrefix,
   AppConstants.keySyncMothership,
+  // Which profiles have their own sync (profile_sync.dart).
+  AppConstants.keySyncProfileSyncs,
 ];
 
 /// Key prefixes of every part but [SyncPart.appearance]: a key none of them
@@ -198,6 +201,32 @@ SyncPart? syncPartOf(String key) {
     if (key.startsWith(e.key)) return e.value;
   }
   return SyncPart.appearance;
+}
+
+/// [syncSkipFor] with the parts kept for one profile's settings too
+/// ([offFor], a profile's Devices page): a profile setting
+/// ([profileKeyOwner]) is skipped when its part is off for the whole device
+/// or for its profile. [viewer]: a profile's own sync, whose keys all belong
+/// to it (named as Main's). Null when nothing is off.
+bool Function(String key)? syncSkipForDevice(
+    Set<SyncPart> off, Map<String, Set<SyncPart>> offFor,
+    {String? viewer}) {
+  final per = {
+    for (final e in offFor.entries)
+      if (e.value.isNotEmpty) e.key: Set<SyncPart>.of(e.value)
+  };
+  if (viewer != null) {
+    return syncSkipFor({...off, ...?per[viewer]});
+  }
+  if (per.isEmpty) return syncSkipFor(off);
+  final parts = Set<SyncPart>.of(off);
+  return (key) {
+    final part = syncPartOf(key);
+    if (part == null) return false;
+    if (parts.contains(part)) return true;
+    final owner = profileKeyOwner(key);
+    return owner != null && (per[owner]?.contains(part) ?? false);
+  };
 }
 
 /// The keys a device with [off] parts passes through (SyncEngine.skipKey);

@@ -15,6 +15,7 @@ import 'profile_photos.dart';
 import 'local_playlist_files.dart';
 import 'm3u_refusal.dart';
 import 'playlist_user_agent.dart';
+import 'profile_sync.dart' show ProfileSyncLink;
 import 'sync_device_choice.dart';
 import 'sync_profile_match.dart' show syncProfileNameKey;
 import '../utils/adult_groups.dart';
@@ -3421,6 +3422,8 @@ class StorageService {
     AppConstants.keySyncDevicePrefix,
     AppConstants.keySyncMothership,
     AppConstants.keySyncOwnSlot,
+    // Which profiles have their own sync, with its secret: THIS household's.
+    AppConstants.keySyncProfileSyncs,
     // WireGuard files hold private keys: imported on each device, never
     // carried anywhere (not even in a backup file).
     AppConstants.keyWireGuardTunnels,
@@ -3752,6 +3755,7 @@ class StorageService {
   static bool _syncable(String key) =>
       key == AppConstants.keySyncHome ||
       key == AppConstants.keySyncMothership ||
+      key == AppConstants.keySyncProfileSyncs ||
       key.startsWith(AppConstants.keySyncDevicePrefix) ||
       (_transferable(key) && !_syncSkipExact.contains(key));
 
@@ -3806,6 +3810,8 @@ class StorageService {
     // Read by CloudSyncService before every sync (What this device syncs).
     AppConstants.keySyncDevicePrefix,
     AppConstants.keySyncMothership,
+    // Read by CloudSyncService before every sync (profile syncs).
+    AppConstants.keySyncProfileSyncs,
   ];
 
   /// Cloud sync's view of the setup (`SyncData`, cloud_sync.dart): the
@@ -4017,6 +4023,16 @@ class StorageService {
     return (getSyncDeviceChoice(own)?.locked ?? false) &&
         getSyncMothership()?.slot != own;
   }
+
+  /// Profiles with their own sync ([AppConstants.keySyncProfileSyncs]).
+  Map<String, ProfileSyncLink> getProfileSyncs() => ProfileSyncLink.decodeAll(
+      _prefs.getString(AppConstants.keySyncProfileSyncs));
+
+  Future<void> setProfileSyncs(Map<String, ProfileSyncLink> links) => links
+          .isEmpty
+      ? _prefs.remove(AppConstants.keySyncProfileSyncs)
+      : _prefs.setString(
+          AppConstants.keySyncProfileSyncs, ProfileSyncLink.encodeAll(links));
 
   SyncMothership? getSyncMothership() =>
       SyncMothership.decode(_prefs.getString(AppConstants.keySyncMothership));

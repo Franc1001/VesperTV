@@ -174,7 +174,8 @@ class SyncDeviceLabel {
       this.playId,
       this.lanHost,
       this.lanPort,
-      this.features});
+      this.features,
+      this.syncFeatures});
 
   /// "onn 4K Pro Streaming Device", "Apple TV", "Windows · DESKTOP-1".
   final String name;
@@ -197,6 +198,10 @@ class SyncDeviceLabel {
   /// build from before the list.
   final List<String>? features;
 
+  /// What this build of the sync knows (`kProfileSyncFeature`, ...); null = a
+  /// build from before profile syncs (2026-12-17).
+  final List<String>? syncFeatures;
+
   /// This label with Play on TV's part ([playId] null = none).
   SyncDeviceLabel withPlayOnTv(
           {String? playId,
@@ -210,7 +215,8 @@ class SyncDeviceLabel {
           playId: playId,
           lanHost: playId == null ? null : lanHost,
           lanPort: playId == null ? null : lanPort,
-          features: playId == null ? null : features);
+          features: playId == null ? null : features,
+          syncFeatures: syncFeatures);
 
   String encode() => jsonEncode({
         'n': name.length > 60 ? name.substring(0, 60) : name,
@@ -220,6 +226,7 @@ class SyncDeviceLabel {
         if (playId != null && lanHost != null) 'h': lanHost,
         if (playId != null && lanPort != null) 'p': lanPort,
         if (playId != null && features != null) 'f': features,
+        if (syncFeatures != null) 's': syncFeatures,
       });
 
   static SyncDeviceLabel? decode(String text) {
@@ -236,6 +243,12 @@ class SyncDeviceLabel {
           features: m['f'] is List
               ? [
                   for (final f in m['f'] as List)
+                    if (f is String) f
+                ]
+              : null,
+          syncFeatures: m['s'] is List
+              ? [
+                  for (final f in m['s'] as List)
                     if (f is String) f
                 ]
               : null);
@@ -1545,6 +1558,43 @@ class SyncEngine {
   /// [takeSynced] with its keys (after this no longer skips them).
   bool Function(String key)? skipKey;
 
+  /// Keys this sync leaves out entirely (profile syncs, profile_sync.dart:
+  /// the household leaves out the settings of a profile with its own sync).
+  /// Given the server's values, so a note arriving in this very round
+  /// already counts. Such a key is dropped from this device's values, the
+  /// server's, the last synced copy and the held / pending changes before
+  /// the merge: it is never uploaded, never written here and never read as
+  /// removed (this device keeps its copy). The upload drops it from the
+  /// server's copy.
+  Set<String> Function(Map<String, Object?> serverValues)? leaveOut;
+
+  /// [leaveOut]'s keys for [serverValues] as a test; null = none.
+  bool Function(String key)? _leaveOutFor(Map<String, Object?> serverValues) {
+    final viewers = leaveOut?.call(serverValues);
+    if (viewers == null || viewers.isEmpty) return null;
+    return (key) => leavesOutKey?.call(key, viewers) ?? false;
+  }
+
+  /// Whether [key] belongs to one of [viewers] (profile_sync.dart's
+  /// householdLeavesOut), set with [leaveOut].
+  bool Function(String key, Set<String> viewers)? leavesOutKey;
+
+  static Map<String, V> _without<V>(
+          Map<String, V> values, bool Function(String key)? drop) =>
+      drop == null
+          ? values
+          : {
+              for (final e in values.entries)
+                if (!drop(e.key)) e.key: e.value
+            };
+
+  static SyncSnapshot _withoutKeys(
+          SyncSnapshot snap, bool Function(String key)? drop) =>
+      drop == null
+          ? snap
+          : SyncSnapshot(
+              _without(snap.values, drop), _without(snap.stamps, drop));
+
   /// Starts syncing with a new secret (first device) or a linked/recovered
   /// one (joining device). The next [sync] does the work. [deviceId] keeps
   /// this device's id (Reset sync code); null = a new one. [server]: where
@@ -1746,9 +1796,12 @@ class SyncEngine {
   Future<bool> hasLocalChanges() async {
     final state = await store.load();
     if (state == null) return false;
-    final base = state.base?.values ?? const {};
-    final local = _passThrough(
-        _effectiveLocal(state, await data.exportForSync()), null, base);
+    final drop = _leaveOutFor(state.base?.values ?? const {});
+    final base = _without(state.base?.values ?? const {}, drop);
+    final local = _without(
+        _passThrough(_effectiveLocal(state, await data.exportForSync()), null,
+            state.base?.values),
+        drop);
     for (final key in {...local.keys, ...base.keys}) {
       if (!syncValuesEqual(local[key], base[key])) return true;
     }
@@ -1958,16 +2011,25 @@ class SyncEngine {
               pushLater: true);
         }
         // Unchanged on the server: it still holds our base.
-        final remoteSnap = remote.snapshot ?? state.base!;
+        final serverSnap = remote.snapshot ?? state.base!;
+        // What this sync leaves out (a profile with its own sync), from
+        // every side of the merge; the upload compares with [serverSnap],
+        // so the server's copy loses it.
+        final drop = _leaveOutFor(serverSnap.values);
+        final remoteSnap = _withoutKeys(serverSnap, drop);
+        final mine = _without(effective, drop);
+        final source = _without(local, drop);
+        final held = _without(deferred, drop);
         // The server lost it (3 months unused): start it again from here
         // instead of reading that as "everything was removed".
-        final base = remote.version == 0 && !offline ? null : state.base;
-        final pendingJoin = deferred.containsKey(AppConstants.keyPlaylists) ||
-            deferred.containsKey(AppConstants.keyViewerProfiles);
+        final rawBase = remote.version == 0 && !offline ? null : state.base;
+        final base = rawBase == null ? null : _withoutKeys(rawBase, drop);
+        final pendingJoin = held.containsKey(AppConstants.keyPlaylists) ||
+            held.containsKey(AppConstants.keyViewerProfiles);
         final joined = base == null || pendingJoin
-            ? matchSyncJoin(effective, remoteSnap.values, source: local)
-            : effective;
-        final remapped = !syncValuesEqual(joined, effective);
+            ? matchSyncJoin(mine, remoteSnap.values, source: source)
+            : mine;
+        final remapped = !syncValuesEqual(joined, mine);
         // Passed-through keys read as the server sends them.
         final matched = _passThrough(joined, remoteSnap.values, base?.values);
         final merged = mergeSync(
@@ -1977,7 +2039,7 @@ class SyncEngine {
             pending: remapped
                 ? stampLocalChanges(
                     base, matched, const {}, _now().millisecondsSinceEpoch)
-                : state.pending,
+                : _without(state.pending, drop),
             newestFirst: newestFirst);
         // Keep remapped references together until the loaded playlists and
         // viewer profiles can adopt their new identities at cold start.
@@ -1987,21 +2049,21 @@ class SyncEngine {
             (remapped ||
                 (pendingJoin &&
                     !syncValuesEqual(
-                        matchSyncJoin(local, remoteSnap.values), local)));
+                        matchSyncJoin(source, remoteSnap.values), source)));
 
         // What this device has to write, split into now and later.
         final changed = <String, Object?>{};
         final removed = <String>{};
         final hold = <String, Object?>{};
         var passed = 0;
-        for (final key in {...merged.values.keys, ...local.keys}) {
+        for (final key in {...merged.values.keys, ...source.keys}) {
           final v = merged.values[key];
-          if (syncValuesEqual(v, local[key])) continue;
+          if (syncValuesEqual(v, source[key])) continue;
           if (skip != null && skip(key)) {
             // This device keeps its own copy.
             passed++;
           } else if (holdJoin || (applyNow != null && !applyNow(key))) {
-            hold[key] = local[key];
+            hold[key] = source[key];
           } else if (v == null) {
             removed.add(key);
           } else {
@@ -2019,13 +2081,13 @@ class SyncEngine {
         var pushed = false;
         if (client != null &&
             (remote.version == 0 ||
-                !syncValuesEqual(merged.toJson(), remoteSnap.toJson()))) {
+                !syncValuesEqual(merged.toJson(), serverSnap.toJson()))) {
           // Which settings changed (names only, never values): every
           // 5-minute sync re-uploaded the whole 325 KB snapshot on the
           // owner's Formuler while he only watched live TV (LOG-5BW3NJ).
           final names = [
-            for (final k in {...merged.values.keys, ...remoteSnap.values.keys})
-              if (!syncValuesEqual(merged.values[k], remoteSnap.values[k])) k
+            for (final k in {...merged.values.keys, ...serverSnap.values.keys})
+              if (!syncValuesEqual(merged.values[k], serverSnap.values[k])) k
           ];
           debugPrint('Sync: upload for ${names.length} changed '
               '${names.isEmpty ? '(timestamps only)' : names.take(8).map(syncKeyLabel).join(', ')}');
@@ -2072,7 +2134,7 @@ class SyncEngine {
                 base: merged,
                 pending: const {},
                 deferred: {
-                  for (final e in deferred.entries)
+                  for (final e in held.entries)
                     if (!changed.containsKey(e.key) && !removed.contains(e.key))
                       e.key: e.value,
                   ...hold,

@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../models/playlist_profile.dart';
 import 'cloud_sync.dart';
+import 'profile_sync.dart';
 import 'cloud_transfer.dart' show CloudTransfer, VaultKeys;
 import 'device_memory_service.dart' show DeviceTypeService;
 import 'device_transfer.dart' show TransferException;
@@ -139,7 +140,10 @@ String syncDeviceName(String maker, String model, {required String fallback}) {
 /// applying other devices' changes to the running app are wired by the
 /// app, not the screen.
 class CloudSyncService extends ChangeNotifier {
-  CloudSyncService(this._storage, {SyncStore? store}) : _store = store {
+  CloudSyncService(this._storage,
+      {SyncStore? store, SyncStore Function(String viewerId)? profileStore})
+      : _store = store,
+        _profileStore = profileStore {
     SyncServer.authFor ??= _tuliproxAuth;
   }
 
@@ -154,6 +158,17 @@ class CloudSyncService extends ChangeNotifier {
   final StorageService _storage;
   SyncStore? _store;
   SyncEngine? _engine;
+
+  /// Where each profile's own sync keeps its state (tests give their own).
+  final SyncStore Function(String viewerId)? _profileStore;
+
+  /// The engines of the profiles with their own sync that this device runs
+  /// (profile_sync.dart), by viewer id.
+  final Map<String, SyncEngine> _profileEngines = {};
+
+  /// Each profile sync's last success / failure on this device.
+  final Map<String, DateTime> _profileLastSync = {};
+  final Map<String, Object> _profileError = {};
 
   SyncStatus _status = SyncStatus.off;
   SyncStatus get status => _status;
@@ -229,10 +244,15 @@ class CloudSyncService extends ChangeNotifier {
         .then<SyncDeviceLabel?>((l) => l)
         .catchError((Object _) => null));
     if (base == null) return null;
+    final labelled = SyncDeviceLabel(
+        name: base.name,
+        kind: base.kind,
+        app: base.app,
+        syncFeatures: const [kProfileSyncFeature]);
     final play = playOnTvLabel?.call();
     return (play == null
-            ? base
-            : base.withPlayOnTv(
+            ? labelled
+            : labelled.withPlayOnTv(
                 playId: play.id,
                 lanHost: play.host,
                 lanPort: play.port,
@@ -298,8 +318,14 @@ class CloudSyncService extends ChangeNotifier {
   Future<SyncEngine> _ensureEngine() async {
     final existing = _engine;
     if (existing != null) return existing;
-    _store ??= FileSyncStore(
-        '${(await getApplicationSupportDirectory()).path}/cloud_sync.json');
+    if (_store == null || _supportDir == null) {
+      try {
+        _supportDir ??= (await getApplicationSupportDirectory()).path;
+      } catch (_) {
+        _supportDir ??= ''; // No platform folder (tests give their stores).
+      }
+    }
+    _store ??= FileSyncStore('$_supportDir/cloud_sync.json');
     final engine = _newEngine();
     // Before anything syncs (the launch's held keys included): the parts
     // this device keeps to itself.
@@ -319,8 +345,19 @@ class CloudSyncService extends ChangeNotifier {
               keepSyncListWhenMissing(key, viewers);
         },
         keepWhenServerMissing: (key, server) =>
-            keepSyncListWhenMissing(key, syncViewerIds(server)));
+            keepSyncListWhenMissing(key, syncViewerIds(server)))
+      // Profiles with their own sync: their settings stay out of the
+      // household's (profile_sync.dart). The note may arrive in this round.
+      ..leaveOut = _profileSyncViewers
+      ..leavesOutKey = householdLeavesOut;
   }
+
+  /// The profiles with their own sync: this device's note and the server's.
+  Set<String> _profileSyncViewers(Map<String, Object?> serverValues) => {
+        ..._storage.getProfileSyncs().keys,
+        ...?profileSyncViewersIn(
+            serverValues[AppConstants.keySyncProfileSyncs]),
+      };
 
   /// Reads the saved state; call once at startup.
   Future<void> init() async {
@@ -520,6 +557,13 @@ class CloudSyncService extends ChangeNotifier {
   Set<SyncPart> _partsOff = const {};
   Set<SyncPart> get partsOff => _partsOff;
 
+  /// The parts this device keeps to itself for one profile's settings
+  /// (a profile's Devices page), as the engine uses them now.
+  Map<String, Set<SyncPart>> _partsOffFor = const {};
+
+  /// Each profile sync's parts off here, as its engine uses them now.
+  final Map<String, Set<SyncPart>> _profileOffs = {};
+
   /// A round run by [_syncOnce] for a part the mother ship turned back on.
   bool _followingChoice = false;
 
@@ -554,21 +598,42 @@ class CloudSyncService extends ChangeNotifier {
     if (slot != _storage.getSyncOwnSlot()) {
       await _storage.setSyncOwnSlot(slot);
     }
-    final off = slot == null
-        ? const <SyncPart>{}
-        : (_storage.getSyncDeviceChoice(slot)?.off ?? const <SyncPart>{});
+    final choice = slot == null
+        ? const SyncDeviceChoice()
+        : (_storage.getSyncDeviceChoice(slot) ?? const SyncDeviceChoice());
+    final off = choice.off;
+    final offFor = {
+      for (final e in choice.offFor.entries)
+        if (e.value.isNotEmpty) e.key: Set<SyncPart>.unmodifiable(e.value)
+    };
     final before = _partsOff;
-    if (setEquals(before, off) && (engine.skipKey == null) == off.isEmpty) {
+    final beforeFor = _partsOffFor;
+    if (setEquals(before, off) &&
+        _sameOffFor(beforeFor, offFor) &&
+        (engine.skipKey == null) == (off.isEmpty && offFor.isEmpty)) {
       return false;
     }
+    final oldSkip = syncSkipForDevice(before, beforeFor);
     _partsOff = Set.unmodifiable(off);
-    engine.skipKey = syncSkipFor(off);
+    _partsOffFor = Map.unmodifiable(offFor);
+    final skip = engine.skipKey = syncSkipForDevice(off, offFor);
     debugPrint('Sync: parts off here: '
-        '${off.isEmpty ? 'none' : [for (final p in off) p.id].join(', ')}');
-    final on = before.difference(off);
-    if (!take || on.isEmpty) return false;
-    final n = await engine.takeSynced((k) => on.contains(syncPartOf(k)));
+        '${off.isEmpty ? 'none' : [for (final p in off) p.id].join(', ')}'
+        '${offFor.isEmpty ? '' : ' (+ for ${offFor.length} profile(s))'}');
+    if (!take || oldSkip == null) return false;
+    // A part back on (for the device or a profile) takes the synced copy.
+    final n =
+        await engine.takeSynced((k) => oldSkip(k) && !(skip?.call(k) ?? false));
     return n > 0;
+  }
+
+  static bool _sameOffFor(
+      Map<String, Set<SyncPart>> a, Map<String, Set<SyncPart>> b) {
+    if (a.length != b.length) return false;
+    for (final e in a.entries) {
+      if (!setEquals(e.value, b[e.key])) return false;
+    }
+    return true;
   }
 
   /// After a sync: this device's entry, once (the Devices list names it,
@@ -613,7 +678,9 @@ class CloudSyncService extends ChangeNotifier {
     }
     if (!keepOwn) {
       _partsOff = const {};
+      _partsOffFor = const {};
       _engine?.skipKey = null;
+      await _forgetProfileSyncs();
     }
   }
 
@@ -647,6 +714,55 @@ class CloudSyncService extends ChangeNotifier {
   /// turned back on takes the synced copy (the page warns first).
   Future<void> setPartsOff(String slot, Set<SyncPart> off) =>
       _writeChoice(slot, (c, by, at) => c.copyWith(off: off, by: by, at: at));
+
+  /// What [slot] keeps to itself for [viewerId]'s settings (that profile's
+  /// Devices page, [canEditProfileOn] first). A part turned back on takes
+  /// the synced copy there.
+  Future<void> setProfilePartsOff(
+          String slot, String viewerId, Set<SyncPart> off) =>
+      _writeChoice(
+          slot,
+          (c, by, at) => c.copyWith(
+              offFor: {...c.offFor, viewerId: Set.of(off)}, by: by, at: at));
+
+  /// Whether this device may change [viewerId]'s parts on [slot]: the
+  /// mother ship always; else a device that shows that profile (the owner:
+  /// "from any of that person's devices"), unless the mother ship locked
+  /// [slot].
+  bool canEditProfileOn(String slot, String viewerId) =>
+      isMothership ||
+      (!choiceOf(slot).locked &&
+          !_storage.getProfilesHiddenHere().contains(viewerId));
+
+  /// The devices of this sync that show [viewerId], this one first, then
+  /// the most recently seen: what a profile's Devices page lists. Throws
+  /// [TransferException].
+  Future<List<ProfileDevice>> profileDevices(String viewerId) async {
+    final slots = await devices();
+    final out = <ProfileDevice>[];
+    for (final d in slots.devices) {
+      final choice = choiceOf(d.id);
+      if (choice.profilesHidden?.contains(viewerId) ?? false) continue;
+      out.add(ProfileDevice(
+          slot: d,
+          off: choice.offFor[viewerId] ?? const {},
+          deviceOff: choice.off,
+          canEdit: canEditProfileOn(d.id, viewerId)));
+    }
+    out.sort((a, b) => a.slot.you
+        ? -1
+        : b.slot.you
+            ? 1
+            : b.slot.seen.compareTo(a.slot.seen));
+    return out;
+  }
+
+  /// Takes [viewerId] off [slot] (Profiles on that device): it stops showing
+  /// there at that device's next sync.
+  Future<void> removeProfileFrom(String slot, String viewerId) {
+    final hidden = {...?choiceOf(slot).profilesHidden, viewerId};
+    return setProfilesHiddenOn(slot, hidden);
+  }
 
   /// Profiles another device doesn't offer (the mother ship). This device's
   /// own go through ViewerProfileService.setShownHere.
@@ -780,6 +896,7 @@ class CloudSyncService extends ChangeNotifier {
   /// data stays, the other devices keep syncing.
   Future<void> stop() async {
     await (await _ensureEngine()).stop(leave: true);
+    await _forgetProfileSyncs(leave: true);
     await _forgetChoices();
     _status = SyncStatus.off;
     _server = null;
@@ -973,7 +1090,13 @@ class CloudSyncService extends ChangeNotifier {
         }
       }
       await _seedOwnChoice();
-      return result.pulled;
+      return result.pulled +
+          await _syncProfiles(
+              pushLocal: pushLocal,
+              applyNow: (key) =>
+                  !_appLoaded ||
+                  _isFileKey(key) ||
+                  StorageService.isLiveSyncKey(key));
     } on SyncRevoked {
       debugPrint('Sync: code was reset on another device');
       await engine.stop();
@@ -1025,6 +1148,245 @@ class CloudSyncService extends ChangeNotifier {
     }
   }
 
+  // ------------------------------------------------------- profile syncs
+
+  /// Whether [viewerId] has its own sync (profile_sync.dart).
+  bool hasOwnSync(String viewerId) =>
+      _storage.getProfileSyncs().containsKey(viewerId);
+
+  /// When [viewerId]'s own sync last went through on this device, and its
+  /// last failure (null = none since).
+  DateTime? profileLastSync(String viewerId) => _profileLastSync[viewerId];
+  Object? profileSyncError(String viewerId) => _profileError[viewerId];
+
+  /// The devices of this household that don't know profile syncs yet (their
+  /// names): giving a profile its own sync waits for them to update
+  /// ([kProfileSyncFeature]). Throws [TransferException].
+  Future<List<String>> devicesWithoutProfileSyncs() async {
+    final slots = await devices();
+    return [
+      for (final d in slots.devices)
+        if (!d.you &&
+            !(d.label?.syncFeatures?.contains(kProfileSyncFeature) ?? false))
+          d.label?.name ?? '',
+    ];
+  }
+
+  /// Gives [viewerId] its own sync: its settings go up into a new sync of
+  /// their own first, then the household's note tells the other devices
+  /// (those showing the profile join it, all of them leave its settings out
+  /// of the household's). Throws [ProfileSyncNotReady] while a device of the
+  /// household is on an older version, [TransferException] / the engine's
+  /// errors when the first upload fails (nothing has changed then).
+  Future<void> giveOwnSync(String viewerId) async {
+    if (_status != SyncStatus.on) throw StateError('Sync is off');
+    if (hasOwnSync(viewerId)) return;
+    final older = await devicesWithoutProfileSyncs();
+    if (older.isNotEmpty) throw ProfileSyncNotReady(older);
+    final household = await (await _ensureEngine()).store.load();
+    final secret = newSyncSecret();
+    final engine = _profileEngineFor(viewerId);
+    await engine.start(secret, deviceId: household?.deviceId, server: _server);
+    try {
+      engine.deviceLabel = await _deviceLabel();
+      await engine.sync();
+    } catch (e) {
+      await engine.stop();
+      _profileEngines.remove(viewerId);
+      rethrow;
+    }
+    _profileLastSync[viewerId] = DateTime.now();
+    await _storage.setProfileSyncs({
+      ..._storage.getProfileSyncs(),
+      viewerId: ProfileSyncLink(
+          secret: secret,
+          server: _server,
+          by: ownSlot ?? '',
+          at: DateTime.now().millisecondsSinceEpoch),
+    });
+    debugPrint('ProfileSync: ${_profileLabel(viewerId)} has its own sync now');
+    await syncNow();
+    notifyListeners();
+  }
+
+  /// Puts [viewerId]'s settings back into the household's sync and ends its
+  /// own (the other devices leave it at their next sync).
+  Future<void> returnToHousehold(String viewerId) async {
+    final links = {..._storage.getProfileSyncs()};
+    final link = links.remove(viewerId);
+    if (link == null) return;
+    await _storage.setProfileSyncs(links);
+    await _stopProfile(viewerId, leave: true);
+    debugPrint('ProfileSync: ${_profileLabel(viewerId)} back in the household');
+    // One round drops the note on the server, the next takes the settings
+    // back up (the server's note still names it during the first).
+    await syncNow();
+    await syncNow();
+    notifyListeners();
+  }
+
+  /// Runs every profile sync this device takes part in: the profiles in the
+  /// household's note that show here. Leaves the ones it no longer does.
+  /// Returns how many settings other devices changed here.
+  Future<int> _syncProfiles(
+      {required bool pushLocal, bool Function(String key)? applyNow}) async {
+    final links = _storage.getProfileSyncs();
+    for (final id in _profileEngines.keys.toList()) {
+      if (!links.containsKey(id)) await _stopProfile(id, leave: true);
+    }
+    if (links.isEmpty) return 0;
+    final household = await _engine?.store.load();
+    final hidden = _storage.getProfilesHiddenHere();
+    final known = {
+      AppConstants.mainViewerId,
+      for (final p in _storage.getViewerProfiles()) p.id,
+    };
+    var pulled = 0;
+    for (final MapEntry(key: id, value: link) in links.entries) {
+      if (hidden.contains(id) || !known.contains(id)) {
+        if (_profileEngines.containsKey(id) ||
+            await _profileStoreOf(id).load() != null) {
+          await _stopProfile(id, leave: true);
+        }
+        continue;
+      }
+      final engine = _profileEngineFor(id);
+      final state = await engine.store.load();
+      if (state == null || !listEquals(state.secret, link.secret)) {
+        // Joining it (or its key was changed): the profile's sync wins,
+        // lists merge in (a join, SyncEngine).
+        if (state != null) await engine.stop();
+        await engine.start(link.secret,
+            deviceId: household?.deviceId, server: link.server);
+        debugPrint('ProfileSync: joined ${_profileLabel(id)}\'s own sync');
+      }
+      engine.deviceLabel = await _deviceLabel();
+      // This device's parts for the whole device and for this profile.
+      final own = ownSlot;
+      final offNow =
+          own == null ? const <SyncPart>{} : choiceOf(own).offForProfile(id);
+      final offBefore = _profileOffs[id];
+      engine.skipKey = syncSkipFor(offNow);
+      _profileOffs[id] = offNow;
+      final backOn = offBefore?.difference(offNow) ?? const <SyncPart>{};
+      if (backOn.isNotEmpty) {
+        await engine.takeSynced((k) => backOn.contains(syncPartOf(k)));
+      }
+      try {
+        final result =
+            await engine.sync(pushLocal: pushLocal, applyNow: applyNow);
+        _profileLastSync[id] = DateTime.now();
+        _profileError.remove(id);
+        if (result == null) continue;
+        pulled += result.pulled;
+        if (result.pulled > 0 || result.pushed) {
+          debugPrint('ProfileSync: ${_profileLabel(id)}: ${result.pulled} in, '
+              '${result.deferred} held, '
+              '${result.pushed ? 'pushed ${(result.bytes / 1024).round()} KB' : 'nothing pushed'}');
+        }
+        if (_appLoaded && result.applied.isNotEmpty) {
+          onApplied?.call({
+            for (final k in result.applied) ..._appliedNames(k, id),
+          });
+        }
+      } on SyncDeviceLimit catch (e) {
+        debugPrint('ProfileSync: ${_profileLabel(id)}\'s sync is full '
+            '(${e.max} devices)');
+        _profileError[id] = e;
+        await engine.stop();
+      } on SyncRevoked catch (e) {
+        _profileError[id] = e;
+        await engine.stop();
+      } on SyncRemoved catch (e) {
+        _profileError[id] = e;
+        await engine.stop();
+      } catch (e) {
+        debugPrint('ProfileSync: ${_profileLabel(id)} failed ($e)');
+        _profileError[id] = e;
+      }
+    }
+    return pulled;
+  }
+
+  /// A key a profile sync wrote, as [onApplied] knows it (this device's name).
+  static Iterable<String> _appliedNames(String key, String viewerId) => [
+        viewerId == AppConstants.mainViewerId
+            ? key
+            : '$key${AppConstants.viewerKeySuffix}$viewerId'
+      ];
+
+  SyncStore _profileStoreOf(String viewerId) =>
+      _profileEngines[viewerId]?.store ??
+      _profileStore?.call(viewerId) ??
+      FileSyncStore('${_supportDir ?? ''}/cloud_sync_profile_$viewerId.json');
+
+  /// The app support folder, read once by [_ensureEngine]'s first caller.
+  String? _supportDir;
+
+  SyncEngine _profileEngineFor(String viewerId) => _profileEngines[viewerId] ??=
+      SyncEngine(_profileStoreOf(viewerId), ProfileSyncData(_storage, viewerId),
+          newestFirst: isHistoryKey,
+          // Its keys are named as Main's.
+          keepWhenMissing: (key) =>
+              keepHistoryWhenMissing(key, const {AppConstants.mainViewerId}) ||
+              keepSyncListWhenMissing(key, const {AppConstants.mainViewerId}),
+          keepWhenServerMissing: (key, _) =>
+              keepSyncListWhenMissing(key, const {AppConstants.mainViewerId}));
+
+  Future<void> _stopProfile(String viewerId, {required bool leave}) async {
+    final engine = _profileEngineFor(viewerId);
+    try {
+      await engine.stop(leave: leave);
+    } catch (e) {
+      debugPrint(
+          'ProfileSync: couldn\'t leave ${_profileLabel(viewerId)} ($e)');
+      await engine.store.save(null);
+    }
+    _profileEngines.remove(viewerId);
+    _profileOffs.remove(viewerId);
+    _profileLastSync.remove(viewerId);
+    _profileError.remove(viewerId);
+  }
+
+  /// This device stopped syncing, left the household or joined another: the
+  /// profile syncs went with it ([leave]: their places are freed too).
+  Future<void> _forgetProfileSyncs({bool leave = false}) async {
+    for (final id in {
+      ..._profileEngines.keys,
+      ..._storage.getProfileSyncs().keys,
+    }) {
+      if (_profileEngines.containsKey(id) ||
+          await _profileStoreOf(id).load() != null) {
+        await _stopProfile(id, leave: leave);
+      }
+    }
+    await _storage.setProfileSyncs(const {});
+  }
+
+  Future<void> _applyHeldProfiles() async {
+    for (final id in _storage.getProfileSyncs().keys) {
+      final engine = _profileEngineFor(id);
+      if (await engine.store.load() == null) continue;
+      final result = await engine.applyHeld();
+      if ((result?.pulled ?? 0) > 0) {
+        debugPrint('ProfileSync: launch wrote ${result!.pulled} held '
+            'settings of ${_profileLabel(id)}');
+      }
+    }
+  }
+
+  Future<bool> _profilesHaveChanges() async {
+    for (final engine in _profileEngines.values) {
+      if (await engine.hasLocalChanges()) return true;
+    }
+    return false;
+  }
+
+  /// A profile's name for the log (never its settings).
+  String _profileLabel(String viewerId) => viewerId == AppConstants.mainViewerId
+      ? 'Main'
+      : 'profile ${viewerId.length > 6 ? viewerId.substring(0, 6) : viewerId}';
+
   // ------------------------------------------------------------- lifecycle
 
   /// How long the splash waits for the sync before the services load.
@@ -1068,6 +1430,7 @@ class CloudSyncService extends ChangeNotifier {
   /// nothing is held ([FileSyncStore.hasHeld]).
   Future<void> applyHeldBeforeLoad() async {
     final engine = await _ensureEngine();
+    await _applyHeldProfiles();
     final store = engine.store;
     if (store is FileSyncStore && !store.hasHeld()) return;
     final watch = Stopwatch()..start();
@@ -1096,7 +1459,8 @@ class CloudSyncService extends ChangeNotifier {
   Future<void> pushPending() async {
     if (_status != SyncStatus.on) return;
     final engine = await _ensureEngine();
-    if (await PerfDiagnostics.task('sync', engine.hasLocalChanges)) {
+    if (await PerfDiagnostics.task('sync', engine.hasLocalChanges) ||
+        await _profilesHaveChanges()) {
       await syncNow();
     }
   }
@@ -1144,7 +1508,9 @@ class CloudSyncService extends ChangeNotifier {
       final engine = await _ensureEngine();
       // Asked here rather than "is the timer waiting": a change whose sync
       // failed has no timer any more.
-      if (await engine.hasLocalChanges()) await syncNow();
+      if (await engine.hasLocalChanges() || await _profilesHaveChanges()) {
+        await syncNow();
+      }
     } catch (e) {
       debugPrint('Sync: couldn\'t send on leaving ($e)');
     }
@@ -1192,16 +1558,28 @@ class CloudSyncService extends ChangeNotifier {
       // Left the app meanwhile: leaving sent it ([_sendOnLeaving]).
       if (!onScreen()) return;
       final engine = await _ensureEngine();
-      if (await engine.hasLocalChanges()) await syncNow();
+      if (await engine.hasLocalChanges() || await _profilesHaveChanges()) {
+        await syncNow();
+      }
     });
   }
 
   @override
   void dispose() {
+    _disposed = true;
     _periodic?.cancel();
     _changeTimer?.cancel();
     _lifecycle?.dispose();
     super.dispose();
+  }
+
+  /// A sync still running when the service goes (a change's sync is not
+  /// awaited) ends quietly.
+  bool _disposed = false;
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
   }
 }
 
