@@ -36,8 +36,7 @@ class _Device implements SyncData {
             .encode();
     engine
       ..leaveOut = ((server) => {
-            ...?profileSyncViewersIn(values[AppConstants.keySyncProfileSyncs]),
-            ...?profileSyncViewersIn(server[AppConstants.keySyncProfileSyncs]),
+            ...profileSyncViewersIn(server),
           })
       ..leavesOutKey = householdLeavesOut;
   }
@@ -241,6 +240,35 @@ void main() {
     await tv.syncNow();
     await anna.engine.sync();
     expect(anna.values[pos], i(60));
+  });
+
+  // Review #3: Transfer and backups leave her out and keep her.
+  test('Transfer and backups leave Anna out; a restore keeps her', () async {
+    if (relay == null) return markTestSkipped('python not found');
+    await boyfriendsTv();
+    final (anna, code) = await annasSync();
+    final id = (await tv.addSharedProfile(code)).id;
+    for (final out in [
+      storage.exportForTransfer(),
+      storage.exportForBackup()
+    ]) {
+      expect(out.keys.where((k) => k.endsWith('$sfx$id')), isEmpty);
+      final lists =
+          jsonDecode((out[AppConstants.keyPlaylists] as Map)['v'] as String)
+              as List;
+      expect(lists.where((e) => (e as Map)['id'] == 'annas'), isEmpty);
+    }
+    // A backup of his setup restored: Anna stays, nothing goes to her home.
+    final backup = storage.exportForBackup();
+    await storage.importForBackup(backup);
+    expect(storage.exportForSync()['$pos$sfx$id'], i(42));
+    expect(storage.getPlaylists().where((p) => p.id == 'annas'), hasLength(1));
+    await storage.importForTransfer(storage.exportForTransfer());
+    expect(storage.exportForSync()['$pos$sfx$id'], i(42));
+    await tv.syncNow();
+    await anna.engine.sync();
+    expect(anna.values[pos], i(42));
+    expect(anna.values.containsKey(AppConstants.keyProfilePlaylists), isTrue);
   });
 
   test('works on a TV that does not sync itself', () async {

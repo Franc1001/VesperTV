@@ -41,10 +41,7 @@ class _Device implements SyncData {
     if (knowsProfileSyncs) {
       engine
         ..leaveOut = ((server) => {
-              ...?profileSyncViewersIn(
-                  values[AppConstants.keySyncProfileSyncs]),
-              ...?profileSyncViewersIn(
-                  server[AppConstants.keySyncProfileSyncs]),
+              ...profileSyncViewersIn(server),
             })
         ..leavesOutKey = householdLeavesOut;
     }
@@ -90,6 +87,7 @@ const kidPos = '$pos${sfx}kid';
 const frost = AppConstants.keyFrostTheme;
 const kidFrost = '$frost${sfx}kid';
 const lang = AppConstants.keyLanguage;
+const favs = AppConstants.keyFavorites;
 Map<String, Object?> i(int v) => {'t': 'i', 'v': v};
 Map<String, Object?> b(bool v) => {'t': 'b', 'v': v};
 
@@ -97,15 +95,21 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('the note round-trips and names its profiles', () {
-    final links = {
-      'kid': ProfileSyncLink(secret: newSyncSecret(), by: 'a', at: 3),
-    };
-    final text = ProfileSyncLink.encodeAll(links);
-    final back = ProfileSyncLink.decodeAll(text);
-    expect(back['kid']!.secret, links['kid']!.secret);
-    expect(back['kid']!.by, 'a');
-    expect(profileSyncViewersIn({'t': 's', 'v': text}), {'kid'});
-    expect(ProfileSyncLink.decodeAll('nope'), isEmpty);
+    final link = ProfileSyncLink(secret: newSyncSecret(), by: 'a', at: 3);
+    final back = ProfileSyncLink.decode(link.encode())!;
+    expect(back.secret, link.secret);
+    expect(back.by, 'a');
+    expect(
+        profileSyncViewersIn({
+          '${AppConstants.keySyncProfileSyncs}kid': {
+            't': 's',
+            'v': link.encode()
+          },
+          '${AppConstants.keySyncProfileSyncs}bad': {'t': 's', 'v': 'nope'},
+          pos: i(1),
+        }),
+        {'kid'});
+    expect(ProfileSyncLink.decode('nope'), isNull);
     expect(householdLeavesOut(kidPos, {'kid'}), isTrue);
     expect(householdLeavesOut(pos, {'kid'}), isFalse, reason: "Main's");
     expect(householdLeavesOut(lang, {'kid'}), isFalse);
@@ -183,6 +187,12 @@ void main() {
             colorIndex: 1,
             isRestricted: false,
             createdAt: DateTime(2026)),
+        ViewerProfile(
+            id: 'wife',
+            name: 'Wife',
+            colorIndex: 2,
+            isRestricted: false,
+            createdAt: DateTime(2026)),
       ]);
       store = _MemoryStore();
       profileStores = {};
@@ -212,10 +222,11 @@ void main() {
     /// A tablet on Kid's own sync (its secret from the household's note).
     Future<_Device> kidTablet() async {
       await box.engine.sync();
-      final link = ProfileSyncLink.decodeAll(
-          (box.values[AppConstants.keySyncProfileSyncs] as Map)['v'] as String);
+      final link = ProfileSyncLink.decode(
+          (box.values['${AppConstants.keySyncProfileSyncs}kid'] as Map)['v']
+              as String)!;
       final tablet = _Device(name: 'Tablet');
-      await tablet.engine.start(link['kid']!.secret);
+      await tablet.engine.start(link.secret);
       await tablet.engine.sync();
       return tablet;
     }
@@ -244,7 +255,8 @@ void main() {
       expect(house.containsKey(kidFrost), isFalse);
       expect(house[pos], i(10), reason: "Main's stay");
       expect(house[lang], isNotNull, reason: 'household settings stay');
-      expect(house.containsKey(AppConstants.keySyncProfileSyncs), isTrue);
+      expect(
+          house.containsKey('${AppConstants.keySyncProfileSyncs}kid'), isTrue);
       // The box knows: it keeps its copy, nothing is read as removed.
       expect(box.values[kidPos], i(20));
 
@@ -393,9 +405,9 @@ void main() {
       await storage.setProfileSyncs(const {});
       await storage.applySyncChanges({
         AppConstants.keyPlaylists: homeOnly,
-        AppConstants.keySyncProfileSyncs: {
+        '${AppConstants.keySyncProfileSyncs}kid': {
           't': 's',
-          'v': ProfileSyncLink.encodeAll(note)
+          'v': note['kid']!.encode()
         },
       }, const {});
       expect(storage.getPlaylists().map((p) => p.id),
@@ -426,6 +438,131 @@ void main() {
       // Back in the household: the playlist is the household's to sync again.
       await phone.returnToHousehold('kid');
       expect(ids((await household())[AppConstants.keyPlaylists]),
+          containsAll(['home', 'kids']));
+    });
+
+    // Review 2026-12-17 #1: another device put Kid back; this phone's old
+    // copy must give way to that device's (its stamps are later).
+    test("a profile put back by another device takes that device's copy",
+        () async {
+      if (relay == null) return markTestSkipped('python not found');
+      await pair();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList('$favs${sfx}kid', ['x', 'y']);
+      await phone.syncNow();
+      await phone.giveOwnSync('kid');
+      await box.engine.sync();
+      // The phone stops showing Kid: its copy gets old.
+      await storage.setProfilesHiddenHere({'kid'});
+      await phone.syncNow();
+      // On the tablet (Kid's own sync): newer values, y removed.
+      final tablet = await kidTablet();
+      tablet.values
+        ..[pos] = i(77)
+        ..[frost] = b(false)
+        ..[favs] = {
+          't': 'l',
+          'v': ['x']
+        };
+      await tablet.engine.sync();
+      // The box takes Kid's latest and puts Kid back into the household.
+      box.values
+        ..[kidPos] = i(77)
+        ..[kidFrost] = b(false)
+        ..['$favs${sfx}kid'] = {
+          't': 'l',
+          'v': ['x']
+        }
+        ..remove('${AppConstants.keySyncProfileSyncs}kid');
+      await box.engine.sync(); // the note goes (Kid still left out here)
+      await box.engine.sync(); // Kid's settings go up
+      await phone.syncNow(); // the note's change arrives
+      await phone.syncNow(); // Kid's settings: the box's copy
+      final here = storage.exportForSync();
+      expect(here[kidPos], i(77));
+      expect(here[kidFrost], b(false));
+      expect(
+          here['$favs${sfx}kid'],
+          {
+            't': 'l',
+            'v': ['x']
+          },
+          reason: 'y was removed: it must not come back');
+      expect((await household())[kidPos], i(77));
+    });
+
+    test('showing the profile again takes its sync\'s copy', () async {
+      if (relay == null) return markTestSkipped('python not found');
+      await pair();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList('$favs${sfx}kid', ['x', 'y']);
+      await phone.syncNow();
+      await phone.giveOwnSync('kid');
+      await storage.setProfilesHiddenHere({'kid'});
+      await phone.syncNow();
+      final tablet = await kidTablet();
+      tablet.values[favs] = {
+        't': 'l',
+        'v': ['x']
+      };
+      await tablet.engine.sync();
+      await storage.setProfilesHiddenHere({});
+      await phone.syncNow();
+      await phone.syncNow();
+      expect(storage.exportForSync()['$favs${sfx}kid'], {
+        't': 'l',
+        'v': ['x']
+      });
+      expect(profileStores['kid']!.state!.deferred, isEmpty,
+          reason: 'nothing left held: no restart asked for');
+    });
+
+    // Review #4: one note entry per profile.
+    test('two devices giving two profiles their own sync keep both', () async {
+      if (relay == null) return markTestSkipped('python not found');
+      await pair();
+      // The box gives "wife" its own sync (its note entry), at the same time.
+      box.values['${AppConstants.keySyncProfileSyncs}wife'] = {
+        't': 's',
+        'v': ProfileSyncLink(secret: newSyncSecret()).encode(),
+      };
+      await phone.giveOwnSync('kid');
+      await box.engine.sync();
+      await phone.syncNow();
+      expect(storage.getProfileSyncs().keys, containsAll(['kid', 'wife']));
+      final house = await household();
+      expect(
+          house.keys
+              .where((k) => k.startsWith(AppConstants.keySyncProfileSyncs)),
+          hasLength(2));
+    });
+
+    // Review #2: a playlist given back to everyone on another device.
+    test("a playlist given back to everyone comes in as the household's",
+        () async {
+      if (relay == null) return markTestSkipped('python not found');
+      await pair();
+      PlaylistProfile pl(String id, {String? owner}) => PlaylistProfile(
+          id: id,
+          name: id,
+          mode: 'm3u',
+          m3uUrl: 'http://example.com/$id.m3u',
+          sortOrder: 0,
+          createdAt: DateTime(2026),
+          owner: owner);
+      await storage.setPlaylists([pl('home'), pl('kids', owner: 'kid')]);
+      await phone.giveOwnSync('kid');
+      await storage.applySyncChanges({
+        AppConstants.keyPlaylists: {
+          't': 's',
+          'v': jsonEncode([pl('home').toJson(), pl('kids').toJson()]),
+        },
+      }, const {});
+      expect(storage.getPlaylists().firstWhere((p) => p.id == 'kids').owner,
+          isNull);
+      // Kid's sync then drops it from Kid's playlists: it stays.
+      await storage.setProfilePlaylists('kid', null);
+      expect(storage.getPlaylists().map((p) => p.id),
           containsAll(['home', 'kids']));
     });
 

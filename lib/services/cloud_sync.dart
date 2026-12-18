@@ -1579,6 +1579,21 @@ class SyncEngine {
   /// householdLeavesOut), set with [leaveOut].
   bool Function(String key, Set<String> viewers)? leavesOutKey;
 
+  /// A held key the merge left as it is here is no longer held (profile
+  /// syncs: [start]'s takeServer holds every key, and the ones already equal
+  /// would stay held, a restart asked for nothing). The household's engine
+  /// keeps today's behaviour.
+  bool trimSettledHeld = false;
+
+  /// Keys whose copy here gives way to the server's in this round, given
+  /// the last synced copy and the server's values (profile syncs: a profile
+  /// another device put back into the household, whose latest that device
+  /// has; this device's old copy would win on its fresher stamps). Read as
+  /// unchanged here: the server's value is written, a key only this device
+  /// has is removed, nothing of them is uploaded.
+  bool Function(String key)? Function(
+      Map<String, Object?> base, Map<String, Object?> server)? takeServerFor;
+
   static Map<String, V> _without<V>(
           Map<String, V> values, bool Function(String key)? drop) =>
       drop == null
@@ -1599,12 +1614,22 @@ class SyncEngine {
   /// one (joining device). The next [sync] does the work. [deviceId] keeps
   /// this device's id (Reset sync code); null = a new one. [server]: where
   /// the sync lives (null = our relay).
+  ///
+  /// [takeServer]: this device's copy is only a stale one (joining a
+  /// profile's own sync, profile_sync.dart): every key it has is held like
+  /// a join's key, so the first sync writes the server's copy over it (a
+  /// key the server lacks is removed) and uploads nothing of it. Lists
+  /// don't merge in: an entry removed elsewhere must not come back.
   Future<void> start(List<int> secret,
-          {String? deviceId, SyncServer? server}) =>
-      store.save(SyncState(
-          secret: secret,
-          deviceId: deviceId ?? newSyncDeviceId(),
-          server: server));
+      {String? deviceId, SyncServer? server, bool takeServer = false}) async {
+    final held =
+        takeServer ? await data.exportForSync() : const <String, Object?>{};
+    await store.save(SyncState(
+        secret: secret,
+        deviceId: deviceId ?? newSyncDeviceId(),
+        server: server,
+        deferred: held));
+  }
 
   // ----------------------------------------------------- moving the sync
 
@@ -2017,13 +2042,33 @@ class SyncEngine {
         // so the server's copy loses it.
         final drop = _leaveOutFor(serverSnap.values);
         final remoteSnap = _withoutKeys(serverSnap, drop);
-        final mine = _without(effective, drop);
+        var mine = _without(effective, drop);
         final source = _without(local, drop);
         final held = _without(deferred, drop);
         // The server lost it (3 months unused): start it again from here
         // instead of reading that as "everything was removed".
         final rawBase = remote.version == 0 && !offline ? null : state.base;
         final base = rawBase == null ? null : _withoutKeys(rawBase, drop);
+        // Copies that give way to the server's this round ([takeServerFor]).
+        final take = base == null
+            ? null
+            : takeServerFor?.call(base.values, remoteSnap.values);
+        if (take != null) {
+          final given = {...mine.keys, ...remoteSnap.values.keys}.where(take);
+          if (given.isNotEmpty) {
+            mine = {...mine};
+            for (final k in given.toList()) {
+              final b = base!.values[k];
+              if (b == null) {
+                mine.remove(k);
+              } else {
+                mine[k] = b;
+              }
+            }
+            debugPrint('Sync: ${given.length} setting(s) take the copy another '
+                'device put back');
+          }
+        }
         final pendingJoin = held.containsKey(AppConstants.keyPlaylists) ||
             held.containsKey(AppConstants.keyViewerProfiles);
         final joined = base == null || pendingJoin
@@ -2039,7 +2084,10 @@ class SyncEngine {
             pending: remapped
                 ? stampLocalChanges(
                     base, matched, const {}, _now().millisecondsSinceEpoch)
-                : _without(state.pending, drop),
+                : _without(
+                    state.pending,
+                    (k) =>
+                        (drop?.call(k) ?? false) || (take?.call(k) ?? false)),
             newestFirst: newestFirst);
         // Keep remapped references together until the loaded playlists and
         // viewer profiles can adopt their new identities at cold start.
@@ -2135,7 +2183,11 @@ class SyncEngine {
                 pending: const {},
                 deferred: {
                   for (final e in held.entries)
-                    if (!changed.containsKey(e.key) && !removed.contains(e.key))
+                    if (!changed.containsKey(e.key) &&
+                        !removed.contains(e.key) &&
+                        // The merge kept it as it is here: nothing to write.
+                        !(trimSettledHeld &&
+                            syncValuesEqual(e.value, merged.values[e.key])))
                       e.key: e.value,
                   ...hold,
                 },

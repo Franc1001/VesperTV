@@ -16,7 +16,7 @@ import 'local_playlist_files.dart';
 import 'm3u_refusal.dart';
 import 'playlist_user_agent.dart';
 import 'profile_keys.dart' show localProfileKey;
-import 'profile_sync.dart' show ProfileSyncLink;
+import 'profile_sync.dart' show ProfileSyncLink, profileSyncViewersIn;
 import 'sync_device_choice.dart';
 import 'sync_profile_match.dart' show syncProfileNameKey;
 import '../utils/adult_groups.dart';
@@ -3525,12 +3525,19 @@ class StorageService {
 
   /// Everything [_backupable] in the same type-tagged form as
   /// [exportForTransfer] — see `BackupService`.
-  Map<String, Object> exportForBackup() => _exportWhere(_backupable);
+  ///
+  /// Profiles shared here from another home stay out (theirs to back up).
+  Map<String, Object> exportForBackup() =>
+      _exportWhere(_backupable, skip: _isGuestKey)..let(_dropGuestPlaylists);
 
   /// Replaces the setup with a backup from [exportForBackup] (or an older
-  /// one); the app must restart afterwards, as after a transfer.
-  Future<void> importForBackup(Map<String, Object?> values) =>
-      _importWhere(values, _backupable, keep: _keepSignInsUnless(values));
+  /// one); the app must restart afterwards, as after a transfer. Profiles
+  /// shared here from another home are kept as they are.
+  Future<void> importForBackup(Map<String, Object?> values) {
+    final keepSignIns = _keepSignInsUnless(values);
+    return _keepGuestPlaylists(() => _importWhere(values, _backupable,
+        keep: (key) => keepSignIns(key) || _isGuestKey(key)));
+  }
 
   Map<String, Object> _exportWhere(
     bool Function(String key) include, {
@@ -3687,11 +3694,14 @@ class StorageService {
   /// [includeArchive] false (Transfer > "Include Archive tab data" off)
   /// leaves out [_isArchiveKey] keys and marks the payload so the receiver
   /// keeps its own Archive data.
+  /// Profiles shared here from another home stay out (they belong to that
+  /// home, which shares them TV by TV).
   Map<String, Object> exportForTransfer({bool includeArchive = true}) => {
         if (!includeArchive) _transferArchiveExcluded: {'t': 'b', 'v': true},
         ..._exportWhere(_transferable,
-            skip: includeArchive ? null : _isArchiveKey),
-      };
+            skip: (key) =>
+                _isGuestKey(key) || (!includeArchive && _isArchiveKey(key))),
+      }..let(_dropGuestPlaylists);
 
   /// Replaces this device's setup with [values] from [exportForTransfer].
   /// Device-only keys ([_transferable] = false) are kept; everything else
@@ -3700,11 +3710,14 @@ class StorageService {
   Future<void> importForTransfer(Map<String, Object?> values) {
     final keepSignIns = _keepSignInsUnless(values);
     final archive = values.containsKey(_transferArchiveExcluded);
-    return _importWhere(
-      values,
-      _transferable,
-      keep: (key) => keepSignIns(key) || (archive && _isArchiveKey(key)),
-    );
+    return _keepGuestPlaylists(() => _importWhere(
+          values,
+          _transferable,
+          keep: (key) =>
+              keepSignIns(key) ||
+              _isGuestKey(key) ||
+              (archive && _isArchiveKey(key)),
+        ));
   }
 
   /// Kept per device even when syncing, on top of what Transfer leaves
@@ -3758,7 +3771,7 @@ class StorageService {
   static bool _syncable(String key) =>
       key == AppConstants.keySyncHome ||
       key == AppConstants.keySyncMothership ||
-      key == AppConstants.keySyncProfileSyncs ||
+      key.startsWith(AppConstants.keySyncProfileSyncs) ||
       key.startsWith(AppConstants.keySyncDevicePrefix) ||
       (_transferable(key) && !_syncSkipExact.contains(key));
 
@@ -3936,8 +3949,7 @@ class StorageService {
     // in with these changes (their playlists are in their own syncs).
     final own = {
       ...profilesOutOfHousehold(),
-      if (changed[AppConstants.keySyncProfileSyncs] case {'v': final String v})
-        ...ProfileSyncLink.decodeAll(v).keys,
+      ...profileSyncViewersIn(changed),
     };
     final mine = <Map>[];
     try {
@@ -3963,13 +3975,25 @@ class StorageService {
     } else if (!removed.contains(key)) {
       return (changed, removed);
     }
-    // This device's own entry wins over a copy of it still on the server
-    // (synced by an older build).
-    final ids = {for (final e in mine) e['id']};
+    // This device's own file playlist wins over a copy of it still on the
+    // server (synced by an older build). A playlist of a profile with its
+    // own sync is kept only while the household's list hasn't got it: one
+    // given back to everyone comes in as the household's (keeping the
+    // profile's copy, its profile's sync then removed it here, and the next
+    // household round sent that removal to every device).
+    final incomingIds = {
+      for (final e in incoming)
+        if (e is Map) e['id'],
+    };
+    final fileIds = {
+      for (final e in mine)
+        if (LocalPlaylistFiles.isDeviceOnlyEntry(e)) e['id'],
+    };
     final merged = [
       for (final e in incoming)
-        if (!(e is Map && ids.contains(e['id']))) e,
-      ...mine,
+        if (!(e is Map && fileIds.contains(e['id']))) e,
+      for (final e in mine)
+        if (fileIds.contains(e['id']) || !incomingIds.contains(e['id'])) e,
     ];
     return (
       {
@@ -4107,14 +4131,31 @@ class StorageService {
   }
 
   /// Profiles with their own sync ([AppConstants.keySyncProfileSyncs]).
-  Map<String, ProfileSyncLink> getProfileSyncs() => ProfileSyncLink.decodeAll(
-      _prefs.getString(AppConstants.keySyncProfileSyncs));
+  Map<String, ProfileSyncLink> getProfileSyncs() {
+    const prefix = AppConstants.keySyncProfileSyncs;
+    return {
+      for (final key in _prefs.getKeys())
+        if (key.startsWith(prefix))
+          if (ProfileSyncLink.decode(_prefs.getString(key)) case final link?)
+            key.substring(prefix.length): link,
+    };
+  }
 
-  Future<void> setProfileSyncs(Map<String, ProfileSyncLink> links) => links
-          .isEmpty
-      ? _prefs.remove(AppConstants.keySyncProfileSyncs)
-      : _prefs.setString(
-          AppConstants.keySyncProfileSyncs, ProfileSyncLink.encodeAll(links));
+  Future<void> setProfileSyncs(Map<String, ProfileSyncLink> links) async {
+    const prefix = AppConstants.keySyncProfileSyncs;
+    for (final key in _prefs.getKeys().toList()) {
+      if (key.startsWith(prefix) &&
+          !links.containsKey(key.substring(prefix.length))) {
+        await _prefs.remove(key);
+      }
+    }
+    for (final e in links.entries) {
+      final text = e.value.encode();
+      if (_prefs.getString('$prefix${e.key}') != text) {
+        await _prefs.setString('$prefix${e.key}', text);
+      }
+    }
+  }
 
   SyncMothership? getSyncMothership() =>
       SyncMothership.decode(_prefs.getString(AppConstants.keySyncMothership));
@@ -4286,15 +4327,18 @@ class StorageService {
     final guests = _guests();
     if (guests.isNotEmpty) {
       final byId = {for (final p in profiles) p.id: p};
+      // A shared profile deleted here: its playlists and settings go first
+      // (once it's off the list they'd belong to nobody, and a sync in
+      // between would send them up into this household).
+      for (final g in guests) {
+        if (byId.containsKey(g.id)) continue;
+        await setProfilePlaylists(g.id, null);
+        await deleteViewerData(g.id);
+      }
       await _setGuests([
         for (final g in guests)
           if (byId[g.id] case final p?) (id: g.id, profile: p, link: g.link),
       ]);
-      // A shared profile deleted here: its playlists go with it (left
-      // behind they'd belong to nobody, and go up into this household).
-      for (final g in guests) {
-        if (!byId.containsKey(g.id)) await setProfilePlaylists(g.id, null);
-      }
     }
     final ids = {for (final g in guests) g.id};
     await _prefs.setString(
@@ -4392,12 +4436,91 @@ class StorageService {
   Future<void> removeGuestProfile(String viewerId) async {
     final guests = _guests();
     if (!guests.any((g) => g.id == viewerId)) return;
+    // Its data first: see [setViewerProfiles].
+    await setProfilePlaylists(viewerId, null);
+    await deleteViewerData(viewerId);
     await _setGuests([
       for (final g in guests)
         if (g.id != viewerId) g,
     ]);
-    await setProfilePlaylists(viewerId, null);
-    await deleteViewerData(viewerId);
+  }
+
+  /// The ids of this device's playlists that belong to no profile shared
+  /// here (a shared-in profile's settings for them stay on this TV).
+  Set<String> householdPlaylistIds() {
+    final guests = getGuestProfileIds();
+    return {
+      for (final p in getPlaylists())
+        if (p.owner == null || !guests.contains(p.owner)) p.id,
+    };
+  }
+
+  /// A shared-in profile's setting ([getGuestProfileIds]): never in a
+  /// Transfer or a backup, and a restore keeps it.
+  bool _isGuestKey(String key) {
+    final at = key.lastIndexOf(AppConstants.viewerKeySuffix);
+    if (at < 0) return false;
+    final id = key.substring(at + AppConstants.viewerKeySuffix.length);
+    return id.isNotEmpty && getGuestProfileIds().contains(id);
+  }
+
+  /// [out]'s playlist list without the shared-in profiles' playlists.
+  void _dropGuestPlaylists(Map<String, Object> out) {
+    final guests = getGuestProfileIds();
+    final tagged = out[AppConstants.keyPlaylists];
+    if (guests.isEmpty || tagged is! Map || tagged['v'] is! String) return;
+    try {
+      final list = jsonDecode(tagged['v'] as String);
+      if (list is! List || !list.any((e) => _ownedBy(e, guests))) return;
+      out[AppConstants.keyPlaylists] = {
+        't': 's',
+        'v': jsonEncode([
+          for (final e in list)
+            if (!_ownedBy(e, guests)) e,
+        ]),
+      };
+    } on FormatException {
+      return;
+    }
+  }
+
+  /// The shared-in profiles' playlists, put back after a restore replaced
+  /// the playlist list (left out, their own sync would read them as removed
+  /// and delete them in their home).
+  Future<void> _keepGuestPlaylists(Future<void> Function() restore) async {
+    final guests = getGuestProfileIds();
+    if (guests.isEmpty) return restore();
+    final kept = <Object?>[];
+    try {
+      final list =
+          jsonDecode(_prefs.getString(AppConstants.keyPlaylists) ?? '[]');
+      if (list is List) {
+        kept.addAll(list.where((e) => _ownedBy(e, guests)));
+      }
+    } on FormatException {
+      // Unreadable: nothing to keep.
+    }
+    await restore();
+    if (kept.isEmpty) return;
+    List<Object?> now = const [];
+    try {
+      final list =
+          jsonDecode(_prefs.getString(AppConstants.keyPlaylists) ?? '[]');
+      if (list is List) now = list;
+    } on FormatException {
+      now = const [];
+    }
+    final ids = {
+      for (final e in kept)
+        if (e is Map) e['id'],
+    };
+    await _prefs.setString(
+        AppConstants.keyPlaylists,
+        jsonEncode([
+          for (final e in now)
+            if (!(e is Map && ids.contains(e['id']))) e,
+          ...kept,
+        ]));
   }
 
   /// The profiles whose settings and playlists stay out of this device's
@@ -4552,4 +4675,9 @@ class StorageService {
       await _prefs.remove(key);
     }
   }
+}
+
+extension _Let<T> on T {
+  /// Runs [f] on this (a cascade: `map..let(f)`).
+  void let(void Function(T) f) => f(this);
 }
