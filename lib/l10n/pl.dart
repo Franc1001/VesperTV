@@ -6677,6 +6677,17 @@ const Map<String, String> kPl = {
       "Już nieużywane? Usuń je w Synchronizacja > Urządzenia.",
   "Open Sync > Devices":
       "Otwórz Synchronizacja > Urządzenia",
+  // A playlist that belongs to one profile (2026-12-17).
+  "Everyone in this home":
+      "Wszyscy w tym domu",
+  "Just me ({name})":
+      "Tylko ja ({name})",
+  "Belongs to":
+      "Należy do",
+  "Who is this playlist for?":
+      "Dla kogo jest ta lista?",
+  "A playlist for one person shows only on their profile, and goes with them to their other devices.":
+      "Lista dla jednej osoby pokazuje się tylko w jej profilu i idzie z nią na inne urządzenia.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

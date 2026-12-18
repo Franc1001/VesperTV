@@ -1909,7 +1909,12 @@ class SettingsCatalog {
     final preferred = _storage.getSportsPreferredPlaylist();
     // On for this profile (a playlist another profile keeps is off here).
     final off = _storage.getPlaylistsOff();
-    bool on(PlaylistProfile p) => p.enabled && !off.contains(p.id);
+    // Another profile's own playlist isn't offered (step 5).
+    final viewer = _storage.getActiveViewerId();
+    bool on(PlaylistProfile p) =>
+        p.enabled &&
+        !off.contains(p.id) &&
+        (p.owner == null || p.owner == viewer);
     final preferredGone =
         preferred != null && !playlists.any((p) => p.id == preferred && on(p));
     return SettingsCategory(

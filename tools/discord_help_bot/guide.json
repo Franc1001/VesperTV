@@ -2616,6 +2616,14 @@
     "url": "https://vespertv.app/remote.html#Sync"
   },
   {
+    "id": "88b3bdd060e2fb51",
+    "category": "Sync",
+    "title": "A playlist for one person",
+    "answer": "With two profiles or more, adding a playlist asks Who is this playlist for?: Everyone in this home (the usual, focused first) or Just me. A playlist that belongs to one profile shows only on that profile (Live TV, Movies, TV Shows, Search, Sports Trak's Preferred playlist), and when that profile has its own sync the playlist goes with it to that person's other devices. Change it any time in Playlist Manager > the playlist > Belongs to: Everyone in this home or one profile.",
+    "controls": "Add Playlist > Who is this playlist for? · Playlist Manager > a playlist > Belongs to",
+    "url": "https://vespertv.app/remote.html#Sync"
+  },
+  {
     "id": "18dc697391130d01",
     "category": "Sync",
     "title": "Sync on your own Tuliprox: no device limit",

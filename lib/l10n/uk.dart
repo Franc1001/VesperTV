@@ -6663,6 +6663,17 @@ const Map<String, String> kUk = {
       "Більше не користуєтеся? Вилучіть його в Синхронізація > Пристрої.",
   "Open Sync > Devices":
       "Відкрити Синхронізація > Пристрої",
+  // A playlist that belongs to one profile (2026-12-17).
+  "Everyone in this home":
+      "Усі в цьому домі",
+  "Just me ({name})":
+      "Лише я ({name})",
+  "Belongs to":
+      "Належить",
+  "Who is this playlist for?":
+      "Для кого цей плейлист?",
+  "A playlist for one person shows only on their profile, and goes with them to their other devices.":
+      "Плейлист для однієї людини показується лише в її профілі й переходить з нею на інші пристрої.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

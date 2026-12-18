@@ -6807,6 +6807,17 @@ const Map<String, String> kEl = {
       "Δεν τη χρησιμοποιείτε πια; Αφαιρέστε τη στο Συγχρονισμός > Συσκευές.",
   "Open Sync > Devices":
       "Άνοιγμα Συγχρονισμός > Συσκευές",
+  // A playlist that belongs to one profile (2026-12-17).
+  "Everyone in this home":
+      "Όλοι σε αυτό το σπίτι",
+  "Just me ({name})":
+      "Μόνο εγώ ({name})",
+  "Belongs to":
+      "Ανήκει σε",
+  "Who is this playlist for?":
+      "Για ποιον είναι αυτή η λίστα;",
+  "A playlist for one person shows only on their profile, and goes with them to their other devices.":
+      "Μια λίστα για ένα άτομο εμφανίζεται μόνο στο προφίλ του και το ακολουθεί στις άλλες συσκευές του.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on
