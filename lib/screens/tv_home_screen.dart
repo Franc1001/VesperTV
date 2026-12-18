@@ -8102,12 +8102,12 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     // box until the remote is on them. Always mounted: the flag only
     // notifies the rows, nothing moves.
     final prefs = context.watch<AppPreferences>();
-    final screen = MediaQuery.sizeOf(context);
-    // Frost theme (utils/frost_look.dart): the TV layout only, never a
-    // portrait phone (_compact) or OLED black (pure black wins).
-    _frost = prefs.frostTheme &&
-        !prefs.oledBlack &&
-        !(screen.width < 600 && screen.height > screen.width);
+    // Frost theme (utils/frost_look.dart): never with OLED black (pure
+    // black wins). A portrait phone too since 2026-12-17 (owner: "Yes same
+    // thing frost over the selected home wallpaper"): its groups / guide /
+    // list pages sit on the same glass panels (_phoneFrostPage), nothing
+    // baked (_frostBake is off on _compact).
+    _frost = prefs.frostTheme && !prefs.oledBlack;
     // The glass images made now, the first frame, not on a remote press.
     if (_frost && !_frostWarmed) {
       _frostWarmed = true;
@@ -9086,7 +9086,8 @@ class _TvHomeScreenState extends State<TvHomeScreen>
                   if (_tab == 'Home')
                     _homeScope()
                   else
-                    _groupsScope(playlist, isBrowseTab, collapsed: false),
+                    _phoneFrostPage(
+                        _groupsScope(playlist, isBrowseTab, collapsed: false)),
                   if (_tab == 'Home')
                     const SizedBox.shrink()
                   else
@@ -9099,6 +9100,12 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       ],
     );
   }
+
+  /// Frost theme on a portrait phone: a page's list on the TV's glass panel
+  /// (the groups page; the guide / live list wrap their own). Off = [child]
+  /// as it was, no wrapper.
+  Widget _phoneFrostPage(Widget child) =>
+      _frost ? _frostPanel(child, inner: const EdgeInsets.only(top: 6)) : child;
 
   /// Portrait phone: a floating round ☰ "More" button at the top right
   /// (owner, 2026-11-13: it replaced the pill's More slot so Home fits).
@@ -11543,8 +11550,13 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       );
       // Frost theme: the preview and the guide on one glass panel (full
       // video: the guide's own smoked panel).
-      return _frost && !_fullVideo && !_compact
-          ? _frostPanel(column, inner: const EdgeInsets.all(10))
+      // Portrait phone: the preview is above the pages, so the panel holds
+      // the guide (and the filter bar) only.
+      return _frost && !_fullVideo
+          ? _frostPanel(column,
+              inner: _compact
+                  ? const EdgeInsets.only(top: 6)
+                  : const EdgeInsets.all(10))
           : column;
     }
 
@@ -11563,7 +11575,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     // cover all of it) — video on top, list below.
     // The video itself is drawn once above the phone pages
     // (_buildPhoneColumns), so it stays on the groups page too.
-    if (_compact) return _buildLiveList(playlist);
+    if (_compact) return _phoneFrostPage(_buildLiveList(playlist));
 
     return Container(
       clipBehavior: Clip.antiAlias,
