@@ -6912,6 +6912,29 @@ const Map<String, String> kDe = {
       "Dieses Gerät hat wenig Speicher. {path} kann helfen.",
   "What VesperTV keeps on this device, and room to free":
       "Was VesperTV auf diesem Gerät speichert, und Platz zum Freigeben",
+  // Own Movies / TV Shows groups, the streaming-service sort.
+  "An AI app wants to add {count} titles to your group {group}.":
+      "Eine KI-App möchte {count} Titel zu deiner Gruppe {group} hinzufügen.",
+  "An AI app wants to remove {count} titles from your group {group}.":
+      "Eine KI-App möchte {count} Titel aus deiner Gruppe {group} entfernen.",
+  "An AI app wants to sort {count} titles into groups by streaming service.":
+      "Eine KI-App möchte {count} Titel nach Streamingdienst in Gruppen sortieren.",
+  "An AI app wants to hide the provider's categories in {tab}.":
+      "Eine KI-App möchte die Kategorien des Anbieters in {tab} ausblenden.",
+  "Sorting titles · {n} of {total}":
+      "Titel werden sortiert · {n} von {total}",
+  "Other services":
+      "Andere Dienste",
+  "Not on a streaming service":
+      "Bei keinem Streamingdienst",
+  "Show the provider's categories again":
+      "Kategorien des Anbieters wieder anzeigen",
+  "Stop sorting titles":
+      "Sortieren der Titel beenden",
+  "{group} deleted. Its titles stay in their categories.":
+      "{group} gelöscht. Die Titel bleiben in ihren Kategorien.",
+  "Where-to-watch data by JustWatch (via TMDB), not affiliated with VesperTV.":
+      "Daten dazu, wo etwas läuft, von JustWatch (über TMDB), nicht mit VesperTV verbunden.",
 };
 
 /// The texts that name debrid, torrent, usenet or Stremio-style add-on

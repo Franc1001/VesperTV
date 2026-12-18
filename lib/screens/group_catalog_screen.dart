@@ -57,7 +57,8 @@ class GroupCatalogScreen extends StatefulWidget {
     required this.title,
   })  : favouriteMovies = null,
         favouriteSeries = null,
-        allGroups = null;
+        allGroups = null,
+        allIds = null;
 
   /// The Favourites tab's Expand catalog (owner, 2026-12-09): the viewer's
   /// starred movies ([movies]) or shows ([series], or [movies] again for M3U
@@ -74,22 +75,29 @@ class GroupCatalogScreen extends StatefulWidget {
         playlistId = favouritesPlaylistId,
         favouriteMovies = movies,
         favouriteSeries = series,
-        allGroups = null;
+        allGroups = null,
+        allIds = null;
 
   /// Movies / TV Shows' All as one catalog (owner, 2026-12-11: "All doesn't
   /// have an expand catalog so a user could filter and see all movies"):
   /// every title of [groups] (category names by playlist id: the groups the
   /// tab shows), read from the catalog database a page at a time. A big
   /// provider has 250k movies: only their row ids stay in memory.
+  ///
+  /// [ids]: only these titles of [groups] (an own Movies / TV Shows group's
+  /// Expand catalog, `UserVodGroups`: a sorted group can hold tens of
+  /// thousands).
   const GroupCatalogScreen.all({
     super.key,
     required this.category,
     required this.title,
     required Map<String, List<String>> groups,
+    List<String>? ids,
   })  : playlistId = allPlaylistId,
         favouriteMovies = null,
         favouriteSeries = null,
-        allGroups = groups;
+        allGroups = groups,
+        allIds = ids;
 
   /// Stands in for a playlist id in the remembered Year choice's key.
   static const favouritesPlaylistId = '__favourites__';
@@ -106,6 +114,7 @@ class GroupCatalogScreen extends StatefulWidget {
 
   /// Set only by [GroupCatalogScreen.all].
   final Map<String, List<String>>? allGroups;
+  final List<String>? allIds;
 
   bool get isFavourites => playlistId == favouritesPlaylistId;
   bool get isAll => allGroups != null;
@@ -248,7 +257,7 @@ class _GroupCatalogScreenState extends State<GroupCatalogScreen> {
     if (widget.isAll) {
       await context
           .read<CatalogDatabase>()
-          .setAllCatalogGroups(widget.allGroups!);
+          .setAllCatalogGroups(widget.allGroups!, ids: widget.allIds);
       if (!mounted) return;
       await _loadAllKeys();
       return;

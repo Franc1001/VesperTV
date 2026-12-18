@@ -337,6 +337,50 @@ class _SyncPlaylistRemap {
           },
       };
     }
+    if (bare == AppConstants.keyMyVodGroups) {
+      // Own Movies / TV Shows groups (`UserVodGroups`): playlist ids as the
+      // keys of each group's numbers, composite ids in its other lists, and
+      // `<playlist id>` NUL `<category>` in the hidden categories.
+      Object? kind(Object? k) {
+        if (k is! Map) return k;
+        return {
+          ...k,
+          if (k['g'] is List)
+            'g': [
+              for (final g in k['g'] as List)
+                if (g is Map)
+                  {
+                    ...g,
+                    if (g['m'] is Map)
+                      'm': {
+                        for (final e in (g['m'] as Map).entries)
+                          if (e.key is String)
+                            playlist(e.key as String): e.value
+                      },
+                    if (g['x'] is List) 'x': _list(g['x']),
+                    if (g['o'] is List) 'o': _list(g['o']),
+                  }
+                else
+                  g,
+            ],
+          if (k['h'] is List)
+            'h': [
+              for (final r in k['h'] as List)
+                if (r is String && r.contains('\u0000'))
+                  '${playlist(r.substring(0, r.indexOf('\u0000')))}'
+                      '${r.substring(r.indexOf('\u0000'))}'
+                else
+                  r,
+            ],
+        };
+      }
+
+      return {
+        ...data,
+        if (data.containsKey('vod')) 'vod': kind(data['vod']),
+        if (data.containsKey('series')) 'series': kind(data['series']),
+      };
+    }
     if (bare.startsWith('${AppConstants.keyPlaylistEdits}_')) {
       return {
         ...data,

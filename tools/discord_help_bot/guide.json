@@ -2120,6 +2120,14 @@
     "url": "https://vespertv.app/remote.html#Vesper%20AI"
   },
   {
+    "id": "def38b9200f483be",
+    "category": "Vesper AI",
+    "title": "Sort movies into your own groups with an AI",
+    "answer": "Linked AI apps and your own AI can make your own Movies and TV Shows groups and fill them, for example a Netflix group with the films that stream on Netflix. A title is copied in: it stays in its category and can be in several groups. Your groups show in the groups column near Favourites, each as a row of posters; OK opens a title, Hold OK on a title has Remove from the group first, Hold OK on a group has Expand catalog, Rename… and Delete this group. For a whole section, ask the AI to sort it by streaming service: it first tells you how many titles there are and about how long it takes (several minutes or hours for a big list), and starts only when you agree. VesperTV then does the work itself while it is open, with a small \"Sorting titles\" pill at the top, and carries on after a restart: one group per service (Netflix with ads counts as Netflix, Paramount+ through Amazon as Paramount+), services with few titles in Other services, the rest in Not on a streaming service, so nothing is lost. Ask it again later to refresh the groups. It can also hide the provider's categories so the tab shows only your groups; Hold OK on one of them > Show the provider's categories again brings them back. Where titles stream comes from TMDB (data by JustWatch) with your own TMDB key, for your country; titles without a TMDB id are skipped by the sort. Kids profiles see only what they are allowed. Reconnect the connector after updating VesperTV so the AI app sees the new actions.",
+    "controls": "Ask your AI: sort my movies into Netflix, Disney+... groups · Movies / TV Shows → your group → Hold OK",
+    "url": "https://vespertv.app/remote.html#Vesper%20AI"
+  },
+  {
     "id": "5eafa483c6868403",
     "category": "Vesper AI",
     "title": "Rename a group by voice",

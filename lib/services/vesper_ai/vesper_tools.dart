@@ -79,6 +79,13 @@ import '../storage_service.dart';
 import '../stream_languages.dart';
 import '../subtitle_tracks.dart';
 import '../user_groups.dart';
+import '../user_vod_groups.dart';
+import '../streaming_sort_job.dart';
+import '../watch_providers.dart';
+import '../catalog_database.dart' show CatalogBrief;
+import '../tmdb_enrichment_service.dart' show TmdbEnrichmentService;
+import '../../models/m3u_group.dart';
+import '../../utils/display_title.dart';
 import '../vod_buffering.dart';
 import 'watch_list.dart';
 import '../../utils/adult_groups.dart';
@@ -101,6 +108,7 @@ part 'hub_rows_tool.dart';
 part 'media_hub_tool.dart';
 part 'music_tool.dart';
 part 'my_groups_tool.dart';
+part 'my_vod_groups_tool.dart';
 part 'network_folder_tool.dart';
 part 'player_tracks.dart';
 part 'playlist_editor_tool.dart';
@@ -204,7 +212,15 @@ class VesperToolbox {
     this.hub,
     this.archive,
     this.episodeAlerts,
+    this.watchProviders,
+    this.sortJob,
   });
+
+  /// TMDB's watch providers for my_groups' streaming facts (null = none).
+  final WatchProviders? watchProviders;
+
+  /// The streaming-service sort (null = none here).
+  final StreamingSortJob? sortJob;
 
   /// "Notify me" shows, for the Continue Watching rows (null = none).
   final EpisodeAlerts? episodeAlerts;
@@ -281,6 +297,44 @@ class VesperToolbox {
   }
 
   Object? lookup(String ref) => _refs[ref.trim().toLowerCase()];
+
+  /// Catalog titles an AI lists a page at a time (my_groups titles): a
+  /// short ref ("v12" a movie, "w12" a show) for an id only, so 60,000 of
+  /// them fit (a whole section sorted by hand). Kept for the app's lifetime.
+  final Map<String, String> _titleRefs = {};
+  final Map<String, String> _titleRefOf = {};
+  int _nextTitleRef = 1;
+  static const _maxTitleRefs = 60000;
+
+  String titleRef(String kind, String id) {
+    final key = '$kind|$id';
+    final existing = _titleRefOf[key];
+    if (existing != null) return existing;
+    final ref = '${kind == 'series' ? 'w' : 'v'}${_nextTitleRef++}';
+    _titleRefs[ref] = id;
+    _titleRefOf[key] = ref;
+    if (_titleRefs.length > _maxTitleRefs) {
+      final oldest = _titleRefs.keys.first;
+      final id = _titleRefs.remove(oldest);
+      _titleRefOf.remove('${oldest.startsWith('w') ? 'series' : 'vod'}|$id');
+    }
+    return ref;
+  }
+
+  /// The catalog id of [ref] for [kind]: a titles ref, or a movie / show
+  /// ref from search.
+  String? titleIdOf(String kind, String ref) {
+    final r = ref.trim().toLowerCase();
+    if (r.startsWith(kind == 'series' ? 'w' : 'v')) {
+      final id = _titleRefs[r];
+      if (id != null) return id;
+    }
+    final item = lookup(r);
+    if (kind == 'series') return item is XtreamSeries ? item.id : null;
+    return item is Channel && !item.isLive && !item.rawId.startsWith('xt_ep_')
+        ? item.id
+        : null;
+  }
 
   List<VesperTool> get tools => vesperTools;
 

@@ -354,6 +354,14 @@ class AppConstants {
   /// `UserGroups` for the JSON). Per viewer, not per playlist.
   static const String keyMyGroups = 'nox_my_groups';
 
+  /// The viewer's own Movies / TV Shows groups (`UserVodGroups`: an AI
+  /// sorts titles into "Netflix", "Disney+"...). Per viewer, synced.
+  static const String keyMyVodGroups = 'nox_my_vod_groups';
+
+  /// The streaming-service sort running on this device (`StreamingSortJob`):
+  /// where it is, so it carries on after a restart. Device-only.
+  static const String keySortJob = 'vesper_sort_job_state';
+
   /// Playlists whose groups are hidden from one category's groups column
   /// and browse rows (groups column > Playlists > Right > Hide), per viewer;
   /// the key gets a `_<category>` suffix ('tv'/'vod'/'series'). Their

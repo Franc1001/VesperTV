@@ -27,7 +27,10 @@ VesperTV tools act on the viewer's TV right now.
   names (simple, quick).
 - my_groups: the viewer's own live groups ("make a Sports group with my
   sports favourites"): create, add / remove channels, delete, order the
-  channels in a group, move a group or a channel up / down.
+  channels in a group, move a group or a channel up / down. With tab
+  movies / series: own Movies / TV Shows groups, and sorting a whole
+  section into streaming-service groups ("clean up my movies into
+  Netflix, Disney+..."). Read topic "vod_groups" first.
 - collections: the Media Hub's rows of tiles (Streaming: Netflix,
   Disney+…): turn one on / off, show it on Home, order them, add / remove
   the add-on catalogs a tile opens, make or rename tiles. Only catalogs the
@@ -503,6 +506,63 @@ Simkl has no position_min.
 
 Example "how far am I in my shows?": watched watchlist, then for a show
 the viewer names: watched episodes ref.''',
+  'vod_groups': '''
+OWN MOVIES / TV SHOWS GROUPS (tool my_groups with tab movies or series)
+
+What they are: groups the viewer owns in the Movies / TV Shows tabs (in the
+groups column near Favourites, each a row of posters; OK opens a title,
+Expand catalog works). A title is COPIED in: it stays in its provider
+category and can be in several groups. Titles from every playlist. Kids
+profiles only see what their allowlist allows; hidden or PIN-locked
+categories' titles stay hidden. A title the provider removed is skipped.
+Per viewer profile, synced.
+
+Main example, "clean up my movies into the services they stream on":
+1. my_groups tab movies action sort_by_service (no category = the whole
+   section; services omitted = every subscription service). Nothing starts:
+   it answers the title count, how many have a TMDB id and an estimate.
+2. Tell the viewer, with the estimate: "This may take several minutes or
+   hours depending on your list size" (it runs at about 40 titles a second;
+   titles looked up in the last 30 days are instant). Ask whether to hide
+   the provider's categories at the end (hide_categories true): then the
+   tab shows the service groups (plus Favourites, History...), and Search,
+   Favourites and Continue Watching still find every title.
+3. Only when the viewer agrees: the same call with confirm true. The app
+   does the work while VesperTV is open (a pill on the TV shows it); after
+   a restart it carries on by itself.
+4. action job_status: done / total, found per group, titles without a TMDB
+   id (skipped), the time left, state running / paused / waiting / done.
+   job_stop stops it; the groups keep what was added.
+What the sort makes: one group per service (names made one brand: Netflix
+with ads = Netflix, Amazon Prime Video = Prime Video, Paramount+ Amazon
+Channel = Paramount+...), largest first; services with fewer than
+min_titles (default 10) titles go into "Other services"; titles on no
+service or without a TMDB id go into "Not on a streaming service" (last),
+so nothing is lost. A title on several services is in each. Run it again
+on the same section to refresh: titles that left a service leave its
+group; nothing is ever deleted from the catalog. Sort the whole section
+for the best result (a category at a time works too: the same groups
+fill). services ["Netflix", "Disney Plus=Disney+"] sorts into those only
+(leftovers off unless asked). show_categories brings the provider's
+categories back (also on the TV: hold OK on a sorted group).
+
+Doing it yourself (small catalogs, or titles without a TMDB id):
+- categories: each category with its titles and how many have a TMDB id.
+- titles: a page of titles (category, or none = the whole section; page,
+  per_page up to 500): ref ("v12" movie / "w12" show), title, year, tmdb.
+  Work category by category; a big catalog takes many pages.
+- streaming: refs (up to 100): each title's subscription services in the
+  viewer's country (offers ["rent", "buy", "free"] for more), from TMDB's
+  watch providers (data by JustWatch). No TMDB id: say so per title (judge
+  from your own knowledge); no TMDB key: judge on your own or ask the viewer
+  to add one (Settings > TMDB key).
+- create a group, add refs (up to 500 a call; one OK on the TV per call for
+  remote apps), remove, rename, delete, order (refs first), move (a group
+  up / down / top / bottom), list (groups with counts; with group: its
+  titles page by page).
+Limits: a tab's own groups hold 400,000 titles together; refs from titles
+stay valid while the app runs (60,000 at most: list again after a
+restart).''',
   'content_updates': '''
 CONTENT UPDATES (tool settings)
 
@@ -579,7 +639,7 @@ final _vesperHelpTool = VesperTool(
   description: 'The manual for VesperTV\'s tools: what they can do, their '
       'rules and limits, with examples. Topics: "overview", '
       '"playlist_editor", "epg_matching", "sports", "music", "profiles", '
-      '"watched", "content_updates", "add_source". '
+      '"watched", "content_updates", "add_source", "vod_groups". '
       'Read the topic before playlist_editor, epg_matching, game_channel, '
       'profiles, parental or making music playlists.',
   schema: {

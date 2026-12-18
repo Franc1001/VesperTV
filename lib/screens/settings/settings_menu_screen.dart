@@ -371,7 +371,7 @@ class _SettingsMenuScreenState extends State<SettingsMenuScreen>
               // The remote reaching the last row brings the notes under it
               // (credits) into view: text can't take focus.
               child: RevealListEnd(
-                maxHidden: 0.7,
+                maxHidden: 0.9,
                 child: SingleChildScrollView(
                   key: ValueKey(c.id),
                   padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
@@ -1271,6 +1271,10 @@ class SettingsFooter extends StatelessWidget {
           child: Text(
             '${tr('Movie and TV artwork and data may come from TMDB (The Movie Database).')} '
             '${tr('This product uses the TMDB API but is not endorsed or certified by TMDB.')} '
+            // Where titles stream (own Movies / TV Shows groups by service,
+            // the AI's my_groups streaming / sort_by_service): TMDB's watch
+            // providers come from JustWatch, whose terms ask for the credit.
+            '${tr('Where-to-watch data by JustWatch (via TMDB), not affiliated with VesperTV.')} '
             // Credit for the watch trackers (Settings > Trakt & Simkl),
             // owner 2026-10-19.
             '${tr('Watch tracking powered by Trakt and Simkl; VesperTV is not affiliated with or endorsed by either.')} '
