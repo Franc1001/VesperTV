@@ -2557,3 +2557,20 @@ Owner: a setting that wipes this device and starts like a fresh install. Setting
 - Tests: test/app_reset_test.dart (16: marker / no marker, held-open file on Windows, missing folders, Apple TV layout,
   backups and other Documents files kept, leaving the sync incl. offline / hanging, the gate, the confirm guard).
   Not run on any device.
+
+## Streaming sort: titles without a TMDB id found by name (2026-12-18, Claude, `claude/streaming-by-name`)
+Owner's box (1352): the AI sort by streaming service placed almost nothing; his provider gives no TMDB ids (1,343 of
+1,343 "2026 Releases" titles without one) and the job looked up only titles with one. Now (`WatchProviders.searchMany`):
+- A title without a provider TMDB id: `search/movie` / `search/tv` for its cleaned title
+  (`TmdbEnrichmentService.searchTitleOf`, public now; year from the name, else the provider's), the first 5 results
+  checked with `TmdbEnrichmentService.sameTitle` (title or original title key equal, years within one). One passing
+  = matched; two or more and no year, or no single exact year, = not matched (`WatchProviders.pickMatch`).
+- Cached on the device 30 days (table `found` in vesper_watch_providers.db, version 2; "no match" = id 0), keyed by
+  kind + title key + year; read before asking. NEVER written into `Channel.tmdbId` / the catalog's tmdb_id (Trakt,
+  Simkl and Skip intro trust it as the provider's own).
+- Same pacing (40 a second, 8 at a time) and 429 pause as the watch providers; a search that fails = the page again
+  later, like a provider ask. The estimate counts the searches (each search + its providers' ask).
+- job_status / the AI's answer: `matched_by_name`, `not_found_on_tmdb` (to "Not on a streaming service" as before;
+  `skipped_no_tmdb` kept with the same number), `unknown`. The `streaming` action for refs uses the same fallback
+  (`matched_by_name`, `not_found_on_tmdb`). vesper_help topic vod_groups says so.
+- Tests: test/streaming_by_name_test.dart (10); streaming_sort_job / vod_groups_tool counts updated for the search.

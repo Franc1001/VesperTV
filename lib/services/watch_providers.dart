@@ -13,6 +13,23 @@ import 'package:sqflite/sqflite.dart';
 
 import '../utils/title_search.dart';
 import 'app_database_open.dart';
+import 'tmdb_enrichment_service.dart';
+
+/// A catalog title to find on TMDB by name ([WatchProviders.searchMany]):
+/// [key] = its cache key (the cleaned title's key and the year).
+typedef WatchTitle = ({String key, String title, int? year});
+
+/// What [WatchProviders.searchMany] found: [ids] by [WatchTitle.key] for the
+/// titles matched, [notFound] = TMDB has no title that is surely this one,
+/// [failed] = TMDB didn't answer (ask again later), [fromCache] / [asked] =
+/// how many came from the device's cache / from TMDB.
+typedef WatchSearch = ({
+  Map<String, int> ids,
+  Set<String> notFound,
+  Set<String> failed,
+  int fromCache,
+  int asked,
+});
 
 /// Where a title streams in one country: TMDB provider ids by offer type.
 /// TMDB's watch provider data comes from JustWatch (credited in Settings).
@@ -46,6 +63,12 @@ abstract class WatchProviderStore {
       String kind, String country, Map<int, WatchOffers> offers, int atMs);
   Future<Map<int, String>> names();
   Future<void> writeNames(Map<int, String> names);
+
+  /// Titles found by name ([WatchProviders.searchMany]): [keys] -> the TMDB
+  /// id, 0 = searched, no sure match. Fresh ones only.
+  Future<Map<String, int>> readFound(String kind, List<String> keys,
+      {required int notBeforeMs});
+  Future<void> writeFound(String kind, Map<String, int> found, int atMs);
 
   /// Drops answers older than [notBeforeMs], then the oldest past [maxRows].
   Future<void> prune({required int notBeforeMs, required int maxRows});
@@ -84,8 +107,27 @@ class MemoryWatchProviderStore implements WatchProviderStore {
   @override
   Future<void> writeNames(Map<int, String> names) async => _names.addAll(names);
 
+  /// Titles found by name: kind|key -> (TMDB id or 0, when).
+  final Map<String, (int, int)> found = {};
+  int foundReads = 0;
+
+  @override
+  Future<Map<String, int>> readFound(String kind, List<String> keys,
+      {required int notBeforeMs}) async {
+    foundReads++;
+    return {
+      for (final k in keys)
+        if (found['$kind|$k'] case final r? when r.$2 >= notBeforeMs) k: r.$1
+    };
+  }
+
+  @override
+  Future<void> writeFound(String kind, Map<String, int> ids, int atMs) async =>
+      ids.forEach((k, id) => found['$kind|$k'] = (id, atMs));
+
   @override
   Future<void> prune({required int notBeforeMs, required int maxRows}) async {
+    found.removeWhere((_, r) => r.$2 < notBeforeMs);
     rows.removeWhere((_, r) => r.$2 < notBeforeMs);
     if (rows.length <= maxRows) return;
     final oldest = rows.entries.toList()
@@ -108,11 +150,14 @@ class SqliteWatchProviderStore implements WatchProviderStore {
         final path = _path ??
             p.join((await getApplicationDocumentsDirectory()).path,
                 'vesper_watch_providers.db');
-        return openAppDatabase(path, version: 1, onConfigure: (db) async {
+        return openAppDatabase(path, version: 2, onConfigure: (db) async {
           try {
             await db.rawQuery('PRAGMA journal_mode=WAL');
           } catch (_) {}
+        }, onUpgrade: (db, from, _) async {
+          if (from < 2) await db.execute(_foundTable);
         }, onCreate: (db, _) async {
+          await db.execute(_foundTable);
           await db.execute('CREATE TABLE offers (k INTEGER NOT NULL, '
               'c TEXT NOT NULL, id INTEGER NOT NULL, f TEXT, fr TEXT, '
               'r TEXT, b TEXT, at INTEGER NOT NULL, PRIMARY KEY (k, c, id)) '
@@ -122,6 +167,42 @@ class SqliteWatchProviderStore implements WatchProviderStore {
               'CREATE TABLE names (id INTEGER PRIMARY KEY, name TEXT NOT NULL)');
         });
       }();
+
+  /// Titles found by name (version 2): kind, title key, TMDB id (0 = no
+  /// sure match), when.
+  static const _foundTable = 'CREATE TABLE found (k INTEGER NOT NULL, '
+      't TEXT NOT NULL, id INTEGER NOT NULL, at INTEGER NOT NULL, '
+      'PRIMARY KEY (k, t)) WITHOUT ROWID';
+
+  @override
+  Future<Map<String, int>> readFound(String kind, List<String> keys,
+      {required int notBeforeMs}) async {
+    if (keys.isEmpty) return const {};
+    final db = await _open;
+    final out = <String, int>{};
+    for (var at = 0; at < keys.length; at += 400) {
+      final chunk = keys.sublist(at, math.min(at + 400, keys.length));
+      final rows = await db.rawQuery(
+          'SELECT t, id FROM found WHERE k = ? AND at >= ? '
+          'AND t IN (${List.filled(chunk.length, '?').join(',')})',
+          [_k(kind), notBeforeMs, ...chunk]);
+      for (final r in rows) {
+        out[r['t'] as String] = r['id'] as int;
+      }
+    }
+    return out;
+  }
+
+  @override
+  Future<void> writeFound(String kind, Map<String, int> found, int atMs) async {
+    if (found.isEmpty) return;
+    final db = await _open;
+    final batch = db.batch();
+    found.forEach((t, id) => batch.rawInsert(
+        'INSERT OR REPLACE INTO found (k, t, id, at) VALUES (?, ?, ?, ?)',
+        [_k(kind), t, id, atMs]));
+    await batch.commit(noResult: true);
+  }
 
   static int _k(String kind) => kind == 'series' ? 1 : 0;
   static String _ids(List<int> ids) => ids.join(',');
@@ -199,6 +280,7 @@ class SqliteWatchProviderStore implements WatchProviderStore {
   @override
   Future<void> prune({required int notBeforeMs, required int maxRows}) async {
     final db = await _open;
+    await db.rawDelete('DELETE FROM found WHERE at < ?', [notBeforeMs]);
     await db.rawDelete('DELETE FROM offers WHERE at < ?', [notBeforeMs]);
     final count = Sqflite.firstIntValue(
             await db.rawQuery('SELECT count(*) FROM offers')) ??
@@ -433,6 +515,167 @@ class WatchProviders {
       } catch (_) {}
     }
     return (offers: offers, failed: failed, fromCache: cached.length);
+  }
+
+  // --- Titles without a provider TMDB id: found by name ------------------------
+
+  /// [name] as TMDB is searched for it: the provider's decorations off
+  /// (`TmdbEnrichmentService.searchTitleOf`), the year from the name, else
+  /// [year] (the provider's own).
+  static WatchTitle titleOf(String name, int? year) {
+    final clean = TmdbEnrichmentService.searchTitleOf(name);
+    final y = clean.year ?? TmdbEnrichmentService.yearInName(name) ?? year;
+    final title = clean.title.isEmpty ? name.trim() : clean.title;
+    return (
+      key: '${TmdbEnrichmentService.titleKey(title)}|${y ?? ''}',
+      title: title,
+      year: y,
+    );
+  }
+
+  /// The TMDB id among [results] (a search's first answers) that is surely
+  /// [t]: the same title or original title, the year within one when both
+  /// are known (`TmdbEnrichmentService.sameTitle`). Two or more that pass
+  /// and no year (or no single exact year) to tell them apart = none.
+  static int? pickMatch(List<Object?> results, String kind, WatchTitle t) {
+    final series = kind == 'series';
+    final passing = <int, int?>{};
+    for (final r in results.take(searchDepth)) {
+      if (r is! Map) continue;
+      final id = r['id'];
+      if (id is! int || id <= 0) continue;
+      final title = '${(series ? r['name'] : r['title']) ?? ''}';
+      if (title.isEmpty) continue;
+      final original = (series ? r['original_name'] : r['original_title'])
+          ?.toString();
+      final year = DateTime.tryParse(
+              '${(series ? r['first_air_date'] : r['release_date']) ?? ''}')
+          ?.year;
+      if (TmdbEnrichmentService.sameTitle(
+          tmdbId: '$id',
+          tmdbTitle: title,
+          originalTitle: original,
+          tmdbYear: year,
+          name: t.title,
+          otherDate: t.year == null ? null : DateTime(t.year!))) {
+        passing[id] = year;
+      }
+    }
+    if (passing.length == 1) return passing.keys.single;
+    if (passing.isEmpty || t.year == null) return null;
+    final exact = [
+      for (final e in passing.entries)
+        if (e.value == t.year) e.key
+    ];
+    return exact.length == 1 ? exact.single : null;
+  }
+
+  /// How many of a search's answers [pickMatch] looks at.
+  static const searchDepth = 5;
+
+  Future<List<Object?>> _search(String kind, WatchTitle t, String key) async {
+    final uri = Uri.parse(
+            '$_base/search/${kind == 'series' ? 'tv' : 'movie'}')
+        .replace(queryParameters: {
+      'api_key': key,
+      'query': t.title,
+      'include_adult': 'false',
+    });
+    for (var attempt = 0;; attempt++) {
+      await _slot();
+      final response =
+          await _client.get(uri).timeout(const Duration(seconds: 15));
+      switch (response.statusCode) {
+        case 200:
+          final data = jsonDecode(utf8.decode(response.bodyBytes));
+          if (data is! Map) throw const FormatException('not an object');
+          final results = data['results'];
+          return results is List ? results : const [];
+        case 404:
+          return const [];
+        case 429 when attempt < 4:
+          rateLimited++;
+          final seconds =
+              int.tryParse(response.headers['retry-after'] ?? '') ?? 2;
+          final until = _now().add(Duration(seconds: seconds.clamp(1, 60)));
+          final paused = _pausedUntil;
+          if (paused == null || until.isAfter(paused)) _pausedUntil = until;
+        default:
+          throw Exception('TMDB HTTP ${response.statusCode}');
+      }
+    }
+  }
+
+  /// Finds [titles] (no TMDB id from the provider) on TMDB by name: the
+  /// device's cache first (30 days, "no match" too), then TMDB's search,
+  /// [concurrency] at a time and paced like [lookupMany]. The ids found are
+  /// for the watch providers only: never written into the catalog (its
+  /// tmdb_id is the provider's own: Trakt, Simkl and Skip intro trust it).
+  Future<WatchSearch> searchMany(String kind, Iterable<WatchTitle> titles,
+      {bool Function()? stop}) async {
+    final byKey = {for (final t in titles) t.key: t};
+    final nowMs = _now().millisecondsSinceEpoch;
+    Map<String, int> cached;
+    try {
+      cached = await store.readFound(kind, byKey.keys.toList(),
+          notBeforeMs: nowMs - keepFor.inMilliseconds);
+    } catch (e) {
+      debugPrint('WatchProviders: search cache unreadable ($e)');
+      cached = {};
+    }
+    final ids = <String, int>{};
+    final notFound = <String>{};
+    final failed = <String>{};
+    cached.forEach((k, id) => id > 0 ? ids[k] = id : notFound.add(k));
+    final pending = [
+      for (final k in byKey.keys)
+        if (!cached.containsKey(k)) k
+    ];
+    final key = (apiKey() ?? '').trim();
+    if (pending.isNotEmpty && key.isEmpty) {
+      failed.addAll(pending);
+      pending.clear();
+    }
+    final fresh = <String, int>{};
+    var next = 0;
+    Future<void> worker() async {
+      while (next < pending.length && !(stop?.call() ?? false)) {
+        final k = pending[next++];
+        try {
+          final id = pickMatch(await _search(kind, byKey[k]!, key), kind,
+              byKey[k]!);
+          fresh[k] = id ?? 0;
+          if (id == null) {
+            notFound.add(k);
+          } else {
+            ids[k] = id;
+          }
+        } catch (_) {
+          failed.add(k);
+        }
+      }
+    }
+
+    await Future.wait([
+      for (var i = 0; i < math.min(concurrency, pending.length); i++) worker()
+    ]);
+    for (final k in pending.skip(next)) {
+      failed.add(k);
+    }
+    if (fresh.isNotEmpty) {
+      try {
+        await store.writeFound(kind, fresh, _now().millisecondsSinceEpoch);
+      } catch (e) {
+        debugPrint('WatchProviders: search cache not saved ($e)');
+      }
+    }
+    return (
+      ids: ids,
+      notFound: notFound,
+      failed: failed,
+      fromCache: cached.length,
+      asked: fresh.length,
+    );
   }
 
   /// Drops stale answers and keeps the cache under [maxCached] titles.

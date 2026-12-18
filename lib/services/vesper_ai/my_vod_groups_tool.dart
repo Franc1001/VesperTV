@@ -458,9 +458,21 @@ Future<Map<String, Object?>> _streamingFacts(
         _ => '',
       }
           .trim());
+  // No TMDB id from the provider: found by name + year (WatchProviders
+  // .searchMany, cached 30 days; never written into the catalog).
+  final named = <Object, WatchTitle>{
+    for (final o in titles)
+      if ((tmdbOf(o) ?? 0) <= 0) o: WatchProviders.titleOf(_titleOf(o), null)
+  };
+  final search =
+      named.isEmpty ? null : await providers.searchMany(kind, named.values);
+  int? idOf(Object o) => switch (tmdbOf(o)) {
+        final t? when t > 0 => t,
+        _ => search?.ids[named[o]?.key],
+      };
   final wanted = {
     for (final o in titles)
-      if (tmdbOf(o) case final t? when t > 0) t
+      if (idOf(o) case final t?) t
   };
   final found = await providers.lookupMany(kind, wanted, country);
   List<String> names(List<int> list, {bool brands = false}) => {
@@ -483,12 +495,16 @@ Future<Map<String, Object?>> _streamingFacts(
                 _ => '',
               }),
           'title': _titleOf(o),
-          ...switch (tmdbOf(o)) {
-            null || <= 0 => {'no_tmdb_id': true},
+          ...switch (idOf(o)) {
+            null when search?.failed.contains(named[o]?.key) ?? false => {
+                'no_answer': true
+              },
+            null => {'no_tmdb_id': true, 'not_found_on_tmdb': true},
             final t when found.failed.contains(t) => {'no_answer': true},
             final t => () {
                 final w = found.offers[t] ?? WatchOffers.none;
                 return {
+                  if (named.containsKey(o)) 'matched_by_name': true,
                   'subscription': names(w.flatrate, brands: true),
                   if (offers.contains('free') && w.free.isNotEmpty)
                     'free': names(w.free),
@@ -574,7 +590,8 @@ Future<Map<String, Object?>> _sortByService(VesperToolbox box,
         'every subscription service found (fewer than '
             '${request.minTitles} titles: "Other services")',
     if (request.leftovers)
-      'leftovers': 'titles on no service or without a TMDB id go into '
+      'leftovers': 'titles on no service or not found on TMDB (by id, or by '
+          'name + year when the provider gives no id) go into '
           '"Not on a streaming service"',
     'country': request.country,
     if (request.hideCategories)

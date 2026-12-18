@@ -218,8 +218,11 @@ void main() {
       expect((rows[0] as Map)['subscription'], ['Netflix', 'Prime Video']);
       expect((rows[0] as Map)['rent'], ['Apple TV']);
       expect((rows[1] as Map)['subscription'], ['Netflix']);
+      // Film 6 has no TMDB id: searched by name, nothing sure found.
       expect((rows[2] as Map)['no_tmdb_id'], isTrue);
-      expect(tmdb.requests, hasLength(2));
+      expect((rows[2] as Map)['not_found_on_tmdb'], isTrue);
+      expect(tmdb.requests, hasLength(3));
+      expect(tmdb.requests.where((p) => p.contains('/search/')), hasLength(1));
       expect(r['source'], contains('JustWatch'));
     });
 
