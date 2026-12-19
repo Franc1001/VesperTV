@@ -8576,7 +8576,15 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     // again whenever one of these moves them (or the look changes); over
     // video or the What's New art nothing is baked, things move behind.
     _frostBake.update(
-      enabled: _frost && !_fullVideo && !_fullArt && !_compact,
+      // Hometivi: only with the native video surface (video behind the
+      // app). Without it (phones) the preview is drawn inside the app and
+      // the baked picture froze its first frame over the playing video
+      // (S24 Ultra on its side, 2026-12-19).
+      enabled: _frost &&
+          !_fullVideo &&
+          !_fullArt &&
+          !_compact &&
+          prefs.nativeVideoSurface,
       signature: (
         screen,
         MediaQuery.devicePixelRatioOf(context),
