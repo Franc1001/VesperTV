@@ -8,6 +8,7 @@ import 'sports_channel_countries.dart';
 import 'sports_channel_matcher.dart';
 import 'sports_networks.dart';
 import 'storage_service.dart';
+import 'league_groups.dart';
 
 /// References only: never copies stream URLs or changes groups/favourites.
 class SportsChannelList {
@@ -170,17 +171,27 @@ class SportsChannelLists {
       List<Channel> live,
       SportsChannelPicks picks) {
     SportsCountryPreferences? countries;
+    final leagueGroups = LeagueGroups.read(storage);
     for (final game in games) {
       final key = SportsChannelPicks.eventKey(game);
       final saved = sourcesFor(game, key);
-      if (saved.isEmpty) continue;
+      // Hometivi: the viewer's groups for this league (no guide needed).
+      final fromGroups = LeagueGroups.matchesFor(game, live, leagueGroups);
+      if (saved.isEmpty && fromGroups.isEmpty) continue;
+      final added = <String>{...saved};
       matches[key] = [
         for (final c in live.where((c) => saved.contains(c.id)).take(8))
           ChannelMatch(c, MatchReason.pick,
               picks.channelIdFor(game) == c.id ? 1000 : 950,
               detail: tr('Your added source')),
+        for (final m in fromGroups)
+          if (added.add(m.channel.id))
+            picks.channelIdFor(game) == m.channel.id
+                ? ChannelMatch(m.channel, m.reason, 1000,
+                    detail: m.detail, gameEvidence: m.gameEvidence)
+                : m,
         for (final m in matches[key] ?? <ChannelMatch>[])
-          if (!saved.contains(m.channel.id)) m,
+          if (!added.contains(m.channel.id)) m,
       ]..sort((a, b) => b.score.compareTo(a.score));
       matches[key] = picks.orderMatches(matches[key]!,
           countries: countries ??= picks.countryPreferences);

@@ -2947,6 +2947,11 @@ class StorageService {
         ),
       );
 
+  /// Hometivi: the viewer's groups for a league ([LeagueGroups], JSON).
+  String? getLeagueGroups() => _prefs.getString(_vk('hometivi_league_groups'));
+  Future<void> setLeagueGroups(String json) =>
+      _prefs.setString(_vk('hometivi_league_groups'), json);
+
   String? getSportsChannelLists({String? viewerId}) => _prefs.getString(
         _vk(AppConstants.keySportsChannelLists, viewerId: viewerId),
       );

@@ -112,6 +112,7 @@ import '../../services/app_purchase.dart';
 import '../purchase/paywall_screen.dart';
 import '../../utils/app_font.dart';
 import '../../utils/plum_look.dart';
+import 'league_groups_screen.dart';
 
 /// One row of a Settings category. [title] stays short, [subtitle] is one
 /// line at most, and [help] (the full explanation) shows under the list
@@ -2124,6 +2125,17 @@ class SettingsCatalog {
                       _saveViewer(() => _storage.setSportsShowOdds(v))),
           ]),
           SettingsSection(title: tr('Channels'), [
+            // Hometivi: a provider's group that shows a league's games.
+            SettingsLink(
+                id: 'league_groups',
+                icon: Icons.playlist_add_check,
+                title: tr('Groups for a league'),
+                subtitle: tr(
+                    'Groups of your playlists that show a league\'s games without a guide'),
+                help: tr(
+                    'Link groups like "LaLiga Hypermotion" to LaLiga 2: Sports Trak offers their channels for its games even when no TV guide lists them.'),
+                keywords: 'league group category hypermotion',
+                page: (_) => const LeagueGroupsScreen()),
             SettingsLink(
                 id: 'sports_countries',
                 floating: true,
