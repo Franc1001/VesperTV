@@ -25,6 +25,7 @@ import '../utils/constants.dart';
 import '../utils/group_hides.dart';
 import 'auto_start.dart';
 import '../utils/app_font.dart';
+import '../utils/settings_text_size.dart';
 
 /// Wraps [SharedPreferences] for small settings values, and the OS temp
 /// directory for larger cached payloads (parsed playlist/catalog JSON) —
@@ -2220,6 +2221,12 @@ class StorageService {
   String getAccentColour() => _prefs.getString('hometivi_accent') ?? 'orange';
   Future<void> setAccentColour(String value) =>
       _prefs.setString('hometivi_accent', value);
+
+  /// Hometivi: Settings text size ([SettingsTextSize]), this device only.
+  String getSettingsTextSize() =>
+      SettingsTextSize.valid(_prefs.getString('hometivi_settings_text'));
+  Future<void> setSettingsTextSize(String value) =>
+      _prefs.setString('hometivi_settings_text', value);
 
   /// Hometivi: Smooth scrolling ([SmoothScroll]), this device only.
   bool getSmoothScroll() => _prefs.getBool('hometivi_smooth_scroll') ?? true;

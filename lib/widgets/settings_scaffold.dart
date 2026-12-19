@@ -19,6 +19,7 @@ import '../services/device_memory_service.dart';
 import '../services/home_wallpaper.dart';
 import '../utils/desktop_platform.dart';
 import '../utils/reveal_on_screen.dart';
+import '../utils/settings_text_size.dart';
 
 /// Every Settings-family screen's background used to be whatever flat,
 /// near-black surface `ThemeData.scaffoldBackgroundColor` happened to
@@ -116,6 +117,17 @@ class SettingsScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Hometivi: Settings text size (smaller letters, whole explanations).
+    final factor = SettingsTextSize.factor;
+    if (factor == 1.0) return _buildPage(context);
+    final media = MediaQuery.of(context);
+    return MediaQuery(
+        data: media.copyWith(
+            textScaler: TextScaler.linear(media.textScaler.scale(1) * factor)),
+        child: Builder(builder: _buildPage));
+  }
+
+  Widget _buildPage(BuildContext context) {
     if (SettingsFloating.of(context)) return _buildFloating(context);
     final glass = compact && panel;
     return Theme(
@@ -419,6 +431,13 @@ class _SettingsBackdropState extends State<SettingsBackdrop> {
     // Deep blue (utils/deep_blue.dart): the night sky, its stars still.
     if (DeepBlue.effective(context)) {
       return const DeepBlueBackdrop(shootingStars: false);
+    }
+    // Hometivi: the theme's own page (glass themes and the Cinematic-style
+    // ones), not black. Settings stayed black on Violet / Ocean (owner's
+    // S24, 2026-12-20).
+    final glass = HomeLook.backdrop();
+    if (glass != null && !OledBlack.of(context)) {
+      return BakedBackdrop(layers: glass);
     }
     return BakedBackdrop(layers: [
       BoxDecoration(

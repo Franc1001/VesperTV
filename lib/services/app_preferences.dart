@@ -29,6 +29,7 @@ import 'music/music_catalog.dart';
 import '../utils/app_font.dart';
 import '../utils/plum_look.dart';
 import '../utils/smooth_scroll.dart';
+import '../utils/settings_text_size.dart';
 
 /// App-wide UI/behavior preferences (theme, clock, layout mode, whether
 /// this device is allowed to play anything right now).
@@ -925,6 +926,7 @@ class AppPreferences extends ChangeNotifier {
     mainTabs = _storage.getMainTabs();
     AppFont.family = _storage.getAppFont();
     SmoothScroll.on = _storage.getSmoothScroll();
+    SettingsTextSize.id = _storage.getSettingsTextSize();
     columnLines = _storage.getColumnLines();
     oledBlack = _storage.getOledBlack();
     frostTheme = _storage.getFrostTheme();
@@ -1029,6 +1031,7 @@ class AppPreferences extends ChangeNotifier {
     mainTabs = _storage.getMainTabs();
     AppFont.family = _storage.getAppFont();
     SmoothScroll.on = _storage.getSmoothScroll();
+    SettingsTextSize.id = _storage.getSettingsTextSize();
     columnLines = _storage.getColumnLines();
     oledBlack = _storage.getOledBlack();
     frostTheme = _storage.getFrostTheme();
@@ -1222,6 +1225,14 @@ class AppPreferences extends ChangeNotifier {
 
   /// Hometivi: the look of every menu and panel ([AppMenuLook], this device).
   String get menuLook => AppMenuLook.value.value.name;
+
+  /// Hometivi: Settings text size ([SettingsTextSize], this device).
+  String get settingsTextSize => SettingsTextSize.id;
+  void setSettingsTextSize(String value) {
+    SettingsTextSize.id = SettingsTextSize.valid(value);
+    _storage.setSettingsTextSize(SettingsTextSize.id);
+    notifyListeners();
+  }
 
   /// Hometivi: Smooth scrolling ([SmoothScroll], this device).
   bool get smoothScroll => SmoothScroll.on;

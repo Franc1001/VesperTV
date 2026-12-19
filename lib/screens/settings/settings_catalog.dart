@@ -113,6 +113,7 @@ import '../purchase/paywall_screen.dart';
 import '../../utils/app_font.dart';
 import '../../utils/plum_look.dart';
 import 'league_groups_screen.dart';
+import '../../utils/settings_text_size.dart';
 
 /// One row of a Settings category. [title] stays short, [subtitle] is one
 /// line at most, and [help] (the full explanation) shows under the list
@@ -750,6 +751,20 @@ class SettingsCatalog {
                     'The tab bars at the bottom of the screen (main tabs, Media Hub) turn to see-through frosted glass: the page scrolls on under them, blurred. Just for this profile.'),
                 value: prefs.frostedTabBar,
                 onChanged: prefs.setFrostedTabBar),
+          // Hometivi: smaller letters on the Settings pages, so the
+          // explanations fit (owner, 2026-12-20).
+          SettingsChoice(
+              id: 'settings_text_size',
+              icon: Icons.format_size,
+              title: tr('Settings text size'),
+              help: tr(
+                  'Smaller letters on the Settings pages, so each setting and its explanation can be read whole. On this device.'),
+              options: [
+                for (final c in SettingsTextSize.choices)
+                  SettingsOption(c.$1, tr(c.$2)),
+              ],
+              selected: prefs.settingsTextSize,
+              onPick: prefs.setSettingsTextSize),
           // Hometivi: lists glide instead of jumping (owner, 2026-12-19).
           SettingsToggle(
               id: 'smooth_scroll',

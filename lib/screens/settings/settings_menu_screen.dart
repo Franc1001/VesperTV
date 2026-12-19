@@ -202,6 +202,8 @@ class _SettingsMenuScreenState extends State<SettingsMenuScreen>
                       icon: c.icon,
                       title: c.title,
                       subtitle: c.description,
+                      // Hometivi: the whole description (it was cut).
+                      subtitleMaxLines: 3,
                       trailing: const SettingValue(),
                       // A category that is a page opens it at once.
                       onTap: () => Navigator.of(context).push(MaterialPageRoute(
