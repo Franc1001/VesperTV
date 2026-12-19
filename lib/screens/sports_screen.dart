@@ -7185,9 +7185,9 @@ class _GameDialog extends StatelessWidget {
         game.state != GameState.pre && !hideScores && !game.isEventOnly;
     final playlistsMixed =
         matches.map((m) => m.channel.playlistId).toSet().length > 1;
-    GameMenuLook.load();
+    AppMenuLook.load();
     return ValueListenableBuilder<MenuLook>(
-      valueListenable: GameMenuLook.value,
+      valueListenable: AppMenuLook.value,
       builder: (context, look, _) => _build(context, look, showScore,
           playlistsMixed),
     );
@@ -7400,13 +7400,13 @@ class _GameDialog extends StatelessWidget {
                     ..._recordTiles(context),
                     // Hometivi: the menu's own look, changed right here.
                     TvMenuTile(
-                      focusNode: GameMenuLook.rowFocus,
+                      focusNode: AppMenuLook.rowFocus,
                       icon: Icons.palette_outlined,
                       title: tr('Menu look'),
-                      subtitle: GameMenuLook.label(look),
+                      subtitle: AppMenuLook.label(look),
                       trailing: const Icon(Icons.swap_horiz,
                           color: Colors.white54, size: 20),
-                      onTap: GameMenuLook.next,
+                      onTap: AppMenuLook.next,
                     ),
                   ],
                 );

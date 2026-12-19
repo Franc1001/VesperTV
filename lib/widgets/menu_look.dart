@@ -12,14 +12,15 @@ import '../l10n/l10n.dart';
 /// (Hometivi: the game menu was "too glassy").
 enum MenuLook { glass, light, solid, grouped, gold }
 
-/// The look of Sports Trak's game menu, chosen from the menu itself
-/// (its "Menu look" row) and kept on this device.
-class GameMenuLook {
-  GameMenuLook._();
+/// The look of every menu and panel in the app (Hometivi), chosen in
+/// Settings > Appearance > Look or from Sports Trak's game menu ("Menu
+/// look"), and kept on this device.
+class AppMenuLook {
+  AppMenuLook._();
 
-  static const _key = 'hometivi_game_menu_look';
+  static const _key = 'hometivi_menu_look';
   static final ValueNotifier<MenuLook> value = ValueNotifier(MenuLook.light);
-  static bool _loaded = false;
+  static bool _loaded = false, _chosen = false;
 
   /// The "Menu look" row's focus: a new look rebuilds the panel, and the
   /// remote goes back to that row.
@@ -32,15 +33,27 @@ class GameMenuLook {
     SharedPreferences.getInstance().then((prefs) {
       final saved = prefs.getString(_key);
       for (final look in MenuLook.values) {
-        if (look.name == saved) value.value = look;
+        if (look.name == saved && !_chosen) value.value = look;
       }
     }).catchError((Object _) {});
+  }
+
+  /// Picks a look by its name (Settings).
+  static void set(String name) {
+    for (final look in MenuLook.values) {
+      if (look.name == name) _choose(look);
+    }
   }
 
   /// The next look in the list, saved at once.
   static void next() {
     const all = MenuLook.values;
-    value.value = all[(value.value.index + 1) % all.length];
+    _choose(all[(value.value.index + 1) % all.length]);
+  }
+
+  static void _choose(MenuLook look) {
+    _chosen = true;
+    value.value = look;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (rowFocus.context?.mounted ?? false) rowFocus.requestFocus();
     });

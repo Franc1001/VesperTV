@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import '../widgets/menu_look.dart';
 import '../l10n/l10n.dart';
 import '../models/cyberpunk_palette.dart';
 import '../utils/app_store.dart';
@@ -1190,6 +1191,13 @@ class AppPreferences extends ChangeNotifier {
   void setFrostedTabBar(bool value) {
     frostedTabBar = value;
     _storage.setFrostedTabBar(value);
+    notifyListeners();
+  }
+
+  /// Hometivi: the look of every menu and panel ([AppMenuLook], this device).
+  String get menuLook => AppMenuLook.value.value.name;
+  void setMenuLook(String value) {
+    AppMenuLook.set(value);
     notifyListeners();
   }
 

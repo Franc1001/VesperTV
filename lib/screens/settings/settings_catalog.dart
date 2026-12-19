@@ -16,6 +16,7 @@ import '../../models/playlist_profile.dart';
 import '../../services/aether/player_engine.dart';
 import '../../services/sports_helper.dart';
 import '../../services/app_preferences.dart';
+import '../../widgets/menu_look.dart';
 import '../../services/archive_service.dart';
 import '../../services/audio_delay.dart';
 import '../../services/backup_service.dart';
@@ -746,6 +747,19 @@ class SettingsCatalog {
                     'The tab bars at the bottom of the screen (main tabs, Media Hub) turn to see-through frosted glass: the page scrolls on under them, blurred. Just for this profile.'),
                 value: prefs.frostedTabBar,
                 onChanged: prefs.setFrostedTabBar),
+          // Hometivi: one look for every menu and panel in the app.
+          SettingsChoice(
+              id: 'menu_look',
+              icon: Icons.layers_outlined,
+              title: tr('Menu look'),
+              help: tr(
+                  'How menus and panels look everywhere in the app: frosted glass, lighter glass, solid, an iOS-style grouped list, or dark with the theme colour. On this device.'),
+              options: [
+                for (final look in MenuLook.values)
+                  SettingsOption(look.name, AppMenuLook.label(look)),
+              ],
+              selected: prefs.menuLook,
+              onPick: prefs.setMenuLook),
           // Owner, 2026-11-25: users want the lines between the columns in
           // a colour (not background colours).
           SettingsChoice(

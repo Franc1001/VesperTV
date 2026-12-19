@@ -9130,6 +9130,15 @@ class _TvHomeScreenState extends State<TvHomeScreen>
             visualDensity: VisualDensity.compact,
             onPressed: _openSearch,
           ),
+          // Hometivi: sort the live categories on a phone too (a TV has
+          // the button over the groups column).
+          if (!_isBrowseTab(_tab) && _tab != 'Home')
+            IconButton(
+              icon: const Icon(Icons.sort, color: Colors.white),
+              tooltip: tr('Sort groups'),
+              visualDensity: VisualDensity.compact,
+              onPressed: _showLiveGroupSort,
+            ),
           // Vesper Remote: drive VesperTV on the TV from this phone.
           if (VesperRemoteScreen.available)
             IconButton(
