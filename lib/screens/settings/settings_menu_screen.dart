@@ -1003,8 +1003,11 @@ class SettingsItemTile extends StatelessWidget {
   Future<void> _pick(BuildContext rowContext, SettingsChoice item) async {
     final box = rowContext.findRenderObject() as RenderBox?;
     Rect? anchor;
-    const width = 320.0;
-    if (box != null && box.hasSize) {
+    // Hometivi: on a phone the choices open in the middle of the screen,
+    // wider, not hanging off the row (owner's S24, 2026-12-20).
+    final phone = MediaQuery.sizeOf(rowContext).width < 600;
+    final width = phone ? MediaQuery.sizeOf(rowContext).width - 40 : 320.0;
+    if (!phone && box != null && box.hasSize) {
       final rect = overlayRectOf(rowContext, box);
       final left = (rect.right - width).clamp(rect.left, rect.right);
       anchor = Rect.fromLTWH(left, rect.top, width, rect.height);

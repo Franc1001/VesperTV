@@ -150,7 +150,9 @@ class _RollDownMenu<T> extends StatelessWidget {
     final above = (anchorTop - 8 - topEdge).clamp(0.0, screen.height);
     final opensAbove = a != null && below < 160 && above > below;
     final top = preferredTop.clamp(topEdge, bottomEdge - 1);
-    final maxHeight = (opensAbove ? above : below).clamp(1.0, screen.height);
+    final maxHeight = a == null
+        ? ((bottomEdge - topEdge) * 0.8).clamp(1.0, screen.height)
+        : (opensAbove ? above : below).clamp(1.0, screen.height);
     final asked = focusValue == null
         ? -1
         : items.indexWhere((i) => i.value == focusValue);
@@ -161,10 +163,17 @@ class _RollDownMenu<T> extends StatelessWidget {
       children: [
         Positioned(
           left: left,
-          top: opensAbove ? null : top,
-          bottom: opensAbove ? screen.height - anchorTop + 8 : null,
+          // No anchor: in the middle of the screen (Hometivi: a phone's
+          // Settings choices, owner 2026-12-20).
+          top: a == null ? topEdge : (opensAbove ? null : top),
+          bottom: a == null
+              ? screen.height - bottomEdge
+              : (opensAbove ? screen.height - anchorTop + 8 : null),
           width: w,
-          child: Material(
+          child: Align(
+            alignment: a == null ? Alignment.center : Alignment.topLeft,
+            heightFactor: a == null ? null : 1,
+            child: Material(
             type: MaterialType.transparency,
             child: FadeTransition(
               opacity: curve,
@@ -245,6 +254,7 @@ class _RollDownMenu<T> extends StatelessWidget {
                 ),
               ),
             ),
+          ),
           ),
         ),
       ],

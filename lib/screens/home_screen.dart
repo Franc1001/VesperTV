@@ -91,6 +91,7 @@ import '../widgets/plane_video.dart';
 import '../widgets/team_match_card.dart';
 import '../utils/focus_look.dart';
 import '../utils/smooth_scroll.dart';
+import '../utils/plum_look.dart';
 
 /// The Home page (top of the tabs column, or Settings > Startup > Open on:
 /// Home): the viewer's profiles strip, a hero for the focused card, then
@@ -2543,6 +2544,8 @@ class _HomeScreenState extends State<HomeScreen> {
     // Deep blue (utils/deep_blue.dart): the night sky under the cards' art
     // and the wallpaper, in place of black.
     final deepBlue = prefs.deepBlueOn;
+    final themePage =
+        deepBlue || prefs.oledBlack ? null : HomeLook.backdrop();
     return Scaffold(
       backgroundColor: Colors.black,
       body: DeepBlue(
@@ -2566,6 +2569,13 @@ class _HomeScreenState extends State<HomeScreen> {
               )
             else ...[
             if (deepBlue) const DeepBlueBackdrop(),
+            // Hometivi: the theme's own page under Home, not black (owner's
+            // S24, 2026-12-20: a black box inside the coloured app).
+            if (themePage != null)
+              RepaintBoundary(child: BakedBackdrop(layers: themePage)),
+            // A phone shows no card's art behind the rows: only a wallpaper
+            // goes over the theme's page there.
+            if (themePage == null || !phone || _wallpaper != null)
             RepaintBoundary(
               child: ListenableBuilder(
                 listenable: Listenable.merge([_focusTick, _spotUp]),
