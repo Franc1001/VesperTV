@@ -85,7 +85,7 @@ class _BackupScreenState extends State<BackupScreen> {
   Future<void> _backUpNow() async {
     if (_busy) return;
     if (!await _backups.ensurePermission(write: true)) {
-      _toast(tr('VesperTV needs storage access to save backups.'));
+      _toast(tr('Hometivi needs storage access to save backups.'));
       return;
     }
     setState(() => _busy = true);
@@ -122,7 +122,7 @@ class _BackupScreenState extends State<BackupScreen> {
 
   Future<void> _setAuto(bool value) async {
     if (value && !await _backups.ensurePermission(write: true)) {
-      _toast(tr('VesperTV needs storage access to save backups.'));
+      _toast(tr('Hometivi needs storage access to save backups.'));
       return;
     }
     await _storage.setAutoBackup(value);
@@ -276,7 +276,7 @@ class _BackupScreenState extends State<BackupScreen> {
           : e.message ?? e.code);
       return;
     } on FormatException {
-      _toast(tr('This file is not a VesperTV backup.'));
+      _toast(tr('This file is not a Hometivi backup.'));
       return;
     }
     if (values == null || !mounted) return;
@@ -314,7 +314,7 @@ class _BackupScreenState extends State<BackupScreen> {
             ),
             TvSwitchListTile(
               title: Text(tr('Automatic backup')),
-              subtitle: Text(tr('When VesperTV starts. Keeps the last {n}.',
+              subtitle: Text(tr('When Hometivi starts. Keeps the last {n}.',
                   {'n': '${BackupService.keepAuto}'})),
               value: _auto,
               onChanged: _setAuto,
@@ -370,7 +370,7 @@ class _BackupScreenState extends State<BackupScreen> {
                 icon: Icons.folder_open,
                 title: tr('Restore from a file'),
                 subtitle:
-                    tr('Pick a backup file, e.g. after reinstalling VesperTV'),
+                    tr('Pick a backup file, e.g. after reinstalling Hometivi'),
                 enabled: !_busy,
                 onTap: _restoreFromFile,
               ),
@@ -434,7 +434,7 @@ Future<void> restoreBackup(BuildContext context, Map<String, Object?> values,
     builder: (dialogContext) => AlertDialog(
       title: Text(tr('Restore backup?')),
       content: Text(tr(
-          'Everything on this device (playlists, favourites, profiles, settings) is replaced by the backup from {from}. Your current setup is saved as an automatic backup first. VesperTV closes afterwards.',
+          'Everything on this device (playlists, favourites, profiles, settings) is replaced by the backup from {from}. Your current setup is saved as an automatic backup first. Hometivi closes afterwards.',
           {'from': from})),
       actions: [
         TextButton(

@@ -575,7 +575,7 @@ class NetworkShare {
 
   static const folderMissing = 'No folder with that name in the shared folder';
   static const needsSmb3 =
-      "This computer only accepts SMB 3, which VesperTV can't use on this device yet";
+      "This computer only accepts SMB 3, which Hometivi can't use on this device yet";
 
   /// A short reason for the user (translated where it's shown), never the
   /// password. Same wording as NetworkFolder.kt / DesktopRecorder.

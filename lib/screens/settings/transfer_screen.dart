@@ -253,7 +253,7 @@ class _CloudSendScreenState extends State<_CloudSendScreen> {
         TransferError.tooBig => tr(
             'This setup is too big to upload. Use the same-Wi-Fi transfer instead.'),
         _ => tr(
-            'Couldn\'t reach the VesperTV transfer server. Check this device\'s internet connection and try again.'),
+            'Couldn\'t reach the Hometivi transfer server. Check this device\'s internet connection and try again.'),
       };
 
   Future<void> _send(Duration lifetime) async {
@@ -611,7 +611,7 @@ class _ReceiveScreenState extends State<_ReceiveScreen> {
           TransferError.noNetwork =>
             tr('This device isn\'t on a Wi-Fi or wired home network.'),
           TransferError.unreachable when cloud => tr(
-              'Couldn\'t reach the VesperTV transfer server. Check this device\'s internet connection and try again.'),
+              'Couldn\'t reach the Hometivi transfer server. Check this device\'s internet connection and try again.'),
           TransferError.notFound || TransferError.tooBig => tr(
               'Nothing was found for that code. Check it — the upload may also have expired or been deleted.'),
           TransferError.unreachable => tr(

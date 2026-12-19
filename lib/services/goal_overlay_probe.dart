@@ -56,7 +56,7 @@ class GoalOverlayProbe {
   static Future<bool> testPopup() async {
     try {
       return await channel.invokeMethod<bool>('testPopup', {
-            'title': tr('VesperTV overlay test'),
+            'title': tr('Hometivi overlay test'),
             'message': tr('This test closes after 6 seconds.'),
             'waiting': tr('Test popup in 10 seconds. Switch to another app.'),
             'channelName': tr('Overlay tests'),

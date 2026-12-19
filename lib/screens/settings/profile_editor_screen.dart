@@ -470,7 +470,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                         TvSwitchListTile(
                             title: Text(tr('Lock with PIN')),
                             subtitle: Text(tr(
-                                'Opening this profile asks for the parental PIN. After VesperTV starts or was left for a while, it shows "Who is watching?" instead.')),
+                                'Opening this profile asks for the parental PIN. After Hometivi starts or was left for a while, it shows "Who is watching?" instead.')),
                             value: profile.isLocked,
                             onChanged: (on) =>
                                 viewers.setLocked(context, profile.id, on)),

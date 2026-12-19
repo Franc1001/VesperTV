@@ -437,7 +437,7 @@ Future<Map<String, Object?>> _streamingFacts(
   if (providers == null || !providers.hasKey) {
     return {
       'no_tmdb_key': true,
-      'note': 'VesperTV asks TMDB with the viewer\'s own TMDB key and none is '
+      'note': 'Hometivi asks TMDB with the viewer\'s own TMDB key and none is '
           'set (Settings > TMDB key). Judge where these titles stream from '
           'your own knowledge, or ask the viewer to add a TMDB key.',
     };
@@ -603,7 +603,7 @@ Future<Map<String, Object?>> _sortByService(VesperToolbox box,
       'preview': true,
       ...summary,
       'say_first': 'Tell the viewer: "This may take several minutes or hours '
-          'depending on your list size" (here $estimate, while VesperTV is '
+          'depending on your list size" (here $estimate, while Hometivi is '
           'open) and start only when they agree: the same call with confirm '
           'true. Ask before using hide_categories.',
     };
@@ -618,7 +618,7 @@ Future<Map<String, Object?>> _sortByService(VesperToolbox box,
   return {
     'started': true,
     ...summary,
-    'next': 'It runs in the app while VesperTV is open (a pill on the TV '
+    'next': 'It runs in the app while Hometivi is open (a pill on the TV '
         'shows it). job_status says how far it is; job_stop stops it (the '
         'groups keep what was added).',
   };

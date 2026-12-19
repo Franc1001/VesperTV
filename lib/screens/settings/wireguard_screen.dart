@@ -322,7 +322,7 @@ class _WireGuardScreenState extends State<WireGuardScreen> {
           const SizedBox(height: 16),
           if (_available == false)
             Text(
-              tr("WireGuard isn't in this build of VesperTV."),
+              tr("WireGuard isn't in this build of Hometivi."),
               style: TextStyle(color: Colors.red.shade300),
             )
           else ...[

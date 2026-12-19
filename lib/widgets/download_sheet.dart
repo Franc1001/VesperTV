@@ -218,7 +218,7 @@ class _DownloadSheetState extends State<_DownloadSheet> {
                   // A computer has no background service: the app runs it.
                   if (!RecordingService.supported)
                     Text(
-                        tr('VesperTV has to be open then (minimized is fine).'),
+                        tr('Hometivi has to be open then (minimized is fine).'),
                         style: const TextStyle(
                             fontSize: 12.5, color: Colors.white70)),
                   const SizedBox(height: 6),

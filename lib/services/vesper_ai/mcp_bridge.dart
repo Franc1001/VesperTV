@@ -203,7 +203,7 @@ class McpBridge {
       reply = await handle(msg);
     } catch (e) {
       reply = {
-        'error': {'code': -32603, 'message': 'VesperTV failed: $e'}
+        'error': {'code': -32603, 'message': 'Hometivi failed: $e'}
       };
     }
     try {
@@ -252,7 +252,7 @@ class McpBridge {
     final box = VesperAi.instance.toolbox;
     if (box == null) {
       return {
-        'error': {'code': -32000, 'message': 'VesperTV is still starting.'}
+        'error': {'code': -32000, 'message': 'Hometivi is still starting.'}
       };
     }
     switch (method) {

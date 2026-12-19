@@ -143,10 +143,10 @@ class _DebridSettingsScreenState extends State<DebridSettingsScreen> {
               style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
           Text(tr(
-              'Optional. Some debrid sources answer Play with a short "being downloaded" video while your account fetches the title. With your key here, VesperTV asks your account directly and puts a "Ready" tag on the poster as soon as the title is there. Without a key it still works: VesperTV asks the source again every minute.')),
+              'Optional. Some debrid sources answer Play with a short "being downloaded" video while your account fetches the title. With your key here, Hometivi asks your account directly and puts a "Ready" tag on the poster as soon as the title is there. Without a key it still works: Hometivi asks the source again every minute.')),
           const SizedBox(height: 12),
           Text(
-            tr('Real-Debrid: real-debrid.com/apitoken. TorBox: torbox.app/settings (API key). Kept in VesperTV and only used to read your downloads list.'),
+            tr('Real-Debrid: real-debrid.com/apitoken. TorBox: torbox.app/settings (API key). Kept in Hometivi and only used to read your downloads list.'),
             style: const TextStyle(fontSize: 12, color: Colors.white60),
           ),
           const SizedBox(height: 20),

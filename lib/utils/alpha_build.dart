@@ -10,4 +10,4 @@
 const bool kAlphaBuild = bool.fromEnvironment('VESPER_ALPHA');
 
 /// The name the app shows for itself: "VesperTV Alpha" in the alpha build.
-const String kAppDisplayName = kAlphaBuild ? 'VesperTV Alpha' : 'VesperTV';
+const String kAppDisplayName = kAlphaBuild ? 'Hometivi Alpha' : 'Hometivi';

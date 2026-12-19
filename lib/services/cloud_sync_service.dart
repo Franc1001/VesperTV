@@ -536,7 +536,7 @@ class CloudSyncService extends ChangeNotifier {
     final engine = await _ensureEngine();
     final state = await engine.store.load();
     if (state == null || state.server != from) return 0;
-    debugPrint('Sync: the sync outgrew $from ($why): back to VesperTV\'s '
+    debugPrint('Sync: the sync outgrew $from ($why): back to Hometivi\'s '
         'server');
     await _storage.setSyncHome(await engine.homeNote(null));
     final client = await SyncClient.forSecret(state.secret, server: from);
@@ -1017,7 +1017,7 @@ class CloudSyncService extends ChangeNotifier {
       try {
         await moveTo(home);
       } catch (e) {
-        debugPrint('Sync: the new code stays on VesperTV\'s server ($e)');
+        debugPrint('Sync: the new code stays on Hometivi\'s server ($e)');
       }
     }
     return syncRecoveryCode(secret);
@@ -1288,7 +1288,7 @@ class CloudSyncService extends ChangeNotifier {
       return null;
     } on SyncMoved catch (e) {
       debugPrint('Sync: the copy on ${_server ?? 'the server'} says the sync '
-          'moved to ${e.server ?? 'VesperTV\'s server'}');
+          'moved to ${e.server ?? 'Hometivi\'s server'}');
       _follow = (server: e.server);
       return null;
     } on SyncConflict {
@@ -1337,7 +1337,7 @@ class CloudSyncService extends ChangeNotifier {
     final older = await devicesWithoutProfileSyncs();
     if (older.isNotEmpty) {
       debugPrint('ProfileSync: ${_profileLabel(viewerId)} waits for '
-          '${older.length} device(s) on an older VesperTV (Send log: '
+          '${older.length} device(s) on an older Hometivi (Send log: '
           '== Sync lists them)');
       throw ProfileSyncNotReady(older);
     }
@@ -1960,7 +1960,7 @@ class CloudSyncService extends ChangeNotifier {
     String parts(Iterable<SyncPart> p) =>
         p.isEmpty ? 'none' : p.map((e) => e.name).join(',');
     String where(SyncServer? s) =>
-        s == null ? "VesperTV's server" : 'own server';
+        s == null ? "Hometivi's server" : 'own server';
     String err(Object? e) => e == null
         ? 'none'
         : e is TransferException
@@ -2029,7 +2029,7 @@ class CloudSyncService extends ChangeNotifier {
           final choice = choiceOf(d.id);
           out.writeln('Device ${short(d.id)}${d.you ? ' (this one)' : ''}: '
               // Never its name: Android's can be the one its owner gave it.
-              '${l == null ? 'no label (1.0.73 or older)' : l.kind}, VesperTV '
+              '${l == null ? 'no label (1.0.73 or older)' : l.kind}, Hometivi '
               '${l == null || l.app.isEmpty ? '?' : l.app}, profile syncs '
               '${knows ? 'yes' : 'no'}, seen ${age(d.seen)}, parts off '
               '${parts(choice.off)}'

@@ -152,16 +152,16 @@ class _TmdbSettingsScreenState extends State<TmdbSettingsScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            tr('TMDB (The Movie Database) is a free, independent movie and TV database — not your IPTV provider. Adding your own free TMDB key lets VesperTV look up a title\'s actual real-world release date, which powers two things: a "TMDB" sort option on any group\'s "Expand catalog" screen, and a more accurate "What\'s New" row (ordered by real release date instead of just when your provider added the title).'),
+            tr('TMDB (The Movie Database) is a free, independent movie and TV database — not your IPTV provider. Adding your own free TMDB key lets Hometivi look up a title\'s actual real-world release date, which powers two things: a "TMDB" sort option on any group\'s "Expand catalog" screen, and a more accurate "What\'s New" row (ordered by real release date instead of just when your provider added the title).'),
           ),
           const SizedBox(height: 12),
           Text(
-            tr('This is completely optional and free — VesperTV works 100% without it. Without a key, sorting just falls back to whenever your provider added or updated each title, which is still available and works fine on its own.'),
+            tr('This is completely optional and free — Hometivi works 100% without it. Without a key, sorting just falls back to whenever your provider added or updated each title, which is still available and works fine on its own.'),
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
           Text(
-            tr('To get one: create a free account at themoviedb.org, then generate an API key under Settings > API (choose "Personal use" when asked) and paste it below. VesperTV never collects or shares it — it\'s stored only on this device.'),
+            tr('To get one: create a free account at themoviedb.org, then generate an API key under Settings > API (choose "Personal use" when asked) and paste it below. Hometivi never collects or shares it — it\'s stored only on this device.'),
             style: const TextStyle(fontSize: 12, color: Colors.white60),
           ),
           const SizedBox(height: 20),

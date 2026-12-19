@@ -81,7 +81,7 @@ class _ICloudBackupsScreenState extends State<ICloudBackupsScreen> {
     return [
       TimeFormat.dateTime(e.modified),
       if (e.size > 0) '$kb KB',
-      if (e.app.isNotEmpty) 'VesperTV ${e.app}',
+      if (e.app.isNotEmpty) 'Hometivi ${e.app}',
     ].join(' · ');
   }
 
@@ -118,7 +118,7 @@ class _ICloudBackupsScreenState extends State<ICloudBackupsScreen> {
                   icloud: _icloud)
               .loadFromICloud(entry);
         } on FormatException {
-          _toast(tr('This file is not a VesperTV backup.'));
+          _toast(tr('This file is not a Hometivi backup.'));
           return;
         } catch (e) {
           _toast(tr('Couldn\'t read this backup: {error}',

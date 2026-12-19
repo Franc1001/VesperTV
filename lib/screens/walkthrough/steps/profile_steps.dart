@@ -107,7 +107,7 @@ class _ProfileAsk extends StatelessWidget {
   Widget build(BuildContext context) => WalkthroughCard(
         title: tr('Set up a profile and a home screen?'),
         body: tr(
-            'Give yourself a name and a picture, and choose what VesperTV shows first when it opens.'),
+            'Give yourself a name and a picture, and choose what Hometivi shows first when it opens.'),
         actions: [
           WalkthroughAction(tr('Yes'), () {
             host.answers[WalkthroughAnswers.setupProfile] = true;
@@ -282,8 +282,8 @@ class _StartupPage extends StatelessWidget {
     final selected = host.answers[WalkthroughAnswers.startSection] as String? ??
         prefs.effectiveStartSection;
     return WalkthroughCard(
-      title: tr('How VesperTV starts'),
-      body: tr('Choose what you see when VesperTV opens.'),
+      title: tr('How Hometivi starts'),
+      body: tr('Choose what you see when Hometivi opens.'),
       actions: [
         WalkthroughAction(tr('Next'), () {
           host.answers[WalkthroughAnswers.startSection] = selected;
@@ -299,7 +299,7 @@ class _StartupPage extends StatelessWidget {
           onChanged: prefs.setLaunchWithProfiles,
         ),
         const SizedBox(height: 12),
-        Text(tr('Open VesperTV on'),
+        Text(tr('Open Hometivi on'),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),

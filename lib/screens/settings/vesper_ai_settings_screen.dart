@@ -212,7 +212,7 @@ class _VesperAiSettingsScreenState extends State<VesperAiSettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(tr(
-                'Tell VesperTV what you want: "play TSN 1", "what\'s on", "pause", "go back 30 seconds", "put on the Habs game". Everyday commands work without any AI. Add your own AI below for anything else ("make me a movie night list", "hide every Turkish group"), or link the AI app you already use.')),
+                'Tell Hometivi what you want: "play TSN 1", "what\'s on", "pause", "go back 30 seconds", "put on the Habs game". Everyday commands work without any AI. Add your own AI below for anything else ("make me a movie night list", "hide every Turkish group"), or link the AI app you already use.')),
             const SizedBox(height: 12),
             TvMenuTile(
               icon: Icons.auto_awesome,
@@ -235,7 +235,7 @@ class _VesperAiSettingsScreenState extends State<VesperAiSettingsScreen> {
               TvSwitchListTile(
                 title: Text(tr('Remote voice button opens Vesper')),
                 subtitle: Text(tr(
-                    'The microphone / search button of your remote, while VesperTV is open. Off: it opens the device\'s own assistant.')),
+                    'The microphone / search button of your remote, while Hometivi is open. Off: it opens the device\'s own assistant.')),
                 value: _storage.getAiVoiceButton(),
                 onChanged: (v) async {
                   await _storage.setAiVoiceButton(v);
@@ -288,7 +288,7 @@ class _VesperAiSettingsScreenState extends State<VesperAiSettingsScreen> {
                 childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 children: [
                   Text(tr(
-                      'On some Android TV boxes the remote\'s assistant button can open Vesper even outside VesperTV. From a computer with ADB connected to the box, run:')),
+                      'On some Android TV boxes the remote\'s assistant button can open Vesper even outside Hometivi. From a computer with ADB connected to the box, run:')),
                   const SizedBox(height: 8),
                   const SelectableText(
                       'adb shell settings put secure assistant com.nox.nox_iptv/.MainActivity',
@@ -303,11 +303,11 @@ class _VesperAiSettingsScreenState extends State<VesperAiSettingsScreen> {
             // ------------------------------------------------- AI apps
             _heading(Icons.hub_outlined, tr('AI apps')),
             _note(tr(
-                'Use VesperTV from the AI app you already have (Claude, ChatGPT or any app with MCP connectors), on your phone or computer, by voice or text, with your own subscription. Plays and changes are confirmed on the TV.')),
+                'Use Hometivi from the AI app you already have (Claude, ChatGPT or any app with MCP connectors), on your phone or computer, by voice or text, with your own subscription. Plays and changes are confirmed on the TV.')),
             TvSwitchListTile(
-              title: Text(tr('Let AI apps control VesperTV')),
+              title: Text(tr('Let AI apps control Hometivi')),
               subtitle: Text(tr(
-                  'Requests pass through the VesperTV relay to this TV while the app is open. The relay keeps nothing.')),
+                  'Requests pass through the Hometivi relay to this TV while the app is open. The relay keeps nothing.')),
               value: linkOn,
               onChanged: (v) async {
                 await McpBridge.instance.setEnabled(v);
@@ -363,7 +363,7 @@ class _VesperAiSettingsScreenState extends State<VesperAiSettingsScreen> {
                 ],
               ),
               _note(tr(
-                  'Keep this address private: anyone with it can control VesperTV while it is open.')),
+                  'Keep this address private: anyone with it can control Hometivi while it is open.')),
               TvSwitchListTile(
                 title: Text(tr('Ask on the TV first')),
                 subtitle: Text(tr(
@@ -393,7 +393,7 @@ class _VesperAiSettingsScreenState extends State<VesperAiSettingsScreen> {
             // ------------------------------------------------- your AI
             _heading(Icons.psychology_outlined, tr('Your AI')),
             _note(tr(
-                'Bring your own AI key: VesperTV sends what you say and what it finds in your playlists straight to that AI, never through us. You pay the AI service for what you use.')),
+                'Bring your own AI key: Hometivi sends what you say and what it finds in your playlists straight to that AI, never through us. You pay the AI service for what you use.')),
             Wrap(
               spacing: 8,
               runSpacing: 8,

@@ -116,7 +116,7 @@ class _RemoteAssistScreenState extends State<RemoteAssistScreen> {
         AssistHostEnd.network =>
           tr('The connection was lost. Check the internet connection.'),
         AssistHostEnd.leftApp =>
-          tr('Remote assistance stopped when VesperTV was closed.'),
+          tr('Remote assistance stopped when Hometivi was closed.'),
         _ => tr('Remote assistance stopped.'),
       };
 
@@ -143,7 +143,7 @@ class _RemoteAssistScreenState extends State<RemoteAssistScreen> {
       case AssistHostState.waiting:
         children.addAll([
           Text(
-            tr('Give this code to the person helping you. They open VesperTV > Settings > Help > Remote assistance > Help someone, or pair.vespertv.app/help on a phone or computer.'),
+            tr('Give this code to the person helping you. They open Hometivi > Settings > Help > Remote assistance > Help someone, or pair.vespertv.app/help on a phone or computer.'),
             style: text.bodyMedium,
           ),
           const SizedBox(height: 20),
@@ -165,7 +165,7 @@ class _RemoteAssistScreenState extends State<RemoteAssistScreen> {
               style: text.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
           const SizedBox(height: 10),
           Text(
-            tr('They will see VesperTV\'s screen and press its buttons until you stop it. Only say yes if they read you this number:'),
+            tr('They will see Hometivi\'s screen and press its buttons until you stop it. Only say yes if they read you this number:'),
             style: text.bodyMedium,
           ),
           const SizedBox(height: 12),
@@ -188,7 +188,7 @@ class _RemoteAssistScreenState extends State<RemoteAssistScreen> {
               style: text.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
           const SizedBox(height: 10),
           Text(
-            tr('They see VesperTV\'s screen and can press its buttons. You can keep using the remote too. To stop: press Stop here, or hold Back for 3 seconds anywhere.'),
+            tr('They see Hometivi\'s screen and can press its buttons. You can keep using the remote too. To stop: press Stop here, or hold Back for 3 seconds anywhere.'),
             style: text.bodyMedium,
           ),
           const SizedBox(height: 20),

@@ -501,7 +501,7 @@ class _ArchiveSourcesScreenState extends State<ArchiveSourcesScreen> {
                                   fontSize: 17, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 8),
                           Text(
-                              tr('Works from any network while VesperTV is open, for an hour after its last use. On and Under Other are for the profile in use here.'),
+                              tr('Works from any network while Hometivi is open, for an hour after its last use. On and Under Other are for the profile in use here.'),
                               style: const TextStyle(color: Colors.white70)),
                           const SizedBox(height: 10),
                           Text(url.split('#').first,
@@ -562,7 +562,7 @@ class _ArchiveSourcesScreenState extends State<ArchiveSourcesScreen> {
         children: [
           SettingsPaneHeader(
               category: _header(Icons.tune, tr('Advanced'),
-                  tr('VesperTV ships no sources. The titles you open are requested from the source you added; nothing else is shared.'))),
+                  tr('Hometivi ships no sources. The titles you open are requested from the source you added; nothing else is shared.'))),
           SettingRow(
             focusNode: _toolNode('refresh'),
             icon: Icons.refresh,

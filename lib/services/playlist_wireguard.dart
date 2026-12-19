@@ -515,11 +515,11 @@ class PlaylistWireGuard extends ChangeNotifier {
         debugPrint('WireGuard ${_label(tunnel.id)}: engine did not start '
             '(${e.message})');
         throw WgQuickError(e.message == 'not_in_build'
-            ? "WireGuard isn't in this build of VesperTV."
+            ? "WireGuard isn't in this build of Hometivi."
             : "The WireGuard tunnel didn't start: {reason}"
                 .replaceAll('{reason}', e.message ?? ''));
       } on MissingPluginException {
-        throw const WgQuickError("WireGuard isn't in this build of VesperTV.");
+        throw const WgQuickError("WireGuard isn't in this build of Hometivi.");
       }
     }
     final engine = _Engine(started.$1, started.$2);

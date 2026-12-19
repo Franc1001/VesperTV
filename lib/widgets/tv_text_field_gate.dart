@@ -613,7 +613,7 @@ class _TvTextFieldGateState extends State<TvTextFieldGate>
     }
     if (_offerQuiet != null) {
       if (burst && tracked) {
-        debugPrint("TextGate: no offer of VesperTV's keyboard: "
+        debugPrint("TextGate: no offer of Hometivi's keyboard: "
             '${_arrows[key]?.name ?? 'OK'} keeps coming (a held or stuck key)');
         _offerQuiet!.cancel();
         _offerQuiet = null;
@@ -670,7 +670,7 @@ class _TvTextFieldGateState extends State<TvTextFieldGate>
     final closed = await _closeTvKeyboard();
     if (!mounted) return;
     if (!closed) {
-      debugPrint("TextGate: no offer of VesperTV's keyboard: "
+      debugPrint("TextGate: no offer of Hometivi's keyboard: "
           "the TV keyboard didn't close");
       return;
     }
@@ -697,14 +697,14 @@ class _TvTextFieldGateState extends State<TvTextFieldGate>
         title: Text(tr("The TV's keyboard isn't taking the remote.")),
         content: Text(voice
             ? tr(
-                "VesperTV's keyboard types with the remote: letters, numbers and symbols, and its microphone key types what you say. You can change it in Settings > Advanced > Device fixes.")
+                "Hometivi's keyboard types with the remote: letters, numbers and symbols, and its microphone key types what you say. You can change it in Settings > Advanced > Device fixes.")
             : tr(
-                "VesperTV's keyboard types with the remote: letters, numbers and symbols. You can change it in Settings > Advanced > Device fixes.")),
+                "Hometivi's keyboard types with the remote: letters, numbers and symbols. You can change it in Settings > Advanced > Device fixes.")),
         actions: [
           TextButton(
             autofocus: true,
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(tr("Use VesperTV's keyboard")),
+            child: Text(tr("Use Hometivi's keyboard")),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -713,7 +713,7 @@ class _TvTextFieldGateState extends State<TvTextFieldGate>
         ],
       )),
     );
-    debugPrint("TextGate: offered VesperTV's keyboard: ${switch (use) {
+    debugPrint("TextGate: offered Hometivi's keyboard: ${switch (use) {
       true => 'used',
       false => 'kept',
       null => 'closed (Back or no answer)',
@@ -890,7 +890,7 @@ class _OfferTimeoutState extends State<_OfferTimeout> {
       if (!mounted) return;
       final route = ModalRoute.of(context);
       if (route == null || !route.isActive) return;
-      debugPrint("TextGate: the offer of VesperTV's keyboard closed itself");
+      debugPrint("TextGate: the offer of Hometivi's keyboard closed itself");
       final navigator = Navigator.of(context);
       route.isCurrent ? navigator.pop() : navigator.removeRoute(route);
     });

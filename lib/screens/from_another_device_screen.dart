@@ -36,7 +36,7 @@ class FromAnotherDeviceScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
               child: Text(
-                tr('Already use VesperTV on another device? Bring your playlists, favourites and settings here.'),
+                tr('Already use Hometivi on another device? Bring your playlists, favourites and settings here.'),
                 style: const TextStyle(color: Colors.white70),
               ),
             ),
@@ -70,7 +70,7 @@ class FromAnotherDeviceScreen extends StatelessWidget {
               TvMenuTile(
                 icon: Icons.settings_backup_restore,
                 title: tr('Restore a backup'),
-                subtitle: tr('From a backup file VesperTV saved'),
+                subtitle: tr('From a backup file Hometivi saved'),
                 onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const BackupScreen())),
               ),

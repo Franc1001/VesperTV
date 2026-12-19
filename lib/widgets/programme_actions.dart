@@ -289,7 +289,7 @@ class _ProgrammeActionsState extends State<_ProgrammeActions> {
                                         ? tr('Cancel reminder')
                                         : tr('Remind me'),
                                     subtitle: tr(
-                                        '5 minutes before and at programme time (while VesperTV is open)'),
+                                        '5 minutes before and at programme time (while Hometivi is open)'),
                                     onTap: () => _run(() async {
                                           final added = await widget.reminders
                                               .toggle(widget.channel, p);

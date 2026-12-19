@@ -22,8 +22,8 @@ const Map<String, String> kEl = {
       "Όταν μια άλλη εφαρμογή (ένας launcher όπως το Vesper Home) ανοίγει μια ταινία ή σειρά που έχουν και το Media Hub και οι λίστες σας: ερώτηση κάθε φορά, ή άνοιγμα αμέσως της σελίδας της στο Media Hub ή της σελίδας της στη λίστα. Ένας τίτλος που τον έχει μόνο το ένα από τα δύο ανοίγει εκεί.",
   "My playlists":
       "Οι λίστες μου",
-  'Opening this link on an Android device with VesperTV plays this channel. Use it in a remote or automation app.':
-      'Αν ανοίξετε αυτόν τον σύνδεσμο σε συσκευή Android με VesperTV, παίζει αυτό το κανάλι. Χρησιμοποιήστε τον σε εφαρμογή τηλεχειρισμού ή αυτοματισμού.',
+  'Opening this link on an Android device with Hometivi plays this channel. Use it in a remote or automation app.':
+      'Αν ανοίξετε αυτόν τον σύνδεσμο σε συσκευή Android με Hometivi, παίζει αυτό το κανάλι. Χρησιμοποιήστε τον σε εφαρμογή τηλεχειρισμού ή αυτοματισμού.',
   "New episodes": "Νέα επεισόδια",
   "Notify me": "Ειδοποίησέ με",
   "NEW": "ΝΕΟ",
@@ -41,10 +41,10 @@ const Map<String, String> kEl = {
       "Η πηγή Media Hub αυτής της σειράς αφαιρέθηκε.",
   "Discord": "Discord",
   "Direct support through Discord": "Άμεση υποστήριξη μέσω Discord",
-  "Questions, help with setup, feature ideas and release news: join the VesperTV community on Discord.":
-      "Ερωτήσεις, βοήθεια με τη ρύθμιση, ιδέες και νέα εκδόσεων: μπες στην κοινότητα του VesperTV στο Discord.",
-  "VesperTV is free, with no ads. See how you can help keep it running.":
-      "Το VesperTV είναι δωρεάν, χωρίς διαφημίσεις. Δείτε πώς μπορείτε να βοηθήσετε.",
+  "Questions, help with setup, feature ideas and release news: join the Hometivi community on Discord.":
+      "Ερωτήσεις, βοήθεια με τη ρύθμιση, ιδέες και νέα εκδόσεων: μπες στην κοινότητα του Hometivi στο Discord.",
+  "Hometivi is free, with no ads. See how you can help keep it running.":
+      "Το Hometivi είναι δωρεάν, χωρίς διαφημίσεις. Δείτε πώς μπορείτε να βοηθήσετε.",
   "Show a test popup": "Δοκιμαστικό αναδυόμενο",
   "A sample goal alert for 8 seconds.":
       "Ένα δείγμα ειδοποίησης γκολ για 8 δευτερόλεπτα.",
@@ -170,12 +170,12 @@ const Map<String, String> kEl = {
       "Επιλέξτε προφίλ μετά την οθόνη εκκίνησης, πριν ανοίξει η εφαρμογή. Ισχύει από την επόμενη εκκίνηση.",
   "Lock": "Κλείδωμα",
   "Lock with PIN": "Κλείδωμα με PIN",
-  "Opening this profile asks for the parental PIN. After VesperTV starts or was left for a while, it shows \"Who is watching?\" instead.":
-      "Το άνοιγμα αυτού του προφίλ ζητά το γονικό PIN. Όταν το VesperTV ξεκινά ή έμεινε ανενεργό για λίγο, εμφανίζεται αντί γι' αυτό το «Ποιος παρακολουθεί;».",
+  "Opening this profile asks for the parental PIN. After Hometivi starts or was left for a while, it shows \"Who is watching?\" instead.":
+      "Το άνοιγμα αυτού του προφίλ ζητά το γονικό PIN. Όταν το Hometivi ξεκινά ή έμεινε ανενεργό για λίγο, εμφανίζεται αντί γι' αυτό το «Ποιος παρακολουθεί;».",
   "Lock profiles again": "Επανακλείδωμα προφίλ",
-  "For profiles with Lock with PIN on: how long VesperTV can be left before it shows \"Who is watching?\" again.":
-      "Για προφίλ με ενεργό το «Κλείδωμα με PIN»: πόση ώρα μπορεί να μείνει το VesperTV πριν εμφανίσει ξανά το «Ποιος παρακολουθεί;».",
-  "Every time VesperTV is left": "Κάθε φορά που κλείνει το VesperTV",
+  "For profiles with Lock with PIN on: how long Hometivi can be left before it shows \"Who is watching?\" again.":
+      "Για προφίλ με ενεργό το «Κλείδωμα με PIN»: πόση ώρα μπορεί να μείνει το Hometivi πριν εμφανίσει ξανά το «Ποιος παρακολουθεί;».",
+  "Every time Hometivi is left": "Κάθε φορά που κλείνει το Hometivi",
   "After 1 minute": "Μετά από 1 λεπτό",
   "After {n} minutes": "Μετά από {n} λεπτά",
   "After 1 hour": "Μετά από 1 ώρα",
@@ -232,8 +232,8 @@ const Map<String, String> kEl = {
   "Stop team reminders: {team}": "Διακοπή υπενθυμίσεων: {team}",
   "Remind me": "Υπενθύμιση αγώνα",
   "Cancel reminder": "Ακύρωση υπενθύμισης",
-  "15 minutes before and at game time (while VesperTV is open)":
-      "15 λεπτά πριν και στην έναρξη (με το VesperTV ανοιχτό)",
+  "15 minutes before and at game time (while Hometivi is open)":
+      "15 λεπτά πριν και στην έναρξη (με το Hometivi ανοιχτό)",
   "Reminder set": "Η υπενθύμιση ορίστηκε",
   "Reminder cancelled": "Η υπενθύμιση ακυρώθηκε",
   "Could not save reminder.": "Δεν ήταν δυνατή η αποθήκευση της υπενθύμισης.",
@@ -487,8 +487,8 @@ const Map<String, String> kEl = {
   "That add-on is already in the list.":
       "Αυτό το πρόσθετο είναι ήδη στη λίστα.",
   "{name} added.": "Προστέθηκε το {name}.",
-  "Add-ons find subtitles online for movies and episodes, in many languages. They are free community services, separate from your provider — VesperTV only uses them for subtitles. Turn one on, then pick \"Search online subtitles\" in the player's Subtitles button.":
-      "Τα πρόσθετα βρίσκουν υπότιτλους online για ταινίες και επεισόδια, σε πολλές γλώσσες. Είναι δωρεάν υπηρεσίες της κοινότητας, ανεξάρτητες από τον πάροχό σας — το VesperTV τα χρησιμοποιεί μόνο για υπότιτλους. Ενεργοποιήστε ένα και μετά επιλέξτε «Αναζήτηση υποτίτλων online» στο κουμπί Υπότιτλοι του player.",
+  "Add-ons find subtitles online for movies and episodes, in many languages. They are free community services, separate from your provider — Hometivi only uses them for subtitles. Turn one on, then pick \"Search online subtitles\" in the player's Subtitles button.":
+      "Τα πρόσθετα βρίσκουν υπότιτλους online για ταινίες και επεισόδια, σε πολλές γλώσσες. Είναι δωρεάν υπηρεσίες της κοινότητας, ανεξάρτητες από τον πάροχό σας — το Hometivi τα χρησιμοποιεί μόνο για υπότιτλους. Ενεργοποιήστε ένα και μετά επιλέξτε «Αναζήτηση υποτίτλων online» στο κουμπί Υπότιτλοι του player.",
   "Subtitle add-ons": "Πρόσθετα υποτίτλων",
   "Subtitles in 60+ languages from OpenSubtitles.org":
       "Υπότιτλοι σε 60+ γλώσσες από το OpenSubtitles.org",
@@ -830,8 +830,8 @@ const Map<String, String> kEl = {
   "Playlists, favourites, profiles, progress and settings, saved to {path}":
       "Λίστες, αγαπημένα, προφίλ, πρόοδος και ρυθμίσεις, αποθηκευμένα στο {path}",
   "Automatic backup": "Αυτόματο αντίγραφο ασφαλείας",
-  "When VesperTV starts. Keeps the last {n}.":
-      "Όταν ξεκινά το VesperTV. Κρατά τα τελευταία {n}.",
+  "When Hometivi starts. Keeps the last {n}.":
+      "Όταν ξεκινά το Hometivi. Κρατά τα τελευταία {n}.",
   "How often": "Πόσο συχνά",
   "Every day": "Κάθε μέρα",
   "Every 3 days": "Κάθε 3 μέρες",
@@ -839,8 +839,8 @@ const Map<String, String> kEl = {
   "Every 2 weeks": "Κάθε 2 εβδομάδες",
   "Every month": "Κάθε μήνα",
   "Restore from a file": "Επαναφορά από αρχείο",
-  "Pick a backup file, e.g. after reinstalling VesperTV":
-      "Επιλέξτε ένα αρχείο αντιγράφου, π.χ. μετά από επανεγκατάσταση του VesperTV",
+  "Pick a backup file, e.g. after reinstalling Hometivi":
+      "Επιλέξτε ένα αρχείο αντιγράφου, π.χ. μετά από επανεγκατάσταση του Hometivi",
   "Backups": "Αντίγραφα ασφαλείας",
   "No backups yet.": "Δεν υπάρχουν ακόμη αντίγραφα.",
   "Backups include your playlist logins. Keep the files private.":
@@ -849,14 +849,14 @@ const Map<String, String> kEl = {
   "Restore this backup": "Επαναφορά αυτού του αντιγράφου",
   "Restore": "Επαναφορά",
   "Restore backup?": "Επαναφορά αντιγράφου;",
-  "Everything on this device (playlists, favourites, profiles, settings) is replaced by the backup from {from}. Your current setup is saved as an automatic backup first. VesperTV closes afterwards.":
-      "Όλα σε αυτή τη συσκευή (λίστες, αγαπημένα, προφίλ, ρυθμίσεις) αντικαθίστανται από το αντίγραφο της {from}. Η τρέχουσα ρύθμιση αποθηκεύεται πρώτα ως αυτόματο αντίγραφο. Το VesperTV κλείνει μετά.",
+  "Everything on this device (playlists, favourites, profiles, settings) is replaced by the backup from {from}. Your current setup is saved as an automatic backup first. Hometivi closes afterwards.":
+      "Όλα σε αυτή τη συσκευή (λίστες, αγαπημένα, προφίλ, ρυθμίσεις) αντικαθίστανται από το αντίγραφο της {from}. Η τρέχουσα ρύθμιση αποθηκεύεται πρώτα ως αυτόματο αντίγραφο. Το Hometivi κλείνει μετά.",
   "the chosen file": "το επιλεγμένο αρχείο",
   "Backup restored": "Το αντίγραφο επαναφέρθηκε",
   "Backup saved to {path}": "Το αντίγραφο αποθηκεύτηκε στο {path}",
   "Backup failed: {error}": "Το αντίγραφο ασφαλείας απέτυχε: {error}",
-  "VesperTV needs storage access to save backups.":
-      "Το VesperTV χρειάζεται πρόσβαση στον αποθηκευτικό χώρο για να αποθηκεύει αντίγραφα.",
+  "Hometivi needs storage access to save backups.":
+      "Το Hometivi χρειάζεται πρόσβαση στον αποθηκευτικό χώρο για να αποθηκεύει αντίγραφα.",
   "Couldn't read the backup folder: {error}":
       "Δεν ήταν δυνατή η ανάγνωση του φακέλου αντιγράφων: {error}",
   "Couldn't read this backup: {error}":
@@ -865,8 +865,8 @@ const Map<String, String> kEl = {
       "Δεν ήταν δυνατή η διαγραφή αυτού του αντιγράφου.",
   "This device has no file picker. Copy the backup into {path} on this device instead.":
       "Αυτή η συσκευή δεν έχει επιλογέα αρχείων. Αντιγράψτε το αντίγραφο στο {path} αυτής της συσκευής.",
-  "This file is not a VesperTV backup.":
-      "Αυτό το αρχείο δεν είναι αντίγραφο ασφαλείας του VesperTV.",
+  "This file is not a Hometivi backup.":
+      "Αυτό το αρχείο δεν είναι αντίγραφο ασφαλείας του Hometivi.",
   "Up / Down moves {name}. OK when done.":
       "Πάνω / Κάτω μετακινεί το {name}. OK όταν τελειώσετε.",
   "Mix playlists in Favourites": "Ανάμειξη λιστών στα Αγαπημένα",
@@ -916,7 +916,7 @@ const Map<String, String> kEl = {
   "Loading EPG…": "Φόρτωση EPG…",
   "Hey beautiful Human,": "Γεια σου, όμορφε άνθρωπε,",
   "Hey beautiful Human": "Γεια σου, όμορφε άνθρωπε",
-  "Welcome to VesperTV": "Καλώς ήρθατε στο VesperTV",
+  "Welcome to Hometivi": "Καλώς ήρθατε στο Hometivi",
   "Add your first playlist?": "Να προσθέσετε την πρώτη σας λίστα;",
   "Add a playlist to kick things off, or skip for now if you just want to browse and discover the app without content.":
       "Προσθέστε μια λίστα για να ξεκινήσετε ή παραλείψτε το αν θέλετε απλώς να εξερευνήσετε την εφαρμογή χωρίς περιεχόμενο.",
@@ -1040,8 +1040,8 @@ const Map<String, String> kEl = {
   "Couldn't open the download link.":
       "Δεν ήταν δυνατό το άνοιγμα του συνδέσμου λήψης.",
   "Allow installing updates": "Να επιτρέπεται η εγκατάσταση ενημερώσεων",
-  "Android needs one-time permission for VesperTV to install an update it downloaded. The next screen is Android's own settings — turn the toggle on, then come back here and press Install again.":
-      "Το Android χρειάζεται εφάπαξ άδεια ώστε το VesperTV να εγκαταστήσει μια ενημέρωση που κατέβασε. Η επόμενη οθόνη είναι οι ρυθμίσεις του Android — ενεργοποιήστε τον διακόπτη, επιστρέψτε εδώ και πατήστε ξανά Εγκατάσταση.",
+  "Android needs one-time permission for Hometivi to install an update it downloaded. The next screen is Android's own settings — turn the toggle on, then come back here and press Install again.":
+      "Το Android χρειάζεται εφάπαξ άδεια ώστε το Hometivi να εγκαταστήσει μια ενημέρωση που κατέβασε. Η επόμενη οθόνη είναι οι ρυθμίσεις του Android — ενεργοποιήστε τον διακόπτη, επιστρέψτε εδώ και πατήστε ξανά Εγκατάσταση.",
   "Check for Updates": "Έλεγχος για ενημερώσεις",
   "Current version: —": "Τρέχουσα έκδοση: —",
   "Current version: {currentVersion}": "Τρέχουσα έκδοση: {currentVersion}",
@@ -1052,8 +1052,8 @@ const Map<String, String> kEl = {
   "Open Download Page": "Άνοιγμα σελίδας λήψης",
   "Opens in your browser — unzip the download and run VesperTV.exe to update, replacing the old folder.":
       "Ανοίγει στον browser — αποσυμπιέστε τη λήψη και εκτελέστε το VesperTV.exe για ενημέρωση, αντικαθιστώντας τον παλιό φάκελο.",
-  "Opens in your browser — open the downloaded file and drag VesperTV into Applications, replacing the old one.":
-      "Ανοίγει στον browser — ανοίξτε το αρχείο που κατεβάσατε και σύρετε το VesperTV στις Εφαρμογές, αντικαθιστώντας την παλιά έκδοση.",
+  "Opens in your browser — open the downloaded file and drag Hometivi into Applications, replacing the old one.":
+      "Ανοίγει στον browser — ανοίξτε το αρχείο που κατεβάσατε και σύρετε το Hometivi στις Εφαρμογές, αντικαθιστώντας την παλιά έκδοση.",
   "Download & Install": "Λήψη και εγκατάσταση",
   "Downloading update... {p}%": "Λήψη ενημέρωσης… {p}%",
   "Download complete.": "Η λήψη ολοκληρώθηκε.",
@@ -1330,12 +1330,12 @@ const Map<String, String> kEl = {
   "Saved, but TMDB rejected this key — double-check it's correct":
       "Αποθηκεύτηκε, αλλά το TMDB απέρριψε το κλειδί — ελέγξτε ότι είναι σωστό",
   "What's New refreshed from TMDB": "Το Τι νέο υπάρχει ανανεώθηκε από το TMDB",
-  "TMDB (The Movie Database) is a free, independent movie and TV database — not your IPTV provider. Adding your own free TMDB key lets VesperTV look up a title's actual real-world release date, which powers two things: a \"TMDB\" sort option on any group's \"Expand catalog\" screen, and a more accurate \"What's New\" row (ordered by real release date instead of just when your provider added the title).":
-      "Το TMDB (The Movie Database) είναι μια δωρεάν, ανεξάρτητη βάση δεδομένων ταινιών και σειρών — όχι ο πάροχος IPTV σας. Με το δικό σας δωρεάν κλειδί TMDB, το VesperTV βρίσκει την πραγματική ημερομηνία κυκλοφορίας ενός τίτλου, που χρησιμοποιείται σε δύο σημεία: μια επιλογή ταξινόμησης «TMDB» στην οθόνη «Επέκταση καταλόγου» κάθε ομάδας και μια πιο ακριβή σειρά «Τι νέο υπάρχει» (κατά πραγματική ημερομηνία κυκλοφορίας αντί για το πότε πρόσθεσε τον τίτλο ο πάροχος).",
-  "This is completely optional and free — VesperTV works 100% without it. Without a key, sorting just falls back to whenever your provider added or updated each title, which is still available and works fine on its own.":
-      "Είναι εντελώς προαιρετικό και δωρεάν — το VesperTV λειτουργεί 100% και χωρίς αυτό. Χωρίς κλειδί, η ταξινόμηση βασίζεται στο πότε ο πάροχος πρόσθεσε ή ενημέρωσε κάθε τίτλο, που είναι πάντα διαθέσιμο και λειτουργεί μια χαρά.",
-  "To get one: create a free account at themoviedb.org, then generate an API key under Settings > API (choose \"Personal use\" when asked) and paste it below. VesperTV never collects or shares it — it's stored only on this device.":
-      "Για να πάρετε ένα: δημιουργήστε δωρεάν λογαριασμό στο themoviedb.org, δημιουργήστε ένα κλειδί API στις Settings > API (επιλέξτε «Personal use» όταν ερωτηθείτε) και επικολλήστε το παρακάτω. Το VesperTV δεν το συλλέγει ούτε το κοινοποιεί — αποθηκεύεται μόνο σε αυτή τη συσκευή.",
+  "TMDB (The Movie Database) is a free, independent movie and TV database — not your IPTV provider. Adding your own free TMDB key lets Hometivi look up a title's actual real-world release date, which powers two things: a \"TMDB\" sort option on any group's \"Expand catalog\" screen, and a more accurate \"What's New\" row (ordered by real release date instead of just when your provider added the title).":
+      "Το TMDB (The Movie Database) είναι μια δωρεάν, ανεξάρτητη βάση δεδομένων ταινιών και σειρών — όχι ο πάροχος IPTV σας. Με το δικό σας δωρεάν κλειδί TMDB, το Hometivi βρίσκει την πραγματική ημερομηνία κυκλοφορίας ενός τίτλου, που χρησιμοποιείται σε δύο σημεία: μια επιλογή ταξινόμησης «TMDB» στην οθόνη «Επέκταση καταλόγου» κάθε ομάδας και μια πιο ακριβή σειρά «Τι νέο υπάρχει» (κατά πραγματική ημερομηνία κυκλοφορίας αντί για το πότε πρόσθεσε τον τίτλο ο πάροχος).",
+  "This is completely optional and free — Hometivi works 100% without it. Without a key, sorting just falls back to whenever your provider added or updated each title, which is still available and works fine on its own.":
+      "Είναι εντελώς προαιρετικό και δωρεάν — το Hometivi λειτουργεί 100% και χωρίς αυτό. Χωρίς κλειδί, η ταξινόμηση βασίζεται στο πότε ο πάροχος πρόσθεσε ή ενημέρωσε κάθε τίτλο, που είναι πάντα διαθέσιμο και λειτουργεί μια χαρά.",
+  "To get one: create a free account at themoviedb.org, then generate an API key under Settings > API (choose \"Personal use\" when asked) and paste it below. Hometivi never collects or shares it — it's stored only on this device.":
+      "Για να πάρετε ένα: δημιουργήστε δωρεάν λογαριασμό στο themoviedb.org, δημιουργήστε ένα κλειδί API στις Settings > API (επιλέξτε «Personal use» όταν ερωτηθείτε) και επικολλήστε το παρακάτω. Το Hometivi δεν το συλλέγει ούτε το κοινοποιεί — αποθηκεύεται μόνο σε αυτή τη συσκευή.",
   "TMDB API Key": "Κλειδί API TMDB",
   "What's New only re-checks TMDB about once a week on its own. Use this to force it right now instead of waiting — useful right after saving a key for the first time.":
       "Το Τι νέο υπάρχει ελέγχει ξανά το TMDB μόνο του περίπου μία φορά την εβδομάδα. Χρησιμοποιήστε αυτό για να το κάνετε τώρα — χρήσιμο αμέσως μετά την πρώτη αποθήκευση κλειδιού.",
@@ -1426,8 +1426,8 @@ const Map<String, String> kEl = {
       "Αντιγράφει τις λίστες, τα αγαπημένα, τις κρυμμένες ομάδες, τα προφίλ, την πρόοδο παρακολούθησης, το {tab} (πρωταθλήματα, αγαπημένο πρωτάθλημα, Οι ομάδες μου) και τις ρυθμίσεις σε άλλη συσκευή. Στο ίδιο Wi-Fi περνούν απευθείας· αλλού μέσω κρυπτογραφημένης μεταφόρτωσης που ανοίγει μόνο με τον κωδικό. Τα κανάλια, οι ταινίες και ο οδηγός κατεβαίνουν ξανά στη νέα συσκευή.",
   "This setup is too big to upload. Use the same-Wi-Fi transfer instead.":
       "Αυτή η ρύθμιση είναι πολύ μεγάλη για μεταφόρτωση. Χρησιμοποιήστε τη μεταφορά στο ίδιο Wi-Fi.",
-  "Couldn't reach the VesperTV transfer server. Check this device's internet connection and try again.":
-      "Δεν ήταν δυνατή η σύνδεση με τον διακομιστή μεταφοράς του VesperTV. Ελέγξτε τη σύνδεση της συσκευής στο διαδίκτυο και δοκιμάστε ξανά.",
+  "Couldn't reach the Hometivi transfer server. Check this device's internet connection and try again.":
+      "Δεν ήταν δυνατή η σύνδεση με τον διακομιστή μεταφοράς του Hometivi. Ελέγξτε τη σύνδεση της συσκευής στο διαδίκτυο και δοκιμάστε ξανά.",
   "{n} hour": "{n} ώρα",
   "{n} hours": "{n} ώρες",
   "{n} day": "{n} ημέρα",
@@ -1601,8 +1601,8 @@ const Map<String, String> kEl = {
   "That source is already in the list.": "Αυτή η πηγή είναι ήδη στη λίστα.",
   "This source lists no episodes for this show.":
       "Αυτή η πηγή δεν έχει επεισόδια για αυτή τη σειρά.",
-  "VesperTV ships no sources. The titles you open are requested from the source you added; nothing else is shared.":
-      "Το VesperTV δεν περιέχει πηγές. Οι τίτλοι που ανοίγετε ζητούνται από την πηγή που προσθέσατε· τίποτα άλλο δεν κοινοποιείται.",
+  "Hometivi ships no sources. The titles you open are requested from the source you added; nothing else is shared.":
+      "Το Hometivi δεν περιέχει πηγές. Οι τίτλοι που ανοίγετε ζητούνται από την πηγή που προσθέσατε· τίποτα άλλο δεν κοινοποιείται.",
   "Your sources": "Οι πηγές σας",
   "{n} TV show catalogs": "{n} κατάλογοι σειρών",
   "{n} movie catalogs": "{n} κατάλογοι ταινιών",
@@ -1644,22 +1644,22 @@ const Map<String, String> kEl = {
   "Couldn't replay the stream you picked. Choose one to resume.":
       "Δεν ήταν δυνατή η αναπαραγωγή της ροής που επιλέξατε. Επιλέξτε μία για συνέχεια.",
   "Stream {n}": "Ροή {n}",
-  "Watch tracking powered by Trakt and Simkl; VesperTV is not affiliated with or endorsed by either.":
-      "Η παρακολούθηση γίνεται μέσω Trakt και Simkl· το VesperTV δεν συνδέεται ούτε εγκρίνεται από καμία από τις δύο.",
-  "Sports scores, schedules and standings come from ESPN's and TheSportsDB's public data; VesperTV is not affiliated with or endorsed by either.":
-      "Τα αθλητικά σκορ, τα προγράμματα και οι βαθμολογίες προέρχονται από τα δημόσια δεδομένα του ESPN και του TheSportsDB· το VesperTV δεν συνδέεται ούτε εγκρίνεται από κανένα από τα δύο.",
+  "Watch tracking powered by Trakt and Simkl; Hometivi is not affiliated with or endorsed by either.":
+      "Η παρακολούθηση γίνεται μέσω Trakt και Simkl· το Hometivi δεν συνδέεται ούτε εγκρίνεται από καμία από τις δύο.",
+  "Sports scores, schedules and standings come from ESPN's and TheSportsDB's public data; Hometivi is not affiliated with or endorsed by either.":
+      "Τα αθλητικά σκορ, τα προγράμματα και οι βαθμολογίες προέρχονται από τα δημόσια δεδομένα του ESPN και του TheSportsDB· το Hometivi δεν συνδέεται ούτε εγκρίνεται από κανένα από τα δύο.",
   "Powered by Trakt (trakt.tv) and Simkl (simkl.com).":
       "Με την υποστήριξη του Trakt (trakt.tv) και του Simkl (simkl.com).",
-  "VesperTV is not affiliated with or endorsed by Trakt or Simkl.":
-      "Το VesperTV δεν συνδέεται ούτε εγκρίνεται από το Trakt ή το Simkl.",
-  "Sports data from ESPN and TheSportsDB, skip intro timings from IntroDB. VesperTV is not affiliated with or endorsed by them, or by any league or team shown.":
-      "Αθλητικά δεδομένα από το ESPN και το TheSportsDB, χρόνοι παράλειψης intro από το IntroDB. Το VesperTV δεν συνδέεται ούτε εγκρίνεται από αυτούς ή από οποιοδήποτε πρωτάθλημα ή ομάδα εμφανίζεται.",
+  "Hometivi is not affiliated with or endorsed by Trakt or Simkl.":
+      "Το Hometivi δεν συνδέεται ούτε εγκρίνεται από το Trakt ή το Simkl.",
+  "Sports data from ESPN and TheSportsDB, skip intro timings from IntroDB. Hometivi is not affiliated with or endorsed by them, or by any league or team shown.":
+      "Αθλητικά δεδομένα από το ESPN και το TheSportsDB, χρόνοι παράλειψης intro από το IntroDB. Το Hometivi δεν συνδέεται ούτε εγκρίνεται από αυτούς ή από οποιοδήποτε πρωτάθλημα ή ομάδα εμφανίζεται.",
   "The scores provider asked us to slow down. Scores will be back in a few minutes.":
       "Ο πάροχος των αποτελεσμάτων μάς ζήτησε να επιβραδύνουμε. Τα αποτελέσματα θα επανέλθουν σε λίγα λεπτά.",
   'ESPN refused this connection. VPNs are often blocked: try another VPN server or turn the VPN off.':
       "Το ESPN απέρριψε αυτή τη σύνδεση. Τα VPN συχνά μπλοκάρονται: δοκιμάστε άλλον διακομιστή VPN ή απενεργοποιήστε το VPN.",
-  "ESPN refused the Sports helper too: in your VPN app, leave VesperTV Sports helper out of the VPN (split tunneling).":
-      "Το ESPN απέρριψε και τη βοηθητική εφαρμογή αθλημάτων: στην εφαρμογή VPN, εξαιρέστε το VesperTV Sports helper από το VPN (split tunneling).",
+  "ESPN refused the Sports helper too: in your VPN app, leave Hometivi Sports helper out of the VPN (split tunneling).":
+      "Το ESPN απέρριψε και τη βοηθητική εφαρμογή αθλημάτων: στην εφαρμογή VPN, εξαιρέστε το Hometivi Sports helper από το VPN (split tunneling).",
   "ESPN refused this connection. VPNs are often blocked: try another VPN server, turn the VPN off, or add the Sports helper (Settings > Sports Trak) and leave it out of the VPN.":
       "Το ESPN απέρριψε αυτή τη σύνδεση. Τα VPN συχνά μπλοκάρονται: δοκιμάστε άλλον διακομιστή VPN, απενεργοποιήστε το VPN ή προσθέστε τη βοηθητική εφαρμογή αθλημάτων (Ρυθμίσεις > Sports Trak) και εξαιρέστε την από το VPN.",
   "Scores with a VPN":
@@ -1668,12 +1668,12 @@ const Map<String, String> kEl = {
       "Η βοηθητική εφαρμογή αθλημάτων είναι εγκατεστημένη",
   "Add the Sports helper":
       "Προσθήκη βοηθητικής εφαρμογής αθλημάτων",
-  "ESPN, where Sports Trak gets its scores, refuses most VPN servers. The free Sports helper is a small separate app: leave it out of your VPN (split tunneling) and Sports Trak's score requests skip the VPN, while VesperTV and your channels stay in it. It only fetches scores, only for VesperTV.":
-      "Το ESPN, από όπου το Sports Trak παίρνει τα σκορ, απορρίπτει τους περισσότερους διακομιστές VPN. Η δωρεάν βοηθητική εφαρμογή αθλημάτων είναι μια μικρή ξεχωριστή εφαρμογή: εξαιρέστε την από το VPN (split tunneling) και τα αιτήματα σκορ του Sports Trak παρακάμπτουν το VPN, ενώ το VesperTV και τα κανάλια σας μένουν σε αυτό. Φέρνει μόνο σκορ, μόνο για το VesperTV.",
+  "ESPN, where Sports Trak gets its scores, refuses most VPN servers. The free Sports helper is a small separate app: leave it out of your VPN (split tunneling) and Sports Trak's score requests skip the VPN, while Hometivi and your channels stay in it. It only fetches scores, only for Hometivi.":
+      "Το ESPN, από όπου το Sports Trak παίρνει τα σκορ, απορρίπτει τους περισσότερους διακομιστές VPN. Η δωρεάν βοηθητική εφαρμογή αθλημάτων είναι μια μικρή ξεχωριστή εφαρμογή: εξαιρέστε την από το VPN (split tunneling) και τα αιτήματα σκορ του Sports Trak παρακάμπτουν το VPN, ενώ το Hometivi και τα κανάλια σας μένουν σε αυτό. Φέρνει μόνο σκορ, μόνο για το Hometivi.",
   "Leave it out of your VPN":
       "Εξαιρέστε την από το VPN",
-  "The Sports helper is installed. In your VPN app, leave VesperTV Sports helper out of the VPN (split tunneling).":
-      "Η βοηθητική εφαρμογή αθλημάτων είναι εγκατεστημένη. Στην εφαρμογή VPN, εξαιρέστε το VesperTV Sports helper από το VPN (split tunneling).",
+  "The Sports helper is installed. In your VPN app, leave Hometivi Sports helper out of the VPN (split tunneling).":
+      "Η βοηθητική εφαρμογή αθλημάτων είναι εγκατεστημένη. Στην εφαρμογή VPN, εξαιρέστε το Hometivi Sports helper από το VPN (split tunneling).",
   "Trakt & Simkl": "Trakt & Simkl",
   "Track what you watch, lists in the Media Hub":
       "Καταγραφή όσων βλέπετε, λίστες στο Media Hub",
@@ -1724,8 +1724,8 @@ const Map<String, String> kEl = {
       "Δεν βρέθηκε διακομιστής Jellyfin ή Emby σε αυτή τη διεύθυνση.",
   "Sign in to your own Jellyfin or Emby server: its movie and TV libraries show up in the Media Hub. Files play as they are stored on the server (no transcoding).":
       "Συνδεθείτε στον δικό σας διακομιστή Jellyfin ή Emby: οι βιβλιοθήκες ταινιών και σειρών του εμφανίζονται στο Media Hub. Τα αρχεία παίζουν όπως είναι αποθηκευμένα στον διακομιστή (χωρίς μετακωδικοποίηση).",
-  "Your password is only sent to your server. VesperTV keeps the sign-in token the server gives back, not the password.":
-      "Ο κωδικός σας στέλνεται μόνο στον διακομιστή σας. Το VesperTV κρατά το διακριτικό σύνδεσης που επιστρέφει ο διακομιστής, όχι τον κωδικό.",
+  "Your password is only sent to your server. Hometivi keeps the sign-in token the server gives back, not the password.":
+      "Ο κωδικός σας στέλνεται μόνο στον διακομιστή σας. Το Hometivi κρατά το διακριτικό σύνδεσης που επιστρέφει ο διακομιστής, όχι τον κωδικό.",
   "Media Hub": "Media Hub",
   "Media Hub sources": "Πηγές Media Hub",
   "Add-on sources for the Media Hub tab":
@@ -1856,8 +1856,8 @@ const Map<String, String> kEl = {
   "Clear searches, channels, Continue Watching":
       "Διαγραφή αναζητήσεων, καναλιών, Συνέχεια παρακολούθησης",
   "Device & data": "Συσκευή και δεδομένα",
-  "Move your whole setup to another device, keep a backup of it, and update VesperTV.":
-      "Μεταφέρετε όλη τη ρύθμισή σας σε άλλη συσκευή, κρατήστε αντίγραφο ασφαλείας και ενημερώστε το VesperTV.",
+  "Move your whole setup to another device, keep a backup of it, and update Hometivi.":
+      "Μεταφέρετε όλη τη ρύθμισή σας σε άλλη συσκευή, κρατήστε αντίγραφο ασφαλείας και ενημερώστε το Hometivi.",
   // Own live groups (Move to group)
   "Move to group…": "Μετακίνηση σε ομάδα…",
   "Move {name} to": "Μετακίνηση του {name} σε",
@@ -1872,9 +1872,9 @@ const Map<String, String> kEl = {
   // Fast startup
   "Press Back to use the app now. Movies and TV Shows keep updating behind it.":
       "Πατήστε Πίσω για να χρησιμοποιήσετε την εφαρμογή τώρα. Οι Ταινίες και οι Σειρές συνεχίζουν να ενημερώνονται στο παρασκήνιο.",
-  "Update while VesperTV is closed": "Ενημέρωση όταν το VesperTV είναι κλειστό",
-  "The guide and your playlists update on their usual schedule even when the app is closed, so they are ready when you open it. Some boxes pause this in standby. Also while VesperTV stays on screen with nobody using it: never while something plays, records or V-Musik plays, or for 30 minutes after the remote.":
-      "Ο οδηγός και οι λίστες σας ενημερώνονται με το συνηθισμένο πρόγραμμα ακόμα και με την εφαρμογή κλειστή, ώστε να είναι έτοιμα όταν την ανοίξετε. Ορισμένες συσκευές το διακόπτουν σε αναμονή. Επίσης όταν το VesperTV μένει στην οθόνη χωρίς να το χρησιμοποιεί κανείς: ποτέ ενώ κάτι παίζει, εγγράφεται ή παίζει το V-Musik, ούτε για 30 λεπτά μετά το τηλεχειριστήριο.",
+  "Update while Hometivi is closed": "Ενημέρωση όταν το Hometivi είναι κλειστό",
+  "The guide and your playlists update on their usual schedule even when the app is closed, so they are ready when you open it. Some boxes pause this in standby. Also while Hometivi stays on screen with nobody using it: never while something plays, records or V-Musik plays, or for 30 minutes after the remote.":
+      "Ο οδηγός και οι λίστες σας ενημερώνονται με το συνηθισμένο πρόγραμμα ακόμα και με την εφαρμογή κλειστή, ώστε να είναι έτοιμα όταν την ανοίξετε. Ορισμένες συσκευές το διακόπτουν σε αναμονή. Επίσης όταν το Hometivi μένει στην οθόνη χωρίς να το χρησιμοποιεί κανείς: ποτέ ενώ κάτι παίζει, εγγράφεται ή παίζει το V-Musik, ούτε για 30 λεπτά μετά το τηλεχειριστήριο.",
   "Update in the background": "Ενημέρωση στο παρασκήνιο",
   "When a content update is due, open on Live TV right away and update Movies and TV Shows behind it. They fill in over the next few minutes, and the remote can feel slower until it finishes. Applies from the next start.":
       "Όταν πρέπει να ενημερωθεί το περιεχόμενο, ανοίγει αμέσως η Ζωντανή τηλεόραση και οι Ταινίες και οι Σειρές ενημερώνονται στο παρασκήνιο. Συμπληρώνονται τα επόμενα λεπτά και το τηλεχειριστήριο μπορεί να φαίνεται πιο αργό μέχρι να τελειώσει. Ισχύει από την επόμενη εκκίνηση.",
@@ -1900,8 +1900,8 @@ const Map<String, String> kEl = {
   "Log sent. Your code:": "Το αρχείο στάλθηκε. Ο κωδικός σας:",
   "Mention this code on Reddit or Discord with what happened, so the developer can find your log.":
       "Αναφέρετε αυτόν τον κωδικό στο Reddit ή στο Discord μαζί με ό,τι συνέβη, ώστε ο προγραμματιστής να βρει το αρχείο σας.",
-  "Something not working? Send the app's log to the VesperTV developer. It holds what the app did recently (this session and the last one) and your device model, nothing else.":
-      "Κάτι δεν λειτουργεί; Στείλτε το αρχείο καταγραφής της εφαρμογής στον προγραμματιστή του VesperTV. Περιέχει τι έκανε πρόσφατα η εφαρμογή (αυτή και την προηγούμενη συνεδρία) και το μοντέλο της συσκευής σας, τίποτα άλλο.",
+  "Something not working? Send the app's log to the Hometivi developer. It holds what the app did recently (this session and the last one) and your device model, nothing else.":
+      "Κάτι δεν λειτουργεί; Στείλτε το αρχείο καταγραφής της εφαρμογής στον προγραμματιστή του Hometivi. Περιέχει τι έκανε πρόσφατα η εφαρμογή (αυτή και την προηγούμενη συνεδρία) και το μοντέλο της συσκευής σας, τίποτα άλλο.",
   "Server addresses, user names, passwords and other private details are removed before sending.":
       "Διευθύνσεις διακομιστών, ονόματα χρήστη, κωδικοί και άλλα προσωπικά στοιχεία αφαιρούνται πριν την αποστολή.",
   "Too many logs sent from here. Try again in an hour.":
@@ -1963,8 +1963,8 @@ const Map<String, String> kEl = {
   "USB drive / SD card": "USB / κάρτα SD",
   "This device": "Αυτή η συσκευή",
   "{free} free of {total}": "{free} ελεύθερα από {total}",
-  "Plug in a USB drive or SD card to record to it. Recordings on this device are deleted if VesperTV is uninstalled.":
-      "Συνδέστε USB ή κάρτα SD για εγγραφή εκεί. Οι εγγραφές σε αυτή τη συσκευή διαγράφονται αν απεγκατασταθεί το VesperTV.",
+  "Plug in a USB drive or SD card to record to it. Recordings on this device are deleted if Hometivi is uninstalled.":
+      "Συνδέστε USB ή κάρτα SD για εγγραφή εκεί. Οι εγγραφές σε αυτή τη συσκευή διαγράφονται αν απεγκατασταθεί το Hometivi.",
   "Recording in progress": "Εγγραφή σε εξέλιξη",
   "{title} is recording on {channel}. Your playlist allows one connection, so playing another of its channels stops the recording.":
       "Το {title} εγγράφεται στο {channel}. Η λίστα σας επιτρέπει μία σύνδεση, οπότε η αναπαραγωγή άλλου καναλιού της σταματά την εγγραφή.",
@@ -2009,10 +2009,10 @@ const Map<String, String> kEl = {
   // Sports Trak: League bank heading for college conferences
   "College": "Κολεγιακά",
   // Settings > General > Support VesperTV
-  "Support VesperTV": "Υποστηρίξτε το VesperTV",
+  "Support Hometivi": "Υποστηρίξτε το Hometivi",
   "How you can help": "Πώς μπορείτε να βοηθήσετε",
-  "VesperTV is free and always will be: no ads, no tracking, no paid features. The support page shows how you can help pay for the server, the website and development.":
-      "Το VesperTV είναι δωρεάν και θα είναι πάντα: χωρίς διαφημίσεις, χωρίς παρακολούθηση, χωρίς επί πληρωμή λειτουργίες. Η σελίδα υποστήριξης δείχνει πώς μπορείτε να βοηθήσετε να καλυφθούν ο διακομιστής, ο ιστότοπος και η ανάπτυξη.",
+  "Hometivi is free and always will be: no ads, no tracking, no paid features. The support page shows how you can help pay for the server, the website and development.":
+      "Το Hometivi είναι δωρεάν και θα είναι πάντα: χωρίς διαφημίσεις, χωρίς παρακολούθηση, χωρίς επί πληρωμή λειτουργίες. Η σελίδα υποστήριξης δείχνει πώς μπορείτε να βοηθήσετε να καλυφθούν ο διακομιστής, ο ιστότοπος και η ανάπτυξη.",
   "Supporting is a thank-you, never a paywall: everyone gets the same app.":
       "Η υποστήριξη είναι ένα ευχαριστώ, ποτέ πληρωμή για πρόσβαση: όλοι έχουν την ίδια εφαρμογή.",
   // Settings > General > Remote tips
@@ -2045,15 +2045,15 @@ const Map<String, String> kEl = {
   "Added to subtitle add-ons: {names}":
       "Προστέθηκε στα πρόσθετα υποτίτλων: {names}",
   "Already added: {names}": "Έχει ήδη προστεθεί: {names}",
-  "Not usable in VesperTV: {names}":
-      "Δεν χρησιμοποιείται στο VesperTV: {names}",
+  "Not usable in Hometivi: {names}":
+      "Δεν χρησιμοποιείται στο Hometivi: {names}",
   "Couldn't reach: {names}": "Δεν ήταν δυνατή η πρόσβαση: {names}",
   "On your phone, scan the code or open":
       "Στο κινητό σας, σαρώστε τον κωδικό ή ανοίξτε",
   "Code": "Κωδικός",
   "Add {n} add-ons": "Προσθήκη {n} πρόσθετων",
   "Already added": "Έχει ήδη προστεθεί",
-  "Can't play in VesperTV": "Δεν μπορεί να αναπαραχθεί στο VesperTV",
+  "Can't play in Hometivi": "Δεν μπορεί να αναπαραχθεί στο Hometivi",
   "Several links at once work too.": "Λειτουργούν και πολλοί σύνδεσμοι μαζί.",
   "{n} links checked": "Ελέγχθηκαν {n} σύνδεσμοι",
   // Data pool on movies / episodes
@@ -2356,8 +2356,8 @@ const Map<String, String> kEl = {
   // Match-specific score alerts.
   "Remove goals alert for {league}": "Κατάργηση ειδοποιήσεων γκολ για {league}",
   "Goals alert for all of {league}": "Ειδοποιήσεις γκολ για όλη τη {league}",
-  "Notify me of every goal in this league (while VesperTV is open). Hide scores pauses alerts.":
-      "Ειδοποίησέ με για κάθε γκολ αυτής της λίγκας (όταν το VesperTV είναι ανοιχτό). Η απόκρυψη σκορ θέτει σε παύση τις ειδοποιήσεις.",
+  "Notify me of every goal in this league (while Hometivi is open). Hide scores pauses alerts.":
+      "Ειδοποίησέ με για κάθε γκολ αυτής της λίγκας (όταν το Hometivi είναι ανοιχτό). Η απόκρυψη σκορ θέτει σε παύση τις ειδοποιήσεις.",
   "Watch game button": "Κουμπί Δες τον αγώνα",
   "A reminded game offers Watch game in the player at kickoff":
       "Ένας αγώνας με υπενθύμιση προσφέρει Δες τον αγώνα στο πρόγραμμα αναπαραγωγής στην έναρξη",
@@ -2378,8 +2378,8 @@ const Map<String, String> kEl = {
       "Ενεργοποίηση ειδοποιήσεων γκολ για αυτόν τον αγώνα",
   "Remove goals alert for this match":
       "Κατάργηση ειδοποιήσεων γκολ για αυτόν τον αγώνα",
-  "Notify me when either team scores (while VesperTV is open). Hide scores pauses alerts.":
-      "Ειδοποίηση όταν σκοράρει οποιαδήποτε ομάδα (όσο το VesperTV είναι ανοιχτό). Η απόκρυψη σκορ αναστέλλει τις ειδοποιήσεις.",
+  "Notify me when either team scores (while Hometivi is open). Hide scores pauses alerts.":
+      "Ειδοποίηση όταν σκοράρει οποιαδήποτε ομάδα (όσο το Hometivi είναι ανοιχτό). Η απόκρυψη σκορ αναστέλλει τις ειδοποιήσεις.",
   "Could not save score alert.":
       "Δεν ήταν δυνατή η αποθήκευση της ειδοποίησης σκορ.",
   // Game reminder timing.
@@ -2389,11 +2389,11 @@ const Map<String, String> kEl = {
   "At game time only": "Μόνο στην έναρξη του αγώνα",
   "15 minutes before": "15 λεπτά πριν",
   "Reminder timing": "Χρόνος υπενθύμισης",
-  "Advance reminders also notify at game time. VesperTV must be open.":
-      "Οι πρόωρες υπενθυμίσεις ειδοποιούν και στην έναρξη του αγώνα. Το VesperTV πρέπει να είναι ανοιχτό.",
+  "Advance reminders also notify at game time. Hometivi must be open.":
+      "Οι πρόωρες υπενθυμίσεις ειδοποιούν και στην έναρξη του αγώνα. Το Hometivi πρέπει να είναι ανοιχτό.",
   "This reminder time has passed": "Η ώρα αυτής της υπενθύμισης έχει περάσει",
-  "Choose when to be reminded (while VesperTV is open)":
-      "Επιλέξτε πότε θα ειδοποιηθείτε (όσο το VesperTV είναι ανοιχτό)",
+  "Choose when to be reminded (while Hometivi is open)":
+      "Επιλέξτε πότε θα ειδοποιηθείτε (όσο το Hometivi είναι ανοιχτό)",
   "Starts in 1 hour": "Ξεκινά σε 1 ώρα",
   "Starts in 1 day": "Ξεκινά σε 1 ημέρα",
   "Starts in 1 week": "Ξεκινά σε 1 εβδομάδα",
@@ -2425,8 +2425,8 @@ const Map<String, String> kEl = {
 
   // Upcoming TV programmes
   "Starts in 5 minutes": "Ξεκινά σε 5 λεπτά",
-  "5 minutes before and at programme time (while VesperTV is open)":
-      "5 λεπτά πριν και στην έναρξη της εκπομπής (με το VesperTV ανοιχτό)",
+  "5 minutes before and at programme time (while Hometivi is open)":
+      "5 λεπτά πριν και στην έναρξη της εκπομπής (με το Hometivi ανοιχτό)",
   "Overlaps {title}. Your playlist has no free recording connection.":
       "Συμπίπτει με το {title}. Η λίστα σας δεν έχει ελεύθερη σύνδεση εγγραφής.",
   "Records the programme start to end. Manage it in Recordings.":
@@ -2549,8 +2549,8 @@ const Map<String, String> kEl = {
   // Updater storage and download checks.
   "Free about {mb} MB and try again.":
       "Ελευθερώστε περίπου {mb} MB και δοκιμάστε ξανά.",
-  "Could not check free storage. Restart VesperTV and try again.":
-      "Δεν ήταν δυνατός ο έλεγχος του ελεύθερου χώρου. Επανεκκινήστε το VesperTV και δοκιμάστε ξανά.",
+  "Could not check free storage. Restart Hometivi and try again.":
+      "Δεν ήταν δυνατός ο έλεγχος του ελεύθερου χώρου. Επανεκκινήστε το Hometivi και δοκιμάστε ξανά.",
   "Could not check the update size. Check for updates and try again.":
       "Δεν ήταν δυνατός ο έλεγχος του μεγέθους της ενημέρωσης. Ελέγξτε για ενημερώσεις και δοκιμάστε ξανά.",
   "Download failed. Please try again.": "Η λήψη απέτυχε. Δοκιμάστε ξανά.",
@@ -2683,10 +2683,10 @@ const Map<String, String> kEl = {
   "Keep your setup and watch progress together across devices. No account needed.":
       "Κρατήστε τη ρύθμιση και την πρόοδο προβολής σε όλες τις συσκευές. Δεν χρειάζεται λογαριασμός.",
   "Restart now": "Επανεκκίνηση τώρα",
-  "Your playlists and sources from your other devices are ready. Restart VesperTV to load them.":
-      "Οι λίστες και οι πηγές από τις άλλες συσκευές σας είναι έτοιμες. Επανεκκινήστε το VesperTV για να φορτωθούν.",
-  "Some changes appear after you restart VesperTV. Profile photos stay on each device. Playlists imported from a file (USB drive, SD card or folder) do not sync: import the file on each device. Playlists added with a link or an Xtream login sync normally.":
-      "Ορισμένες αλλαγές εμφανίζονται μετά την επανεκκίνηση του VesperTV. Οι φωτογραφίες προφίλ μένουν σε κάθε συσκευή. Οι λίστες που εισήχθησαν από αρχείο (USB, κάρτα SD ή φάκελο) δεν συγχρονίζονται: εισαγάγετε το αρχείο σε κάθε συσκευή. Οι λίστες που προστέθηκαν με σύνδεσμο ή λογαριασμό Xtream συγχρονίζονται κανονικά.",
+  "Your playlists and sources from your other devices are ready. Restart Hometivi to load them.":
+      "Οι λίστες και οι πηγές από τις άλλες συσκευές σας είναι έτοιμες. Επανεκκινήστε το Hometivi για να φορτωθούν.",
+  "Some changes appear after you restart Hometivi. Profile photos stay on each device. Playlists imported from a file (USB drive, SD card or folder) do not sync: import the file on each device. Playlists added with a link or an Xtream login sync normally.":
+      "Ορισμένες αλλαγές εμφανίζονται μετά την επανεκκίνηση του Hometivi. Οι φωτογραφίες προφίλ μένουν σε κάθε συσκευή. Οι λίστες που εισήχθησαν από αρχείο (USB, κάρτα SD ή φάκελο) δεν συγχρονίζονται: εισαγάγετε το αρχείο σε κάθε συσκευή. Οι λίστες που προστέθηκαν με σύνδεσμο ή λογαριασμό Xtream συγχρονίζονται κανονικά.",
   "The sync code was reset on another device. Link this device again.":
       "Έγινε επαναφορά του κωδικού συγχρονισμού σε άλλη συσκευή. Συνδέστε ξανά αυτή τη συσκευή.",
   "Not synced yet": "Δεν έχει συγχρονιστεί ακόμα",
@@ -2765,8 +2765,8 @@ const Map<String, String> kEl = {
       "Ανοίξτε τις ρυθμίσεις για να επιτρέψετε την επικάλυψη",
   "Overlay access not available": "Η επικάλυψη δεν είναι διαθέσιμη",
   "Open overlay settings": "Άνοιγμα ρυθμίσεων επικάλυψης",
-  "Allow VesperTV to display over other apps, then return here.":
-      "Επιτρέψτε στο VesperTV να εμφανίζεται πάνω από άλλες εφαρμογές και επιστρέψτε εδώ.",
+  "Allow Hometivi to display over other apps, then return here.":
+      "Επιτρέψτε στο Hometivi να εμφανίζεται πάνω από άλλες εφαρμογές και επιστρέψτε εδώ.",
   "Test popup over other apps": "Δοκιμή αναδυόμενου πάνω από άλλες εφαρμογές",
   "Overlay test running. Switch to another app.":
       "Η δοκιμή εκτελείται. Μεταβείτε σε άλλη εφαρμογή.",
@@ -2781,7 +2781,7 @@ const Map<String, String> kEl = {
   "Overlay test cancelled.": "Η δοκιμή επικάλυψης ακυρώθηκε.",
   "The overlay test could not run on this device.":
       "Η δοκιμή επικάλυψης δεν μπόρεσε να εκτελεστεί σε αυτή τη συσκευή.",
-  "VesperTV overlay test": "Δοκιμή επικάλυψης VesperTV",
+  "Hometivi overlay test": "Δοκιμή επικάλυψης Hometivi",
   "This test closes after 6 seconds.":
       "Αυτή η δοκιμή κλείνει μετά από 6 δευτερόλεπτα.",
   "Overlay tests": "Δοκιμές επικάλυψης",
@@ -2840,7 +2840,7 @@ const Map<String, String> kEl = {
       "Ο διακομιστής δεν απάντησε μέσα σε {s} δευτερόλεπτα.",
   "The server closed the connection without answering.":
       "Ο διακομιστής έκλεισε τη σύνδεση χωρίς να απαντήσει.",
-  "This is a VesperTV backup.": "Αυτό είναι αντίγραφο ασφαλείας του VesperTV.",
+  "This is a Hometivi backup.": "Αυτό είναι αντίγραφο ασφαλείας του Hometivi.",
   "Only add its Media Hub sources": "Προσθήκη μόνο των πηγών Media Hub",
   "Add M3U playlists, Media Hub sources or a backup from USB or external storage":
       "Προσθήκη λιστών M3U, πηγών Media Hub ή αντιγράφου ασφαλείας από USB ή εξωτερικό χώρο αποθήκευσης",
@@ -2905,8 +2905,8 @@ const Map<String, String> kEl = {
   "Same Wi-Fi instead": "Καλύτερα το ίδιο Wi-Fi",
   "Phone not on this Wi-Fi?": "Το κινητό δεν είναι σε αυτό το Wi-Fi;",
   "AI app": "Εφαρμογή AI",
-  "VesperTV may not use the microphone. Allow it in Android Settings > Apps > VesperTV, or type instead.":
-      "Το VesperTV δεν έχει πρόσβαση στο μικρόφωνο. Επέτρεψέ το στις Ρυθμίσεις Android > Εφαρμογές > VesperTV ή γράψε.",
+  "Hometivi may not use the microphone. Allow it in Android Settings > Apps > Hometivi, or type instead.":
+      "Το Hometivi δεν έχει πρόσβαση στο μικρόφωνο. Επέτρεψέ το στις Ρυθμίσεις Android > Εφαρμογές > Hometivi ή γράψε.",
   "Voice needs the internet.": "Η φωνή χρειάζεται internet.",
   "The microphone is busy. Try again.":
       "Το μικρόφωνο είναι απασχολημένο. Δοκίμασε ξανά.",
@@ -2932,15 +2932,15 @@ const Map<String, String> kEl = {
       "Αποθηκεύτηκε. Πρόσθεσε το κλειδί σου για να το χρησιμοποιήσεις.",
   "Saved — it answered: {text}": "Αποθηκεύτηκε — απάντησε: {text}",
   "Your AI key": "Το κλειδί της AI σου",
-  "Tell VesperTV what you want: \"play TSN 1\", \"what's on\", \"pause\", \"go back 30 seconds\", \"put on the Habs game\". Everyday commands work without any AI. Add your own AI below for anything else (\"make me a movie night list\", \"hide every Turkish group\"), or link the AI app you already use.":
-      "Πες στο VesperTV τι θέλεις: «play TSN 1», «what's on», «pause», «go back 30 seconds», «put on the Olympiacos game». Οι καθημερινές εντολές λειτουργούν χωρίς AI. Πρόσθεσε παρακάτω τη δική σου AI για οτιδήποτε άλλο («κάνε μου λίστα ταινιών για την Παρασκευή», «κρύψε όλες τις τουρκικές ομάδες»), ή σύνδεσε την εφαρμογή AI που ήδη χρησιμοποιείς.",
+  "Tell Hometivi what you want: \"play TSN 1\", \"what's on\", \"pause\", \"go back 30 seconds\", \"put on the Habs game\". Everyday commands work without any AI. Add your own AI below for anything else (\"make me a movie night list\", \"hide every Turkish group\"), or link the AI app you already use.":
+      "Πες στο Hometivi τι θέλεις: «play TSN 1», «what's on», «pause», «go back 30 seconds», «put on the Olympiacos game». Οι καθημερινές εντολές λειτουργούν χωρίς AI. Πρόσθεσε παρακάτω τη δική σου AI για οτιδήποτε άλλο («κάνε μου λίστα ταινιών για την Παρασκευή», «κρύψε όλες τις τουρκικές ομάδες»), ή σύνδεσε την εφαρμογή AI που ήδη χρησιμοποιείς.",
   "Talk to Vesper now": "Μίλα στο Vesper τώρα",
   "Opens the Vesper panel": "Ανοίγει τον πίνακα του Vesper",
   "Voice": "Φωνή",
   "Remote voice button opens Vesper":
       "Το κουμπί φωνής του τηλεχειριστηρίου ανοίγει το Vesper",
-  "The microphone / search button of your remote, while VesperTV is open. Off: it opens the device's own assistant.":
-      "Το κουμπί μικροφώνου / αναζήτησης του τηλεχειριστηρίου, όσο είναι ανοιχτό το VesperTV. Ανενεργό: ανοίγει τον βοηθό της συσκευής.",
+  "The microphone / search button of your remote, while Hometivi is open. Off: it opens the device's own assistant.":
+      "Το κουμπί μικροφώνου / αναζήτησης του τηλεχειριστηρίου, όσο είναι ανοιχτό το Hometivi. Ανενεργό: ανοίγει τον βοηθό της συσκευής.",
   "Press your remote's button now...":
       "Πάτα τώρα το κουμπί του τηλεχειριστηρίου...",
   "Teach it your remote's button": "Δίδαξέ του το κουμπί του τηλεχειριστηρίου",
@@ -2954,13 +2954,13 @@ const Map<String, String> kEl = {
       "Ένας κωδικός QR για το κινητό σου: γράψε ή μίλα εκεί",
   "Make Vesper the TV's assistant (advanced)":
       "Κάνε το Vesper βοηθό της τηλεόρασης (για προχωρημένους)",
-  "On some Android TV boxes the remote's assistant button can open Vesper even outside VesperTV. From a computer with ADB connected to the box, run:":
-      "Σε ορισμένα box Android TV το κουμπί βοηθού του τηλεχειριστηρίου μπορεί να ανοίγει το Vesper και εκτός VesperTV. Από υπολογιστή με ADB συνδεδεμένο στο box, εκτέλεσε:",
+  "On some Android TV boxes the remote's assistant button can open Vesper even outside Hometivi. From a computer with ADB connected to the box, run:":
+      "Σε ορισμένα box Android TV το κουμπί βοηθού του τηλεχειριστηρίου μπορεί να ανοίγει το Vesper και εκτός Hometivi. Από υπολογιστή με ADB συνδεδεμένο στο box, εκτέλεσε:",
   "To undo it, pick your assistant again in the TV's settings (Apps > Default apps > Assistant), or run: adb shell settings delete secure assistant. Google TV and Fire TV may ignore it.":
       "Για αναίρεση, διάλεξε ξανά τον βοηθό στις ρυθμίσεις της τηλεόρασης (Εφαρμογές > Προεπιλεγμένες εφαρμογές > Βοηθός) ή εκτέλεσε: adb shell settings delete secure assistant. Το Google TV και το Fire TV μπορεί να το αγνοήσουν.",
   "Your AI": "Η AI σου",
-  "Bring your own AI key: VesperTV sends what you say and what it finds in your playlists straight to that AI, never through us. You pay the AI service for what you use.":
-      "Φέρε το δικό σου κλειδί AI: το VesperTV στέλνει ό,τι λες και ό,τι βρίσκει στις λίστες σου απευθείας σε εκείνη την AI, ποτέ μέσω εμάς. Πληρώνεις την υπηρεσία AI για ό,τι χρησιμοποιείς.",
+  "Bring your own AI key: Hometivi sends what you say and what it finds in your playlists straight to that AI, never through us. You pay the AI service for what you use.":
+      "Φέρε το δικό σου κλειδί AI: το Hometivi στέλνει ό,τι λες και ό,τι βρίσκει στις λίστες σου απευθείας σε εκείνη την AI, ποτέ μέσω εμάς. Πληρώνεις την υπηρεσία AI για ό,τι χρησιμοποιείς.",
   "OpenAI-compatible": "Συμβατό με OpenAI",
   "Key from console.anthropic.com. Models: {list}.":
       "Κλειδί από το console.anthropic.com. Μοντέλα: {list}.",
@@ -2974,19 +2974,19 @@ const Map<String, String> kEl = {
   "Save and test": "Αποθήκευση και δοκιμή",
   "Key from phone": "Κλειδί από το κινητό",
   "AI apps": "Εφαρμογές AI",
-  "Use VesperTV from the AI app you already have (Claude, ChatGPT or any app with MCP connectors), on your phone or computer, by voice or text, with your own subscription. Plays and changes are confirmed on the TV.":
-      "Χρησιμοποίησε το VesperTV από την εφαρμογή AI που ήδη έχεις (Claude, ChatGPT ή όποια εφαρμογή έχει συνδέσμους MCP), στο κινητό ή στον υπολογιστή, με φωνή ή κείμενο, με τη δική σου συνδρομή. Οι αναπαραγωγές και οι αλλαγές επιβεβαιώνονται στην τηλεόραση.",
-  "Let AI apps control VesperTV": "Οι εφαρμογές AI ελέγχουν το VesperTV",
-  "Requests pass through the VesperTV relay to this TV while the app is open. The relay keeps nothing.":
-      "Τα αιτήματα περνούν από τον αναμεταδότη του VesperTV σε αυτή την τηλεόραση όσο είναι ανοιχτή η εφαρμογή. Ο αναμεταδότης δεν κρατά τίποτα.",
+  "Use Hometivi from the AI app you already have (Claude, ChatGPT or any app with MCP connectors), on your phone or computer, by voice or text, with your own subscription. Plays and changes are confirmed on the TV.":
+      "Χρησιμοποίησε το Hometivi από την εφαρμογή AI που ήδη έχεις (Claude, ChatGPT ή όποια εφαρμογή έχει συνδέσμους MCP), στο κινητό ή στον υπολογιστή, με φωνή ή κείμενο, με τη δική σου συνδρομή. Οι αναπαραγωγές και οι αλλαγές επιβεβαιώνονται στην τηλεόραση.",
+  "Let AI apps control Hometivi": "Οι εφαρμογές AI ελέγχουν το Hometivi",
+  "Requests pass through the Hometivi relay to this TV while the app is open. The relay keeps nothing.":
+      "Τα αιτήματα περνούν από τον αναμεταδότη του Hometivi σε αυτή την τηλεόραση όσο είναι ανοιχτή η εφαρμογή. Ο αναμεταδότης δεν κρατά τίποτα.",
   "Scan with your phone to copy this connector address, then add it in your AI app:":
       "Σάρωσε με το κινητό για να αντιγράψεις αυτή τη διεύθυνση συνδέσμου και πρόσθεσέ την στην εφαρμογή AI:",
   "Claude: Settings > Connectors > Add custom connector. ChatGPT: Settings > Connectors > Create (developer mode, no authentication).":
       "Claude: Ρυθμίσεις > Σύνδεσμοι > Προσθήκη προσαρμοσμένου συνδέσμου. ChatGPT: Ρυθμίσεις > Σύνδεσμοι > Δημιουργία (λειτουργία προγραμματιστή, χωρίς έλεγχο ταυτότητας).",
   "Connecting to the relay...": "Σύνδεση με τον αναμεταδότη...",
   "Connected to the relay": "Συνδέθηκε με τον αναμεταδότη",
-  "Keep this address private: anyone with it can control VesperTV while it is open.":
-      "Κράτα αυτή τη διεύθυνση ιδιωτική: όποιος την έχει μπορεί να ελέγχει το VesperTV όσο είναι ανοιχτό.",
+  "Keep this address private: anyone with it can control Hometivi while it is open.":
+      "Κράτα αυτή τη διεύθυνση ιδιωτική: όποιος την έχει μπορεί να ελέγχει το Hometivi όσο είναι ανοιχτό.",
   "Ask on the TV first": "Ερώτηση πρώτα στην τηλεόραση",
   "Playing, hiding, changing settings or clearing history from an AI app waits for OK on the TV.":
       "Η αναπαραγωγή, απόκρυψη, αλλαγή ρυθμίσεων ή διαγραφή ιστορικού από εφαρμογή AI περιμένει OK στην τηλεόραση.",
@@ -2994,8 +2994,8 @@ const Map<String, String> kEl = {
   "The old address stops working; add the new one":
       "Η παλιά διεύθυνση σταματά να λειτουργεί· πρόσθεσε τη νέα",
   "Recent requests": "Πρόσφατα αιτήματα",
-  "Talk to VesperTV with your remote's microphone, your phone or by typing. Bring your own AI for more, or link the AI app you already use.":
-      "Μίλα στο VesperTV με το μικρόφωνο του τηλεχειριστηρίου, το κινητό ή γράφοντας. Φέρε τη δική σου AI για περισσότερα ή σύνδεσε την εφαρμογή AI που ήδη χρησιμοποιείς.",
+  "Talk to Hometivi with your remote's microphone, your phone or by typing. Bring your own AI for more, or link the AI app you already use.":
+      "Μίλα στο Hometivi με το μικρόφωνο του τηλεχειριστηρίου, το κινητό ή γράφοντας. Φέρε τη δική σου AI για περισσότερα ή σύνδεσε την εφαρμογή AI που ήδη χρησιμοποιείς.",
   "Voice, your own AI, AI apps": "Φωνή, η AI σου, εφαρμογές AI",
   "An AI app wants to play {title}.":
       "Μια εφαρμογή AI θέλει να παίξει το {title}.",
@@ -3174,8 +3174,8 @@ const Map<String, String> kEl = {
   "Opening picture-in-picture…": "Άνοιγμα εικόνας σε εικόνα…",
   "Playing in picture-in-picture": "Αναπαραγωγή σε εικόνα σε εικόνα",
   "Watch here": "Παρακολούθηση εδώ",
-  "VesperTV may not use the microphone. Allow Microphone and Speech Recognition in Settings > VesperTV, or type instead.":
-      "Το VesperTV δεν μπορεί να χρησιμοποιήσει το μικρόφωνο. Επιτρέψτε Μικρόφωνο και Αναγνώριση ομιλίας στις Ρυθμίσεις > VesperTV ή πληκτρολογήστε.",
+  "Hometivi may not use the microphone. Allow Microphone and Speech Recognition in Settings > Hometivi, or type instead.":
+      "Το Hometivi δεν μπορεί να χρησιμοποιήσει το μικρόφωνο. Επιτρέψτε Μικρόφωνο και Αναγνώριση ομιλίας στις Ρυθμίσεις > Hometivi ή πληκτρολογήστε.",
   // Downloads and the network folder (recording_service.dart).
   "Like watching": "Όπως στην προβολή",
   "No limit": "Χωρίς όριο",
@@ -3315,8 +3315,8 @@ const Map<String, String> kEl = {
       "Η λήψη ορίστηκε {when}. Εμφανίζεται στις Λήψεις.",
   "Downloading. It shows in Downloads.":
       "Γίνεται λήψη. Εμφανίζεται στις Λήψεις.",
-  "VesperTV has to be open then (minimized is fine).":
-      "Το VesperTV πρέπει να είναι ανοιχτό τότε (ελαχιστοποιημένο αρκεί).",
+  "Hometivi has to be open then (minimized is fine).":
+      "Το Hometivi πρέπει να είναι ανοιχτό τότε (ελαχιστοποιημένο αρκεί).",
   // Series recording (2026-11-10).
   "Record this show": "Εγγραφή αυτής της εκπομπής",
   "Record series…": "Εγγραφή σειράς…",
@@ -3429,8 +3429,8 @@ const Map<String, String> kEl = {
   "Not available right now. Try again in a moment.":
       "Μη διαθέσιμο τώρα. Δοκίμασε ξανά σε λίγο.",
   "Scan with your phone's camera.": "Σάρωσε με την κάμερα του κινητού.",
-  "Works from any network while VesperTV is open, for an hour after its last use. On and Under Other are for the profile in use here.":
-      "Λειτουργεί από οποιοδήποτε δίκτυο όσο είναι ανοιχτό το VesperTV, για μία ώρα μετά την τελευταία χρήση. Το Ενεργή και το Στα Άλλα ισχύουν για το προφίλ σε χρήση εδώ.",
+  "Works from any network while Hometivi is open, for an hour after its last use. On and Under Other are for the profile in use here.":
+      "Λειτουργεί από οποιοδήποτε δίκτυο όσο είναι ανοιχτό το Hometivi, για μία ώρα μετά την τελευταία χρήση. Το Ενεργή και το Στα Άλλα ισχύουν για το προφίλ σε χρήση εδώ.",
   "Order, rename, pin or hide its rows":
       "Σειρά, μετονομασία, καρφίτσωμα ή απόκρυψη σειρών",
   "The rows of the Media Hub tab. Hiding a row keeps its source.":
@@ -3589,8 +3589,8 @@ const Map<String, String> kEl = {
   "Press: {action}": "Πάτημα: {action}",
   "OK, Back and the arrows keep their jobs. A button set here only does what you set: a hold you leave on Nothing does nothing.":
       "Το OK, το Πίσω και τα βέλη κρατούν τη δουλειά τους. Ένα κουμπί που ορίζεται εδώ κάνει μόνο ό,τι επιλέξατε: ένα παρατεταμένο πάτημα στο Τίποτα δεν κάνει τίποτα.",
-  "Move your whole setup to another device, keep a backup of it, update VesperTV and set up your remote.":
-      "Μεταφέρετε όλη τη ρύθμισή σας σε άλλη συσκευή, κρατήστε αντίγραφο ασφαλείας, ενημερώστε το VesperTV και ρυθμίστε το τηλεχειριστήριό σας.",
+  "Move your whole setup to another device, keep a backup of it, update Hometivi and set up your remote.":
+      "Μεταφέρετε όλη τη ρύθμισή σας σε άλλη συσκευή, κρατήστε αντίγραφο ασφαλείας, ενημερώστε το Hometivi και ρυθμίστε το τηλεχειριστήριό σας.",
   "Remote": "Τηλεχειριστήριο",
   "Give spare buttons a job": "Δώστε δουλειά στα ελεύθερα κουμπιά",
   "Press a button on your remote, then choose what a short press and a hold do: open Favourites or the guide, change the audio track, record... For this profile on this device.":
@@ -3706,24 +3706,24 @@ const Map<String, String> kEl = {
       "Δεν ήταν δυνατή η λήψη του πακέτου σημάτων ({error}).",
   "Show picture badges such as 4K, Dolby Vision or Atmos on Media Hub sources. Paste the address of a badge pack made for Nuvio or Fusion (their badge URL).":
       "Εμφάνιση σημάτων με εικόνα όπως 4K, Dolby Vision ή Atmos στις πηγές του Media Hub. Επικολλήστε τη διεύθυνση ενός πακέτου σημάτων για Nuvio ή Fusion (το URL σημάτων τους).",
-  "Without a pack, sources show VesperTV's own tags. Leave empty to turn it off.":
-      "Χωρίς πακέτο, οι πηγές δείχνουν τις ετικέτες του VesperTV. Αφήστε το κενό για απενεργοποίηση.",
+  "Without a pack, sources show Hometivi's own tags. Leave empty to turn it off.":
+      "Χωρίς πακέτο, οι πηγές δείχνουν τις ετικέτες του Hometivi. Αφήστε το κενό για απενεργοποίηση.",
   "Badge pack address": "Διεύθυνση πακέτου σημάτων",
   "{n} badges in this pack": "{n} σήματα σε αυτό το πακέτο",
   "{n} could not be read and are left out.":
       "{n} δεν διαβάστηκαν και παραλείπονται.",
   "Stream badges saved: {n} badges. Turn them on or off under Stream badges.":
       "Τα σήματα πηγών αποθηκεύτηκαν: {n} σήματα. Ενεργοποιήστε ή απενεργοποιήστε τα στα Σήματα πηγών.",
-  "Badge pack removed: sources show VesperTV's own tags.":
-      "Το πακέτο σημάτων αφαιρέθηκε: οι πηγές δείχνουν τις ετικέτες του VesperTV.",
+  "Badge pack removed: sources show Hometivi's own tags.":
+      "Το πακέτο σημάτων αφαιρέθηκε: οι πηγές δείχνουν τις ετικέτες του Hometivi.",
   "Show stream badges": "Εμφάνιση σημάτων πηγών",
   "Change badge pack": "Αλλαγή πακέτου σημάτων",
   "Add a badge pack": "Προσθήκη πακέτου σημάτων",
   "Its address, typed or from your phone":
       "Η διεύθυνσή του, πληκτρολογημένη ή από το κινητό σας",
   "Remove badge pack": "Αφαίρεση πακέτου σημάτων",
-  "Sources show VesperTV's own tags":
-      "Οι πηγές δείχνουν τις ετικέτες του VesperTV",
+  "Sources show Hometivi's own tags":
+      "Οι πηγές δείχνουν τις ετικέτες του Hometivi",
   "Every stream of a channel in the player's Sources":
       "Όλες οι ροές ενός καναλιού στις Πηγές της αναπαραγωγής",
   "Dispatcharr switched the channel to {stream}.":
@@ -3746,12 +3746,12 @@ const Map<String, String> kEl = {
   "Which streams Sources lists for a Dispatcharr channel":
       "Ποιες ροές δείχνουν οι Πηγές για ένα κανάλι Dispatcharr",
   "Dispatcharr's first": "Πρώτα του Dispatcharr",
-  "Then VesperTV's matches: quality copies, fallbacks, other playlists":
-      "Μετά όσες βρίσκει το VesperTV: αντίγραφα άλλης ποιότητας, εφεδρικές, άλλες λίστες",
+  "Then Hometivi's matches: quality copies, fallbacks, other playlists":
+      "Μετά όσες βρίσκει το Hometivi: αντίγραφα άλλης ποιότητας, εφεδρικές, άλλες λίστες",
   "Only Dispatcharr's": "Μόνο του Dispatcharr",
   "The channel and the streams you assigned to it in Dispatcharr":
       "Το κανάλι και οι ροές που του όρισες στο Dispatcharr",
-  "Only VesperTV's": "Μόνο του VesperTV",
+  "Only Hometivi's": "Μόνο του Hometivi",
   "Quality copies, fallbacks and other playlists, as without Dispatcharr":
       "Αντίγραφα άλλης ποιότητας, εφεδρικές και άλλες λίστες, όπως χωρίς Dispatcharr",
   "An AI app wants to save the network folder {folder}.":
@@ -3776,8 +3776,8 @@ const Map<String, String> kEl = {
   "Add another playlist from it": "Προσθήκη άλλης λίστας από αυτόν",
   "Dispatcharr merges several provider streams into each channel. Sign in to load its channels and to pick those streams from the player's Sources.":
       "Το Dispatcharr συγκεντρώνει πολλές ροές παρόχων σε κάθε κανάλι. Συνδεθείτε για να φορτώσετε τα κανάλια του και να επιλέγετε αυτές τις ροές από τις Πηγές της αναπαραγωγής.",
-  "Your password is only sent to your server, once. VesperTV keeps your Dispatcharr API key (an existing one is reused, never replaced), not the password.":
-      "Ο κωδικός σας στέλνεται μόνο στον διακομιστή σας, μία φορά. Το VesperTV κρατά το κλειδί API του Dispatcharr (ένα υπάρχον επαναχρησιμοποιείται, δεν αντικαθίσταται ποτέ), όχι τον κωδικό.",
+  "Your password is only sent to your server, once. Hometivi keeps your Dispatcharr API key (an existing one is reused, never replaced), not the password.":
+      "Ο κωδικός σας στέλνεται μόνο στον διακομιστή σας, μία φορά. Το Hometivi κρατά το κλειδί API του Dispatcharr (ένα υπάρχον επαναχρησιμοποιείται, δεν αντικαθίσταται ποτέ), όχι τον κωδικό.",
   "Too many tries. Wait a minute, then connect again.":
       "Πάρα πολλές προσπάθειες. Περιμένετε ένα λεπτό και συνδεθείτε ξανά.",
   "This Dispatcharr user has no XC password, so it would be added as an M3U playlist. For an Xtream playlist (steadier, with catch-up, movies and shows), give the user an XC password in Dispatcharr (Users > Edit), then come back here.":
@@ -3814,8 +3814,8 @@ const Map<String, String> kEl = {
   "Tuliprox can merge the same channel from several providers into one and switch between them on the server. Sign in with your Tuliprox Web UI login to see and switch those sources from the player's Sources.":
       "Το Tuliprox μπορεί να ενώσει το ίδιο κανάλι από πολλούς παρόχους σε ένα και να αλλάζει ανάμεσά τους στον διακομιστή. Συνδεθείτε με τον λογαριασμό σας στο Web UI του Tuliprox για να βλέπετε και να αλλάζετε αυτές τις πηγές από τις Πηγές του προγράμματος αναπαραγωγής.",
   "Web UI address": "Διεύθυνση Web UI",
-  "Your password is only sent to your server, once. VesperTV keeps a sign-in token, not the password.":
-      "Ο κωδικός σας στέλνεται μόνο στον διακομιστή σας, μία φορά. Το VesperTV κρατά ένα διακριτικό σύνδεσης, όχι τον κωδικό.",
+  "Your password is only sent to your server, once. Hometivi keeps a sign-in token, not the password.":
+      "Ο κωδικός σας στέλνεται μόνο στον διακομιστή σας, μία φορά. Το Hometivi κρατά ένα διακριτικό σύνδεσης, όχι τον κωδικό.",
   "Changing source to {stream}…": "Αλλαγή πηγής σε {stream}…",
   "Source changed to {stream}.": "Η πηγή άλλαξε: {stream}.",
   "Source {n}": "Πηγή {n}",
@@ -3855,15 +3855,15 @@ const Map<String, String> kEl = {
   "Pick a user, then type its password":
       "Επιλέξτε χρήστη και πληκτρολογήστε τον κωδικό του",
   "Create a user for this TV": "Δημιουργία χρήστη για αυτή την τηλεόραση",
-  "A new user with 1 connection and a password VesperTV picks":
-      "Νέος χρήστης με 1 σύνδεση και κωδικό που επιλέγει το VesperTV",
+  "A new user with 1 connection and a password Hometivi picks":
+      "Νέος χρήστης με 1 σύνδεση και κωδικό που επιλέγει το Hometivi",
   "This login can't manage the server's users.":
       "Αυτή η σύνδεση δεν μπορεί να διαχειριστεί τους χρήστες του διακομιστή.",
   "Pick a user": "Επιλογή χρήστη",
   "Which playlist?": "Ποια λίστα;",
   "Create {user} on {playlist}?": "Δημιουργία του {user} στη λίστα {playlist};",
-  "1 connection, a password VesperTV picks. You can delete the user in the Tuliprox Web UI.":
-      "1 σύνδεση, κωδικός από το VesperTV. Μπορείτε να διαγράψετε τον χρήστη στο Web UI του Tuliprox.",
+  "1 connection, a password Hometivi picks. You can delete the user in the Tuliprox Web UI.":
+      "1 σύνδεση, κωδικός από το Hometivi. Μπορείτε να διαγράψετε τον χρήστη στο Web UI του Tuliprox.",
   "Tuliprox didn't create the user (HTTP {code}).":
       "Το Tuliprox δεν δημιούργησε τον χρήστη (HTTP {code}).",
   "Tuliprox's first": "Πρώτα του Tuliprox",
@@ -3934,16 +3934,16 @@ const Map<String, String> kEl = {
   "Very sensitive": "Πολύ ευαίσθητη",
   // First launch > From another device (2026-11-22).
   "From another device": "Από άλλη συσκευή",
-  "Already use VesperTV on another device? Bring your playlists, favourites and settings here.":
-      "Χρησιμοποιείτε ήδη το VesperTV σε άλλη συσκευή; Φέρτε εδώ τις λίστες, τα αγαπημένα και τις ρυθμίσεις σας.",
+  "Already use Hometivi on another device? Bring your playlists, favourites and settings here.":
+      "Χρησιμοποιείτε ήδη το Hometivi σε άλλη συσκευή; Φέρτε εδώ τις λίστες, τα αγαπημένα και τις ρυθμίσεις σας.",
   "Both devices stay up to date. On the other device: Settings > Backup & devices > Sync > Link a device, then enter its code here.":
       "Και οι δύο συσκευές μένουν ενημερωμένες. Στην άλλη συσκευή: Ρυθμίσεις > Αντίγραφα και συσκευές > Συγχρονισμός > Σύνδεση συσκευής και μετά εισαγάγετε τον κωδικό της εδώ.",
   "Receive a transfer": "Λήψη μεταφοράς",
   "Copies everything once. On the other device: Settings > Backup & devices > Transfer to another device > Send from this device.":
       "Αντιγράφει τα πάντα μία φορά. Στην άλλη συσκευή: Ρυθμίσεις > Αντίγραφα και συσκευές > Μεταφορά σε άλλη συσκευή > Αποστολή από αυτή τη συσκευή.",
   "Restore a backup": "Επαναφορά αντιγράφου ασφαλείας",
-  "From a backup file VesperTV saved":
-      "Από αρχείο αντιγράφου ασφαλείας που αποθήκευσε το VesperTV",
+  "From a backup file Hometivi saved":
+      "Από αρχείο αντιγράφου ασφαλείας που αποθήκευσε το Hometivi",
   // Backup folder (iPhone / iPad) + iCloud backups (2026-11-22).
   "this Apple TV": "Apple TV",
   "Sign in to iCloud in this device's Settings to keep backups in iCloud.":
@@ -3975,8 +3975,8 @@ const Map<String, String> kEl = {
       "Αλλάζει την τηλεόραση στον ρυθμό καρέ του βίντεο μόλις ξεκινήσει (50 Hz για βρετανικά και ευρωπαϊκά κανάλια, 24 Hz για ταινίες), για ομαλή κίνηση. Ενεργοποιήστε επίσης το Ταίριασμα ρυθμού καρέ στις Ρυθμίσεις > Βίντεο και ήχος > Ταίριασμα περιεχομένου του Apple TV (tvOS 17 ή νεότερο). Η οθόνη μαυρίζει για ένα-δύο δευτερόλεπτα κατά την αλλαγή· κανάλια με τον ίδιο ρυθμό δεν αλλάζουν ξανά.",
   "Frame rate": "Ρυθμός καρέ",
   "Sound out": "Έξοδος ήχου",
-  "Continue watching, new episodes, your Watch list and your favourite channels above the Apple TV's home screen when VesperTV is in its top row (Top Shelf).":
-      "Συνέχεια παρακολούθησης, νέα επεισόδια, η λίστα παρακολούθησής σας και τα αγαπημένα σας κανάλια πάνω από την αρχική οθόνη του Apple TV όταν το VesperTV είναι στην πάνω σειρά (Top Shelf).",
+  "Continue watching, new episodes, your Watch list and your favourite channels above the Apple TV's home screen when Hometivi is in its top row (Top Shelf).":
+      "Συνέχεια παρακολούθησης, νέα επεισόδια, η λίστα παρακολούθησής σας και τα αγαπημένα σας κανάλια πάνω από την αρχική οθόνη του Apple TV όταν το Hometivi είναι στην πάνω σειρά (Top Shelf).",
   "Rename group": "Μετονομασία ομάδας",
   "You already have a group named {group}.":
       "Έχετε ήδη μια ομάδα με το όνομα {group}.",
@@ -4172,8 +4172,8 @@ const Map<String, String> kEl = {
       "Ήρθε από σύνδεσμο με {n} στυλ: φεύγουν όλα (ο σύνδεσμος θα το έφερνε πίσω).",
   "Make your own moving backgrounds for groups and bring them in here: a link to a style file, or the style itself.":
       "Φτιάξτε τα δικά σας κινούμενα φόντα για ομάδες και φέρτε τα εδώ: τον σύνδεσμο ενός αρχείου στυλ ή το ίδιο το στυλ.",
-  "How to make one, with a starter file: {address}. An AI app connected to VesperTV can also make one for you.":
-      "Πώς να φτιάξετε ένα, με αρχείο εκκίνησης: {address}. Μια εφαρμογή AI συνδεδεμένη με το VesperTV μπορεί επίσης να το φτιάξει για εσάς.",
+  "How to make one, with a starter file: {address}. An AI app connected to Hometivi can also make one for you.":
+      "Πώς να φτιάξετε ένα, με αρχείο εκκίνησης: {address}. Μια εφαρμογή AI συνδεδεμένη με το Hometivi μπορεί επίσης να το φτιάξει για εσάς.",
   "Link or style": "Σύνδεσμος ή στυλ",
   "No styles of your own yet.": "Δεν έχετε ακόμη δικά σας στυλ.",
   "Your styles": "Τα στυλ σας",
@@ -4308,8 +4308,8 @@ const Map<String, String> kEl = {
       "Αφαιρέστε μία για να κάνετε χώρο σε αυτή τη συσκευή.",
   "A device without a name":
       "Μια συσκευή χωρίς όνομα",
-  "Its name shows once it has VesperTV 1.0.74 or newer.":
-      "Το όνομά της εμφανίζεται μόλις έχει VesperTV 1.0.74 ή νεότερο.",
+  "Its name shows once it has Hometivi 1.0.74 or newer.":
+      "Το όνομά της εμφανίζεται μόλις έχει Hometivi 1.0.74 ή νεότερο.",
   "Remove {name}":
       "Αφαίρεση {name}",
   "It stops syncing and its place is freed. What is on it stays there. To sync it again, link it with a new code.":
@@ -4352,8 +4352,8 @@ const Map<String, String> kEl = {
       "Ο πάροχός σας επιτρέπει 1 σύνδεση. Μια δεύτερη θα διέκοπτε την ταινία, οπότε αυτό μένει ανενεργό.",
   "A heavy movie can take up to {n} of your provider's connections at once. If someone else uses the same account, a stream can be cut.":
       "Μια βαριά ταινία μπορεί να πιάσει έως {n} από τις συνδέσεις του παρόχου σας μαζί. Αν κάποιος άλλος χρησιμοποιεί τον ίδιο λογαριασμό, μια ροή μπορεί να διακοπεί.",
-  "VesperTV can't see how many connections your provider allows. Only turn it on if it allows more than one.":
-      "Το VesperTV δεν μπορεί να δει πόσες συνδέσεις επιτρέπει ο πάροχός σας. Ενεργοποιήστε το μόνο αν επιτρέπει πάνω από μία.",
+  "Hometivi can't see how many connections your provider allows. Only turn it on if it allows more than one.":
+      "Το Hometivi δεν μπορεί να δει πόσες συνδέσεις επιτρέπει ο πάροχός σας. Ενεργοποιήστε το μόνο αν επιτρέπει πάνω από μία.",
   "Stays on 1 connection: {names}.":
       "Μένει σε 1 σύνδεση: {names}.",
   "Off for {names}: 1 connection":
@@ -4478,8 +4478,8 @@ const Map<String, String> kEl = {
       "Προστέθηκε",
   "{count} channels without a guide":
       "{count} κανάλια χωρίς οδηγό",
-  "Fill the channels that have no guide with free guides from {site}, a free site run on donations. VesperTV links your channels to their channels by name. A guide only fills the channels no earlier guide fills.":
-      "Συμπληρώστε τα κανάλια χωρίς οδηγό με δωρεάν οδηγούς από το {site}, έναν δωρεάν ιστότοπο που ζει από δωρεές. Το VesperTV συνδέει τα κανάλια σας με τα δικά τους με βάση το όνομα. Ένας οδηγός συμπληρώνει μόνο τα κανάλια που δεν συμπληρώνει κανένας προηγούμενος οδηγός.",
+  "Fill the channels that have no guide with free guides from {site}, a free site run on donations. Hometivi links your channels to their channels by name. A guide only fills the channels no earlier guide fills.":
+      "Συμπληρώστε τα κανάλια χωρίς οδηγό με δωρεάν οδηγούς από το {site}, έναν δωρεάν ιστότοπο που ζει από δωρεές. Το Hometivi συνδέει τα κανάλια σας με τα δικά τους με βάση το όνομα. Ένας οδηγός συμπληρώνει μόνο τα κανάλια που δεν συμπληρώνει κανένας προηγούμενος οδηγός.",
   "Add the ticked guides ({count})":
       "Προσθήκη των επιλεγμένων οδηγών ({count})",
   "Suggested for this playlist":
@@ -4563,8 +4563,8 @@ const Map<String, String> kEl = {
       "Πολύ αργό: αυτό το κανάλι έρχεται πιο αργά από όσο παίζει, οπότε θα κολλάει για φόρτωση.",
   "Needs {need} Mbit/s, came in at {got} Mbit/s":
       "Χρειάζεται {need} Mbit/s, ήρθε με {got} Mbit/s",
-  "Came in at {n} Mbit/s. VesperTV can't tell what this channel needs (not MPEG-TS or HLS).":
-      "Ήρθε με {n} Mbit/s. Το VesperTV δεν μπορεί να ξέρει τι χρειάζεται αυτό το κανάλι (δεν είναι MPEG-TS ή HLS).",
+  "Came in at {n} Mbit/s. Hometivi can't tell what this channel needs (not MPEG-TS or HLS).":
+      "Ήρθε με {n} Mbit/s. Το Hometivi δεν μπορεί να ξέρει τι χρειάζεται αυτό το κανάλι (δεν είναι MPEG-TS ή HLS).",
   "Started in {s} s":
       "Ξεκίνησε σε {s} δ",
   "The provider refused the channel (HTTP {code}). If your subscription allows one connection, make sure nothing else is playing on it.":
@@ -4598,32 +4598,32 @@ const Map<String, String> kEl = {
   // Sync on your own Tuliprox (Tuliprox 3.3.215+).
   "Couldn't reach your Tuliprox server ({host}). Check this device's internet connection and try again.":
       "Δεν ήταν δυνατή η σύνδεση με τον διακομιστή Tuliprox σας ({host}). Ελέγξτε τη σύνδεση στο διαδίκτυο αυτής της συσκευής και δοκιμάστε ξανά.",
-  "Your Tuliprox server ({host}) turned Vesper sync off for this playlist user. Move the sync back to VesperTV's server, or ask the server's owner to turn it on again.":
-      "Ο διακομιστής Tuliprox σας ({host}) απενεργοποίησε τον συγχρονισμό Vesper για αυτόν τον χρήστη λίστας. Επιστρέψτε τον συγχρονισμό στον διακομιστή του VesperTV ή ζητήστε από τον ιδιοκτήτη του διακομιστή να τον ενεργοποιήσει ξανά.",
-  "Your Tuliprox server ({host}) refused the playlist's sign-in. Check the playlist's user name and password, or move the sync back to VesperTV's server.":
-      "Ο διακομιστής Tuliprox σας ({host}) απέρριψε τη σύνδεση της λίστας. Ελέγξτε το όνομα χρήστη και τον κωδικό της λίστας ή επιστρέψτε τον συγχρονισμό στον διακομιστή του VesperTV.",
-  "Your Tuliprox server ({host}) is out of room for the sync. Free some space on it, or move the sync back to VesperTV's server.":
-      "Ο διακομιστής Tuliprox σας ({host}) δεν έχει πια χώρο για τον συγχρονισμό. Ελευθερώστε χώρο σε αυτόν ή επιστρέψτε τον συγχρονισμό στον διακομιστή του VesperTV.",
-  "Kept on VesperTV's server (up to {max} devices).":
-      "Φυλάσσεται στον διακομιστή του VesperTV (έως {max} συσκευές).",
+  "Your Tuliprox server ({host}) turned Vesper sync off for this playlist user. Move the sync back to Hometivi's server, or ask the server's owner to turn it on again.":
+      "Ο διακομιστής Tuliprox σας ({host}) απενεργοποίησε τον συγχρονισμό Vesper για αυτόν τον χρήστη λίστας. Επιστρέψτε τον συγχρονισμό στον διακομιστή του Hometivi ή ζητήστε από τον ιδιοκτήτη του διακομιστή να τον ενεργοποιήσει ξανά.",
+  "Your Tuliprox server ({host}) refused the playlist's sign-in. Check the playlist's user name and password, or move the sync back to Hometivi's server.":
+      "Ο διακομιστής Tuliprox σας ({host}) απέρριψε τη σύνδεση της λίστας. Ελέγξτε το όνομα χρήστη και τον κωδικό της λίστας ή επιστρέψτε τον συγχρονισμό στον διακομιστή του Hometivi.",
+  "Your Tuliprox server ({host}) is out of room for the sync. Free some space on it, or move the sync back to Hometivi's server.":
+      "Ο διακομιστής Tuliprox σας ({host}) δεν έχει πια χώρο για τον συγχρονισμό. Ελευθερώστε χώρο σε αυτόν ή επιστρέψτε τον συγχρονισμό στον διακομιστή του Hometivi.",
+  "Kept on Hometivi's server (up to {max} devices).":
+      "Φυλάσσεται στον διακομιστή του Hometivi (έως {max} συσκευές).",
   "Kept on your Tuliprox server ({host}), no device limit.":
       "Φυλάσσεται στον διακομιστή Tuliprox σας ({host}), χωρίς όριο συσκευών.",
-  "Move the sync back to VesperTV's server":
-      "Επιστροφή του συγχρονισμού στον διακομιστή του VesperTV",
+  "Move the sync back to Hometivi's server":
+      "Επιστροφή του συγχρονισμού στον διακομιστή του Hometivi",
   "Move the sync to your Tuliprox server":
       "Μεταφορά του συγχρονισμού στον διακομιστή Tuliprox σας",
-  "VesperTV's server takes up to {max} devices. Your devices follow at their next sync; past {max}, a device stops syncing until another one is removed.":
-      "Ο διακομιστής του VesperTV δέχεται έως {max} συσκευές. Οι συσκευές σας ακολουθούν στον επόμενο συγχρονισμό τους· πέρα από {max}, μια συσκευή σταματά να συγχρονίζεται μέχρι να αφαιρεθεί κάποια άλλη.",
-  "Your devices follow at their next sync, with no device limit. Everything keeps syncing: every playlist, Tuliprox or not. Your Tuliprox ({host}) only stores the data sealed: it can't read it. Devices on VesperTV 1.0.74 or older stay on the old copy until they're updated.":
-      "Οι συσκευές σας ακολουθούν στον επόμενο συγχρονισμό τους, χωρίς όριο συσκευών. Όλα συνεχίζουν να συγχρονίζονται: κάθε λίστα, Tuliprox ή όχι. Το Tuliprox σας ({host}) αποθηκεύει μόνο σφραγισμένα δεδομένα: δεν μπορεί να τα διαβάσει. Οι συσκευές με VesperTV 1.0.74 ή παλαιότερο μένουν στο παλιό αντίγραφο μέχρι να ενημερωθούν.",
+  "Hometivi's server takes up to {max} devices. Your devices follow at their next sync; past {max}, a device stops syncing until another one is removed.":
+      "Ο διακομιστής του Hometivi δέχεται έως {max} συσκευές. Οι συσκευές σας ακολουθούν στον επόμενο συγχρονισμό τους· πέρα από {max}, μια συσκευή σταματά να συγχρονίζεται μέχρι να αφαιρεθεί κάποια άλλη.",
+  "Your devices follow at their next sync, with no device limit. Everything keeps syncing: every playlist, Tuliprox or not. Your Tuliprox ({host}) only stores the data sealed: it can't read it. Devices on Hometivi 1.0.74 or older stay on the old copy until they're updated.":
+      "Οι συσκευές σας ακολουθούν στον επόμενο συγχρονισμό τους, χωρίς όριο συσκευών. Όλα συνεχίζουν να συγχρονίζονται: κάθε λίστα, Tuliprox ή όχι. Το Tuliprox σας ({host}) αποθηκεύει μόνο σφραγισμένα δεδομένα: δεν μπορεί να τα διαβάσει. Οι συσκευές με Hometivi 1.0.74 ή παλαιότερο μένουν στο παλιό αντίγραφο μέχρι να ενημερωθούν.",
   "Where should the sync live?":
       "Πού να φυλάσσεται ο συγχρονισμός;",
   "Your Tuliprox server":
       "Ο διακομιστής Tuliprox σας",
   "{host} · no device limit. It stores your data sealed: it can't read it.":
       "{host} · χωρίς όριο συσκευών. Αποθηκεύει τα δεδομένα σας σφραγισμένα: δεν μπορεί να τα διαβάσει.",
-  "VesperTV's server":
-      "Ο διακομιστής του VesperTV",
+  "Hometivi's server":
+      "Ο διακομιστής του Hometivi",
   "Up to {max} devices.":
       "Έως {max} συσκευές.",
   "{used} devices on this sync. Your Tuliprox server has no device limit. A device unused for 30 days drops off on its own.":
@@ -4633,12 +4633,12 @@ const Map<String, String> kEl = {
       "Δείτε ό,τι εγγράφει ή κατεβάζει άλλη συσκευή σε κοινόχρηστο φάκελο",
   "No folder with that name in the shared folder":
       "Δεν υπάρχει φάκελος με αυτό το όνομα στον κοινόχρηστο φάκελο",
-  "This computer only accepts SMB 3, which VesperTV can't use on this device yet":
-      "Αυτός ο υπολογιστής δέχεται μόνο SMB 3, που το VesperTV δεν μπορεί ακόμη να χρησιμοποιήσει σε αυτή τη συσκευή",
+  "This computer only accepts SMB 3, which Hometivi can't use on this device yet":
+      "Αυτός ο υπολογιστής δέχεται μόνο SMB 3, που το Hometivi δεν μπορεί ακόμη να χρησιμοποιήσει σε αυτή τη συσκευή",
   "Saved. Its videos show in Recordings.":
       "Αποθηκεύτηκε. Τα βίντεό του εμφανίζονται στις Εγγραφές.",
-  "Watch what another VesperTV device (an Android box) records or downloads to a shared folder on a computer or NAS. Use the same folder, user name and password as on that device.":
-      "Δείτε ό,τι εγγράφει ή κατεβάζει άλλη συσκευή VesperTV (ένα κουτί Android) σε κοινόχρηστο φάκελο σε υπολογιστή ή NAS. Χρησιμοποιήστε τον ίδιο φάκελο, όνομα χρήστη και κωδικό με εκείνη τη συσκευή.",
+  "Watch what another Hometivi device (an Android box) records or downloads to a shared folder on a computer or NAS. Use the same folder, user name and password as on that device.":
+      "Δείτε ό,τι εγγράφει ή κατεβάζει άλλη συσκευή Hometivi (ένα κουτί Android) σε κοινόχρηστο φάκελο σε υπολογιστή ή NAS. Χρησιμοποιήστε τον ίδιο φάκελο, όνομα χρήστη και κωδικό με εκείνη τη συσκευή.",
   "The user name and password stay on this device. The videos show in Recordings > On the network folder.":
       "Το όνομα χρήστη και ο κωδικός μένουν σε αυτή τη συσκευή. Τα βίντεο εμφανίζονται στις Εγγραφές > Στον φάκελο δικτύου.",
   "Folder inside it":
@@ -4666,31 +4666,31 @@ const Map<String, String> kEl = {
   // Sync on a Dispatcharr (2026-12-02).
   "Couldn't reach your Dispatcharr server ({host}). Check this device's internet connection and try again.":
       "Δεν ήταν δυνατή η σύνδεση με τον διακομιστή Dispatcharr σας ({host}). Ελέγξτε τη σύνδεση στο διαδίκτυο αυτής της συσκευής και δοκιμάστε ξανά.",
-  "Your Dispatcharr server ({host}) has no app data storage: it needs Dispatcharr 0.33 or newer. Update Dispatcharr, or keep the sync on VesperTV's server.":
-      "Ο διακομιστής Dispatcharr σας ({host}) δεν έχει χώρο δεδομένων εφαρμογών: χρειάζεται Dispatcharr 0.33 ή νεότερο. Ενημερώστε το Dispatcharr ή κρατήστε τον συγχρονισμό στον διακομιστή του VesperTV.",
-  "Your Dispatcharr server ({host}) refused the sign-in VesperTV keeps for the sync. Move the sync back to VesperTV's server, then move it to Dispatcharr again.":
-      "Ο διακομιστής Dispatcharr σας ({host}) απέρριψε τη σύνδεση που κρατά το VesperTV για τον συγχρονισμό. Επιστρέψτε τον συγχρονισμό στον διακομιστή του VesperTV και μετά μεταφέρετέ τον ξανά στο Dispatcharr.",
-  "Your Dispatcharr user on {host} has no room left for app data ({size} needed, {limit} free). Clear another app's data in Dispatcharr (Users, App Data), or keep the sync on VesperTV's server.":
-      "Ο χρήστης σας στο Dispatcharr ({host}) δεν έχει πια χώρο για δεδομένα εφαρμογών (χρειάζονται {size}, ελεύθερα {limit}). Διαγράψτε τα δεδομένα μιας άλλης εφαρμογής στο Dispatcharr (Users, App Data) ή κρατήστε τον συγχρονισμό στον διακομιστή του VesperTV.",
-  "Your sync is {size}, and your Dispatcharr server ({host}) keeps up to {limit} for each app. It stays on VesperTV's server. Dispatcharr's admin may be able to raise the limit.":
-      "Ο συγχρονισμός σας είναι {size} και ο διακομιστής Dispatcharr σας ({host}) κρατά έως {limit} για κάθε εφαρμογή. Μένει στον διακομιστή του VesperTV. Ο διαχειριστής του Dispatcharr ίσως μπορεί να αυξήσει το όριο.",
+  "Your Dispatcharr server ({host}) has no app data storage: it needs Dispatcharr 0.33 or newer. Update Dispatcharr, or keep the sync on Hometivi's server.":
+      "Ο διακομιστής Dispatcharr σας ({host}) δεν έχει χώρο δεδομένων εφαρμογών: χρειάζεται Dispatcharr 0.33 ή νεότερο. Ενημερώστε το Dispatcharr ή κρατήστε τον συγχρονισμό στον διακομιστή του Hometivi.",
+  "Your Dispatcharr server ({host}) refused the sign-in Hometivi keeps for the sync. Move the sync back to Hometivi's server, then move it to Dispatcharr again.":
+      "Ο διακομιστής Dispatcharr σας ({host}) απέρριψε τη σύνδεση που κρατά το Hometivi για τον συγχρονισμό. Επιστρέψτε τον συγχρονισμό στον διακομιστή του Hometivi και μετά μεταφέρετέ τον ξανά στο Dispatcharr.",
+  "Your Dispatcharr user on {host} has no room left for app data ({size} needed, {limit} free). Clear another app's data in Dispatcharr (Users, App Data), or keep the sync on Hometivi's server.":
+      "Ο χρήστης σας στο Dispatcharr ({host}) δεν έχει πια χώρο για δεδομένα εφαρμογών (χρειάζονται {size}, ελεύθερα {limit}). Διαγράψτε τα δεδομένα μιας άλλης εφαρμογής στο Dispatcharr (Users, App Data) ή κρατήστε τον συγχρονισμό στον διακομιστή του Hometivi.",
+  "Your sync is {size}, and your Dispatcharr server ({host}) keeps up to {limit} for each app. It stays on Hometivi's server. Dispatcharr's admin may be able to raise the limit.":
+      "Ο συγχρονισμός σας είναι {size} και ο διακομιστής Dispatcharr σας ({host}) κρατά έως {limit} για κάθε εφαρμογή. Μένει στον διακομιστή του Hometivi. Ο διαχειριστής του Dispatcharr ίσως μπορεί να αυξήσει το όριο.",
   "Move the sync to your Dispatcharr server":
       "Μεταφορά του συγχρονισμού στον διακομιστή Dispatcharr σας",
-  "Your devices follow at their next sync, with no device limit. Everything keeps syncing: every playlist. Your Dispatcharr ({host}) only stores the data sealed in its app data: it can't read it. Dispatcharr keeps a limited amount for each app (128 KB unless its admin raised it): if the sync grows past it, the sync moves back to VesperTV's server on its own. Devices on an older VesperTV stay on the old copy until they're updated.":
-      "Οι συσκευές σας ακολουθούν στον επόμενο συγχρονισμό τους, χωρίς όριο συσκευών. Όλα συνεχίζουν να συγχρονίζονται: κάθε λίστα. Το Dispatcharr σας ({host}) κρατά μόνο τα σφραγισμένα δεδομένα στα δεδομένα εφαρμογών του: δεν μπορεί να τα διαβάσει. Το Dispatcharr κρατά περιορισμένο χώρο για κάθε εφαρμογή (128 KB, εκτός αν ο διαχειριστής του τον αύξησε): αν ο συγχρονισμός τον ξεπεράσει, επιστρέφει μόνος του στον διακομιστή του VesperTV. Οι συσκευές με παλαιότερο VesperTV μένουν στο παλιό αντίγραφο μέχρι να ενημερωθούν.",
+  "Your devices follow at their next sync, with no device limit. Everything keeps syncing: every playlist. Your Dispatcharr ({host}) only stores the data sealed in its app data: it can't read it. Dispatcharr keeps a limited amount for each app (128 KB unless its admin raised it): if the sync grows past it, the sync moves back to Hometivi's server on its own. Devices on an older Hometivi stay on the old copy until they're updated.":
+      "Οι συσκευές σας ακολουθούν στον επόμενο συγχρονισμό τους, χωρίς όριο συσκευών. Όλα συνεχίζουν να συγχρονίζονται: κάθε λίστα. Το Dispatcharr σας ({host}) κρατά μόνο τα σφραγισμένα δεδομένα στα δεδομένα εφαρμογών του: δεν μπορεί να τα διαβάσει. Το Dispatcharr κρατά περιορισμένο χώρο για κάθε εφαρμογή (128 KB, εκτός αν ο διαχειριστής του τον αύξησε): αν ο συγχρονισμός τον ξεπεράσει, επιστρέφει μόνος του στον διακομιστή του Hometivi. Οι συσκευές με παλαιότερο Hometivi μένουν στο παλιό αντίγραφο μέχρι να ενημερωθούν.",
   "Kept on your Dispatcharr server ({host}), no device limit.":
       "Φυλάσσεται στον διακομιστή Dispatcharr σας ({host}), χωρίς όριο συσκευών.",
-  "The sync grew past what your Dispatcharr server ({host}) keeps for one app ({limit}), so it moved back to VesperTV's server. Your devices follow at their next sync.":
-      "Ο συγχρονισμός ξεπέρασε όσα κρατά ο διακομιστής Dispatcharr σας ({host}) για μία εφαρμογή ({limit}), οπότε επέστρεψε στον διακομιστή του VesperTV. Οι συσκευές σας ακολουθούν στον επόμενο συγχρονισμό τους.",
+  "The sync grew past what your Dispatcharr server ({host}) keeps for one app ({limit}), so it moved back to Hometivi's server. Your devices follow at their next sync.":
+      "Ο συγχρονισμός ξεπέρασε όσα κρατά ο διακομιστής Dispatcharr σας ({host}) για μία εφαρμογή ({limit}), οπότε επέστρεψε στον διακομιστή του Hometivi. Οι συσκευές σας ακολουθούν στον επόμενο συγχρονισμό τους.",
   "{used} devices on this sync. Your Dispatcharr server has no device limit. Each device shows when it last sent a change.":
       "{used} συσκευές σε αυτόν τον συγχρονισμό. Ο διακομιστής Dispatcharr σας δεν έχει όριο συσκευών. Κάθε συσκευή δείχνει πότε έστειλε τελευταία φορά μια αλλαγή.",
-  "Your Dispatcharr server ({host}) doesn't let this device's network in (Dispatcharr's Network Access settings). Allow it there, or keep the sync on VesperTV's server.":
-      "Ο διακομιστής Dispatcharr σας ({host}) δεν επιτρέπει το δίκτυο αυτής της συσκευής (ρυθμίσεις Network Access του Dispatcharr). Επιτρέψτε το εκεί ή κρατήστε τον συγχρονισμό στον διακομιστή του VesperTV.",
+  "Your Dispatcharr server ({host}) doesn't let this device's network in (Dispatcharr's Network Access settings). Allow it there, or keep the sync on Hometivi's server.":
+      "Ο διακομιστής Dispatcharr σας ({host}) δεν επιτρέπει το δίκτυο αυτής της συσκευής (ρυθμίσεις Network Access του Dispatcharr). Επιτρέψτε το εκεί ή κρατήστε τον συγχρονισμό στον διακομιστή του Hometivi.",
   // Settings > Playback > Live TV > Connection check (2026-12-02).
   "Connection check":
       "Έλεγχος συνδέσεων",
-  "Before a live channel opens, VesperTV asks your provider how many of the account's connections are in use. When the account is full (another TV, a Multiview screen), the same channel plays from another of your playlists instead of cutting the other stream. Xtream playlists only, for channels another playlist also has. It can add a moment to those channel starts.":
-      "Πριν ανοίξει ένα ζωντανό κανάλι, το VesperTV ρωτά τον πάροχό σας πόσες συνδέσεις του λογαριασμού χρησιμοποιούνται. Όταν ο λογαριασμός είναι γεμάτος (μια άλλη τηλεόραση, μια οθόνη Multiview), το ίδιο κανάλι παίζει από άλλη λίστα σας αντί να κοπεί η άλλη ροή. Μόνο λίστες Xtream, για κανάλια που έχει και άλλη λίστα. Αυτά τα κανάλια μπορεί να αργήσουν λίγο περισσότερο να ξεκινήσουν.",
+  "Before a live channel opens, Hometivi asks your provider how many of the account's connections are in use. When the account is full (another TV, a Multiview screen), the same channel plays from another of your playlists instead of cutting the other stream. Xtream playlists only, for channels another playlist also has. It can add a moment to those channel starts.":
+      "Πριν ανοίξει ένα ζωντανό κανάλι, το Hometivi ρωτά τον πάροχό σας πόσες συνδέσεις του λογαριασμού χρησιμοποιούνται. Όταν ο λογαριασμός είναι γεμάτος (μια άλλη τηλεόραση, μια οθόνη Multiview), το ίδιο κανάλι παίζει από άλλη λίστα σας αντί να κοπεί η άλλη ροή. Μόνο λίστες Xtream, για κανάλια που έχει και άλλη λίστα. Αυτά τα κανάλια μπορεί να αργήσουν λίγο περισσότερο να ξεκινήσουν.",
   "{full} is full ({active} of {max} in use): playing from {other}":
       "Ο λογαριασμός {full} είναι γεμάτος ({active} από {max} σε χρήση): παίζει από {other}",
   "In use now":
@@ -4722,8 +4722,8 @@ const Map<String, String> kEl = {
   "Not set": "Δεν έχει οριστεί",
   "Open in the external player automatically":
       "Αυτόματο άνοιγμα σε εξωτερική συσκευή αναπαραγωγής",
-  "Off: only the streams you choose open in the Player app (Open in external player when you hold OK, or the player's External player button). Live TV, Movies & episodes or Everything: those open there by themselves instead of VesperTV's player. The guide preview, the Home mini player, Multiview, trailers, recordings and protected (DRM) channels still play here. VesperTV's own features (Live pause, catch-up controls, Multiview, recording, Sources, the Data pool overlay) don't work inside the other app. Movies and episodes carry on where you left them when the app tells VesperTV.":
-      "Ανενεργό: μόνο οι ροές που επιλέγετε ανοίγουν στην εφαρμογή αναπαραγωγής (Άνοιγμα σε εξωτερική συσκευή αναπαραγωγής κρατώντας πατημένο το OK, ή το κουμπί Εξωτερική συσκευή αναπαραγωγής). Ζωντανή TV, Ταινίες και επεισόδια ή Όλα: αυτά ανοίγουν εκεί μόνα τους αντί για τη συσκευή αναπαραγωγής του VesperTV. Η προεπισκόπηση του οδηγού, η μικρή συσκευή αναπαραγωγής της Αρχικής, το Multiview, τα τρέιλερ, οι εγγραφές και τα προστατευμένα (DRM) κανάλια παίζουν ακόμα εδώ. Οι λειτουργίες του VesperTV (παύση ζωντανής μετάδοσης, χειριστήρια catch-up, Multiview, εγγραφή, Πηγές, η επικάλυψη Data pool) δεν λειτουργούν μέσα στην άλλη εφαρμογή. Οι ταινίες και τα επεισόδια συνεχίζουν από εκεί που τα αφήσατε όταν η εφαρμογή το λέει στο VesperTV.",
+  "Off: only the streams you choose open in the Player app (Open in external player when you hold OK, or the player's External player button). Live TV, Movies & episodes or Everything: those open there by themselves instead of Hometivi's player. The guide preview, the Home mini player, Multiview, trailers, recordings and protected (DRM) channels still play here. Hometivi's own features (Live pause, catch-up controls, Multiview, recording, Sources, the Data pool overlay) don't work inside the other app. Movies and episodes carry on where you left them when the app tells Hometivi.":
+      "Ανενεργό: μόνο οι ροές που επιλέγετε ανοίγουν στην εφαρμογή αναπαραγωγής (Άνοιγμα σε εξωτερική συσκευή αναπαραγωγής κρατώντας πατημένο το OK, ή το κουμπί Εξωτερική συσκευή αναπαραγωγής). Ζωντανή TV, Ταινίες και επεισόδια ή Όλα: αυτά ανοίγουν εκεί μόνα τους αντί για τη συσκευή αναπαραγωγής του Hometivi. Η προεπισκόπηση του οδηγού, η μικρή συσκευή αναπαραγωγής της Αρχικής, το Multiview, τα τρέιλερ, οι εγγραφές και τα προστατευμένα (DRM) κανάλια παίζουν ακόμα εδώ. Οι λειτουργίες του Hometivi (παύση ζωντανής μετάδοσης, χειριστήρια catch-up, Multiview, εγγραφή, Πηγές, η επικάλυψη Data pool) δεν λειτουργούν μέσα στην άλλη εφαρμογή. Οι ταινίες και τα επεισόδια συνεχίζουν από εκεί που τα αφήσατε όταν η εφαρμογή το λέει στο Hometivi.",
   "Movies & episodes": "Ταινίες και επεισόδια",
   "Open in external player": "Άνοιγμα σε εξωτερική συσκευή αναπαραγωγής",
   "Open in {app}": "Άνοιγμα στο {app}",
@@ -4731,19 +4731,19 @@ const Map<String, String> kEl = {
   "Play in external player": "Αναπαραγωγή σε εξωτερική συσκευή αναπαραγωγής",
   "VLC: to keep your place, VLC needs storage access (Android Settings > Apps > VLC > Permissions). No sound? Turn on Digital audio output (passthrough) in VLC's Settings > Audio.":
       "VLC: για να κρατά το σημείο όπου σταματήσατε, το VLC χρειάζεται πρόσβαση στον χώρο αποθήκευσης (Ρυθμίσεις Android > Εφαρμογές > VLC > Άδειες). Χωρίς ήχο; Ενεργοποιήστε την ψηφιακή έξοδο ήχου (passthrough) στις Ρυθμίσεις του VLC > Ήχος.",
-  "VesperTV couldn't see where VLC stopped. To keep your place, allow VLC's storage access (Android Settings > Apps > VLC > Permissions).":
-      "Το VesperTV δεν μπόρεσε να δει πού σταμάτησε το VLC. Για να κρατά το σημείο όπου σταματήσατε, επιτρέψτε στο VLC πρόσβαση στον χώρο αποθήκευσης (Ρυθμίσεις Android > Εφαρμογές > VLC > Άδειες).",
+  "Hometivi couldn't see where VLC stopped. To keep your place, allow VLC's storage access (Android Settings > Apps > VLC > Permissions).":
+      "Το Hometivi δεν μπόρεσε να δει πού σταμάτησε το VLC. Για να κρατά το σημείο όπου σταματήσατε, επιτρέψτε στο VLC πρόσβαση στον χώρο αποθήκευσης (Ρυθμίσεις Android > Εφαρμογές > VLC > Άδειες).",
   "External player": "Εξωτερική συσκευή αναπαραγωγής",
   "This channel keeps starting over at your provider.":
       "Αυτό το κανάλι ξεκινά ξανά και ξανά στον πάροχό σας.",
   "This channel keeps starting over at your provider. Try another source.":
       "Αυτό το κανάλι ξεκινά ξανά και ξανά στον πάροχό σας. Δοκιμάστε άλλη πηγή.",
-  "{app} is not installed any more. Playing in VesperTV.":
-      "Το {app} δεν είναι πια εγκατεστημένο. Αναπαραγωγή στο VesperTV.",
-  "{app} can't open this link. Playing in VesperTV.":
-      "Το {app} δεν μπορεί να ανοίξει αυτόν τον σύνδεσμο. Αναπαραγωγή στο VesperTV.",
-  "No other app can play this. Playing in VesperTV.":
-      "Καμία άλλη εφαρμογή δεν μπορεί να το παίξει. Αναπαραγωγή στο VesperTV.",
+  "{app} is not installed any more. Playing in Hometivi.":
+      "Το {app} δεν είναι πια εγκατεστημένο. Αναπαραγωγή στο Hometivi.",
+  "{app} can't open this link. Playing in Hometivi.":
+      "Το {app} δεν μπορεί να ανοίξει αυτόν τον σύνδεσμο. Αναπαραγωγή στο Hometivi.",
+  "No other app can play this. Playing in Hometivi.":
+      "Καμία άλλη εφαρμογή δεν μπορεί να το παίξει. Αναπαραγωγή στο Hometivi.",
   "Play with": "Αναπαραγωγή με",
   // Settings > Appearance > Look > Frosted tab bar (phones, 2026-12-03).
   "Frosted tab bar": "Μπάρα καρτελών από θαμπό γυαλί",
@@ -4751,8 +4751,8 @@ const Map<String, String> kEl = {
       "Οι μπάρες καρτελών στο κάτω μέρος της οθόνης (κύριες καρτέλες, Media Hub) γίνονται διάφανο θαμπό γυαλί: η σελίδα κυλά από κάτω τους, θολή. Μόνο για αυτό το προφίλ.",
   // Settings > Playback > Video player (AetherEngine, iOS / tvOS 18+).
   "Video player": "Πρόγραμμα αναπαραγωγής βίντεο",
-  "Automatic: full screen goes on with mpv, on the preview's own stream, and uses AetherEngine (through Apple's own video player) for Dolby Vision and HDR, so the TV switches to its HDR mode, and for Dolby Atmos or TrueHD sound that its tags or name announce, so Atmos with height reaches your receiver. A channel or film that played that way once opens with AetherEngine straight away. A stream AetherEngine can't open plays with mpv. AetherEngine: every full screen, never switches to mpv (also Atmos that nothing announced). mpv: the player VesperTV always had. The preview, the mini player and Multiview always use mpv. Applies from the next channel or movie.":
-      "Αυτόματο: η πλήρης οθόνη συνεχίζει με το mpv, στην ίδια ροή της προεπισκόπησης, και χρησιμοποιεί το AetherEngine (μέσω του προγράμματος αναπαραγωγής βίντεο της Apple) για Dolby Vision και HDR, ώστε η τηλεόραση να περάσει σε λειτουργία HDR, και για ήχο Dolby Atmos ή TrueHD που δηλώνουν οι ετικέτες ή το όνομά του, ώστε το Atmos με ύψος να φτάνει στον δέκτη σας. Ένα κανάλι ή μια ταινία που έπαιξε έτσι μία φορά ανοίγει απευθείας με το AetherEngine. Μια ροή που το AetherEngine δεν μπορεί να ανοίξει παίζει με το mpv. AetherEngine: κάθε πλήρης οθόνη, χωρίς ποτέ αλλαγή σε mpv (και Atmos που δεν δηλώνεται πουθενά). mpv: το πρόγραμμα αναπαραγωγής που είχε πάντα το VesperTV. Η προεπισκόπηση, το μίνι πρόγραμμα αναπαραγωγής και το Multiview χρησιμοποιούν πάντα το mpv. Ισχύει από το επόμενο κανάλι ή την επόμενη ταινία.",
+  "Automatic: full screen goes on with mpv, on the preview's own stream, and uses AetherEngine (through Apple's own video player) for Dolby Vision and HDR, so the TV switches to its HDR mode, and for Dolby Atmos or TrueHD sound that its tags or name announce, so Atmos with height reaches your receiver. A channel or film that played that way once opens with AetherEngine straight away. A stream AetherEngine can't open plays with mpv. AetherEngine: every full screen, never switches to mpv (also Atmos that nothing announced). mpv: the player Hometivi always had. The preview, the mini player and Multiview always use mpv. Applies from the next channel or movie.":
+      "Αυτόματο: η πλήρης οθόνη συνεχίζει με το mpv, στην ίδια ροή της προεπισκόπησης, και χρησιμοποιεί το AetherEngine (μέσω του προγράμματος αναπαραγωγής βίντεο της Apple) για Dolby Vision και HDR, ώστε η τηλεόραση να περάσει σε λειτουργία HDR, και για ήχο Dolby Atmos ή TrueHD που δηλώνουν οι ετικέτες ή το όνομά του, ώστε το Atmos με ύψος να φτάνει στον δέκτη σας. Ένα κανάλι ή μια ταινία που έπαιξε έτσι μία φορά ανοίγει απευθείας με το AetherEngine. Μια ροή που το AetherEngine δεν μπορεί να ανοίξει παίζει με το mpv. AetherEngine: κάθε πλήρης οθόνη, χωρίς ποτέ αλλαγή σε mpv (και Atmos που δεν δηλώνεται πουθενά). mpv: το πρόγραμμα αναπαραγωγής που είχε πάντα το Hometivi. Η προεπισκόπηση, το μίνι πρόγραμμα αναπαραγωγής και το Multiview χρησιμοποιούν πάντα το mpv. Ισχύει από το επόμενο κανάλι ή την επόμενη ταινία.",
   "Stream info in Multiview":
       "Πληροφορίες ροής στο Multiview",
   "Every Multiview screen shows the lines ticked below for its own stream. Multiview's top bar and each screen's OK menu have a Stream info button that turns it on and off.":
@@ -5091,14 +5091,14 @@ const Map<String, String> kEl = {
       "WireGuard",
   "WireGuard file or a link to it":
       "Αρχείο WireGuard ή σύνδεσμος προς αυτό",
-  "WireGuard isn't in this build of VesperTV.":
-      "Το WireGuard δεν περιλαμβάνεται σε αυτή την έκδοση του VesperTV.",
+  "WireGuard isn't in this build of Hometivi.":
+      "Το WireGuard δεν περιλαμβάνεται σε αυτή την έκδοση του Hometivi.",
   "WireGuard tunnel":
       "Τούνελ WireGuard",
   "WireGuard tunnels…":
       "Τούνελ WireGuard…",
-  "Without it, this channel connects straight to the provider and your internet provider can see it. VesperTV asks again once the tunnel answers.":
-      "Χωρίς αυτό, το κανάλι συνδέεται απευθείας στον πάροχο και ο πάροχος internet σας μπορεί να το δει. Το VesperTV θα ρωτήσει ξανά μόλις απαντήσει το τούνελ.",
+  "Without it, this channel connects straight to the provider and your internet provider can see it. Hometivi asks again once the tunnel answers.":
+      "Χωρίς αυτό, το κανάλι συνδέεται απευθείας στον πάροχο και ο πάροχος internet σας μπορεί να το δει. Το Hometivi θα ρωτήσει ξανά μόλις απαντήσει το τούνελ.",
   "Your tunnels":
       "Τα τούνελ σας",
   "{name} imported. Pick it for a playlist in Playlist Manager.":
@@ -5122,12 +5122,12 @@ const Map<String, String> kEl = {
       "Συγχώνευση των γραμμών κατά την κύλιση",
   "Like Square: scrolled down, the player and the tabs become one bar. Its Home button brings the tabs back; the top of the page shows both again.":
       "Όπως το Square: με κύλιση προς τα κάτω, το πρόγραμμα αναπαραγωγής και οι καρτέλες γίνονται μία γραμμή. Το κουμπί Αρχική της φέρνει πίσω τις καρτέλες· στην κορυφή της σελίδας εμφανίζονται ξανά και τα δύο.",
-  "Scan this with an Android phone that has VesperTV, on the same Wi-Fi as this TV. Sign in to Google there: the sign-in comes straight here.":
-      "Σαρώστε αυτό με ένα κινητό Android που έχει το VesperTV, στο ίδιο Wi-Fi με αυτή την τηλεόραση. Συνδεθείτε εκεί στη Google: η σύνδεση έρχεται απευθείας εδώ.",
+  "Scan this with an Android phone that has Hometivi, on the same Wi-Fi as this TV. Sign in to Google there: the sign-in comes straight here.":
+      "Σαρώστε αυτό με ένα κινητό Android που έχει το Hometivi, στο ίδιο Wi-Fi με αυτή την τηλεόραση. Συνδεθείτε εκεί στη Google: η σύνδεση έρχεται απευθείας εδώ.",
   "On an iPhone, use Sign in on this TV.":
       "Σε iPhone, χρησιμοποιήστε το Σύνδεση σε αυτή την τηλεόραση.",
-  "The sign-in stays on this device, for this profile only. It never goes into sync, backups, Transfer or Send log, and never to VesperTV.":
-      "Η σύνδεση μένει σε αυτή τη συσκευή, μόνο για αυτό το προφίλ. Δεν μπαίνει ποτέ στον Συγχρονισμό, στα αντίγραφα ασφαλείας, στη Μεταφορά ή στην Αποστολή αρχείου καταγραφής, ούτε φτάνει ποτέ στο VesperTV.",
+  "The sign-in stays on this device, for this profile only. It never goes into sync, backups, Transfer or Send log, and never to Hometivi.":
+      "Η σύνδεση μένει σε αυτή τη συσκευή, μόνο για αυτό το προφίλ. Δεν μπαίνει ποτέ στον Συγχρονισμό, στα αντίγραφα ασφαλείας, στη Μεταφορά ή στην Αποστολή αρχείου καταγραφής, ούτε φτάνει ποτέ στο Hometivi.",
   "Sign out":
       "Αποσύνδεση",
   "Sign in on this TV":
@@ -5146,18 +5146,18 @@ const Map<String, String> kEl = {
       "Αυτή η συσκευή δεν μπορεί να εμφανίσει τη σελίδα σύνδεσης της Google.",
   "Sending to {tv}…":
       "Αποστολή στο {tv}…",
-  "Open VesperTV on this phone and sign in with Google there. The sign-in goes straight to the TV over your Wi-Fi.":
-      "Ανοίξτε το VesperTV σε αυτό το κινητό και συνδεθείτε εκεί στη Google. Η σύνδεση πηγαίνει απευθείας στην τηλεόραση μέσω του Wi-Fi σας.",
-  "Open VesperTV":
-      "Άνοιγμα του VesperTV",
-  "VesperTV isn't on this phone. Install it, or use Sign in on this TV.":
-      "Το VesperTV δεν είναι σε αυτό το κινητό. Εγκαταστήστε το ή χρησιμοποιήστε το Σύνδεση σε αυτή την τηλεόραση.",
+  "Open Hometivi on this phone and sign in with Google there. The sign-in goes straight to the TV over your Wi-Fi.":
+      "Ανοίξτε το Hometivi σε αυτό το κινητό και συνδεθείτε εκεί στη Google. Η σύνδεση πηγαίνει απευθείας στην τηλεόραση μέσω του Wi-Fi σας.",
+  "Open Hometivi":
+      "Άνοιγμα του Hometivi",
+  "Hometivi isn't on this phone. Install it, or use Sign in on this TV.":
+      "Το Hometivi δεν είναι σε αυτό το κινητό. Εγκαταστήστε το ή χρησιμοποιήστε το Σύνδεση σε αυτή την τηλεόραση.",
   // Startup > Open on: V-Musik (2026-12-05).
   "No channel plays at start: music and live TV never play together.":
       "Κανένα κανάλι δεν παίζει στην εκκίνηση: η μουσική και η ζωντανή TV δεν παίζουν ποτέ μαζί.",
   // V-Musik: Import from Spotify, Open VesperTV on V-Musik (2026-12-05).
-  "Open VesperTV on V-Musik":
-      "Άνοιγμα του VesperTV στο V-Musik",
+  "Open Hometivi on V-Musik":
+      "Άνοιγμα του Hometivi στο V-Musik",
   "This device only (never synced). No channel plays at start.":
       "Μόνο σε αυτή τη συσκευή (δεν συγχρονίζεται ποτέ). Κανένα κανάλι δεν παίζει στην εκκίνηση.",
   "One playlist or album":
@@ -5186,8 +5186,8 @@ const Map<String, String> kEl = {
       "Αναζήτηση των άλμπουμ και των καλλιτεχνών σας: {n} από {total}",
   "Saving to your library…":
       "Αποθήκευση στη βιβλιοθήκη σας…",
-  "You can leave this page: it carries on while VesperTV is open.":
-      "Μπορείτε να φύγετε από αυτή τη σελίδα: συνεχίζει όσο το VesperTV είναι ανοιχτό.",
+  "You can leave this page: it carries on while Hometivi is open.":
+      "Μπορείτε να φύγετε από αυτή τη σελίδα: συνεχίζει όσο το Hometivi είναι ανοιχτό.",
   "Stop (nothing is added)":
       "Διακοπή (δεν προστίθεται τίποτα)",
   "Added: {liked} liked songs, {playlists} playlists, {saved} albums and artists.":
@@ -5247,10 +5247,10 @@ const Map<String, String> kEl = {
       "Ακρόαση",
   "What plays when a list ends":
       "Τι παίζει όταν τελειώνει μια λίστα",
-  "What VesperTV opens on":
-      "Με τι ανοίγει το VesperTV",
-  "V-Musik speaks VesperTV's language ({language}). Change it in VesperTV's Settings.":
-      "Το V-Musik μιλά τη γλώσσα του VesperTV ({language}). Αλλάξτε την στις Ρυθμίσεις του VesperTV.",
+  "What Hometivi opens on":
+      "Με τι ανοίγει το Hometivi",
+  "V-Musik speaks Hometivi's language ({language}). Change it in Hometivi's Settings.":
+      "Το V-Musik μιλά τη γλώσσα του Hometivi ({language}). Αλλάξτε την στις Ρυθμίσεις του Hometivi.",
   "Glass":
       "Γυαλί",
   "The mini player and the tab bar":
@@ -5424,10 +5424,10 @@ const Map<String, String> kEl = {
       "Ενεργό",
   "Use this device as a V-Musik server":
       "Χρήση αυτής της συσκευής ως διακομιστή V-Musik",
-  "VesperTV on an iPhone, iPad or Apple TV plays V-Musik from this device.":
-      "Το VesperTV σε iPhone, iPad ή Apple TV παίζει V-Musik από αυτή τη συσκευή.",
-  "Keep this device on and VesperTV open: Back keeps the server running, Exit VesperTV stops it.":
-      "Κρατήστε αυτή τη συσκευή ενεργοποιημένη και το VesperTV ανοιχτό: το «Πίσω» αφήνει τον διακομιστή να τρέχει, η «Έξοδος από το VesperTV» τον σταματά.",
+  "Hometivi on an iPhone, iPad or Apple TV plays V-Musik from this device.":
+      "Το Hometivi σε iPhone, iPad ή Apple TV παίζει V-Musik από αυτή τη συσκευή.",
+  "Keep this device on and Hometivi open: Back keeps the server running, Exit Hometivi stops it.":
+      "Κρατήστε αυτή τη συσκευή ενεργοποιημένη και το Hometivi ανοιχτό: το «Πίσω» αφήνει τον διακομιστή να τρέχει, η «Έξοδος από το Hometivi» τον σταματά.",
   "Your login":
       "Τα στοιχεία σύνδεσής σας",
   "For the profile in use. Each profile has its own.":
@@ -5446,8 +5446,8 @@ const Map<String, String> kEl = {
       "Οδηγίες",
   "On the iPhone, iPad or Apple TV":
       "Στο iPhone, το iPad ή το Apple TV",
-  "On the iPhone, iPad or Apple TV: VesperTV > Settings > Media Hub sources > Media servers > Jellyfin, Emby or Plex. Type the address, your profile name and this password. The V-Musik tab then appears.":
-      "Στο iPhone, το iPad ή το Apple TV: VesperTV > Ρυθμίσεις > Πηγές Media Hub > Διακομιστές πολυμέσων > Jellyfin, Emby ή Plex. Πληκτρολογήστε τη διεύθυνση, το όνομα του προφίλ σας και αυτόν τον κωδικό. Μετά εμφανίζεται η καρτέλα V-Musik.",
+  "On the iPhone, iPad or Apple TV: Hometivi > Settings > Media Hub sources > Media servers > Jellyfin, Emby or Plex. Type the address, your profile name and this password. The V-Musik tab then appears.":
+      "Στο iPhone, το iPad ή το Apple TV: Hometivi > Ρυθμίσεις > Πηγές Media Hub > Διακομιστές πολυμέσων > Jellyfin, Emby ή Plex. Πληκτρολογήστε τη διεύθυνση, το όνομα του προφίλ σας και αυτόν τον κωδικό. Μετά εμφανίζεται η καρτέλα V-Musik.",
   "Away from home (the car, the gym): install Tailscale on this device and on the iPhone, sign in to the same account, then use the Tailscale address.":
       "Εκτός σπιτιού (στο αυτοκίνητο, στο γυμναστήριο): εγκαταστήστε το Tailscale σε αυτή τη συσκευή και στο iPhone, συνδεθείτε στον ίδιο λογαριασμό και μετά χρησιμοποιήστε τη διεύθυνση Tailscale.",
   "The server couldn't start: port {port} is in use.":
@@ -5479,8 +5479,8 @@ const Map<String, String> kEl = {
       "Ήχος, στυλ και αποθήκευση",
   // Settings > Interface > Search from the TV home screen (2026-12-07).
   "Search from the TV home screen": "Αναζήτηση από την αρχική οθόνη της τηλεόρασης",
-  "The TV's own search finds your channels, movies and shows and opens them in VesperTV. Hidden channels and groups, groups locked with the PIN and adult groups never show there. Android TV home screens only: Google TV and Fire TV search only their partners' apps.":
-      "Η αναζήτηση της τηλεόρασης βρίσκει τα κανάλια, τις ταινίες και τις σειρές σας και τα ανοίγει στο VesperTV. Κρυφά κανάλια και ομάδες, ομάδες κλειδωμένες με το PIN και ομάδες για ενηλίκους δεν εμφανίζονται ποτέ εκεί. Μόνο σε αρχικές οθόνες Android TV: η αναζήτηση του Google TV και του Fire TV δείχνει μόνο εφαρμογές των συνεργατών τους.",
+  "The TV's own search finds your channels, movies and shows and opens them in Hometivi. Hidden channels and groups, groups locked with the PIN and adult groups never show there. Android TV home screens only: Google TV and Fire TV search only their partners' apps.":
+      "Η αναζήτηση της τηλεόρασης βρίσκει τα κανάλια, τις ταινίες και τις σειρές σας και τα ανοίγει στο Hometivi. Κρυφά κανάλια και ομάδες, ομάδες κλειδωμένες με το PIN και ομάδες για ενηλίκους δεν εμφανίζονται ποτέ εκεί. Μόνο σε αρχικές οθόνες Android TV: η αναζήτηση του Google TV και του Fire TV δείχνει μόνο εφαρμογές των συνεργατών τους.",
   // Moved out of the Streams map (2026-12-07): App Store builds never read it.
   // Dispatcharr DVR (2026-12-03)
   "Dispatcharr records it, even with this box off.":
@@ -5526,18 +5526,18 @@ const Map<String, String> kEl = {
   "Updating TV guide…": "Ενημέρωση οδηγού TV…",
   "Updating TV guide… {n} of {total}": "Ενημέρωση οδηγού TV… {n} από {total}",
   "Loading guide…": "Φόρτωση οδηγού…",
-  "Each update downloads and reads the whole guide again, so every hour uses more of the box. On a slow box, pick 3 hours or more. While VesperTV is closed, the guide updates every 3 hours at most.":
-      "Κάθε ενημέρωση κατεβάζει και διαβάζει ξανά ολόκληρο τον οδηγό, οπότε η ωριαία ενημέρωση επιβαρύνει περισσότερο τη συσκευή. Σε αργή συσκευή, επιλέξτε 3 ώρες ή περισσότερο. Όταν το VesperTV είναι κλειστό, ο οδηγός ενημερώνεται το πολύ κάθε 3 ώρες.",
+  "Each update downloads and reads the whole guide again, so every hour uses more of the box. On a slow box, pick 3 hours or more. While Hometivi is closed, the guide updates every 3 hours at most.":
+      "Κάθε ενημέρωση κατεβάζει και διαβάζει ξανά ολόκληρο τον οδηγό, οπότε η ωριαία ενημέρωση επιβαρύνει περισσότερο τη συσκευή. Σε αργή συσκευή, επιλέξτε 3 ώρες ή περισσότερο. Όταν το Hometivi είναι κλειστό, ο οδηγός ενημερώνεται το πολύ κάθε 3 ώρες.",
   // Play on TV (2026-12-07).
   "Play on TV": "Αναπαραγωγή στην τηλεόραση",
   "Looking for TVs…": "Αναζήτηση τηλεοράσεων…",
-  "No TV found. Open VesperTV on your TV, on the same Wi-Fi or linked with Sync.":
-      "Δεν βρέθηκε τηλεόραση. Ανοίξτε το VesperTV στην τηλεόρασή σας, στο ίδιο Wi-Fi ή συνδεδεμένη με Συγχρονισμό.",
+  "No TV found. Open Hometivi on your TV, on the same Wi-Fi or linked with Sync.":
+      "Δεν βρέθηκε τηλεόραση. Ανοίξτε το Hometivi στην τηλεόρασή σας, στο ίδιο Wi-Fi ή συνδεδεμένη με Συγχρονισμό.",
   "Same Wi-Fi": "Ίδιο Wi-Fi",
   "Through Sync": "Μέσω Συγχρονισμού",
   "Not open now": "Δεν είναι ανοιχτό τώρα",
   "Playing on {tv}": "Αναπαραγωγή στο {tv}",
-  "VesperTV isn't open on {tv}": "Το VesperTV δεν είναι ανοιχτό στο {tv}",
+  "Hometivi isn't open on {tv}": "Το Hometivi δεν είναι ανοιχτό στο {tv}",
   "{tv} doesn't have this": "Το {tv} δεν το έχει",
   "{tv} asks for the PIN": "Το {tv} ζητά το PIN",
   "{tv} said no": "Το {tv} είπε όχι",
@@ -5554,8 +5554,8 @@ const Map<String, String> kEl = {
       "Το {phone} έστειλε {title}: δεν υπάρχει σε αυτή την τηλεόραση",
   "Phones can send what to play here":
       "Τα κινητά μπορούν να στείλουν τι θα παίξει εδώ",
-  "A phone with VesperTV on the same Wi-Fi asks once: OK on this screen allows it. Your devices linked with Sync work from anywhere. Only while VesperTV is open.":
-      "Ένα κινητό με VesperTV στο ίδιο Wi-Fi ρωτά μία φορά: το OK σε αυτή την οθόνη το επιτρέπει. Οι συσκευές σας που είναι συνδεδεμένες με Συγχρονισμό λειτουργούν από παντού. Μόνο όσο το VesperTV είναι ανοιχτό.",
+  "A phone with Hometivi on the same Wi-Fi asks once: OK on this screen allows it. Your devices linked with Sync work from anywhere. Only while Hometivi is open.":
+      "Ένα κινητό με Hometivi στο ίδιο Wi-Fi ρωτά μία φορά: το OK σε αυτή την οθόνη το επιτρέπει. Οι συσκευές σας που είναι συνδεδεμένες με Συγχρονισμό λειτουργούν από παντού. Μόνο όσο το Hometivi είναι ανοιχτό.",
   "Forget allowed phones": "Ξεχάστε τα επιτρεπόμενα κινητά",
   "Each phone asks again next time":
       "Κάθε κινητό θα ρωτήσει ξανά την επόμενη φορά",
@@ -5576,7 +5576,7 @@ const Map<String, String> kEl = {
   "That isn't a server address.": "Αυτή δεν είναι διεύθυνση διακομιστή.",
   "{tv} can't play music": "Το {tv} δεν μπορεί να παίξει μουσική",
   "Can't play music": "Δεν παίζει μουσική",
-  "Update VesperTV on this TV": "Ενημερώστε το VesperTV σε αυτή την τηλεόραση",
+  "Update Hometivi on this TV": "Ενημερώστε το Hometivi σε αυτή την τηλεόραση",
   'Pick a profile on the TV first, then try again.':
       'Διαλέξτε πρώτα ένα προφίλ στην τηλεόραση και δοκιμάστε ξανά.',
   '{phone} wants to play something. Pick a profile first.':
@@ -5595,16 +5595,16 @@ const Map<String, String> kEl = {
   // V-Musik settings > App > Music only (2026-12-09).
   "Music only":
       "Μόνο μουσική",
-  "VesperTV opens on V-Musik alone: no live TV, movies, shows or guide updates. Profiles, sync and the V-Musik server keep working.":
-      "Το VesperTV ανοίγει μόνο στο V-Musik: χωρίς ζωντανή TV, ταινίες, σειρές ή ενημερώσεις οδηγού. Τα προφίλ, ο συγχρονισμός και ο διακομιστής V-Musik συνεχίζουν να λειτουργούν.",
+  "Hometivi opens on V-Musik alone: no live TV, movies, shows or guide updates. Profiles, sync and the V-Musik server keep working.":
+      "Το Hometivi ανοίγει μόνο στο V-Musik: χωρίς ζωντανή TV, ταινίες, σειρές ή ενημερώσεις οδηγού. Τα προφίλ, ο συγχρονισμός και ο διακομιστής V-Musik συνεχίζουν να λειτουργούν.",
   "Turn on Music only?":
       "Ενεργοποίηση του «Μόνο μουσική»;",
   "Turn off Music only?":
       "Απενεργοποίηση του «Μόνο μουσική»;",
-  "VesperTV restarts to apply it. Music playing now stops.":
-      "Το VesperTV κάνει επανεκκίνηση για να εφαρμοστεί. Η μουσική που παίζει τώρα σταματά.",
-  "VesperTV settings":
-      "Ρυθμίσεις VesperTV",
+  "Hometivi restarts to apply it. Music playing now stops.":
+      "Το Hometivi κάνει επανεκκίνηση για να εφαρμοστεί. Η μουσική που παίζει τώρα σταματά.",
+  "Hometivi settings":
+      "Ρυθμίσεις Hometivi",
   "Profiles, sync, backups and updates":
       "Προφίλ, συγχρονισμός, αντίγραφα ασφαλείας και ενημερώσεις",
   // V-Musik server: keep running on Windows (2026-12-09).
@@ -5616,24 +5616,24 @@ const Map<String, String> kEl = {
       "Έξοδος",
   "On this PC":
       "Σε αυτόν τον υπολογιστή",
-  "Keep running when VesperTV is closed":
-      "Συνέχεια όταν το VesperTV κλείνει",
-  "Closing VesperTV leaves it in the notification area (beside the clock), so iPhones and Apple TVs can still play. Quit it from that icon.":
-      "Όταν κλείνετε το VesperTV, μένει στην περιοχή ειδοποιήσεων (δίπλα στο ρολόι), ώστε τα iPhone και τα Apple TV να συνεχίζουν να παίζουν. Τερματίστε το από εκείνο το εικονίδιο.",
+  "Keep running when Hometivi is closed":
+      "Συνέχεια όταν το Hometivi κλείνει",
+  "Closing Hometivi leaves it in the notification area (beside the clock), so iPhones and Apple TVs can still play. Quit it from that icon.":
+      "Όταν κλείνετε το Hometivi, μένει στην περιοχή ειδοποιήσεων (δίπλα στο ρολόι), ώστε τα iPhone και τα Apple TV να συνεχίζουν να παίζουν. Τερματίστε το από εκείνο το εικονίδιο.",
   "Start with Windows":
       "Εκκίνηση με τα Windows",
-  "VesperTV starts in the notification area when you sign in to Windows, without a window.":
-      "Το VesperTV ξεκινά στην περιοχή ειδοποιήσεων όταν συνδέεστε στα Windows, χωρίς παράθυρο.",
+  "Hometivi starts in the notification area when you sign in to Windows, without a window.":
+      "Το Hometivi ξεκινά στην περιοχή ειδοποιήσεων όταν συνδέεστε στα Windows, χωρίς παράθυρο.",
   "While an iPhone or Apple TV plays, this PC doesn't go to sleep.":
       "Όσο ένα iPhone ή Apple TV παίζει, αυτός ο υπολογιστής δεν μπαίνει σε αναστολή.",
-  "If Windows asks, allow VesperTV on private networks.":
-      "Αν το ζητήσουν τα Windows, επιτρέψτε το VesperTV στα ιδιωτικά δίκτυα.",
+  "If Windows asks, allow Hometivi on private networks.":
+      "Αν το ζητήσουν τα Windows, επιτρέψτε το Hometivi στα ιδιωτικά δίκτυα.",
   "Windows didn't allow it. Try again.":
       "Τα Windows δεν το επέτρεψαν. Δοκιμάστε ξανά.",
   // Remote assistance: the helper (Help someone).
   'Help someone': 'Βοήθησε κάποιον',
-  'See their VesperTV and press its buttons for them': 'Δες το VesperTV του και πάτα τα κουμπιά του για εκείνον',
-  'They open Settings > Help > Remote assistance and read you the code. Then you see their VesperTV and press its buttons with your remote, phone or computer.': 'Ανοίγει Ρυθμίσεις > Βοήθεια > Απομακρυσμένη βοήθεια και σου διαβάζει τον κωδικό. Μετά βλέπεις το VesperTV του και πατάς τα κουμπιά του με το τηλεχειριστήριο, το τηλέφωνο ή τον υπολογιστή σου.',
+  'See their Hometivi and press its buttons for them': 'Δες το Hometivi του και πάτα τα κουμπιά του για εκείνον',
+  'They open Settings > Help > Remote assistance and read you the code. Then you see their Hometivi and press its buttons with your remote, phone or computer.': 'Ανοίγει Ρυθμίσεις > Βοήθεια > Απομακρυσμένη βοήθεια και σου διαβάζει τον κωδικό. Μετά βλέπεις το Hometivi του και πατάς τα κουμπιά του με το τηλεχειριστήριο, το τηλέφωνο ή τον υπολογιστή σου.',
   'Enter the code shown on their screen': 'Βάλε τον κωδικό που φαίνεται στην οθόνη του',
   'They open Settings > Help > Remote assistance on their box and read you the code.': 'Ανοίγει Ρυθμίσεις > Βοήθεια > Απομακρυσμένη βοήθεια στη συσκευή του και σου διαβάζει τον κωδικό.',
   'Read this number to them:': 'Διάβασέ του αυτόν τον αριθμό:',
@@ -5671,21 +5671,21 @@ const Map<String, String> kEl = {
   "Too many codes asked from here. Try again later.": "Ζητήθηκαν πάρα πολλοί κωδικοί από εδώ. Δοκίμασε αργότερα.",
   "Remote assistance is busy. Try again in a minute.": "Η απομακρυσμένη βοήθεια είναι απασχολημένη. Δοκίμασε σε ένα λεπτό.",
   "The connection was lost. Check the internet connection.": "Η σύνδεση χάθηκε. Έλεγξε τη σύνδεση στο διαδίκτυο.",
-  "Remote assistance stopped when VesperTV was closed.": "Η απομακρυσμένη βοήθεια σταμάτησε όταν έκλεισε το VesperTV.",
+  "Remote assistance stopped when Hometivi was closed.": "Η απομακρυσμένη βοήθεια σταμάτησε όταν έκλεισε το Hometivi.",
   "Remote assistance stopped.": "Η απομακρυσμένη βοήθεια σταμάτησε.",
   "Getting a code...": "Λήψη κωδικού...",
-  "Give this code to the person helping you. They open VesperTV > Settings > Help > Remote assistance > Help someone, or pair.vespertv.app/help on a phone or computer.": "Δώσε αυτόν τον κωδικό στο άτομο που σε βοηθά. Ανοίγει VesperTV > Ρυθμίσεις > Βοήθεια > Απομακρυσμένη βοήθεια > Βοήθησε κάποιον, ή pair.vespertv.app/help σε τηλέφωνο ή υπολογιστή.",
+  "Give this code to the person helping you. They open Hometivi > Settings > Help > Remote assistance > Help someone, or pair.vespertv.app/help on a phone or computer.": "Δώσε αυτόν τον κωδικό στο άτομο που σε βοηθά. Ανοίγει Hometivi > Ρυθμίσεις > Βοήθεια > Απομακρυσμένη βοήθεια > Βοήθησε κάποιον, ή pair.vespertv.app/help σε τηλέφωνο ή υπολογιστή.",
   "Waiting for them to type it...": "Αναμονή να τον πληκτρολογήσει...",
   "Someone": "Κάποιος",
   "Let {name} help you?": "Να σε βοηθήσει: {name};",
-  "They will see VesperTV's screen and press its buttons until you stop it. Only say yes if they read you this number:": "Θα δει την οθόνη του VesperTV και θα πατά τα κουμπιά του μέχρι να το σταματήσεις. Πες ναι μόνο αν σου διαβάσει αυτόν τον αριθμό:",
+  "They will see Hometivi's screen and press its buttons until you stop it. Only say yes if they read you this number:": "Θα δει την οθόνη του Hometivi και θα πατά τα κουμπιά του μέχρι να το σταματήσεις. Πες ναι μόνο αν σου διαβάσει αυτόν τον αριθμό:",
   "Yes, let them help": "Ναι, να βοηθήσει",
   "{name} is helping you": "Σε βοηθά: {name}",
-  "They see VesperTV's screen and can press its buttons. You can keep using the remote too. To stop: press Stop here, or hold Back for 3 seconds anywhere.": "Βλέπει την οθόνη του VesperTV και μπορεί να πατά τα κουμπιά του. Μπορείς να συνεχίσεις να χρησιμοποιείς και το τηλεχειριστήριο. Για να το σταματήσεις: πάτα Διακοπή εδώ ή κράτα πατημένο το Πίσω για 3 δευτερόλεπτα οπουδήποτε.",
+  "They see Hometivi's screen and can press its buttons. You can keep using the remote too. To stop: press Stop here, or hold Back for 3 seconds anywhere.": "Βλέπει την οθόνη του Hometivi και μπορεί να πατά τα κουμπιά του. Μπορείς να συνεχίσεις να χρησιμοποιείς και το τηλεχειριστήριο. Για να το σταματήσεις: πάτα Διακοπή εδώ ή κράτα πατημένο το Πίσω για 3 δευτερόλεπτα οπουδήποτε.",
   "Get a new code": "Νέος κωδικός",
   "Remote assistance": "Απομακρυσμένη βοήθεια",
   "Let someone you trust help from their phone or TV": "Άσε κάποιον που εμπιστεύεσαι να βοηθήσει από το τηλέφωνο ή την τηλεόρασή του",
-  "Get help shows a code. The person helping types it in VesperTV (Settings > Help > Remote assistance > Help someone) or at pair.vespertv.app/help, then sees this screen and presses its buttons. You say yes first, and you can stop it any time. Help someone is the other way round: you see their VesperTV and press its buttons.": "Το «Πάρε βοήθεια» δείχνει έναν κωδικό. Το άτομο που σε βοηθά τον πληκτρολογεί στο VesperTV (Ρυθμίσεις > Βοήθεια > Απομακρυσμένη βοήθεια > Βοήθησε κάποιον) ή στο pair.vespertv.app/help, και βλέπει αυτή την οθόνη και πατά τα κουμπιά της. Λες πρώτα ναι και μπορείς να το σταματήσεις οποιαδήποτε στιγμή. Το «Βοήθησε κάποιον» είναι το αντίστροφο: βλέπεις το VesperTV του και πατάς τα κουμπιά του.",
+  "Get help shows a code. The person helping types it in Hometivi (Settings > Help > Remote assistance > Help someone) or at pair.vespertv.app/help, then sees this screen and presses its buttons. You say yes first, and you can stop it any time. Help someone is the other way round: you see their Hometivi and press its buttons.": "Το «Πάρε βοήθεια» δείχνει έναν κωδικό. Το άτομο που σε βοηθά τον πληκτρολογεί στο Hometivi (Ρυθμίσεις > Βοήθεια > Απομακρυσμένη βοήθεια > Βοήθησε κάποιον) ή στο pair.vespertv.app/help, και βλέπει αυτή την οθόνη και πατά τα κουμπιά της. Λες πρώτα ναι και μπορείς να το σταματήσεις οποιαδήποτε στιγμή. Το «Βοήθησε κάποιον» είναι το αντίστροφο: βλέπεις το Hometivi του και πατάς τα κουμπιά του.",
   "{name} is helping you · Hold Back to stop": "Σε βοηθά: {name} · Κράτα πατημένο το Πίσω για διακοπή",
   "{name} is helping you · Stop it in Settings > Help": "Σε βοηθά: {name} · Διακοπή από Ρυθμίσεις > Βοήθεια",
   // Settings > Appearance > Look > OLED black (2026-12-09).
@@ -5721,22 +5721,22 @@ const Map<String, String> kEl = {
   // VesperTV's own on-screen keyboard (TvTextFieldGate).
   "On-screen keyboard":
       "Πληκτρολόγιο οθόνης",
-  "The keyboard that comes up when you press OK on a text field. VesperTV's keyboard: for a TV whose own keyboard doesn't move with the remote. This device only.":
-      "Το πληκτρολόγιο που ανοίγει όταν πατάτε OK σε ένα πεδίο κειμένου. Πληκτρολόγιο του VesperTV: για τηλεόραση της οποίας το πληκτρολόγιο δεν κινείται με το τηλεχειριστήριο. Μόνο αυτή η συσκευή.",
-  "The keyboard that comes up when you click a text field. Apple's full-screen keyboard is the default. VesperTV's keyboard types with the remote over the page, without dictation (Siri) or typing from your iPhone's keyboard notification. This device only.":
-      "Το πληκτρολόγιο που εμφανίζεται όταν πατάτε σε ένα πεδίο κειμένου. Προεπιλογή είναι το πληκτρολόγιο πλήρους οθόνης της Apple. Το πληκτρολόγιο του VesperTV γράφει με το τηλεχειριστήριο πάνω από τη σελίδα, χωρίς υπαγόρευση (Siri) ούτε πληκτρολόγηση από την ειδοποίηση πληκτρολογίου του iPhone σας. Μόνο αυτή η συσκευή.",
+  "The keyboard that comes up when you press OK on a text field. Hometivi's keyboard: for a TV whose own keyboard doesn't move with the remote. This device only.":
+      "Το πληκτρολόγιο που ανοίγει όταν πατάτε OK σε ένα πεδίο κειμένου. Πληκτρολόγιο του Hometivi: για τηλεόραση της οποίας το πληκτρολόγιο δεν κινείται με το τηλεχειριστήριο. Μόνο αυτή η συσκευή.",
+  "The keyboard that comes up when you click a text field. Apple's full-screen keyboard is the default. Hometivi's keyboard types with the remote over the page, without dictation (Siri) or typing from your iPhone's keyboard notification. This device only.":
+      "Το πληκτρολόγιο που εμφανίζεται όταν πατάτε σε ένα πεδίο κειμένου. Προεπιλογή είναι το πληκτρολόγιο πλήρους οθόνης της Apple. Το πληκτρολόγιο του Hometivi γράφει με το τηλεχειριστήριο πάνω από τη σελίδα, χωρίς υπαγόρευση (Siri) ούτε πληκτρολόγηση από την ειδοποίηση πληκτρολογίου του iPhone σας. Μόνο αυτή η συσκευή.",
   "TV keyboard":
       "Πληκτρολόγιο τηλεόρασης",
-  "VesperTV's keyboard":
-      "Πληκτρολόγιο του VesperTV",
+  "Hometivi's keyboard":
+      "Πληκτρολόγιο του Hometivi",
   "Letters, numbers and symbols; no voice typing":
       "Γράμματα, αριθμοί και σύμβολα· χωρίς φωνητική πληκτρολόγηση",
   "The TV's keyboard isn't taking the remote.":
       "Το πληκτρολόγιο της τηλεόρασης δεν ανταποκρίνεται στο τηλεχειριστήριο.",
-  "VesperTV's keyboard types with the remote: letters, numbers and symbols. You can change it in Settings > Advanced > Device fixes.":
-      "Το πληκτρολόγιο του VesperTV γράφει με το τηλεχειριστήριο: γράμματα, αριθμούς και σύμβολα. Μπορείτε να το αλλάξετε στις Ρυθμίσεις > Για προχωρημένους > Διορθώσεις συσκευής.",
-  "Use VesperTV's keyboard":
-      "Χρήση πληκτρολογίου VesperTV",
+  "Hometivi's keyboard types with the remote: letters, numbers and symbols. You can change it in Settings > Advanced > Device fixes.":
+      "Το πληκτρολόγιο του Hometivi γράφει με το τηλεχειριστήριο: γράμματα, αριθμούς και σύμβολα. Μπορείτε να το αλλάξετε στις Ρυθμίσεις > Για προχωρημένους > Διορθώσεις συσκευής.",
+  "Use Hometivi's keyboard":
+      "Χρήση πληκτρολογίου Hometivi",
   "Keep the TV keyboard":
       "Διατήρηση πληκτρολογίου τηλεόρασης",
   "OK types · hold OK: capital · Back closes":
@@ -5773,11 +5773,11 @@ const Map<String, String> kEl = {
   "Where the resume reminder sits on the screen.":
       "Πού εμφανίζεται στην οθόνη η υπενθύμιση συνέχισης.",
   // Setup walkthrough (2026-12-11).
-  'If asked, allow VesperTV to find devices on your network.':
-      'Αν σας ζητηθεί, επιτρέψτε στο VesperTV να βρίσκει συσκευές στο δίκτυό σας.',
+  'If asked, allow Hometivi to find devices on your network.':
+      'Αν σας ζητηθεί, επιτρέψτε στο Hometivi να βρίσκει συσκευές στο δίκτυό σας.',
   'Yes, walk me through it': "Ναι, καθοδηγήστε με",
   'No, I know my way': "Όχι, τα βγάζω πέρα",
-  'First time on VesperTV?': "Πρώτη φορά στο VesperTV;",
+  'First time on Hometivi?': "Πρώτη φορά στο Hometivi;",
   'A short walkthrough helps you add your playlist, tidy it up and set up the app the way you like. Every part can be skipped.':
       "Ένας σύντομος οδηγός σας βοηθά να προσθέσετε τη λίστα σας, να την τακτοποιήσετε και να ρυθμίσετε την εφαρμογή όπως θέλετε. Κάθε βήμα μπορεί να παραλειφθεί.",
   'Back: return to the setup walkthrough':
@@ -5799,7 +5799,7 @@ const Map<String, String> kEl = {
   'Run this again: Settings > Help > Setup walkthrough.':
       "Για να το ξανακάνετε: Ρυθμίσεις > Βοήθεια > Οδηγός ρύθμισης.",
   "You're all set": "Όλα έτοιμα",
-  'Enjoy VesperTV.': "Καλή θέαση με το VesperTV.",
+  'Enjoy Hometivi.': "Καλή θέαση με το Hometivi.",
   'Tidy up your groups': "Τακτοποιήστε τις ομάδες σας",
   'Most providers send hundreds of groups: countries, languages, sports, adult. Group Management hides the ones you never watch, so the guide is shorter, easier to browse and faster on small boxes. Nothing is deleted: you can show them again any time.\n\nA small playlist with a few groups? You can skip this.':
       "Οι περισσότεροι πάροχοι στέλνουν εκατοντάδες ομάδες: χώρες, γλώσσες, αθλήματα, ενηλίκων. Η Διαχείριση ομάδων κρύβει όσες δεν βλέπετε ποτέ, ώστε ο οδηγός να είναι πιο σύντομος, πιο εύκολος στην περιήγηση και πιο γρήγορος σε μικρά box. Τίποτα δεν διαγράφεται: μπορείτε να τις εμφανίσετε ξανά όποτε θέλετε.\n\nΜικρή λίστα με λίγες ομάδες; Μπορείτε να το παραλείψετε.",
@@ -5824,8 +5824,8 @@ const Map<String, String> kEl = {
   'Pick what your provider gave you: Xtream Codes (server, username, password), an M3U URL or a File.':
       "Διαλέξτε τι σας έδωσε ο πάροχός σας: Xtream Codes (διακομιστής, όνομα χρήστη, κωδικός), μια M3U URL ή ένα Αρχείο.",
   'Add your playlist': "Προσθέστε τη λίστα σας",
-  'A playlist is what your TV provider gave you: an Xtream login (server, username and password), an M3U link, or a file. VesperTV comes with no channels of its own: everything you watch comes from your playlist.':
-      "Λίστα είναι αυτό που σας έδωσε ο πάροχος τηλεόρασής σας: μια σύνδεση Xtream (διακομιστής, όνομα χρήστη και κωδικός), ένας σύνδεσμος M3U ή ένα αρχείο. Το VesperTV δεν έχει δικά του κανάλια: ό,τι βλέπετε προέρχεται από τη λίστα σας.",
+  'A playlist is what your TV provider gave you: an Xtream login (server, username and password), an M3U link, or a file. Hometivi comes with no channels of its own: everything you watch comes from your playlist.':
+      "Λίστα είναι αυτό που σας έδωσε ο πάροχος τηλεόρασής σας: μια σύνδεση Xtream (διακομιστής, όνομα χρήστη και κωδικός), ένας σύνδεσμος M3U ή ένα αρχείο. Το Hometivi δεν έχει δικά του κανάλια: ό,τι βλέπετε προέρχεται από τη λίστα σας.",
   'Add another playlist': "Προσθήκη άλλης λίστας",
   'Add a playlist': "Προσθήκη λίστας",
   'You already have 1 playlist.': "Έχετε ήδη 1 λίστα.",
@@ -5860,20 +5860,20 @@ const Map<String, String> kEl = {
       "Επιλογή των ομάδων μου",
   "Choose rows":
       "Επιλογή σειρών",
-  "Choose what you see when VesperTV opens.":
-      "Επιλέξτε τι βλέπετε όταν ανοίγει το VesperTV.",
+  "Choose what you see when Hometivi opens.":
+      "Επιλέξτε τι βλέπετε όταν ανοίγει το Hometivi.",
   "Edit my profile":
       "Επεξεργασία του προφίλ μου",
   "Follow your teams to see their next games and scores first, and get a reminder when they play.":
       "Ακολουθήστε τις ομάδες σας για να βλέπετε πρώτα τα επόμενα παιχνίδια και τα σκορ τους και να λαμβάνετε υπενθύμιση όταν παίζουν.",
   "Give your profile a name and a picture. Each profile keeps its own favourites, history and settings.":
       "Δώστε στο προφίλ σας ένα όνομα και μια εικόνα. Κάθε προφίλ κρατά τα δικά του αγαπημένα, το ιστορικό και τις ρυθμίσεις του.",
-  "Give yourself a name and a picture, and choose what VesperTV shows first when it opens.":
-      "Δώστε στον εαυτό σας ένα όνομα και μια εικόνα και επιλέξτε τι δείχνει πρώτο το VesperTV όταν ανοίγει.",
+  "Give yourself a name and a picture, and choose what Hometivi shows first when it opens.":
+      "Δώστε στον εαυτό σας ένα όνομα και μια εικόνα και επιλέξτε τι δείχνει πρώτο το Hometivi όταν ανοίγει.",
   "Home shows rows: your recent channels, favourites, movies and more. Choose the ones you want to see.":
       "Η Αρχική δείχνει σειρές: τα πρόσφατα κανάλια, τα αγαπημένα, ταινίες και άλλα. Επιλέξτε αυτές που θέλετε να βλέπετε.",
-  "How VesperTV starts":
-      "Πώς ξεκινά το VesperTV",
+  "How Hometivi starts":
+      "Πώς ξεκινά το Hometivi",
   "Is there a child watching?":
       "Βλέπει και κάποιο παιδί;",
   "Live scores, schedules and standings for the leagues you follow, with the channel showing each game. Choose the leagues you want to see.":
@@ -5884,8 +5884,8 @@ const Map<String, String> kEl = {
       "Δώστε όνομα στο νέο προφίλ και δημιουργήστε το. Πίσω όταν τελειώσετε.",
   "Open Sports Trak on":
       "Άνοιγμα του Sports Trak σε",
-  "Open VesperTV on":
-      "Άνοιγμα του VesperTV σε",
+  "Open Hometivi on":
+      "Άνοιγμα του Hometivi σε",
   "Pick a picture, or send one from your phone. Back when you are done.":
       "Επιλέξτε μια εικόνα ή στείλτε μία από το τηλέφωνό σας. Πίσω όταν τελειώσετε.",
   "Put a picture of your own behind Home. You can send it from your phone. This is optional.":
@@ -5911,16 +5911,16 @@ const Map<String, String> kEl = {
   // Setup walkthrough: Media Hub, V-Musik, TV guide, devices (The Senate).
   "Start a sync here, or join one with its link code. Press Back to go on.":
       "Ξεκινήστε εδώ έναν συγχρονισμό ή συμμετάσχετε σε έναν με τον κωδικό σύνδεσής του. Πατήστε Πίσω για να συνεχίσετε.",
-  "VesperTV on another device too?":
-      "VesperTV και σε άλλη συσκευή;",
+  "Hometivi on another device too?":
+      "Hometivi και σε άλλη συσκευή;",
   "Sync keeps your playlists, favourites, settings and where you stopped the same on every device you link. Link one later with its code in Settings > Backup & devices > Sync.":
       "Ο συγχρονισμός κρατά ίδιες τις λίστες, τα αγαπημένα, τις ρυθμίσεις και το σημείο που σταματήσατε σε κάθε συνδεδεμένη συσκευή. Συνδέστε μια αργότερα με τον κωδικό της στο Ρυθμίσεις > Αντίγραφα και συσκευές > Συγχρονισμός.",
   "Set up Sync":
       "Ρύθμιση συγχρονισμού",
   "Skip devices":
       "Παράλειψη συσκευών",
-  "Play on TV: hold a channel, a film or an episode on this phone and pick Play on TV to start it on a TV with VesperTV.":
-      "Αναπαραγωγή στην τηλεόραση: κρατήστε πατημένο ένα κανάλι, μια ταινία ή ένα επεισόδιο σε αυτό το τηλέφωνο και επιλέξτε Αναπαραγωγή στην τηλεόραση για να ξεκινήσει σε τηλεόραση με VesperTV.",
+  "Play on TV: hold a channel, a film or an episode on this phone and pick Play on TV to start it on a TV with Hometivi.":
+      "Αναπαραγωγή στην τηλεόραση: κρατήστε πατημένο ένα κανάλι, μια ταινία ή ένα επεισόδιο σε αυτό το τηλέφωνο και επιλέξτε Αναπαραγωγή στην τηλεόραση για να ξεκινήσει σε τηλεόραση με Hometivi.",
   "Your remote":
       "Το τηλεχειριστήριό σας",
   "A few things that make the remote nicer. All of them are optional and stay in Settings.":
@@ -5951,12 +5951,12 @@ const Map<String, String> kEl = {
       "Ο οδηγός και οι λίστες σας ανανεώνονται τη νύχτα, έτοιμα όταν ανοίξετε την εφαρμογή.",
   "Your own media server: Jellyfin, Emby, Plex or Silo.":
       "Ο δικός σας διακομιστής πολυμέσων: Jellyfin, Emby, Plex ή Silo.",
-  "A V-Musik server: an Android box or computer with VesperTV shares its V-Musik. Add its address like a Jellyfin server.":
-      "Ένας διακομιστής V-Musik: ένα box Android ή υπολογιστής με VesperTV μοιράζεται το V-Musik του. Προσθέστε τη διεύθυνσή του όπως έναν διακομιστή Jellyfin.",
+  "A V-Musik server: an Android box or computer with Hometivi shares its V-Musik. Add its address like a Jellyfin server.":
+      "Ένας διακομιστής V-Musik: ένα box Android ή υπολογιστής με Hometivi μοιράζεται το V-Musik του. Προσθέστε τη διεύθυνσή του όπως έναν διακομιστή Jellyfin.",
   "Trakt or Simkl: your watch list and what you watched, as rows.":
       "Trakt ή Simkl: η λίστα παρακολούθησης και ό,τι έχετε δει, σε σειρές.",
-  "Media Hub plays films and shows from sources you add yourself. VesperTV comes with no content of its own. You can add them now or later in Settings > Media Hub sources.":
-      "Το Media Hub παίζει ταινίες και σειρές από πηγές που προσθέτετε εσείς. Το VesperTV δεν έχει δικό του περιεχόμενο. Μπορείτε να τις προσθέσετε τώρα ή αργότερα στο Ρυθμίσεις > Πηγές Media Hub.",
+  "Media Hub plays films and shows from sources you add yourself. Hometivi comes with no content of its own. You can add them now or later in Settings > Media Hub sources.":
+      "Το Media Hub παίζει ταινίες και σειρές από πηγές που προσθέτετε εσείς. Το Hometivi δεν έχει δικό του περιεχόμενο. Μπορείτε να τις προσθέσετε τώρα ή αργότερα στο Ρυθμίσεις > Πηγές Media Hub.",
   "Skip Media Hub":
       "Παράλειψη Media Hub",
   "Add a source, then press Back to go on.":
@@ -5967,17 +5967,17 @@ const Map<String, String> kEl = {
       "Παράλειψη V-Musik",
   "A longer swipe moves the selection: a light touch does nothing.":
       "Χρειάζεται μεγαλύτερο σύρσιμο για να μετακινηθεί η επιλογή: ένα ελαφρύ άγγιγμα δεν κάνει τίποτα.",
-  "Right for most people. VesperTV starts on this one.":
-      "Ταιριάζει στους περισσότερους. Το VesperTV ξεκινά με αυτή τη ρύθμιση.",
+  "Right for most people. Hometivi starts on this one.":
+      "Ταιριάζει στους περισσότερους. Το Hometivi ξεκινά με αυτή τη ρύθμιση.",
   "The lightest touch moves the selection.":
       "Το πιο ελαφρύ άγγιγμα μετακινεί την επιλογή.",
   "Try a swipe after picking: it changes at once.":
       "Δοκιμάστε ένα σύρσιμο μετά την επιλογή: αλλάζει αμέσως.",
   // Walkthrough: Basic or Advanced (2026-12-12).
-  "How do you want to use VesperTV?":
-      "Πώς θέλετε να χρησιμοποιείτε το VesperTV;",
-  "Keep it simple, or have everything VesperTV can do. Both play your playlists the same way.":
-      "Κρατήστε το απλό ή έχετε όλα όσα μπορεί να κάνει το VesperTV. Και τα δύο παίζουν τις λίστες σας με τον ίδιο τρόπο.",
+  "How do you want to use Hometivi?":
+      "Πώς θέλετε να χρησιμοποιείτε το Hometivi;",
+  "Keep it simple, or have everything Hometivi can do. Both play your playlists the same way.":
+      "Κρατήστε το απλό ή έχετε όλα όσα μπορεί να κάνει το Hometivi. Και τα δύο παίζουν τις λίστες σας με τον ίδιο τρόπο.",
   "Basic":
       "Βασικό",
   "Your typical basic IPTV player":
@@ -6011,15 +6011,15 @@ const Map<String, String> kEl = {
   // Playback > Live TV (HVACMike, 2026-12-12).
   "Free the connection when you leave":
       "Αποδέσμευση της σύνδεσης όταν φεύγετε",
-  "With a live channel playing, VesperTV lets go of its connection to your provider 2 minutes after you leave the app with the Home button, so another TV or app can use your account. Coming back plays the channel again at live, a moment slower than usual.":
-      "Με ένα ζωντανό κανάλι, το VesperTV αποδεσμεύει τη σύνδεσή του με τον πάροχό σας 2 λεπτά αφού βγείτε από την εφαρμογή με το κουμπί Αρχικής, ώστε μια άλλη τηλεόραση ή εφαρμογή να μπορεί να χρησιμοποιήσει τον λογαριασμό σας. Όταν επιστρέψετε, το κανάλι παίζει ξανά ζωντανά, λίγο πιο αργά από ό,τι συνήθως.",
-  "With a live channel playing, VesperTV lets go of its connection to your provider as soon as you leave the app (the TV button, another app, the screen saver), so another TV or app can use your account. Coming back plays the channel again at live.":
-      "Όταν παίζει ζωντανό κανάλι, το VesperTV αφήνει τη σύνδεσή του με τον πάροχό σας μόλις βγείτε από την εφαρμογή (το κουμπί TV, άλλη εφαρμογή, η προφύλαξη οθόνης), ώστε άλλη τηλεόραση ή εφαρμογή να μπορεί να χρησιμοποιήσει τον λογαριασμό σας. Όταν επιστρέψετε, το κανάλι παίζει ξανά ζωντανά.",
+  "With a live channel playing, Hometivi lets go of its connection to your provider 2 minutes after you leave the app with the Home button, so another TV or app can use your account. Coming back plays the channel again at live, a moment slower than usual.":
+      "Με ένα ζωντανό κανάλι, το Hometivi αποδεσμεύει τη σύνδεσή του με τον πάροχό σας 2 λεπτά αφού βγείτε από την εφαρμογή με το κουμπί Αρχικής, ώστε μια άλλη τηλεόραση ή εφαρμογή να μπορεί να χρησιμοποιήσει τον λογαριασμό σας. Όταν επιστρέψετε, το κανάλι παίζει ξανά ζωντανά, λίγο πιο αργά από ό,τι συνήθως.",
+  "With a live channel playing, Hometivi lets go of its connection to your provider as soon as you leave the app (the TV button, another app, the screen saver), so another TV or app can use your account. Coming back plays the channel again at live.":
+      "Όταν παίζει ζωντανό κανάλι, το Hometivi αφήνει τη σύνδεσή του με τον πάροχό σας μόλις βγείτε από την εφαρμογή (το κουμπί TV, άλλη εφαρμογή, η προφύλαξη οθόνης), ώστε άλλη τηλεόραση ή εφαρμογή να μπορεί να χρησιμοποιήσει τον λογαριασμό σας. Όταν επιστρέψετε, το κανάλι παίζει ξανά ζωντανά.",
   // Apple parity: on-screen updates, network recordings on Home (2026-12-12).
-  "Update while VesperTV is not in use":
-      "Ενημέρωση όταν το VesperTV δεν χρησιμοποιείται",
-  "While VesperTV stays on screen with nobody using it, the guide and your playlists update on their usual schedule, so they are ready when you come back. Never while something plays, records or V-Musik plays, or for 30 minutes after the remote.":
-      "Όταν το VesperTV μένει στην οθόνη χωρίς να το χρησιμοποιεί κανείς, ο οδηγός και οι λίστες σας ενημερώνονται με το συνηθισμένο πρόγραμμα, έτοιμα για όταν επιστρέψετε. Ποτέ ενώ κάτι παίζει, εγγράφεται ή παίζει το V-Musik, ούτε για 30 λεπτά μετά το τηλεχειριστήριο.",
+  "Update while Hometivi is not in use":
+      "Ενημέρωση όταν το Hometivi δεν χρησιμοποιείται",
+  "While Hometivi stays on screen with nobody using it, the guide and your playlists update on their usual schedule, so they are ready when you come back. Never while something plays, records or V-Musik plays, or for 30 minutes after the remote.":
+      "Όταν το Hometivi μένει στην οθόνη χωρίς να το χρησιμοποιεί κανείς, ο οδηγός και οι λίστες σας ενημερώνονται με το συνηθισμένο πρόγραμμα, έτοιμα για όταν επιστρέψετε. Ποτέ ενώ κάτι παίζει, εγγράφεται ή παίζει το V-Musik, ούτε για 30 λεπτά μετά το τηλεχειριστήριο.",
   "The latest recordings in your network folder, in a row on Home. OK plays one. Just for this profile.":
       "Οι πιο πρόσφατες εγγραφές του φακέλου δικτύου σας, σε μια σειρά στην Αρχική. Το OK παίζει μία. Μόνο για αυτό το προφίλ.",
   // Posters > Make it your own (2026-12-12).
@@ -6138,8 +6138,8 @@ const Map<String, String> kEl = {
   // TV PiP (2026-12-13)
   "PiP couldn't start on this box.":
       "Δεν ήταν δυνατή η εκκίνηση του PiP σε αυτή τη συσκευή.",
-  "Back to VesperTV":
-      "Επιστροφή στο VesperTV",
+  "Back to Hometivi":
+      "Επιστροφή στο Hometivi",
   "Close PiP":
       "Κλείσιμο PiP",
   "Move to another corner":
@@ -6148,14 +6148,14 @@ const Map<String, String> kEl = {
       "Άνοιγμα της σελίδας",
   "PiP closed: another app took the video decoder.":
       "Το PiP έκλεισε: μια άλλη εφαρμογή πήρε τον αποκωδικοποιητή βίντεο.",
-  "PiP keeps the picture in a corner over your other apps, which Android only allows once VesperTV has \"Display over other apps\": turn it on for VesperTV on the next page, then press PiP again.":
-      "Το PiP κρατά την εικόνα σε μια γωνία πάνω από τις άλλες εφαρμογές σας, κάτι που το Android επιτρέπει μόνο όταν το VesperTV έχει την «εμφάνιση πάνω από άλλες εφαρμογές»: ενεργοποιήστε την για το VesperTV στην επόμενη σελίδα και πατήστε ξανά PiP.",
+  "PiP keeps the picture in a corner over your other apps, which Android only allows once Hometivi has \"Display over other apps\": turn it on for Hometivi on the next page, then press PiP again.":
+      "Το PiP κρατά την εικόνα σε μια γωνία πάνω από τις άλλες εφαρμογές σας, κάτι που το Android επιτρέπει μόνο όταν το Hometivi έχει την «εμφάνιση πάνω από άλλες εφαρμογές»: ενεργοποιήστε την για το Hometivi στην επόμενη σελίδα και πατήστε ξανά PiP.",
   "PiP window":
       "Παράθυρο PiP",
   "Playing in PiP":
       "Παίζει σε PiP",
-  "Press Home to leave VesperTV. OK on the channel brings it back to full screen.":
-      "Πατήστε Αρχική για να βγείτε από το VesperTV. Το OK στο κανάλι το επαναφέρει σε πλήρη οθόνη.",
+  "Press Home to leave Hometivi. OK on the channel brings it back to full screen.":
+      "Πατήστε Αρχική για να βγείτε από το Hometivi. Το OK στο κανάλι το επαναφέρει σε πλήρη οθόνη.",
   "Size":
       "Μέγεθος",
   "Sound off":
@@ -6164,12 +6164,12 @@ const Map<String, String> kEl = {
       "Ήχος ανοιχτός",
   "This box has no page to allow Display over other apps, so PiP can't work on it.":
       "Αυτή η συσκευή δεν έχει σελίδα για να επιτρέψει την εμφάνιση πάνω από άλλες εφαρμογές, οπότε το PiP δεν μπορεί να λειτουργήσει.",
-  "VesperTV PiP":
-      "VesperTV PiP",
+  "Hometivi PiP":
+      "Hometivi PiP",
   "Voice typing didn't work. Try again, or type.":
       "Η φωνητική πληκτρολόγηση δεν λειτούργησε. Δοκιμάστε ξανά ή πληκτρολογήστε.",
-  "VesperTV's keyboard types with the remote: letters, numbers and symbols, and its microphone key types what you say. You can change it in Settings > Advanced > Device fixes.":
-      "Το πληκτρολόγιο του VesperTV γράφει με το τηλεχειριστήριο: γράμματα, αριθμούς και σύμβολα, και το πλήκτρο μικροφώνου του γράφει ό,τι λέτε. Μπορείτε να το αλλάξετε στις Ρυθμίσεις > Για προχωρημένους > Διορθώσεις συσκευής.",
+  "Hometivi's keyboard types with the remote: letters, numbers and symbols, and its microphone key types what you say. You can change it in Settings > Advanced > Device fixes.":
+      "Το πληκτρολόγιο του Hometivi γράφει με το τηλεχειριστήριο: γράμματα, αριθμούς και σύμβολα, και το πλήκτρο μικροφώνου του γράφει ό,τι λέτε. Μπορείτε να το αλλάξετε στις Ρυθμίσεις > Για προχωρημένους > Διορθώσεις συσκευής.",
   "Letters, numbers, symbols, and a microphone key where the box can type by voice":
       "Γράμματα, αριθμοί, σύμβολα και πλήκτρο μικροφώνου, αν η συσκευή υποστηρίζει φωνητική πληκτρολόγηση",
   "Letters, numbers and symbols. Fire TV gives apps no voice typing: for the remote's microphone, keep the TV keyboard":
@@ -6180,8 +6180,8 @@ const Map<String, String> kEl = {
       "Πάνελ από θαμπό γυαλί πάνω σε μια απαλή λάμψη στα χρώματα του θέματός σας ή πάνω στην ταπετσαρία της αρχικής. Μόνο για αυτό το προφίλ.",
   "Remote: {phone}":
       "Τηλεχειριστήριο: {phone}",
-  "Allow {phone} to control VesperTV on this TV?":
-      "Να επιτραπεί στο {phone} να χειρίζεται το VesperTV σε αυτή την τηλεόραση;",
+  "Allow {phone} to control Hometivi on this TV?":
+      "Να επιτραπεί στο {phone} να χειρίζεται το Hometivi σε αυτή την τηλεόραση;",
   "Connecting to {tv}…":
       "Σύνδεση με {tv}…",
   "{tv} didn't allow this phone":
@@ -6200,8 +6200,8 @@ const Map<String, String> kEl = {
       "Η αρχική οθόνη αυτού του τηλεφώνου δεν δέχεται συντομεύσεις",
   "Choose a TV":
       "Επιλογή τηλεόρασης",
-  "No TV found on this Wi-Fi. Open VesperTV on your TV.":
-      "Δεν βρέθηκε τηλεόραση σε αυτό το Wi-Fi. Ανοίξτε το VesperTV στην τηλεόρασή σας.",
+  "No TV found on this Wi-Fi. Open Hometivi on your TV.":
+      "Δεν βρέθηκε τηλεόραση σε αυτό το Wi-Fi. Ανοίξτε το Hometivi στην τηλεόρασή σας.",
   "Sections":
       "Ενότητες",
   "Edit order":
@@ -6228,16 +6228,16 @@ const Map<String, String> kEl = {
       "Πληκτρολόγηση για την τηλεόραση",
   "Typing on the TV":
       "Πληκτρολόγηση στην τηλεόραση",
-  "Drive VesperTV on your TV from this phone":
-      "Χειριστείτε το VesperTV στην τηλεόρασή σας από αυτό το τηλέφωνο",
+  "Drive Hometivi on your TV from this phone":
+      "Χειριστείτε το Hometivi στην τηλεόρασή σας από αυτό το τηλέφωνο",
   "Enter the TV's address":
       "Εισαγωγή διεύθυνσης τηλεόρασης",
   "Full screen on the TV":
       "Πλήρης οθόνη στην τηλεόραση",
   "Add this page to your Home screen to keep the remote one tap away.":
       "Προσθέστε αυτή τη σελίδα στην αρχική οθόνη για να έχετε το τηλεχειριστήριο με ένα άγγιγμα.",
-  "Can't reach the TV. Is VesperTV open on it? If its address changed, scan its QR code again.":
-      "Δεν είναι δυνατή η σύνδεση με την τηλεόραση. Είναι ανοιχτό το VesperTV; Αν άλλαξε η διεύθυνσή της, σαρώστε ξανά τον κωδικό QR.",
+  "Can't reach the TV. Is Hometivi open on it? If its address changed, scan its QR code again.":
+      "Δεν είναι δυνατή η σύνδεση με την τηλεόραση. Είναι ανοιχτό το Hometivi; Αν άλλαξε η διεύθυνσή της, σαρώστε ξανά τον κωδικό QR.",
   "Scan the QR code on your TV: Settings > Backup & devices > Vesper Remote.":
       "Σαρώστε τον κωδικό QR στην τηλεόρασή σας: Ρυθμίσεις > Αντίγραφα και συσκευές > Vesper Remote.",
   "This TV no longer knows this phone. Scan the QR code on the TV again.":
@@ -6262,8 +6262,8 @@ const Map<String, String> kEl = {
       "Σαρώστε με την κάμερα του τηλεφώνου σας: γίνεται το τηλεχειριστήριο αυτού του υπολογιστή, χωρίς εφαρμογή.",
   "Your phone and this computer on the same home network. Add the page to the phone's Home screen to keep it.":
       "Το τηλέφωνο και αυτός ο υπολογιστής στο ίδιο οικιακό δίκτυο. Προσθέστε τη σελίδα στην αρχική οθόνη του τηλεφώνου για να την κρατήσετε.",
-  "Windows may ask the first time: allow VesperTV on private networks.":
-      "Τα Windows μπορεί να ρωτήσουν την πρώτη φορά: επιτρέψτε το VesperTV σε ιδιωτικά δίκτυα.",
+  "Windows may ask the first time: allow Hometivi on private networks.":
+      "Τα Windows μπορεί να ρωτήσουν την πρώτη φορά: επιτρέψτε το Hometivi σε ιδιωτικά δίκτυα.",
   "Each code is new: every phone keeps its own. Play on TV > Forget allowed phones removes them.":
       "Κάθε κωδικός είναι νέος: κάθε τηλέφωνο κρατά τον δικό του. Αναπαραγωγή στην τηλεόραση > Ξεχάστε τα επιτρεπόμενα κινητά τους αφαιρεί.",
   "Your phone as the remote: scan a code, no app needed":
@@ -6293,8 +6293,8 @@ const Map<String, String> kEl = {
       "URL EPG (XMLTV) (προαιρετικό)",
   "Each choice shows on the TV at once.":
       "Κάθε επιλογή εμφανίζεται αμέσως στην τηλεόραση.",
-  "Enjoy VesperTV. Everything is in Settings on the TV.":
-      "Καλή διασκέδαση με το VesperTV. Όλα βρίσκονται στις Ρυθμίσεις της τηλεόρασης.",
+  "Enjoy Hometivi. Everything is in Settings on the TV.":
+      "Καλή διασκέδαση με το Hometivi. Όλα βρίσκονται στις Ρυθμίσεις της τηλεόρασης.",
   "Finish":
       "Τέλος",
   "Finish closes the setup on the TV. Everything stays in Settings there.":
@@ -6339,12 +6339,12 @@ const Map<String, String> kEl = {
       "Πληκτρολογήστε ένα όνομα.",
   "Use the remote instead":
       "Χρήση του τηλεχειριστηρίου",
-  "What VesperTV shows when it starts.":
-      "Τι δείχνει το VesperTV όταν ξεκινά.",
+  "What Hometivi shows when it starts.":
+      "Τι δείχνει το Hometivi όταν ξεκινά.",
   "What the kids profile can watch is picked on the TV: Settings > Profiles.":
       "Τι μπορεί να δει το παιδικό προφίλ επιλέγεται στην τηλεόραση: Ρυθμίσεις > Προφίλ.",
-  "What your provider gave you: an Xtream Codes login or an M3U link. VesperTV comes with no channels.":
-      "Αυτό που σας έδωσε ο πάροχός σας: σύνδεση Xtream Codes ή σύνδεσμος M3U. Το VesperTV δεν περιλαμβάνει κανάλια.",
+  "What your provider gave you: an Xtream Codes login or an M3U link. Hometivi comes with no channels.":
+      "Αυτό που σας έδωσε ο πάροχός σας: σύνδεση Xtream Codes ή σύνδεσμος M3U. Το Hometivi δεν περιλαμβάνει κανάλια.",
   "Your name":
       "Το όνομά σας",
   "Your phone":
@@ -6410,8 +6410,8 @@ const Map<String, String> kEl = {
       "Θέματα",
   "Where":
       "Πού",
-  "While VesperTV is open, a small pop-up at the top left when three or more of your outlets put the same story at the top within half an hour. It never takes the remote.":
-      "Όσο το VesperTV είναι ανοιχτό, ένα μικρό παράθυρο πάνω αριστερά όταν τρία ή περισσότερα από τα μέσα σας βάζουν την ίδια είδηση στην κορυφή μέσα σε μισή ώρα. Δεν παίρνει ποτέ το τηλεχειριστήριο.",
+  "While Hometivi is open, a small pop-up at the top left when three or more of your outlets put the same story at the top within half an hour. It never takes the remote.":
+      "Όσο το Hometivi είναι ανοιχτό, ένα μικρό παράθυρο πάνω αριστερά όταν τρία ή περισσότερα από τα μέσα σας βάζουν την ίδια είδηση στην κορυφή μέσα σε μισή ώρα. Δεν παίρνει ποτέ το τηλεχειριστήριο.",
   "Whole country":
       "Όλη η χώρα",
   "just now":
@@ -6423,8 +6423,8 @@ const Map<String, String> kEl = {
   "{outlet} hidden. Settings > News brings it back.":
       "Το {outlet} κρύφτηκε. Ρυθμίσεις > Ειδήσεις το επαναφέρει.",
   // The App Store subscription (lib/services/app_purchase.dart).
-  "VesperTV subscription":
-      "Συνδρομή VesperTV",
+  "Hometivi subscription":
+      "Συνδρομή Hometivi",
   "Watch your own playlists, guide, Media Hub and Sports Trak on your iPhone, iPad and Apple TV.":
       "Δείτε τις δικές σας λίστες, τον οδηγό, το Media Hub και το Sports Trak σε iPhone, iPad και Apple TV.",
   "Loading prices…":
@@ -6449,10 +6449,10 @@ const Map<String, String> kEl = {
       "Όροι χρήσης",
   "Privacy Policy":
       "Πολιτική απορρήτου",
-  "Thank you! Enjoy VesperTV.":
-      "Ευχαριστούμε! Απολαύστε το VesperTV.",
-  "Waiting for approval. VesperTV opens up once it is approved.":
-      "Αναμονή έγκρισης. Το VesperTV ανοίγει μόλις εγκριθεί.",
+  "Thank you! Enjoy Hometivi.":
+      "Ευχαριστούμε! Απολαύστε το Hometivi.",
+  "Waiting for approval. Hometivi opens up once it is approved.":
+      "Αναμονή έγκρισης. Το Hometivi ανοίγει μόλις εγκριθεί.",
   "Nothing to restore on this Apple Account.":
       "Δεν υπάρχει τίποτα για επαναφορά σε αυτόν τον λογαριασμό Apple.",
   "On Apple TV: Settings > Users and Accounts > your account > Subscriptions.":
@@ -6485,8 +6485,8 @@ const Map<String, String> kEl = {
       "Δωρεάν δοκιμή έως {date}",
   "Subscribed until {date}":
       "Συνδρομή έως {date}",
-  "Videos play with the VesperTV subscription. Start the free trial with Subscription below, or later from Settings > Help.":
-      "Τα βίντεο παίζουν με τη συνδρομή VesperTV. Ξεκινήστε τη δωρεάν δοκιμή με το Συνδρομή παρακάτω, ή αργότερα από Ρυθμίσεις > Βοήθεια.",
+  "Videos play with the Hometivi subscription. Start the free trial with Subscription below, or later from Settings > Help.":
+      "Τα βίντεο παίζουν με τη συνδρομή Hometivi. Ξεκινήστε τη δωρεάν δοκιμή με το Συνδρομή παρακάτω, ή αργότερα από Ρυθμίσεις > Βοήθεια.",
   "Subscription":
       "Συνδρομή",
   "Purchases are turned off on this device (Screen Time).":
@@ -6511,10 +6511,10 @@ const Map<String, String> kEl = {
       "Διαβάστε στο {outlet}",
   "PiP window style":
       "Στυλ παραθύρου PiP",
-  "How the player's PiP plays over other apps. Automatic: VesperTV's own window when the box allows Display over other apps, else Android's picture in picture. Google TV's home screen hides VesperTV's window: pick Android's picture in picture there.":
-      "Πώς παίζει το PiP του προγράμματος αναπαραγωγής πάνω από άλλες εφαρμογές. Αυτόματο: το παράθυρο του VesperTV όταν η συσκευή επιτρέπει την Εμφάνιση πάνω από άλλες εφαρμογές, αλλιώς το picture-in-picture του Android. Η αρχική οθόνη του Google TV κρύβει το παράθυρο του VesperTV: εκεί επιλέξτε το picture-in-picture του Android.",
-  "VesperTV's window":
-      "Το παράθυρο του VesperTV",
+  "How the player's PiP plays over other apps. Automatic: Hometivi's own window when the box allows Display over other apps, else Android's picture in picture. Google TV's home screen hides Hometivi's window: pick Android's picture in picture there.":
+      "Πώς παίζει το PiP του προγράμματος αναπαραγωγής πάνω από άλλες εφαρμογές. Αυτόματο: το παράθυρο του Hometivi όταν η συσκευή επιτρέπει την Εμφάνιση πάνω από άλλες εφαρμογές, αλλιώς το picture-in-picture του Android. Η αρχική οθόνη του Google TV κρύβει το παράθυρο του Hometivi: εκεί επιλέξτε το picture-in-picture του Android.",
+  "Hometivi's window":
+      "Το παράθυρο του Hometivi",
   "Android's picture in picture":
       "Το picture-in-picture του Android",
   "This box doesn't offer it":
@@ -6559,12 +6559,12 @@ const Map<String, String> kEl = {
       "Σίγαση",
   'Box volume':
       "Ένταση της συσκευής",
-  'VesperTV volume':
-      "Ένταση του VesperTV",
-  "VesperTV's volume: {n}%":
-      "Ένταση του VesperTV: {n}%",
-  "VesperTV's sound is off":
-      "Ο ήχος του VesperTV είναι κλειστός",
+  'Hometivi volume':
+      "Ένταση του Hometivi",
+  "Hometivi's volume: {n}%":
+      "Ένταση του Hometivi: {n}%",
+  "Hometivi's sound is off":
+      "Ο ήχος του Hometivi είναι κλειστός",
   'Show on its own row': 'Εμφάνιση σε δική της σειρά',
   'Its games of the next 7 days in {tab}, every competition':
       'Οι αγώνες της τις επόμενες 7 ημέρες στο {tab}, σε όλες τις διοργανώσεις',
@@ -6581,7 +6581,7 @@ const Map<String, String> kEl = {
   'Every playlist and the guide update at this time each day, on every device of your sync (a few minutes apart). Off: only on the schedule above.': 'Κάθε λίστα και ο οδηγός ενημερώνονται αυτή την ώρα κάθε μέρα, σε όλες τις συσκευές του συγχρονισμού σας (με λίγα λεπτά διαφορά). Ανενεργό: μόνο με το παραπάνω πρόγραμμα.',
   'No set time': 'Χωρίς συγκεκριμένη ώρα',
   // Sync: what each device syncs, the mother ship.
-  "Its profiles show here once it has synced with this version of VesperTV.": "Τα προφίλ της εμφανίζονται εδώ μόλις συγχρονιστεί με αυτή την έκδοση του VesperTV.",
+  "Its profiles show here once it has synced with this version of Hometivi.": "Τα προφίλ της εμφανίζονται εδώ μόλις συγχρονιστεί με αυτή την έκδοση του Hometivi.",
   "Your playlists, their guides, channel links and content updates.": "Οι λίστες σας, οι οδηγοί τους, οι συνδέσεις καναλιών και οι ενημερώσεις περιεχομένου.",
   "Favourites & groups": "Αγαπημένα και ομάδες",
   "Favourites, hidden and own groups, group colours and channel order.": "Αγαπημένα, κρυφές και δικές σας ομάδες, χρώματα ομάδων και σειρά καναλιών.",
@@ -6625,8 +6625,8 @@ const Map<String, String> kEl = {
       "Συγχρονισμένο · {time}",
   "Every device on this sync. Remove one you no longer use.":
       "Όλες οι συσκευές αυτού του συγχρονισμού. Αφαιρέστε όποια δεν χρησιμοποιείτε πια.",
-  "Who uses VesperTV on this device?":
-      "Ποιος χρησιμοποιεί το VesperTV σε αυτή τη συσκευή;",
+  "Who uses Hometivi on this device?":
+      "Ποιος χρησιμοποιεί το Hometivi σε αυτή τη συσκευή;",
   "Send this device's changes and get the others' now.":
       "Στείλτε τώρα τις αλλαγές αυτής της συσκευής και λάβετε των άλλων.",
   "Add a device":
@@ -6641,12 +6641,12 @@ const Map<String, String> kEl = {
       "Απαντήστε σε μία ερώτηση για να ξεκινήσει ο συγχρονισμός.",
   "Just me":
       "Μόνο εγώ",
-  "Only you use VesperTV here. Your setup follows you to your other devices.":
-      "Μόνο εσείς χρησιμοποιείτε το VesperTV εδώ. Οι ρυθμίσεις σας σας ακολουθούν στις άλλες συσκευές σας.",
+  "Only you use Hometivi here. Your setup follows you to your other devices.":
+      "Μόνο εσείς χρησιμοποιείτε το Hometivi εδώ. Οι ρυθμίσεις σας σας ακολουθούν στις άλλες συσκευές σας.",
   "My household":
       "Το νοικοκυριό μου",
-  "Several people use VesperTV here. Everyone's profiles follow to your other devices.":
-      "Πολλά άτομα χρησιμοποιούν το VesperTV εδώ. Τα προφίλ όλων πηγαίνουν στις άλλες συσκευές σας.",
+  "Several people use Hometivi here. Everyone's profiles follow to your other devices.":
+      "Πολλά άτομα χρησιμοποιούν το Hometivi εδώ. Τα προφίλ όλων πηγαίνουν στις άλλες συσκευές σας.",
   "Turn off a part this device keeps to itself.":
       "Απενεργοποιήστε ένα μέρος που αυτή η συσκευή κρατά για τον εαυτό της.",
   "Which profiles this device shows.":
@@ -6680,8 +6680,8 @@ const Map<String, String> kEl = {
   // Settings > Sync > Profiles (2026-12-17).
   "a device":
       "μια συσκευή",
-  "Update VesperTV on {names} first":
-      "Ενημερώστε πρώτα το VesperTV σε: {names}",
+  "Update Hometivi on {names} first":
+      "Ενημερώστε πρώτα το Hometivi σε: {names}",
   "Syncs with the household":
       "Συγχρονίζεται με το νοικοκυριό",
   "Its own sync · not synced yet on this device":
@@ -6860,10 +6860,10 @@ const Map<String, String> kEl = {
       "Υπολογιστής",
   "Device":
       "Συσκευή",
-  "VesperTV {version}":
-      "VesperTV {version}",
-  "Needs the newer VesperTV for profile syncs":
-      "Χρειάζεται τη νεότερη έκδοση του VesperTV για τον συγχρονισμό προφίλ",
+  "Hometivi {version}":
+      "Hometivi {version}",
+  "Needs the newer Hometivi for profile syncs":
+      "Χρειάζεται τη νεότερη έκδοση του Hometivi για τον συγχρονισμό προφίλ",
   "What it syncs":
       "Τι συγχρονίζει",
   "No device limit.":
@@ -6906,15 +6906,15 @@ const Map<String, String> kEl = {
       "Ένα προφίλ συγχρονίζεται με το νοικοκυριό, έχει δικό του συγχρονισμό ή κοινοποιείται σε άλλο σπίτι.",
   "Private":
       "Ιδιωτικό",
-  "Everything is locked on your devices before it leaves, and the server only keeps it locked. No account. It is kept on VesperTV's server (up to {max} devices) or on your own Tuliprox or Dispatcharr.":
-      "Όλα κλειδώνουν στις συσκευές σας πριν φύγουν, και ο διακομιστής τα κρατά μόνο κλειδωμένα. Χωρίς λογαριασμό. Φυλάσσονται στον διακομιστή του VesperTV (έως {max} συσκευές) ή στο δικό σας Tuliprox ή Dispatcharr.",
+  "Everything is locked on your devices before it leaves, and the server only keeps it locked. No account. It is kept on Hometivi's server (up to {max} devices) or on your own Tuliprox or Dispatcharr.":
+      "Όλα κλειδώνουν στις συσκευές σας πριν φύγουν, και ο διακομιστής τα κρατά μόνο κλειδωμένα. Χωρίς λογαριασμό. Φυλάσσονται στον διακομιστή του Hometivi (έως {max} συσκευές) ή στο δικό σας Tuliprox ή Dispatcharr.",
   // Sync: the profile path in the Profiles tab, why sharing waits (2026-12-18).
   "Type the 16-digit code shown on the other home's TV (its Settings > Sync > the Profiles tab > Change how … syncs > Share on another TV).":
       "Πληκτρολογήστε τον 16ψήφιο κωδικό που δείχνει η τηλεόραση του άλλου σπιτιού (Ρυθμίσεις > Συγχρονισμός > καρτέλα Προφίλ > Αλλαγή συγχρονισμού για … > Κοινοποίηση σε άλλη τηλεόραση).",
-  "Sharing and their own sync wait for: {device} (needs the newer VesperTV). Update it or remove it in Devices.":
-      "Η κοινοποίηση και ο δικός του συγχρονισμός περιμένουν: {device} (χρειάζεται τη νεότερη έκδοση του VesperTV). Ενημερώστε τη ή αφαιρέστε τη στις Συσκευές.",
-  "Sharing and their own sync wait for: {devices} (they need the newer VesperTV). Update them or remove them in Devices.":
-      "Η κοινοποίηση και ο δικός του συγχρονισμός περιμένουν: {devices} (χρειάζονται τη νεότερη έκδοση του VesperTV). Ενημερώστε τες ή αφαιρέστε τες στις Συσκευές.",
+  "Sharing and their own sync wait for: {device} (needs the newer Hometivi). Update it or remove it in Devices.":
+      "Η κοινοποίηση και ο δικός του συγχρονισμός περιμένουν: {device} (χρειάζεται τη νεότερη έκδοση του Hometivi). Ενημερώστε τη ή αφαιρέστε τη στις Συσκευές.",
+  "Sharing and their own sync wait for: {devices} (they need the newer Hometivi). Update them or remove them in Devices.":
+      "Η κοινοποίηση και ο δικός του συγχρονισμός περιμένουν: {devices} (χρειάζονται τη νεότερη έκδοση του Hometivi). Ενημερώστε τες ή αφαιρέστε τες στις Συσκευές.",
   // Settings > Backup & devices > Storage.
   "Clearing posters & pictures…":
       "Διαγραφή αφισών και εικόνων…",
@@ -6944,10 +6944,10 @@ const Map<String, String> kEl = {
       "Εξοικονομήθηκαν {size}.",
   "This device is low on space. The options below can help.":
       "Αυτή η συσκευή έχει λίγο χώρο. Οι παρακάτω επιλογές μπορούν να βοηθήσουν.",
-  "VesperTV uses {size}.":
-      "Το VesperTV χρησιμοποιεί {size}.",
-  "VesperTV uses {size}. Free on this device: {free}.":
-      "Το VesperTV χρησιμοποιεί {size}. Ελεύθερα σε αυτή τη συσκευή: {free}.",
+  "Hometivi uses {size}.":
+      "Το Hometivi χρησιμοποιεί {size}.",
+  "Hometivi uses {size}. Free on this device: {free}.":
+      "Το Hometivi χρησιμοποιεί {size}. Ελεύθερα σε αυτή τη συσκευή: {free}.",
   "Movies & shows catalog":
       "Κατάλογος ταινιών και σειρών",
   "Posters & pictures":
@@ -6976,8 +6976,8 @@ const Map<String, String> kEl = {
       "Εξοικονομεί έως {size}. Οι αφίσες που δεν έχετε δει για λίγο κατεβαίνουν ξανά όταν εμφανίζονται, οπότε μια σειρά μπορεί να δείξει κενές κάρτες για μια στιγμή.",
   "Compact automatically when idle":
       "Αυτόματη συμπίεση σε αδράνεια",
-  "Keeps the catalog and guide files small. It runs only when VesperTV isn't in use, and only when it takes a few seconds; a longer one is left to Compact the databases now.":
-      "Κρατά μικρά τα αρχεία του καταλόγου και του οδηγού. Εκτελείται μόνο όταν το VesperTV δεν χρησιμοποιείται, και μόνο όταν διαρκεί λίγα δευτερόλεπτα· μια μεγαλύτερη αφήνεται στη Συμπίεση των βάσεων δεδομένων τώρα.",
+  "Keeps the catalog and guide files small. It runs only when Hometivi isn't in use, and only when it takes a few seconds; a longer one is left to Compact the databases now.":
+      "Κρατά μικρά τα αρχεία του καταλόγου και του οδηγού. Εκτελείται μόνο όταν το Hometivi δεν χρησιμοποιείται, και μόνο όταν διαρκεί λίγα δευτερόλεπτα· μια μεγαλύτερη αφήνεται στη Συμπίεση των βάσεων δεδομένων τώρα.",
   "Shorter TV guide":
       "Μικρότερος οδηγός TV",
   "Catch-up channels keep only the last 2 hours of the guide. Their past programmes come back after the next guide update when you turn this off.":
@@ -6986,8 +6986,8 @@ const Map<String, String> kEl = {
       "Εξοικονομεί περίπου {size}. Τα κανάλια catch-up κρατούν μόνο τις τελευταίες 2 ώρες του οδηγού, οπότε τα περασμένα προγράμματά τους δεν έχουν όνομα. Για όσους δεν χρησιμοποιούν το catch-up.",
   "This device is low on space. {path} can help.":
       "Αυτή η συσκευή έχει λίγο χώρο. Το {path} μπορεί να βοηθήσει.",
-  "What VesperTV keeps on this device, and room to free":
-      "Τι κρατά το VesperTV σε αυτή τη συσκευή, και χώρος για απελευθέρωση",
+  "What Hometivi keeps on this device, and room to free":
+      "Τι κρατά το Hometivi σε αυτή τη συσκευή, και χώρος για απελευθέρωση",
   // Own Movies / TV Shows groups, the streaming-service sort.
   "An AI app wants to add {count} titles to your group {group}.":
       "Μια εφαρμογή AI θέλει να προσθέσει {count} τίτλους στην ομάδα σας {group}.",
@@ -7009,31 +7009,31 @@ const Map<String, String> kEl = {
       "Διακοπή ταξινόμησης τίτλων",
   "{group} deleted. Its titles stay in their categories.":
       "Η ομάδα {group} διαγράφηκε. Οι τίτλοι της μένουν στις κατηγορίες τους.",
-  "Where-to-watch data by JustWatch (via TMDB), not affiliated with VesperTV.":
-      "Δεδομένα για το πού να δείτε από το JustWatch (μέσω TMDB), χωρίς σχέση με το VesperTV.",
+  "Where-to-watch data by JustWatch (via TMDB), not affiliated with Hometivi.":
+      "Δεδομένα για το πού να δείτε από το JustWatch (μέσω TMDB), χωρίς σχέση με το Hometivi.",
   // Settings > Help > Reset VesperTV (2026-12-18).
   "Your backups and your other devices on the sync stay.":
       "Τα αντίγραφα ασφαλείας και οι άλλες συγχρονισμένες συσκευές σας μένουν.",
-  "Reset VesperTV":
-      "Επαναφορά του VesperTV",
+  "Reset Hometivi":
+      "Επαναφορά του Hometivi",
   "Erase this device and start like a fresh install":
       "Διαγραφή αυτής της συσκευής και εκκίνηση σαν νέα εγκατάσταση",
-  "Reset VesperTV isn't available on a Kids profile.":
-      "Η επαναφορά του VesperTV δεν είναι διαθέσιμη σε παιδικό προφίλ.",
-  "Reset VesperTV is off while someone helps you through Remote assistance.":
-      "Η επαναφορά του VesperTV είναι ανενεργή όσο κάποιος σας βοηθά μέσω απομακρυσμένης βοήθειας.",
-  "Couldn't erase VesperTV. Nothing was changed.":
-      "Δεν ήταν δυνατή η διαγραφή του VesperTV. Δεν άλλαξε τίποτα.",
+  "Reset Hometivi isn't available on a Kids profile.":
+      "Η επαναφορά του Hometivi δεν είναι διαθέσιμη σε παιδικό προφίλ.",
+  "Reset Hometivi is off while someone helps you through Remote assistance.":
+      "Η επαναφορά του Hometivi είναι ανενεργή όσο κάποιος σας βοηθά μέσω απομακρυσμένης βοήθειας.",
+  "Couldn't erase Hometivi. Nothing was changed.":
+      "Δεν ήταν δυνατή η διαγραφή του Hometivi. Δεν άλλαξε τίποτα.",
   "Settings, playlists, profiles and their photos":
       "Ρυθμίσεις, λίστες, προφίλ και οι φωτογραφίες τους",
   "The TV guide and the movie and show catalogs":
       "Ο οδηγός TV και οι κατάλογοι ταινιών και σειρών",
   "Media Hub sources and every sign-in: Trakt, Simkl, Dispatcharr, Tuliprox, V-Musik, WireGuard":
       "Οι πηγές του Media Hub και κάθε σύνδεση: Trakt, Simkl, Dispatcharr, Tuliprox, V-Musik, WireGuard",
-  "Recordings and downloads on this device, also those in VesperTV's folder on a USB drive or SD card":
-      "Οι εγγραφές και οι λήψεις σε αυτή τη συσκευή, και όσες βρίσκονται στον φάκελο του VesperTV σε USB ή κάρτα SD",
-  "Recordings and downloads kept in VesperTV's own storage":
-      "Οι εγγραφές και οι λήψεις στον χώρο αποθήκευσης του VesperTV",
+  "Recordings and downloads on this device, also those in Hometivi's folder on a USB drive or SD card":
+      "Οι εγγραφές και οι λήψεις σε αυτή τη συσκευή, και όσες βρίσκονται στον φάκελο του Hometivi σε USB ή κάρτα SD",
+  "Recordings and downloads kept in Hometivi's own storage":
+      "Οι εγγραφές και οι λήψεις στον χώρο αποθήκευσης του Hometivi",
   "Saved pictures, caches and the log":
       "Οι αποθηκευμένες εικόνες, η προσωρινή μνήμη και το αρχείο καταγραφής",
   "Your backups ({place})":
@@ -7044,10 +7044,10 @@ const Map<String, String> kEl = {
       "Τα αρχεία σε USB ή κάρτα SD",
   "Your other devices on the sync":
       "Οι άλλες συγχρονισμένες συσκευές σας",
-  "Close VesperTV and open it again. It starts like a fresh install.":
-      "Κλείστε το VesperTV και ανοίξτε το ξανά. Ξεκινά σαν νέα εγκατάσταση.",
-  "Erases everything VesperTV keeps on this device. It then starts like a fresh install.":
-      "Διαγράφει ό,τι κρατά το VesperTV σε αυτή τη συσκευή. Μετά ξεκινά σαν νέα εγκατάσταση.",
+  "Close Hometivi and open it again. It starts like a fresh install.":
+      "Κλείστε το Hometivi και ανοίξτε το ξανά. Ξεκινά σαν νέα εγκατάσταση.",
+  "Erases everything Hometivi keeps on this device. It then starts like a fresh install.":
+      "Διαγράφει ό,τι κρατά το Hometivi σε αυτή τη συσκευή. Μετά ξεκινά σαν νέα εγκατάσταση.",
   "What goes":
       "Τι διαγράφεται",
   "What stays":
@@ -7064,12 +7064,12 @@ const Map<String, String> kEl = {
       "Διαγραφή...",
   "Erase and start fresh":
       "Διαγραφή και νέα αρχή",
-  "VesperTV starts again on its own.":
-      "Το VesperTV ξεκινά ξανά μόνο του.",
-  "VesperTV closes. Open it again to start fresh.":
-      "Το VesperTV κλείνει. Ανοίξτε το ξανά για νέα αρχή.",
-  "Then close VesperTV and open it again.":
-      "Μετά κλείστε το VesperTV και ανοίξτε το ξανά.",
+  "Hometivi starts again on its own.":
+      "Το Hometivi ξεκινά ξανά μόνο του.",
+  "Hometivi closes. Open it again to start fresh.":
+      "Το Hometivi κλείνει. Ανοίξτε το ξανά για νέα αρχή.",
+  "Then close Hometivi and open it again.":
+      "Μετά κλείστε το Hometivi και ανοίξτε το ξανά.",
   "Erase everything on this device?":
       "Διαγραφή όλων σε αυτή τη συσκευή;",
   "This can't be undone.":
@@ -7095,10 +7095,10 @@ const Map<String, String> kElStreams = {
   "Debrid accounts": "Λογαριασμοί debrid",
   "To watch with your Real-Debrid or TorBox account, add a Media Hub source that uses it, such as Torrentio or AIOStreams set up with your debrid key. Its movies and shows then appear in the Media Hub.":
       "Για να βλέπετε με τον λογαριασμό σας Real-Debrid ή TorBox, προσθέστε μια πηγή Media Hub που τον χρησιμοποιεί, όπως το Torrentio ή το AIOStreams ρυθμισμένο με το κλειδί debrid σας. Οι ταινίες και οι σειρές της εμφανίζονται τότε στο Media Hub.",
-  "Optional. Some debrid sources answer Play with a short \"being downloaded\" video while your account fetches the title. With your key here, VesperTV asks your account directly and puts a \"Ready\" tag on the poster as soon as the title is there. Without a key it still works: VesperTV asks the source again every minute.":
-      "Προαιρετικό. Ορισμένες πηγές debrid απαντούν στην Αναπαραγωγή με ένα σύντομο βίντεο «γίνεται λήψη» ενώ ο λογαριασμός σας φέρνει τον τίτλο. Με το κλειδί σας εδώ, το VesperTV ρωτά απευθείας τον λογαριασμό σας και βάζει την ετικέτα «Έτοιμο» στην αφίσα μόλις ο τίτλος είναι εκεί. Χωρίς κλειδί λειτουργεί επίσης: το VesperTV ρωτά ξανά την πηγή κάθε λεπτό.",
-  "Real-Debrid: real-debrid.com/apitoken. TorBox: torbox.app/settings (API key). Kept in VesperTV and only used to read your downloads list.":
-      "Real-Debrid: real-debrid.com/apitoken. TorBox: torbox.app/settings (κλειδί API). Φυλάσσεται στο VesperTV και χρησιμοποιείται μόνο για την ανάγνωση της λίστας λήψεών σας.",
+  "Optional. Some debrid sources answer Play with a short \"being downloaded\" video while your account fetches the title. With your key here, Hometivi asks your account directly and puts a \"Ready\" tag on the poster as soon as the title is there. Without a key it still works: Hometivi asks the source again every minute.":
+      "Προαιρετικό. Ορισμένες πηγές debrid απαντούν στην Αναπαραγωγή με ένα σύντομο βίντεο «γίνεται λήψη» ενώ ο λογαριασμός σας φέρνει τον τίτλο. Με το κλειδί σας εδώ, το Hometivi ρωτά απευθείας τον λογαριασμό σας και βάζει την ετικέτα «Έτοιμο» στην αφίσα μόλις ο τίτλος είναι εκεί. Χωρίς κλειδί λειτουργεί επίσης: το Hometivi ρωτά ξανά την πηγή κάθε λεπτό.",
+  "Real-Debrid: real-debrid.com/apitoken. TorBox: torbox.app/settings (API key). Kept in Hometivi and only used to read your downloads list.":
+      "Real-Debrid: real-debrid.com/apitoken. TorBox: torbox.app/settings (κλειδί API). Φυλάσσεται στο Hometivi και χρησιμοποιείται μόνο για την ανάγνωση της λίστας λήψεών σας.",
   "Real-Debrid API token": "Διακριτικό API Real-Debrid",
   "TorBox API key": "Κλειδί API TorBox",
   "Check your source or debrid account (plan limits, active downloads), or pick another stream.":
@@ -7112,8 +7112,8 @@ const Map<String, String> kElStreams = {
       "Αντιγράψτε τα πρόσθετα από τον λογαριασμό σας Stremio. Τίποτα δεν αλλάζει στον λογαριασμό σας.",
   "Then sign in to Stremio there. This page continues on its own.":
       "Μετά συνδεθείτε στο Stremio εκεί. Αυτή η σελίδα συνεχίζει μόνη της.",
-  "Your Stremio account has no add-ons VesperTV can copy.":
-      "Ο λογαριασμός σας Stremio δεν έχει πρόσθετα που μπορεί να αντιγράψει το VesperTV.",
+  "Your Stremio account has no add-ons Hometivi can copy.":
+      "Ο λογαριασμός σας Stremio δεν έχει πρόσθετα που μπορεί να αντιγράψει το Hometivi.",
   "Your Stremio add-ons. Untick any you don't want.":
       "Τα πρόσθετα Stremio σας. Αποεπιλέξτε όσα δεν θέλετε.",
   "Show Cinemeta catalog": "Εμφάνιση καταλόγου Cinemeta",
@@ -7211,8 +7211,8 @@ const Map<String, String> kElStreams = {
       "Μια υπηρεσία μεταφοράς αντιγράφει το Spotify στο YouTube Music· συνδεθείτε εδώ και εμφανίζεται στη Βιβλιοθήκη.",
   "That isn't Spotify's data download. Pick the ZIP from Spotify's email.":
       "Αυτό δεν είναι η λήψη δεδομένων του Spotify. Επιλέξτε το ZIP από το email του Spotify.",
-  "V-Musik finds every song on YouTube Music and fills your Library: Liked Songs, playlists, saved albums and artists. Nothing is sent to VesperTV, and no Spotify sign-in is needed.":
-      "Το V-Musik βρίσκει κάθε τραγούδι στο YouTube Music και γεμίζει τη Βιβλιοθήκη σας: αγαπημένα τραγούδια, λίστες, αποθηκευμένα άλμπουμ και καλλιτέχνες. Τίποτα δεν στέλνεται στο VesperTV και δεν χρειάζεται σύνδεση στο Spotify.",
+  "V-Musik finds every song on YouTube Music and fills your Library: Liked Songs, playlists, saved albums and artists. Nothing is sent to Hometivi, and no Spotify sign-in is needed.":
+      "Το V-Musik βρίσκει κάθε τραγούδι στο YouTube Music και γεμίζει τη Βιβλιοθήκη σας: αγαπημένα τραγούδια, λίστες, αποθηκευμένα άλμπουμ και καλλιτέχνες. Τίποτα δεν στέλνεται στο Hometivi και δεν χρειάζεται σύνδεση στο Spotify.",
   "1. Ask Spotify for your data":
       "1. Ζητήστε τα δεδομένα σας από το Spotify",
   "On spotify.com: Account > Privacy > Download your data. Tick Account data and ask for it. Spotify emails you a link when it's ready; it can take a few days.":
@@ -7229,8 +7229,8 @@ const Map<String, String> kElStreams = {
       "Προσθήκη και στον λογαριασμό μου στο YouTube Music",
   "Liked Songs and playlists, so the YouTube Music app has them too.":
       "Αγαπημένα τραγούδια και λίστες, ώστε να τα έχει και η εφαρμογή YouTube Music.",
-  "Each song is looked up on YouTube Music, so a big library takes a while ({n} songs). You can leave this page: it carries on while VesperTV is open.":
-      "Κάθε τραγούδι αναζητείται στο YouTube Music, οπότε μια μεγάλη βιβλιοθήκη παίρνει χρόνο ({n} τραγούδια). Μπορείτε να φύγετε από αυτή τη σελίδα: συνεχίζει όσο το VesperTV είναι ανοιχτό.",
+  "Each song is looked up on YouTube Music, so a big library takes a while ({n} songs). You can leave this page: it carries on while Hometivi is open.":
+      "Κάθε τραγούδι αναζητείται στο YouTube Music, οπότε μια μεγάλη βιβλιοθήκη παίρνει χρόνο ({n} τραγούδια). Μπορείτε να φύγετε από αυτή τη σελίδα: συνεχίζει όσο το Hometivi είναι ανοιχτό.",
   "Finding your songs on YouTube Music: {n} of {total}":
       "Αναζήτηση των τραγουδιών σας στο YouTube Music: {n} από {total}",
   "Adding to your YouTube Music account: {n} of {total}":

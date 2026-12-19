@@ -1251,7 +1251,7 @@ class _PlayerScreenState extends State<PlayerScreen>
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (TvPip.instance.floats(floating)) {
           unawaited(
-              TvPip.instance.end('full screen in VesperTV', handBack: true));
+              TvPip.instance.end('full screen in Hometivi', handBack: true));
         }
       });
     }
@@ -1545,7 +1545,7 @@ class _PlayerScreenState extends State<PlayerScreen>
     // the window (dispose leaves a floating movie playing).
     Navigator.of(context).pop();
     TopNotice.show(
-        tr('Press Home to leave VesperTV. OK on the channel brings it back to full screen.'),
+        tr('Press Home to leave Hometivi. OK on the channel brings it back to full screen.'),
         duration: const Duration(seconds: 7));
   }
 

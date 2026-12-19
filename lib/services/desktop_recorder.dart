@@ -107,7 +107,7 @@ class DesktopRecorder {
   String get videosDir =>
       _videosDirOverride ??
       '${Platform.environment['USERPROFILE'] ?? Directory.systemTemp.path}'
-          '\\Videos\\VesperTV';
+          '\\Videos\\Hometivi';
 
   Future<Map<String, Object?>> _storage() async {
     final dir = Directory(videosDir);

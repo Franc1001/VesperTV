@@ -219,7 +219,7 @@ class VesperAi {
   /// The instructions every provider gets (the same for each request, so
   /// it caches).
   static String systemPrompt(String language) =>
-      'You are Vesper, the assistant inside VesperTV, a TV app that plays '
+      'You are Vesper, the assistant inside Hometivi, a TV app that plays '
       'the viewer\'s own IPTV playlists (live channels with a TV guide, '
       'movies, TV shows), a Media Hub and Sports Trak (live scores). The '
       'viewer talks to you with the remote\'s microphone, their phone or by '

@@ -323,7 +323,7 @@ class MusicAppSettingsScreen extends StatelessWidget {
           id: 'app-startup',
           icon: Icons.power_settings_new,
           title: tr('Startup'),
-          subtitle: tr('What VesperTV opens on'),
+          subtitle: tr('What Hometivi opens on'),
           initiallyOpen: true,
           autofocus: tv,
           children: [
@@ -333,7 +333,7 @@ class MusicAppSettingsScreen extends StatelessWidget {
               MusicSettingSwitch(
                 title: tr('Music only'),
                 subtitle: tr(
-                    'VesperTV opens on V-Musik alone: no live TV, movies, shows or guide updates. Profiles, sync and the V-Musik server keep working.'),
+                    'Hometivi opens on V-Musik alone: no live TV, movies, shows or guide updates. Profiles, sync and the V-Musik server keep working.'),
                 value: AppPreferences.musicOnly,
                 onChanged: prefs == null
                     ? null
@@ -341,7 +341,7 @@ class MusicAppSettingsScreen extends StatelessWidget {
               ),
             if (!AppPreferences.musicOnly)
               MusicSettingSwitch(
-                title: tr('Open VesperTV on V-Musik'),
+                title: tr('Open Hometivi on V-Musik'),
                 subtitle: tr(
                     'This device only (never synced). No channel plays at start.'),
                 value: prefs?.startSection == 'music',
@@ -355,12 +355,12 @@ class MusicAppSettingsScreen extends StatelessWidget {
           MusicSettingsCard(
             id: 'app-vespertv',
             icon: Icons.settings_outlined,
-            title: tr('VesperTV settings'),
+            title: tr('Hometivi settings'),
             subtitle: tr('Profiles, sync, backups and updates'),
             children: [
               MusicSettingLink(
                 icon: Icons.settings_outlined,
-                title: tr('VesperTV settings'),
+                title: tr('Hometivi settings'),
                 onTap: () => unawaited(_openVesperSettings(context)),
               ),
             ],
@@ -374,7 +374,7 @@ class MusicAppSettingsScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 4, 10, 6),
               child: Text(
-                  tr("V-Musik speaks VesperTV's language ({language}). Change it in VesperTV's Settings.",
+                  tr("V-Musik speaks Hometivi's language ({language}). Change it in Hometivi's Settings.",
                       {'language': language}),
                   style:
                       const TextStyle(color: MusicStyle.muted, fontSize: 14.5)),
@@ -396,7 +396,7 @@ Future<void> _setMusicOnly(
     builder: (dialog) => AlertDialog(
       title: Text(on ? tr('Turn on Music only?') : tr('Turn off Music only?')),
       content:
-          Text(tr('VesperTV restarts to apply it. Music playing now stops.')),
+          Text(tr('Hometivi restarts to apply it. Music playing now stops.')),
       actions: [
         TextButton(
             autofocus: true,
@@ -596,7 +596,7 @@ class _MusicAccountScreenState extends State<MusicAccountScreen> {
         ),
         const SizedBox(height: 16),
         _text(
-            tr('Scan this with an Android phone that has VesperTV, on the same Wi-Fi as this TV. Sign in to Google there: the sign-in comes straight here.'),
+            tr('Scan this with an Android phone that has Hometivi, on the same Wi-Fi as this TV. Sign in to Google there: the sign-in comes straight here.'),
             color: Colors.white70),
         if (MusicGoogleSignIn.supported)
           _text(tr('On an iPhone, use Sign in on this TV.')),
@@ -619,7 +619,7 @@ class _MusicAccountScreenState extends State<MusicAccountScreen> {
     }
     final signIn = _accounts.current;
     final privacy = _text(tr(
-        'The sign-in stays on this device, for this profile only. It never goes into sync, backups, Transfer or Send log, and never to VesperTV.'));
+        'The sign-in stays on this device, for this profile only. It never goes into sync, backups, Transfer or Send log, and never to Hometivi.'));
     if (signIn != null && !signIn.expired) {
       return [
         Padding(

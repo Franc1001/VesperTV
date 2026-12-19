@@ -109,7 +109,7 @@ class TrackersScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             '${tr('Powered by Trakt (trakt.tv) and Simkl (simkl.com).')} '
-            '${tr('VesperTV is not affiliated with or endorsed by Trakt or Simkl.')}',
+            '${tr('Hometivi is not affiliated with or endorsed by Trakt or Simkl.')}',
             style: const TextStyle(fontSize: 11, color: Colors.grey),
           ),
         ],

@@ -36,7 +36,7 @@ final _addSourceTool = VesperTool(
       'works; a playlist answers its live groups so the next call can clean '
       'them (groups hide keep_prefixes). action list = what is already '
       'added (never a password). Pasted credentials pass through the AI app '
-      'and the VesperTV relay on their way to the TV; neither stores them. '
+      'and the Hometivi relay on their way to the TV; neither stores them. '
       'Removing a source is done on the TV only. Read vesper_help topic '
       '"add_source" first.',
   schema: {

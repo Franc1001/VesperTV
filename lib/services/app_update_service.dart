@@ -113,7 +113,7 @@ class AppUpdateService {
   /// Public, unauthenticated GitHub API — fine for a public repo at this
   /// call volume (a user tapping "Check for Updates" occasionally), no
   /// token needed and none should be embedded in a distributed APK anyway.
-  static const _repoApi = 'https://api.github.com/repos/NoXqc/VesperTV';
+  static const _repoApi = 'https://api.github.com/repos/Franc1001/VesperTV';
   static const _apiUrl = '$_repoApi/releases/latest';
 
   /// Newest first by creation. An older release object renamed in place
@@ -454,7 +454,7 @@ class AppUpdateService {
       // Present one plain message for a platform error or missing bridge.
     }
     throw UpdateDownloadException(
-        tr('Could not check free storage. Restart VesperTV and try again.'));
+        tr('Could not check free storage. Restart Hometivi and try again.'));
   }
 
   /// Android 8+ only — earlier versions have no per-app "unknown sources"

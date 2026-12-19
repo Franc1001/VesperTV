@@ -50,7 +50,7 @@ Future<int?> showGameReminderTimingMenu(
                 Text(game.title, maxLines: 2, overflow: TextOverflow.ellipsis),
                 const SizedBox(height: 10),
                 Text(tr(
-                    'Advance reminders also notify at game time. VesperTV must be open.')),
+                    'Advance reminders also notify at game time. Hometivi must be open.')),
                 const SizedBox(height: 12),
                 Flexible(
                     child: SingleChildScrollView(

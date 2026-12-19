@@ -480,7 +480,7 @@ class NewsService extends ChangeNotifier {
     if (fetch != null) return fetch(url);
     try {
       final r = await http.get(Uri.parse(url), headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; VesperTV news reader)',
+        'User-Agent': 'Mozilla/5.0 (compatible; Hometivi news reader)',
         'Accept': 'application/rss+xml, application/atom+xml, application/xml'
       }).timeout(const Duration(seconds: 12));
       if (r.statusCode != 200) {

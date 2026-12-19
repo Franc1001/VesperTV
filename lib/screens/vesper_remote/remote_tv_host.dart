@@ -340,8 +340,8 @@ class AppRemoteTvHost implements RemoteTvHost {
     final shown = _muted ? 0 : _playerVolume().round();
     TopNotice.show(
         _muted
-            ? tr("VesperTV's sound is off")
-            : tr("VesperTV's volume: {n}%", {'n': shown}),
+            ? tr("Hometivi's sound is off")
+            : tr("Hometivi's volume: {n}%", {'n': shown}),
         duration: const Duration(milliseconds: 1500));
     debugPrint('VesperRemote: volume $dir -> player '
         '(${_muted ? 'muted' : '$shown %'})');

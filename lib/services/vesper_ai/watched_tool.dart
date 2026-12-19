@@ -484,7 +484,7 @@ Future<Map<String, Object?>> _watchedHistory(
     'days': days,
     'history': [for (final e in out.take(limit)) e.$2],
     'note': 'this TV: date = when its last play started here; unknown = '
-        'played before VesperTV kept dates. '
+        'played before Hometivi kept dates. '
         '${trackers == null ? 'No Trakt / Simkl account on this profile.' : 'Trakt / Simkl: their watched date.'}',
   };
 }

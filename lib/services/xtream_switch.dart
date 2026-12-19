@@ -83,7 +83,7 @@ class XtreamSwitch {
     final until = DateTime.now().add(within);
     final client = HttpClient()
       ..connectionTimeout = within
-      ..userAgent = userAgent ?? 'VesperTV';
+      ..userAgent = userAgent ?? 'Hometivi';
     var moved = false;
     try {
       for (var hop = 0; hop < 5; hop++) {

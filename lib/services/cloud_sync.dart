@@ -824,7 +824,7 @@ class SyncClient {
   Map<String, String> get _appHeaders => {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
-        'User-Agent': 'VesperTV',
+        'User-Agent': 'Hometivi',
         ...auth,
       };
 
@@ -1708,7 +1708,7 @@ class SyncEngine {
     }
     await store.save(state.movedTo(target, version: version, base: base));
     debugPrint('Sync: ${follow ? 'following the sync' : 'moving the sync'} to '
-        '${target ?? "VesperTV's server"}');
+        '${target ?? "Hometivi's server"}');
     final old = await SyncClient.forSecret(state.secret,
         deviceId: state.deviceId, client: httpClient, server: state.server);
     try {

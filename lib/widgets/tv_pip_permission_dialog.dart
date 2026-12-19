@@ -20,7 +20,7 @@ Future<void> askTvPipPermission(BuildContext context) async {
       content: SizedBox(
         width: 480,
         child: Text(tr(
-            'PiP keeps the picture in a corner over your other apps, which Android only allows once VesperTV has "Display over other apps": turn it on for VesperTV on the next page, then press PiP again.')),
+            'PiP keeps the picture in a corner over your other apps, which Android only allows once Hometivi has "Display over other apps": turn it on for Hometivi on the next page, then press PiP again.')),
       ),
       // ModeButton: clear D-pad focus (see CheckUpdatesScreen).
       actions: [

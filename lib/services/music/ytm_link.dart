@@ -339,19 +339,19 @@ class YtmLinkServer {
       't': _token,
       'n': tvName,
       's': kAlphaBuild ? 'vespertv-alpha' : 'vespertv',
-      'p': kAlphaBuild ? 'com.nox.nox_iptv.alpha' : 'com.nox.nox_iptv',
+      'p': kAlphaBuild ? 'com.franc1001.hometivi.alpha' : 'com.franc1001.hometivi',
     }).replaceAll('<', r'<');
     final title = esc.convert(tr('Link YouTube Music on {tv}', {'tv': tvName}));
     final body = esc.convert(tr(
-        'Open VesperTV on this phone and sign in with Google there. The sign-in goes straight to the TV over your Wi-Fi.'));
-    final button = esc.convert(tr('Open VesperTV'));
+        'Open Hometivi on this phone and sign in with Google there. The sign-in goes straight to the TV over your Wi-Fi.'));
+    final button = esc.convert(tr('Open Hometivi'));
     final noApp = esc.convert(tr(
-        "VesperTV isn't on this phone. Install it, or use Sign in on this TV."));
+        "Hometivi isn't on this phone. Install it, or use Sign in on this TV."));
     final iphone = esc.convert(tr('On an iPhone, use Sign in on this TV.'));
     return '''<!doctype html>
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VesperTV</title>
+<title>Hometivi</title>
 <style>
 body{background:#050505;color:#eee;font-family:system-ui,-apple-system,sans-serif;margin:0;padding:32px 22px;line-height:1.45}
 h1{font-size:23px;margin:0 0 14px}
@@ -365,7 +365,7 @@ a.s{color:#d4af37}
 <a class="b" id="open" href="#">$button</a>
 <p class="n" id="none">$noApp</p>
 <p>$iphone</p>
-<p><a class="s" id="plain" href="#">VesperTV</a></p>
+<p><a class="s" id="plain" href="#">Hometivi</a></p>
 <script>
 (function(){
 var c=$config;

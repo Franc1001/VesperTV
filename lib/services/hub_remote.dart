@@ -184,7 +184,7 @@ class HubRemote {
       String method, Map<String, Object?> params) async {
     final archive = _archive, storage = _storage;
     if (archive == null || storage == null) {
-      return _error('VesperTV is still starting.');
+      return _error('Hometivi is still starting.');
     }
     final addons = AddonService(storage);
     HubEntry? find() {

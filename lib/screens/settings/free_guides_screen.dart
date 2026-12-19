@@ -260,7 +260,7 @@ class _FreeGuidesScreenState extends State<FreeGuidesScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         Text(
-          tr('Fill the channels that have no guide with free guides from {site}, a free site run on donations. VesperTV links your channels to their channels by name. A guide only fills the channels no earlier guide fills.',
+          tr('Fill the channels that have no guide with free guides from {site}, a free site run on donations. Hometivi links your channels to their channels by name. A guide only fills the channels no earlier guide fills.',
               {'site': FreeGuides.site}),
           style: text.bodyMedium,
         ),

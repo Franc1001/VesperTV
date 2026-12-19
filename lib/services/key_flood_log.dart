@@ -114,7 +114,7 @@ class KeyFloodLog {
 
   Future<void> _sayStart() async {
     final line = '${_names[_key]} keeps coming for ${_seconds(_length)}: '
-        '$_counts, VesperTV keyboard ${VesperKeyboard.isOpen ? 'open' : 'closed'}, '
+        '$_counts, Hometivi keyboard ${VesperKeyboard.isOpen ? 'open' : 'closed'}, '
         'Remote assistance ${AssistHost.instance.active ? 'on' : 'off'}';
     var device = 'unknown';
     try {

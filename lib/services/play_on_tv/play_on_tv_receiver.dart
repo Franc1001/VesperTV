@@ -609,7 +609,7 @@ class PlayOnTvReceiver {
         if (access == null || root == null) {
           _idle(access == null
               ? 'not syncing'
-              : 'the sync is not on VesperTV\'s server');
+              : 'the sync is not on Hometivi\'s server');
           return;
         }
         Duration? wait;

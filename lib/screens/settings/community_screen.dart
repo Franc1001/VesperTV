@@ -26,7 +26,7 @@ class CommunityScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           Text(tr(
-              'Questions, help with setup, feature ideas and release news: join the VesperTV community on Discord.')),
+              'Questions, help with setup, feature ideas and release news: join the Hometivi community on Discord.')),
           const SizedBox(height: 20),
           Wrap(
             spacing: 24,

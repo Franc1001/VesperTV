@@ -75,7 +75,7 @@ String _syncError(TransferException error, {SyncServer? server}) =>
           'Couldn\'t reach your Tuliprox server ({host}). Check this device\'s internet connection and try again.',
           {'host': server.host}),
       _ => tr(
-          'Couldn\'t reach the VesperTV transfer server. Check this device\'s internet connection and try again.'),
+          'Couldn\'t reach the Hometivi transfer server. Check this device\'s internet connection and try again.'),
     };
 
 /// "96 KB" ("?" when unknown).
@@ -93,32 +93,32 @@ String _serverProblemText(SyncServerRefused refusal, SyncServer? server) {
     };
     return switch (problem) {
       SyncServerProblem.off => tr(
-          'Your Dispatcharr server ({host}) has no app data storage: it needs Dispatcharr 0.33 or newer. Update Dispatcharr, or keep the sync on VesperTV\'s server.',
+          'Your Dispatcharr server ({host}) has no app data storage: it needs Dispatcharr 0.33 or newer. Update Dispatcharr, or keep the sync on Hometivi\'s server.',
           words),
       SyncServerProblem.signIn => tr(
-          'Your Dispatcharr server ({host}) refused the sign-in VesperTV keeps for the sync. Move the sync back to VesperTV\'s server, then move it to Dispatcharr again.',
+          'Your Dispatcharr server ({host}) refused the sign-in Hometivi keeps for the sync. Move the sync back to Hometivi\'s server, then move it to Dispatcharr again.',
           words),
       SyncServerProblem.network => tr(
-          'Your Dispatcharr server ({host}) doesn\'t let this device\'s network in (Dispatcharr\'s Network Access settings). Allow it there, or keep the sync on VesperTV\'s server.',
+          'Your Dispatcharr server ({host}) doesn\'t let this device\'s network in (Dispatcharr\'s Network Access settings). Allow it there, or keep the sync on Hometivi\'s server.',
           words),
       SyncServerProblem.full => tr(
-          'Your Dispatcharr user on {host} has no room left for app data ({size} needed, {limit} free). Clear another app\'s data in Dispatcharr (Users, App Data), or keep the sync on VesperTV\'s server.',
+          'Your Dispatcharr user on {host} has no room left for app data ({size} needed, {limit} free). Clear another app\'s data in Dispatcharr (Users, App Data), or keep the sync on Hometivi\'s server.',
           words),
       SyncServerProblem.tooBig => tr(
-          'Your sync is {size}, and your Dispatcharr server ({host}) keeps up to {limit} for each app. It stays on VesperTV\'s server. Dispatcharr\'s admin may be able to raise the limit.',
+          'Your sync is {size}, and your Dispatcharr server ({host}) keeps up to {limit} for each app. It stays on Hometivi\'s server. Dispatcharr\'s admin may be able to raise the limit.',
           words),
     };
   }
   final host = {'host': server?.host ?? 'Tuliprox'};
   return switch (problem) {
     SyncServerProblem.off => tr(
-        'Your Tuliprox server ({host}) turned Vesper sync off for this playlist user. Move the sync back to VesperTV\'s server, or ask the server\'s owner to turn it on again.',
+        'Your Tuliprox server ({host}) turned Vesper sync off for this playlist user. Move the sync back to Hometivi\'s server, or ask the server\'s owner to turn it on again.',
         host),
     SyncServerProblem.signIn || SyncServerProblem.network => tr(
-        'Your Tuliprox server ({host}) refused the playlist\'s sign-in. Check the playlist\'s user name and password, or move the sync back to VesperTV\'s server.',
+        'Your Tuliprox server ({host}) refused the playlist\'s sign-in. Check the playlist\'s user name and password, or move the sync back to Hometivi\'s server.',
         host),
     SyncServerProblem.full || SyncServerProblem.tooBig => tr(
-        'Your Tuliprox server ({host}) is out of room for the sync. Free some space on it, or move the sync back to VesperTV\'s server.',
+        'Your Tuliprox server ({host}) is out of room for the sync. Free some space on it, or move the sync back to Hometivi\'s server.',
         host),
   };
 }
@@ -163,7 +163,7 @@ String _syncAge(DateTime at, {DateTime? now}) {
   }
   final home = sync.server;
   final where = home == null
-      ? tr('Kept on VesperTV\'s server (up to {max} devices).',
+      ? tr('Kept on Hometivi\'s server (up to {max} devices).',
           {'max': kSyncMaxDevices})
       : home.dispatcharr
           ? tr('Kept on your Dispatcharr server ({host}), no device limit.',
@@ -408,7 +408,7 @@ class _SyncScreenState extends State<SyncScreen> {
     final back = sync.server != null;
     final id = dispatcharr != null ? 'move-dispatcharr' : 'move';
     final title = back
-        ? tr('Move the sync back to VesperTV\'s server')
+        ? tr('Move the sync back to Hometivi\'s server')
         : dispatcharr != null
             ? tr('Move the sync to your Dispatcharr server')
             : tr('Move the sync to your Tuliprox server');
@@ -422,18 +422,18 @@ class _SyncScreenState extends State<SyncScreen> {
                   title,
                   back
                       ? tr(
-                          'VesperTV\'s server takes up to {max} devices. Your devices follow at their next sync; past {max}, a device stops syncing until another one is removed.',
+                          'Hometivi\'s server takes up to {max} devices. Your devices follow at their next sync; past {max}, a device stops syncing until another one is removed.',
                           {
                               'max': kSyncMaxDevices
                             })
                       : target!.dispatcharr
                           ? tr(
-                              'Your devices follow at their next sync, with no device limit. Everything keeps syncing: every playlist. Your Dispatcharr ({host}) only stores the data sealed in its app data: it can\'t read it. Dispatcharr keeps a limited amount for each app (128 KB unless its admin raised it): if the sync grows past it, the sync moves back to VesperTV\'s server on its own. Devices on an older VesperTV stay on the old copy until they\'re updated.',
+                              'Your devices follow at their next sync, with no device limit. Everything keeps syncing: every playlist. Your Dispatcharr ({host}) only stores the data sealed in its app data: it can\'t read it. Dispatcharr keeps a limited amount for each app (128 KB unless its admin raised it): if the sync grows past it, the sync moves back to Hometivi\'s server on its own. Devices on an older Hometivi stay on the old copy until they\'re updated.',
                               {
                                   'host': target.host
                                 })
                           : tr(
-                              'Your devices follow at their next sync, with no device limit. Everything keeps syncing: every playlist, Tuliprox or not. Your Tuliprox ({host}) only stores the data sealed: it can\'t read it. Devices on VesperTV 1.0.74 or older stay on the old copy until they\'re updated.',
+                              'Your devices follow at their next sync, with no device limit. Everything keeps syncing: every playlist, Tuliprox or not. Your Tuliprox ({host}) only stores the data sealed: it can\'t read it. Devices on Hometivi 1.0.74 or older stay on the old copy until they\'re updated.',
                               {'host': target.host}));
               if (!ok || !mounted) return;
               _moving = target;
@@ -861,7 +861,7 @@ class _SyncScreenState extends State<SyncScreen> {
       );
 
   String _whereKept(SyncServer? home) => home == null
-      ? tr('Kept on VesperTV\'s server (up to {max} devices).',
+      ? tr('Kept on Hometivi\'s server (up to {max} devices).',
           {'max': kSyncMaxDevices})
       : home.dispatcharr
           ? tr('Kept on your Dispatcharr server ({host}), no device limit.',
@@ -933,7 +933,7 @@ class _SyncScreenState extends State<SyncScreen> {
           _label(tr('Start syncing')),
           _card([
             ...head,
-            _line(tr('Who uses VesperTV on this device?'),
+            _line(tr('Who uses Hometivi on this device?'),
                 style: _title.copyWith(fontSize: 14)),
             _justMeTile(),
             _householdTile(),
@@ -958,7 +958,7 @@ class _SyncScreenState extends State<SyncScreen> {
           if (sync.movedBack case final moved? when home == null)
             _line(
                 tr(
-                    'The sync grew past what your Dispatcharr server ({host}) keeps for one app ({limit}), so it moved back to VesperTV\'s server. Your devices follow at their next sync.',
+                    'The sync grew past what your Dispatcharr server ({host}) keeps for one app ({limit}), so it moved back to Hometivi\'s server. Your devices follow at their next sync.',
                     {
                       'host': moved.from.host,
                       'limit': _kb(moved.why.limit),
@@ -967,7 +967,7 @@ class _SyncScreenState extends State<SyncScreen> {
                 lines: 3),
           if (restart) ...[
             _line(
-                tr('Your playlists and sources from your other devices are ready. Restart VesperTV to load them.'),
+                tr('Your playlists and sources from your other devices are ready. Restart Hometivi to load them.'),
                 style: _dim.copyWith(color: accent),
                 lines: 2),
             _tile('restart', Icons.restart_alt, tr('Restart now'),
@@ -1078,10 +1078,10 @@ class _SyncScreenState extends State<SyncScreen> {
           if (!d.you &&
               d.label != null &&
               !(d.label!.syncFeatures?.contains(kProfileSyncFeature) ?? false))
-            _line(tr('Needs the newer VesperTV for profile syncs'),
+            _line(tr('Needs the newer Hometivi for profile syncs'),
                 style: _dimmer.copyWith(color: accent), lines: 2),
           if (d.label == null)
-            _line(tr('Its name shows once it has VesperTV 1.0.74 or newer.'),
+            _line(tr('Its name shows once it has Hometivi 1.0.74 or newer.'),
                 style: _dimmer, lines: 2),
           const SizedBox(height: 4),
           Row(children: [
@@ -1262,7 +1262,7 @@ class _SyncScreenState extends State<SyncScreen> {
         _card([
           _howTile('how', tr('How sync works'),
               help: tr(
-                  'Some changes appear after you restart VesperTV. Profile photos stay on each device. Playlists imported from a file (USB drive, SD card or folder) do not sync: import the file on each device. Playlists added with a link or an Xtream login sync normally.')),
+                  'Some changes appear after you restart Hometivi. Profile photos stay on each device. Playlists imported from a file (USB drive, SD card or folder) do not sync: import the file on each device. Playlists added with a link or an Xtream login sync normally.')),
         ]),
       ],
     );
@@ -1481,7 +1481,7 @@ class _SyncScreenState extends State<SyncScreen> {
 
   String get _pageTitle => switch (widget.page) {
         SyncPage.home => tr('Sync'),
-        SyncPage.start => tr('Who uses VesperTV on this device?'),
+        SyncPage.start => tr('Who uses Hometivi on this device?'),
         SyncPage.thisDevice => tr('This device'),
         SyncPage.advanced => tr('Advanced'),
       };
@@ -1586,7 +1586,7 @@ class _SyncScreenState extends State<SyncScreen> {
               const SizedBox(height: 4),
               Text(
                   home == null
-                      ? tr('Kept on VesperTV\'s server (up to {max} devices).',
+                      ? tr('Kept on Hometivi\'s server (up to {max} devices).',
                           {'max': kSyncMaxDevices})
                       : home.dispatcharr
                           ? tr(
@@ -1647,7 +1647,7 @@ class _SyncScreenState extends State<SyncScreen> {
       Icons.person_outline,
       tr('Just me'),
       subtitle: tr(
-          'Only you use VesperTV here. Your setup follows you to your other devices.'),
+          'Only you use Hometivi here. Your setup follows you to your other devices.'),
       () => unawaited(_setUp(SyncHousehold.justMe)));
 
   Widget _householdTile() => _tile(
@@ -1655,7 +1655,7 @@ class _SyncScreenState extends State<SyncScreen> {
       Icons.groups_outlined,
       tr('My household'),
       subtitle: tr(
-          'Several people use VesperTV here. Everyone\'s profiles follow to your other devices.'),
+          'Several people use Hometivi here. Everyone\'s profiles follow to your other devices.'),
       () => unawaited(_setUp(SyncHousehold.household)));
 
   Widget _recoveryTile(CloudSyncService sync) => _tile(
@@ -2003,7 +2003,7 @@ class _SyncDevicesScreenState extends State<_SyncDevicesScreen> {
                             ].join(', ')
                           }),
                         if (d.label == null)
-                          tr('Its name shows once it has VesperTV 1.0.74 or newer.'),
+                          tr('Its name shows once it has Hometivi 1.0.74 or newer.'),
                       ].join('\n'),
                       onTap: () => unawaited(_open(d)),
                     ),
@@ -2078,7 +2078,7 @@ class _SyncWhereScreenState extends State<_SyncWhereScreen> {
                         key: const ValueKey('sync-where-relay'),
                         focusNode: _relay,
                         icon: Icons.cloud_outlined,
-                        title: tr('VesperTV\'s server'),
+                        title: tr('Hometivi\'s server'),
                         subtitle: tr(
                             'Up to {max} devices.', {'max': kSyncMaxDevices}),
                         onTap: () => Navigator.of(context).pop(false)),
@@ -2711,7 +2711,7 @@ class _SyncDeviceScreenState extends State<SyncDeviceScreen> {
   }
 
   String get _profilesUnknown => tr(
-      'Its profiles show here once it has synced with this version of VesperTV.');
+      'Its profiles show here once it has synced with this version of Hometivi.');
 
   Future<void> _makeMothership(CloudSyncService sync) async {
     final pin = context.read<ParentalPin>();

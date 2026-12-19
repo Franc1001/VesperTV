@@ -19,7 +19,7 @@ export 'news_reader_extract.dart';
 class NewsReader {
   static const timeout = Duration(seconds: 8);
   static const maxBytes = 3 * 1024 * 1024;
-  static const userAgent = 'Mozilla/5.0 (compatible; VesperTV news reader)';
+  static const userAgent = 'Mozilla/5.0 (compatible; Hometivi news reader)';
 
   /// Tests: the page without the network ((body, content type) or null).
   @visibleForTesting

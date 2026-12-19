@@ -102,7 +102,7 @@ class _PlaylistPageState extends State<_PlaylistPage> {
           size: 64, color: Theme.of(context).colorScheme.primary),
       title: tr('Add your playlist'),
       body: tr(
-          'A playlist is what your TV provider gave you: an Xtream login (server, username and password), an M3U link, or a file. VesperTV comes with no channels of its own: everything you watch comes from your playlist.'),
+          'A playlist is what your TV provider gave you: an Xtream login (server, username and password), an M3U link, or a file. Hometivi comes with no channels of its own: everything you watch comes from your playlist.'),
       actions: count > 0
           ? [
               WalkthroughAction(tr('Next'), host.next, primary: true),

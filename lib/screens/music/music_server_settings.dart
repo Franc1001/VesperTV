@@ -133,7 +133,7 @@ class _MusicServerSettingsScreenState extends State<MusicServerSettingsScreen> {
             MusicSettingSwitch(
               title: tr('Use this device as a V-Musik server'),
               subtitle: tr(
-                  'VesperTV on an iPhone, iPad or Apple TV plays V-Musik from this device.'),
+                  'Hometivi on an iPhone, iPad or Apple TV plays V-Musik from this device.'),
               value: on,
               onChanged: server == null
                   ? null
@@ -154,7 +154,7 @@ class _MusicServerSettingsScreenState extends State<MusicServerSettingsScreen> {
                   warning: true),
             if (on && !keep)
               _Note(tr(
-                  'Keep this device on and VesperTV open: Back keeps the server running, Exit VesperTV stops it.')),
+                  'Keep this device on and Hometivi open: Back keeps the server running, Exit Hometivi stops it.')),
             if (on)
               FutureBuilder<MusicServerStandby?>(
                 future: _standby,
@@ -174,9 +174,9 @@ class _MusicServerSettingsScreenState extends State<MusicServerSettingsScreen> {
             initiallyOpen: on,
             children: [
               MusicSettingSwitch(
-                title: tr('Keep running when VesperTV is closed'),
+                title: tr('Keep running when Hometivi is closed'),
                 subtitle: tr(
-                    'Closing VesperTV leaves it in the notification area (beside the clock), so iPhones and Apple TVs can still play. Quit it from that icon.'),
+                    'Closing Hometivi leaves it in the notification area (beside the clock), so iPhones and Apple TVs can still play. Quit it from that icon.'),
                 value: keep,
                 onChanged: (v) => unawaited(_setKeepRunning(v)),
               ),
@@ -184,7 +184,7 @@ class _MusicServerSettingsScreenState extends State<MusicServerSettingsScreen> {
                 MusicSettingSwitch(
                   title: tr('Start with Windows'),
                   subtitle: tr(
-                      'VesperTV starts in the notification area when you sign in to Windows, without a window.'),
+                      'Hometivi starts in the notification area when you sign in to Windows, without a window.'),
                   value: _startsWithWindows,
                   onChanged: (v) => unawaited(_setStartsWithWindows(v)),
                 ),
@@ -193,7 +193,7 @@ class _MusicServerSettingsScreenState extends State<MusicServerSettingsScreen> {
                     "While an iPhone or Apple TV plays, this PC doesn't go to sleep.")),
               if (on)
                 _Note(
-                    tr('If Windows asks, allow VesperTV on private networks.')),
+                    tr('If Windows asks, allow Hometivi on private networks.')),
             ],
           ),
         if (on)
@@ -254,7 +254,7 @@ class _MusicServerSettingsScreenState extends State<MusicServerSettingsScreen> {
           initiallyOpen: on,
           children: [
             _Note(tr(
-                'On the iPhone, iPad or Apple TV: VesperTV > Settings > Media Hub sources > Media servers > Jellyfin, Emby or Plex. Type the address, your profile name and this password. The V-Musik tab then appears.')),
+                'On the iPhone, iPad or Apple TV: Hometivi > Settings > Media Hub sources > Media servers > Jellyfin, Emby or Plex. Type the address, your profile name and this password. The V-Musik tab then appears.')),
             _Note(tr(
                 'Away from home (the car, the gym): install Tailscale on this device and on the iPhone, sign in to the same account, then use the Tailscale address.')),
           ],

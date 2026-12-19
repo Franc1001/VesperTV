@@ -22,8 +22,8 @@ const Map<String, String> kIt = {
       "Quando un'altra app (un launcher come Vesper Home) apre un film o una serie che hanno sia Media Hub sia le tue playlist: chiedi ogni volta, oppure apri subito la sua pagina di Media Hub o la sua pagina nella playlist. Un titolo che ha solo uno dei due si apre lì.",
   "My playlists":
       "Le mie playlist",
-  'Opening this link on an Android device with VesperTV plays this channel. Use it in a remote or automation app.':
-      'Aprendo questo link su un dispositivo Android con VesperTV parte questo canale. Usalo in un\'app di telecomando o automazione.',
+  'Opening this link on an Android device with Hometivi plays this channel. Use it in a remote or automation app.':
+      'Aprendo questo link su un dispositivo Android con Hometivi parte questo canale. Usalo in un\'app di telecomando o automazione.',
   "New episodes": "Nuovi episodi",
   "Notify me": "Avvisami",
   "NEW": "NUOVO",
@@ -41,10 +41,10 @@ const Map<String, String> kIt = {
       "La fonte Media Hub di questa serie è stata rimossa.",
   "Discord": "Discord",
   "Direct support through Discord": "Supporto diretto su Discord",
-  "Questions, help with setup, feature ideas and release news: join the VesperTV community on Discord.":
-      "Domande, aiuto con la configurazione, idee e novità sulle versioni: unisciti alla community di VesperTV su Discord.",
-  "VesperTV is free, with no ads. See how you can help keep it running.":
-      "VesperTV è gratuito, senza pubblicità. Scopri come aiutarlo ad andare avanti.",
+  "Questions, help with setup, feature ideas and release news: join the Hometivi community on Discord.":
+      "Domande, aiuto con la configurazione, idee e novità sulle versioni: unisciti alla community di Hometivi su Discord.",
+  "Hometivi is free, with no ads. See how you can help keep it running.":
+      "Hometivi è gratuito, senza pubblicità. Scopri come aiutarlo ad andare avanti.",
   "Show a test popup": "Mostra un popup di prova",
   "A sample goal alert for 8 seconds.":
       "Un avviso gol di esempio per 8 secondi.",
@@ -170,12 +170,12 @@ const Map<String, String> kIt = {
       "Scegli un profilo dopo la schermata iniziale, prima di aprire l’app. Si applica dal prossimo avvio.",
   "Lock": "Blocco",
   "Lock with PIN": "Blocca con PIN",
-  "Opening this profile asks for the parental PIN. After VesperTV starts or was left for a while, it shows \"Who is watching?\" instead.":
-      "Aprire questo profilo richiede il PIN parentale. Quando VesperTV si avvia o è stato lasciato per un po', mostra invece «Chi sta guardando?».",
+  "Opening this profile asks for the parental PIN. After Hometivi starts or was left for a while, it shows \"Who is watching?\" instead.":
+      "Aprire questo profilo richiede il PIN parentale. Quando Hometivi si avvia o è stato lasciato per un po', mostra invece «Chi sta guardando?».",
   "Lock profiles again": "Blocca di nuovo i profili",
-  "For profiles with Lock with PIN on: how long VesperTV can be left before it shows \"Who is watching?\" again.":
-      "Per i profili con «Blocca con PIN»: quanto tempo VesperTV può restare lasciato prima di mostrare di nuovo «Chi sta guardando?».",
-  "Every time VesperTV is left": "Ogni volta che si esce da VesperTV",
+  "For profiles with Lock with PIN on: how long Hometivi can be left before it shows \"Who is watching?\" again.":
+      "Per i profili con «Blocca con PIN»: quanto tempo Hometivi può restare lasciato prima di mostrare di nuovo «Chi sta guardando?».",
+  "Every time Hometivi is left": "Ogni volta che si esce da Hometivi",
   "After 1 minute": "Dopo 1 minuto",
   "After {n} minutes": "Dopo {n} minuti",
   "After 1 hour": "Dopo 1 ora",
@@ -231,8 +231,8 @@ const Map<String, String> kIt = {
   "Stop team reminders: {team}": "Disattiva promemoria: {team}",
   "Remind me": "Ricordamelo",
   "Cancel reminder": "Annulla promemoria",
-  "15 minutes before and at game time (while VesperTV is open)":
-      "15 minuti prima e all’inizio della partita (con VesperTV aperto)",
+  "15 minutes before and at game time (while Hometivi is open)":
+      "15 minuti prima e all’inizio della partita (con Hometivi aperto)",
   "Reminder set": "Promemoria impostato",
   "Reminder cancelled": "Promemoria annullato",
   "Could not save reminder.": "Impossibile salvare il promemoria.",
@@ -491,8 +491,8 @@ const Map<String, String> kIt = {
       'Questo link non è un componente di sottotitoli (sono supportati solo quelli).',
   'That add-on is already in the list.': "Questo componente è già nell'elenco.",
   '{name} added.': '{name} aggiunto.',
-  "Add-ons find subtitles online for movies and episodes, in many languages. They are free community services, separate from your provider — VesperTV only uses them for subtitles. Turn one on, then pick \"Search online subtitles\" in the player's Subtitles button.":
-      'I componenti aggiuntivi trovano sottotitoli online per film ed episodi, in molte lingue. Sono servizi gratuiti della community, separati dal tuo provider — VesperTV li usa solo per i sottotitoli. Attivane uno, poi scegli «Cerca sottotitoli online» nel pulsante Sottotitoli del player.',
+  "Add-ons find subtitles online for movies and episodes, in many languages. They are free community services, separate from your provider — Hometivi only uses them for subtitles. Turn one on, then pick \"Search online subtitles\" in the player's Subtitles button.":
+      'I componenti aggiuntivi trovano sottotitoli online per film ed episodi, in molte lingue. Sono servizi gratuiti della community, separati dal tuo provider — Hometivi li usa solo per i sottotitoli. Attivane uno, poi scegli «Cerca sottotitoli online» nel pulsante Sottotitoli del player.',
   'Subtitle add-ons': 'Componenti per sottotitoli',
   'Subtitles in 60+ languages from OpenSubtitles.org':
       'Sottotitoli in oltre 60 lingue da OpenSubtitles.org',
@@ -838,8 +838,8 @@ const Map<String, String> kIt = {
   "Playlists, favourites, profiles, progress and settings, saved to {path}":
       "Playlist, preferiti, profili, avanzamento e impostazioni, salvati in {path}",
   "Automatic backup": "Backup automatico",
-  "When VesperTV starts. Keeps the last {n}.":
-      "All'avvio di VesperTV. Conserva gli ultimi {n}.",
+  "When Hometivi starts. Keeps the last {n}.":
+      "All'avvio di Hometivi. Conserva gli ultimi {n}.",
   "How often": "Frequenza",
   "Every day": "Ogni giorno",
   "Every 3 days": "Ogni 3 giorni",
@@ -847,8 +847,8 @@ const Map<String, String> kIt = {
   "Every 2 weeks": "Ogni 2 settimane",
   "Every month": "Ogni mese",
   "Restore from a file": "Ripristina da un file",
-  "Pick a backup file, e.g. after reinstalling VesperTV":
-      "Scegli un file di backup, ad esempio dopo aver reinstallato VesperTV",
+  "Pick a backup file, e.g. after reinstalling Hometivi":
+      "Scegli un file di backup, ad esempio dopo aver reinstallato Hometivi",
   "Backups": "Backup",
   "No backups yet.": "Nessun backup per ora.",
   "Backups include your playlist logins. Keep the files private.":
@@ -857,14 +857,14 @@ const Map<String, String> kIt = {
   "Restore this backup": "Ripristina questo backup",
   "Restore": "Ripristina",
   "Restore backup?": "Ripristinare il backup?",
-  "Everything on this device (playlists, favourites, profiles, settings) is replaced by the backup from {from}. Your current setup is saved as an automatic backup first. VesperTV closes afterwards.":
-      "Tutto ciò che è su questo dispositivo (playlist, preferiti, profili, impostazioni) viene sostituito dal backup del {from}. La configurazione attuale viene prima salvata come backup automatico. Poi VesperTV si chiude.",
+  "Everything on this device (playlists, favourites, profiles, settings) is replaced by the backup from {from}. Your current setup is saved as an automatic backup first. Hometivi closes afterwards.":
+      "Tutto ciò che è su questo dispositivo (playlist, preferiti, profili, impostazioni) viene sostituito dal backup del {from}. La configurazione attuale viene prima salvata come backup automatico. Poi Hometivi si chiude.",
   "the chosen file": "il file scelto",
   "Backup restored": "Backup ripristinato",
   "Backup saved to {path}": "Backup salvato in {path}",
   "Backup failed: {error}": "Backup non riuscito: {error}",
-  "VesperTV needs storage access to save backups.":
-      "VesperTV ha bisogno dell'accesso alla memoria per salvare i backup.",
+  "Hometivi needs storage access to save backups.":
+      "Hometivi ha bisogno dell'accesso alla memoria per salvare i backup.",
   "Couldn't read the backup folder: {error}":
       "Impossibile leggere la cartella dei backup: {error}",
   "Couldn't read this backup: {error}":
@@ -872,8 +872,8 @@ const Map<String, String> kIt = {
   "Couldn't delete this backup.": "Impossibile eliminare questo backup.",
   "This device has no file picker. Copy the backup into {path} on this device instead.":
       "Questo dispositivo non ha un selettore di file. Copia il backup in {path} su questo dispositivo.",
-  "This file is not a VesperTV backup.":
-      "Questo file non è un backup di VesperTV.",
+  "This file is not a Hometivi backup.":
+      "Questo file non è un backup di Hometivi.",
   "Up / Down moves {name}. OK when done.":
       "Su / Giù sposta {name}. OK per finire.",
   "Mix playlists in Favourites": "Unisci le playlist nei preferiti",
@@ -926,7 +926,7 @@ const Map<String, String> kIt = {
   // ── Welcome ──────────────────────────────────────────────────────────
   'Hey beautiful Human,': "Ciao, splendido umano,",
   'Hey beautiful Human': "Ciao, splendido umano",
-  'Welcome to VesperTV': "Benvenuto in VesperTV",
+  'Welcome to Hometivi': "Benvenuto in Hometivi",
   'Add your first playlist?': "Aggiungere la tua prima lista?",
   'Add a playlist to kick things off, or skip for now if you just want to browse and discover the app without content.':
       "Aggiungi una lista per cominciare, oppure salta per ora se vuoi solo esplorare l'app senza contenuti.",
@@ -1059,8 +1059,8 @@ const Map<String, String> kIt = {
   'Couldn\'t open the download link.':
       "Impossibile aprire il link di download.",
   'Allow installing updates': "Consenti l'installazione degli aggiornamenti",
-  'Android needs one-time permission for VesperTV to install an update it downloaded. The next screen is Android\'s own settings — turn the toggle on, then come back here and press Install again.':
-      "Android richiede un permesso una tantum perché VesperTV installi un aggiornamento scaricato. La schermata successiva è nelle impostazioni di Android: attiva l'opzione, poi torna qui e premi di nuovo Installa.",
+  'Android needs one-time permission for Hometivi to install an update it downloaded. The next screen is Android\'s own settings — turn the toggle on, then come back here and press Install again.':
+      "Android richiede un permesso una tantum perché Hometivi installi un aggiornamento scaricato. La schermata successiva è nelle impostazioni di Android: attiva l'opzione, poi torna qui e premi di nuovo Installa.",
   'Check for Updates': "Cerca aggiornamenti",
   'Current version: —': "Versione attuale: —",
   'Current version: {currentVersion}': "Versione attuale: {currentVersion}",
@@ -1071,8 +1071,8 @@ const Map<String, String> kIt = {
   'Open Download Page': "Apri pagina di download",
   'Opens in your browser — unzip the download and run VesperTV.exe to update, replacing the old folder.':
       "Si apre nel browser: estrai il file scaricato e avvia VesperTV.exe per aggiornare, sostituendo la cartella precedente.",
-  "Opens in your browser — open the downloaded file and drag VesperTV into Applications, replacing the old one.":
-      "Si apre nel browser: apri il file scaricato e trascina VesperTV in Applicazioni, sostituendo la versione precedente.",
+  "Opens in your browser — open the downloaded file and drag Hometivi into Applications, replacing the old one.":
+      "Si apre nel browser: apri il file scaricato e trascina Hometivi in Applicazioni, sostituendo la versione precedente.",
   'Download & Install': "Scarica e installa",
   'Downloading update... {p}%': "Download aggiornamento… {p}%",
   'Download complete.': "Download completato.",
@@ -1363,12 +1363,12 @@ const Map<String, String> kIt = {
   'Saved, but TMDB rejected this key — double-check it\'s correct':
       "Salvata, ma TMDB ha rifiutato la chiave: controlla che sia giusta",
   'What\'s New refreshed from TMDB': "Novità aggiornate da TMDB",
-  'TMDB (The Movie Database) is a free, independent movie and TV database — not your IPTV provider. Adding your own free TMDB key lets VesperTV look up a title\'s actual real-world release date, which powers two things: a "TMDB" sort option on any group\'s "Expand catalog" screen, and a more accurate "What\'s New" row (ordered by real release date instead of just when your provider added the title).':
-      "TMDB (The Movie Database) è un database di film e serie gratuito e indipendente, non il tuo provider IPTV. Con una tua chiave TMDB gratuita, VesperTV trova la data di uscita reale di un titolo, utile per due cose: un ordinamento «TMDB» nella schermata «Catalogo completo» di ogni gruppo e una riga «Novità» più precisa (ordinata per data di uscita reale invece che per quando il provider ha aggiunto il titolo).",
-  'This is completely optional and free — VesperTV works 100% without it. Without a key, sorting just falls back to whenever your provider added or updated each title, which is still available and works fine on its own.':
-      "È del tutto facoltativa e gratuita: VesperTV funziona al 100% anche senza. Senza chiave, l'ordinamento usa la data in cui il provider ha aggiunto o aggiornato ogni titolo, che funziona bene comunque.",
-  'To get one: create a free account at themoviedb.org, then generate an API key under Settings > API (choose "Personal use" when asked) and paste it below. VesperTV never collects or shares it — it\'s stored only on this device.':
-      "Per ottenerla: crea un account gratuito su themoviedb.org, genera una chiave API in Settings > API (scegli «Personal use» quando richiesto) e incollala qui sotto. VesperTV non la raccoglie né la condivide mai: resta solo su questo dispositivo.",
+  'TMDB (The Movie Database) is a free, independent movie and TV database — not your IPTV provider. Adding your own free TMDB key lets Hometivi look up a title\'s actual real-world release date, which powers two things: a "TMDB" sort option on any group\'s "Expand catalog" screen, and a more accurate "What\'s New" row (ordered by real release date instead of just when your provider added the title).':
+      "TMDB (The Movie Database) è un database di film e serie gratuito e indipendente, non il tuo provider IPTV. Con una tua chiave TMDB gratuita, Hometivi trova la data di uscita reale di un titolo, utile per due cose: un ordinamento «TMDB» nella schermata «Catalogo completo» di ogni gruppo e una riga «Novità» più precisa (ordinata per data di uscita reale invece che per quando il provider ha aggiunto il titolo).",
+  'This is completely optional and free — Hometivi works 100% without it. Without a key, sorting just falls back to whenever your provider added or updated each title, which is still available and works fine on its own.':
+      "È del tutto facoltativa e gratuita: Hometivi funziona al 100% anche senza. Senza chiave, l'ordinamento usa la data in cui il provider ha aggiunto o aggiornato ogni titolo, che funziona bene comunque.",
+  'To get one: create a free account at themoviedb.org, then generate an API key under Settings > API (choose "Personal use" when asked) and paste it below. Hometivi never collects or shares it — it\'s stored only on this device.':
+      "Per ottenerla: crea un account gratuito su themoviedb.org, genera una chiave API in Settings > API (scegli «Personal use» quando richiesto) e incollala qui sotto. Hometivi non la raccoglie né la condivide mai: resta solo su questo dispositivo.",
   'TMDB API Key': "Chiave API TMDB",
   'What\'s New only re-checks TMDB about once a week on its own. Use this to force it right now instead of waiting — useful right after saving a key for the first time.':
       "Novità ricontrolla TMDB da sola circa una volta a settimana. Usa questo per forzarla subito; utile appena salvata una chiave per la prima volta.",
@@ -1465,8 +1465,8 @@ const Map<String, String> kIt = {
       "Copia liste, preferiti, gruppi nascosti, profili, progressi, {tab} (campionati, campionato preferito, Le mie squadre) e impostazioni su un altro dispositivo. Sullo stesso Wi-Fi passa direttamente; altrove passa da un caricamento cifrato che solo il codice può aprire. Canali, film e guida vengono scaricati di nuovo sul nuovo dispositivo.",
   'This setup is too big to upload. Use the same-Wi-Fi transfer instead.':
       "Questa configurazione è troppo grande da caricare. Usa invece il trasferimento sullo stesso Wi-Fi.",
-  'Couldn\'t reach the VesperTV transfer server. Check this device\'s internet connection and try again.':
-      "Impossibile raggiungere il server di trasferimento VesperTV. Controlla la connessione internet di questo dispositivo e riprova.",
+  'Couldn\'t reach the Hometivi transfer server. Check this device\'s internet connection and try again.':
+      "Impossibile raggiungere il server di trasferimento Hometivi. Controlla la connessione internet di questo dispositivo e riprova.",
   '{n} hour': "{n} ora",
   '{n} hours': "{n} ore",
   '{n} day': "{n} giorno",
@@ -1641,8 +1641,8 @@ const Map<String, String> kIt = {
   "That source is already in the list.": "Quella fonte è già nell'elenco.",
   "This source lists no episodes for this show.":
       "Questa fonte non elenca episodi per questa serie.",
-  "VesperTV ships no sources. The titles you open are requested from the source you added; nothing else is shared.":
-      "VesperTV non include fonti. I titoli che apri vengono richiesti alla fonte che hai aggiunto; nient'altro viene condiviso.",
+  "Hometivi ships no sources. The titles you open are requested from the source you added; nothing else is shared.":
+      "Hometivi non include fonti. I titoli che apri vengono richiesti alla fonte che hai aggiunto; nient'altro viene condiviso.",
   "Your sources": "Le tue fonti",
   "{n} TV show catalogs": "{n} cataloghi di serie",
   "{n} movie catalogs": "{n} cataloghi di film",
@@ -1688,22 +1688,22 @@ const Map<String, String> kIt = {
   // Transfer: Archive tab data
   // Media Hub tab (was Extras, before that Archive) + Multiview toggle
   // Trakt & Simkl (trackers_screen.dart, tracker rows)
-  'Watch tracking powered by Trakt and Simkl; VesperTV is not affiliated with or endorsed by either.':
-      "Tracciamento della visione fornito da Trakt e Simkl; VesperTV non è affiliato né approvato da nessuno dei due.",
-  "Sports scores, schedules and standings come from ESPN's and TheSportsDB's public data; VesperTV is not affiliated with or endorsed by either.":
-      "Risultati, calendari e classifiche sportive provengono dai dati pubblici di ESPN e TheSportsDB; VesperTV non è affiliato né approvato da nessuno dei due.",
+  'Watch tracking powered by Trakt and Simkl; Hometivi is not affiliated with or endorsed by either.':
+      "Tracciamento della visione fornito da Trakt e Simkl; Hometivi non è affiliato né approvato da nessuno dei due.",
+  "Sports scores, schedules and standings come from ESPN's and TheSportsDB's public data; Hometivi is not affiliated with or endorsed by either.":
+      "Risultati, calendari e classifiche sportive provengono dai dati pubblici di ESPN e TheSportsDB; Hometivi non è affiliato né approvato da nessuno dei due.",
   'Powered by Trakt (trakt.tv) and Simkl (simkl.com).':
       "Basato su Trakt (trakt.tv) e Simkl (simkl.com).",
-  'VesperTV is not affiliated with or endorsed by Trakt or Simkl.':
-      "VesperTV non è affiliato né approvato da Trakt o Simkl.",
-  'Sports data from ESPN and TheSportsDB, skip intro timings from IntroDB. VesperTV is not affiliated with or endorsed by them, or by any league or team shown.':
-      "Dati sportivi da ESPN e TheSportsDB, tempi per saltare la sigla da IntroDB. VesperTV non è affiliato né approvato da loro, né da alcuna lega o squadra mostrata.",
+  'Hometivi is not affiliated with or endorsed by Trakt or Simkl.':
+      "Hometivi non è affiliato né approvato da Trakt o Simkl.",
+  'Sports data from ESPN and TheSportsDB, skip intro timings from IntroDB. Hometivi is not affiliated with or endorsed by them, or by any league or team shown.':
+      "Dati sportivi da ESPN e TheSportsDB, tempi per saltare la sigla da IntroDB. Hometivi non è affiliato né approvato da loro, né da alcuna lega o squadra mostrata.",
   'The scores provider asked us to slow down. Scores will be back in a few minutes.':
       "Il fornitore dei risultati ci ha chiesto di rallentare. I risultati torneranno tra qualche minuto.",
   'ESPN refused this connection. VPNs are often blocked: try another VPN server or turn the VPN off.':
       "ESPN ha rifiutato questa connessione. Le VPN sono spesso bloccate: prova un altro server VPN o disattiva la VPN.",
-  "ESPN refused the Sports helper too: in your VPN app, leave VesperTV Sports helper out of the VPN (split tunneling).":
-      "ESPN ha rifiutato anche l'assistente sport: nella tua app VPN, escludi VesperTV Sports helper dalla VPN (split tunneling).",
+  "ESPN refused the Sports helper too: in your VPN app, leave Hometivi Sports helper out of the VPN (split tunneling).":
+      "ESPN ha rifiutato anche l'assistente sport: nella tua app VPN, escludi Hometivi Sports helper dalla VPN (split tunneling).",
   "ESPN refused this connection. VPNs are often blocked: try another VPN server, turn the VPN off, or add the Sports helper (Settings > Sports Trak) and leave it out of the VPN.":
       "ESPN ha rifiutato questa connessione. Le VPN sono spesso bloccate: prova un altro server VPN, disattiva la VPN oppure aggiungi l'assistente sport (Impostazioni > Sports Trak) ed escludilo dalla VPN.",
   "Scores with a VPN":
@@ -1712,12 +1712,12 @@ const Map<String, String> kIt = {
       "Assistente sport installato",
   "Add the Sports helper":
       "Aggiungi l'assistente sport",
-  "ESPN, where Sports Trak gets its scores, refuses most VPN servers. The free Sports helper is a small separate app: leave it out of your VPN (split tunneling) and Sports Trak's score requests skip the VPN, while VesperTV and your channels stay in it. It only fetches scores, only for VesperTV.":
-      "ESPN, da cui Sports Trak prende i risultati, rifiuta la maggior parte dei server VPN. L'assistente sport gratuito è una piccola app separata: escludila dalla VPN (split tunneling) e le richieste di risultati di Sports Trak saltano la VPN, mentre VesperTV e i tuoi canali restano dentro. Scarica solo risultati, solo per VesperTV.",
+  "ESPN, where Sports Trak gets its scores, refuses most VPN servers. The free Sports helper is a small separate app: leave it out of your VPN (split tunneling) and Sports Trak's score requests skip the VPN, while Hometivi and your channels stay in it. It only fetches scores, only for Hometivi.":
+      "ESPN, da cui Sports Trak prende i risultati, rifiuta la maggior parte dei server VPN. L'assistente sport gratuito è una piccola app separata: escludila dalla VPN (split tunneling) e le richieste di risultati di Sports Trak saltano la VPN, mentre Hometivi e i tuoi canali restano dentro. Scarica solo risultati, solo per Hometivi.",
   "Leave it out of your VPN":
       "Escludilo dalla VPN",
-  "The Sports helper is installed. In your VPN app, leave VesperTV Sports helper out of the VPN (split tunneling).":
-      "L'assistente sport è installato. Nella tua app VPN, escludi VesperTV Sports helper dalla VPN (split tunneling).",
+  "The Sports helper is installed. In your VPN app, leave Hometivi Sports helper out of the VPN (split tunneling).":
+      "L'assistente sport è installato. Nella tua app VPN, escludi Hometivi Sports helper dalla VPN (split tunneling).",
   'Trakt & Simkl': 'Trakt e Simkl',
   'Track what you watch, lists in the Media Hub':
       'Traccia ciò che guardi, liste nel Media Hub',
@@ -1769,8 +1769,8 @@ const Map<String, String> kIt = {
       'Nessun server Jellyfin o Emby trovato a questo indirizzo.',
   'Sign in to your own Jellyfin or Emby server: its movie and TV libraries show up in the Media Hub. Files play as they are stored on the server (no transcoding).':
       'Accedi al tuo server Jellyfin o Emby: le sue librerie di film e serie compaiono nel Media Hub. I file vengono riprodotti così come sono salvati sul server (senza transcodifica).',
-  'Your password is only sent to your server. VesperTV keeps the sign-in token the server gives back, not the password.':
-      'La password viene inviata solo al tuo server. VesperTV conserva il token di accesso restituito dal server, non la password.',
+  'Your password is only sent to your server. Hometivi keeps the sign-in token the server gives back, not the password.':
+      'La password viene inviata solo al tuo server. Hometivi conserva il token di accesso restituito dal server, non la password.',
   'Media Hub': 'Media Hub',
   'Media Hub sources': 'Fonti Media Hub',
   'Add-on sources for the Media Hub tab':
@@ -1908,8 +1908,8 @@ const Map<String, String> kIt = {
   "Clear searches, channels, Continue Watching":
       "Cancella ricerche, canali, Continua a guardare",
   "Device & data": "Dispositivo e dati",
-  "Move your whole setup to another device, keep a backup of it, and update VesperTV.":
-      "Copia l’intera configurazione su un altro dispositivo, conservane un backup e aggiorna VesperTV.",
+  "Move your whole setup to another device, keep a backup of it, and update Hometivi.":
+      "Copia l’intera configurazione su un altro dispositivo, conservane un backup e aggiorna Hometivi.",
   // Own live groups (Move to group)
   "Move to group…": "Sposta in un gruppo…",
   "Move {name} to": "Sposta {name} in",
@@ -1924,9 +1924,9 @@ const Map<String, String> kIt = {
   // Fast startup
   "Press Back to use the app now. Movies and TV Shows keep updating behind it.":
       "Premi Indietro per usare subito l’app. Film e Serie TV continuano ad aggiornarsi in background.",
-  "Update while VesperTV is closed": "Aggiorna quando VesperTV è chiuso",
-  "The guide and your playlists update on their usual schedule even when the app is closed, so they are ready when you open it. Some boxes pause this in standby. Also while VesperTV stays on screen with nobody using it: never while something plays, records or V-Musik plays, or for 30 minutes after the remote.":
-      "La guida e le tue playlist si aggiornano con la solita frequenza anche ad app chiusa, così sono pronte quando la apri. Alcuni box lo mettono in pausa in standby. Anche quando VesperTV resta sullo schermo senza che nessuno lo usi: mai mentre qualcosa è in riproduzione o in registrazione o suona V-Musik, né per 30 minuti dopo il telecomando.",
+  "Update while Hometivi is closed": "Aggiorna quando Hometivi è chiuso",
+  "The guide and your playlists update on their usual schedule even when the app is closed, so they are ready when you open it. Some boxes pause this in standby. Also while Hometivi stays on screen with nobody using it: never while something plays, records or V-Musik plays, or for 30 minutes after the remote.":
+      "La guida e le tue playlist si aggiornano con la solita frequenza anche ad app chiusa, così sono pronte quando la apri. Alcuni box lo mettono in pausa in standby. Anche quando Hometivi resta sullo schermo senza che nessuno lo usi: mai mentre qualcosa è in riproduzione o in registrazione o suona V-Musik, né per 30 minuti dopo il telecomando.",
   "Update in the background": "Aggiorna in background",
   "When a content update is due, open on Live TV right away and update Movies and TV Shows behind it. They fill in over the next few minutes, and the remote can feel slower until it finishes. Applies from the next start.":
       "Quando è il momento di aggiornare i contenuti, apre subito la TV in diretta e aggiorna Film e Serie TV in background. Si completano nei prossimi minuti e il telecomando può risultare più lento fino alla fine. Si applica dal prossimo avvio.",
@@ -1952,8 +1952,8 @@ const Map<String, String> kIt = {
   "Log sent. Your code:": "Log inviato. Il tuo codice:",
   "Mention this code on Reddit or Discord with what happened, so the developer can find your log.":
       "Indica questo codice su Reddit o Discord insieme a cosa è successo, così lo sviluppatore trova il tuo log.",
-  "Something not working? Send the app's log to the VesperTV developer. It holds what the app did recently (this session and the last one) and your device model, nothing else.":
-      "Qualcosa non funziona? Invia il log dell'app allo sviluppatore di VesperTV. Contiene ciò che l'app ha fatto di recente (questa sessione e la precedente) e il modello del dispositivo, nient'altro.",
+  "Something not working? Send the app's log to the Hometivi developer. It holds what the app did recently (this session and the last one) and your device model, nothing else.":
+      "Qualcosa non funziona? Invia il log dell'app allo sviluppatore di Hometivi. Contiene ciò che l'app ha fatto di recente (questa sessione e la precedente) e il modello del dispositivo, nient'altro.",
   "Server addresses, user names, passwords and other private details are removed before sending.":
       "Indirizzi dei server, nomi utente, password e altri dati privati vengono rimossi prima dell'invio.",
   "Too many logs sent from here. Try again in an hour.":
@@ -2015,8 +2015,8 @@ const Map<String, String> kIt = {
   "USB drive / SD card": "Chiavetta USB / scheda SD",
   "This device": "Questo dispositivo",
   "{free} free of {total}": "{free} liberi su {total}",
-  "Plug in a USB drive or SD card to record to it. Recordings on this device are deleted if VesperTV is uninstalled.":
-      "Collega una chiavetta USB o una scheda SD per registrare lì. Le registrazioni su questo dispositivo vengono eliminate se VesperTV viene disinstallato.",
+  "Plug in a USB drive or SD card to record to it. Recordings on this device are deleted if Hometivi is uninstalled.":
+      "Collega una chiavetta USB o una scheda SD per registrare lì. Le registrazioni su questo dispositivo vengono eliminate se Hometivi viene disinstallato.",
   "Recording in progress": "Registrazione in corso",
   "{title} is recording on {channel}. Your playlist allows one connection, so playing another of its channels stops the recording.":
       "{title} è in registrazione su {channel}. La tua playlist consente una connessione, quindi guardare un altro dei suoi canali interrompe la registrazione.",
@@ -2063,10 +2063,10 @@ const Map<String, String> kIt = {
   // Sports Trak: League bank heading for college conferences
   "College": "Universitario",
   // Settings > General > Support VesperTV
-  "Support VesperTV": "Sostieni VesperTV",
+  "Support Hometivi": "Sostieni Hometivi",
   "How you can help": "Come aiutare",
-  "VesperTV is free and always will be: no ads, no tracking, no paid features. The support page shows how you can help pay for the server, the website and development.":
-      "VesperTV è gratuito e lo sarà sempre: niente pubblicità, niente tracciamento, nessuna funzione a pagamento. La pagina di supporto spiega come aiutare a pagare il server, il sito e lo sviluppo.",
+  "Hometivi is free and always will be: no ads, no tracking, no paid features. The support page shows how you can help pay for the server, the website and development.":
+      "Hometivi è gratuito e lo sarà sempre: niente pubblicità, niente tracciamento, nessuna funzione a pagamento. La pagina di supporto spiega come aiutare a pagare il server, il sito e lo sviluppo.",
   "Supporting is a thank-you, never a paywall: everyone gets the same app.":
       "Sostenere è un grazie, mai un accesso a pagamento: tutti hanno la stessa app.",
   // Settings > General > Remote tips
@@ -2099,14 +2099,14 @@ const Map<String, String> kIt = {
   "Added to subtitle add-ons: {names}":
       "Aggiunto agli add-on dei sottotitoli: {names}",
   "Already added: {names}": "Già aggiunto: {names}",
-  "Not usable in VesperTV: {names}": "Non utilizzabile in VesperTV: {names}",
+  "Not usable in Hometivi: {names}": "Non utilizzabile in Hometivi: {names}",
   "Couldn't reach: {names}": "Non raggiungibile: {names}",
   "On your phone, scan the code or open":
       "Sul telefono, inquadra il codice o apri",
   "Code": "Codice",
   "Add {n} add-ons": "Aggiungi {n} add-on",
   "Already added": "Già aggiunto",
-  "Can't play in VesperTV": "Non riproducibile in VesperTV",
+  "Can't play in Hometivi": "Non riproducibile in Hometivi",
   "Several links at once work too.": "Funzionano anche più link insieme.",
   "{n} links checked": "{n} link controllati",
   // Data pool on movies / episodes
@@ -2407,8 +2407,8 @@ const Map<String, String> kIt = {
   // Match-specific score alerts.
   "Remove goals alert for {league}": "Rimuovi gli avvisi gol per {league}",
   "Goals alert for all of {league}": "Avvisi gol per tutta la {league}",
-  "Notify me of every goal in this league (while VesperTV is open). Hide scores pauses alerts.":
-      "Avvisami di ogni gol di questa lega (con VesperTV aperto). Nascondi punteggi mette in pausa gli avvisi.",
+  "Notify me of every goal in this league (while Hometivi is open). Hide scores pauses alerts.":
+      "Avvisami di ogni gol di questa lega (con Hometivi aperto). Nascondi punteggi mette in pausa gli avvisi.",
   "Watch game button": "Pulsante Guarda la partita",
   "A reminded game offers Watch game in the player at kickoff":
       "Una partita con promemoria propone Guarda la partita nel player al calcio d'inizio",
@@ -2428,8 +2428,8 @@ const Map<String, String> kIt = {
   "Set goals alert for this match": "Attiva gli avvisi gol per questa partita",
   "Remove goals alert for this match":
       "Rimuovi gli avvisi gol per questa partita",
-  "Notify me when either team scores (while VesperTV is open). Hide scores pauses alerts.":
-      "Avvisami quando segna una delle squadre (mentre VesperTV è aperto). Nascondere i punteggi sospende gli avvisi.",
+  "Notify me when either team scores (while Hometivi is open). Hide scores pauses alerts.":
+      "Avvisami quando segna una delle squadre (mentre Hometivi è aperto). Nascondere i punteggi sospende gli avvisi.",
   "Could not save score alert.": "Impossibile salvare l’avviso del punteggio.",
   // Game reminder timing.
   "1 hour before": "1 ora prima",
@@ -2438,12 +2438,12 @@ const Map<String, String> kIt = {
   "At game time only": "Solo all’inizio della partita",
   "15 minutes before": "15 minuti prima",
   "Reminder timing": "Orario del promemoria",
-  "Advance reminders also notify at game time. VesperTV must be open.":
-      "I promemoria anticipati avvisano anche all’inizio della partita. VesperTV deve essere aperto.",
+  "Advance reminders also notify at game time. Hometivi must be open.":
+      "I promemoria anticipati avvisano anche all’inizio della partita. Hometivi deve essere aperto.",
   "This reminder time has passed":
       "L’orario di questo promemoria è già passato",
-  "Choose when to be reminded (while VesperTV is open)":
-      "Scegli quando ricevere il promemoria (mentre VesperTV è aperto)",
+  "Choose when to be reminded (while Hometivi is open)":
+      "Scegli quando ricevere il promemoria (mentre Hometivi è aperto)",
   "Starts in 1 hour": "Inizia tra 1 ora",
   "Starts in 1 day": "Inizia tra 1 giorno",
   "Starts in 1 week": "Inizia tra 1 settimana",
@@ -2475,8 +2475,8 @@ const Map<String, String> kIt = {
 
   // Upcoming TV programmes
   "Starts in 5 minutes": "Inizia tra 5 minuti",
-  "5 minutes before and at programme time (while VesperTV is open)":
-      "5 minuti prima e all’inizio del programma (con VesperTV aperto)",
+  "5 minutes before and at programme time (while Hometivi is open)":
+      "5 minuti prima e all’inizio del programma (con Hometivi aperto)",
   "Overlaps {title}. Your playlist has no free recording connection.":
       "Si sovrappone a {title}. La playlist non ha connessioni libere per registrare.",
   "Records the programme start to end. Manage it in Recordings.":
@@ -2597,8 +2597,8 @@ const Map<String, String> kIt = {
       "Segue il giorno selezionato in Sports Trak. I campionati restano visibili mentre i calendari vengono caricati o non sono disponibili. I campionati salvati e il loro ordine restano in Modifica campionati. Salvato per questo profilo.",
   // Updater storage and download checks.
   "Free about {mb} MB and try again.": "Libera circa {mb} MB e riprova.",
-  "Could not check free storage. Restart VesperTV and try again.":
-      "Impossibile verificare lo spazio libero. Riavvia VesperTV e riprova.",
+  "Could not check free storage. Restart Hometivi and try again.":
+      "Impossibile verificare lo spazio libero. Riavvia Hometivi e riprova.",
   "Could not check the update size. Check for updates and try again.":
       "Impossibile verificare la dimensione dell’aggiornamento. Cerca gli aggiornamenti e riprova.",
   "Download failed. Please try again.": "Download non riuscito. Riprova.",
@@ -2729,10 +2729,10 @@ const Map<String, String> kIt = {
   "Keep your setup and watch progress together across devices. No account needed.":
       "Mantieni configurazione e avanzamento tra i dispositivi. Nessun account necessario.",
   "Restart now": "Riavvia ora",
-  "Your playlists and sources from your other devices are ready. Restart VesperTV to load them.":
-      "Le playlist e le fonti dei tuoi altri dispositivi sono pronte. Riavvia VesperTV per caricarle.",
-  "Some changes appear after you restart VesperTV. Profile photos stay on each device. Playlists imported from a file (USB drive, SD card or folder) do not sync: import the file on each device. Playlists added with a link or an Xtream login sync normally.":
-      "Alcune modifiche appaiono dopo il riavvio di VesperTV. Le foto del profilo restano su ogni dispositivo. Le playlist importate da un file (chiavetta USB, scheda SD o cartella) non si sincronizzano: importa il file su ogni dispositivo. Le playlist aggiunte con un link o un account Xtream si sincronizzano normalmente.",
+  "Your playlists and sources from your other devices are ready. Restart Hometivi to load them.":
+      "Le playlist e le fonti dei tuoi altri dispositivi sono pronte. Riavvia Hometivi per caricarle.",
+  "Some changes appear after you restart Hometivi. Profile photos stay on each device. Playlists imported from a file (USB drive, SD card or folder) do not sync: import the file on each device. Playlists added with a link or an Xtream login sync normally.":
+      "Alcune modifiche appaiono dopo il riavvio di Hometivi. Le foto del profilo restano su ogni dispositivo. Le playlist importate da un file (chiavetta USB, scheda SD o cartella) non si sincronizzano: importa il file su ogni dispositivo. Le playlist aggiunte con un link o un account Xtream si sincronizzano normalmente.",
   "The sync code was reset on another device. Link this device again.":
       "Il codice di sincronizzazione è stato reimpostato su un altro dispositivo. Collega di nuovo questo dispositivo.",
   "Not synced yet": "Non ancora sincronizzato",
@@ -2812,8 +2812,8 @@ const Map<String, String> kIt = {
       "Apri le impostazioni per consentire la sovrapposizione",
   "Overlay access not available": "Sovrapposizione non disponibile",
   "Open overlay settings": "Apri impostazioni di sovrapposizione",
-  "Allow VesperTV to display over other apps, then return here.":
-      "Consenti a VesperTV di comparire sopra le altre app, poi torna qui.",
+  "Allow Hometivi to display over other apps, then return here.":
+      "Consenti a Hometivi di comparire sopra le altre app, poi torna qui.",
   "Test popup over other apps": "Prova popup sopra le altre app",
   "Overlay test running. Switch to another app.":
       "Test in corso. Passa a un’altra app.",
@@ -2828,7 +2828,7 @@ const Map<String, String> kIt = {
   "Overlay test cancelled.": "Test di sovrapposizione annullato.",
   "The overlay test could not run on this device.":
       "Impossibile eseguire il test di sovrapposizione su questo dispositivo.",
-  "VesperTV overlay test": "Test di sovrapposizione VesperTV",
+  "Hometivi overlay test": "Test di sovrapposizione Hometivi",
   "This test closes after 6 seconds.": "Questo test si chiude dopo 6 secondi.",
   "Overlay tests": "Test di sovrapposizione",
   "No delay": "Nessun ritardo",
@@ -2886,7 +2886,7 @@ const Map<String, String> kIt = {
       "Il server non ha risposto entro {s} secondi.",
   "The server closed the connection without answering.":
       "Il server ha chiuso la connessione senza rispondere.",
-  "This is a VesperTV backup.": "Questo è un backup di VesperTV.",
+  "This is a Hometivi backup.": "Questo è un backup di Hometivi.",
   "Only add its Media Hub sources": "Aggiungi solo le sue fonti Media Hub",
   "Add M3U playlists, Media Hub sources or a backup from USB or external storage":
       "Aggiungi liste M3U, fonti Media Hub o un backup da USB o memoria esterna",
@@ -2952,8 +2952,8 @@ const Map<String, String> kIt = {
   "Same Wi-Fi instead": "Meglio la stessa Wi-Fi",
   "Phone not on this Wi-Fi?": "Telefono non su questa Wi-Fi?",
   "AI app": "App di IA",
-  "VesperTV may not use the microphone. Allow it in Android Settings > Apps > VesperTV, or type instead.":
-      "VesperTV non può usare il microfono. Consentilo in Impostazioni Android > App > VesperTV, oppure scrivi.",
+  "Hometivi may not use the microphone. Allow it in Android Settings > Apps > Hometivi, or type instead.":
+      "Hometivi non può usare il microfono. Consentilo in Impostazioni Android > App > Hometivi, oppure scrivi.",
   "Voice needs the internet.": "La voce richiede Internet.",
   "The microphone is busy. Try again.": "Il microfono è occupato. Riprova.",
   "Voice is not available on this device. Type, or talk from your phone.":
@@ -2978,15 +2978,15 @@ const Map<String, String> kIt = {
       "Salvato. Aggiungi la tua chiave per usarlo.",
   "Saved — it answered: {text}": "Salvato — ha risposto: {text}",
   "Your AI key": "La tua chiave IA",
-  "Tell VesperTV what you want: \"play TSN 1\", \"what's on\", \"pause\", \"go back 30 seconds\", \"put on the Habs game\". Everyday commands work without any AI. Add your own AI below for anything else (\"make me a movie night list\", \"hide every Turkish group\"), or link the AI app you already use.":
-      "Di' a VesperTV cosa vuoi: «metti TSN 1», «cos'è questo», «pausa», «indietro 30 secondi», «metti la partita della Juventus». I comandi di tutti i giorni funzionano senza IA. Aggiungi qui sotto la tua IA per tutto il resto («fammi una lista di film per venerdì», «nascondi tutti i gruppi turchi»), oppure collega l'app di IA che usi già.",
+  "Tell Hometivi what you want: \"play TSN 1\", \"what's on\", \"pause\", \"go back 30 seconds\", \"put on the Habs game\". Everyday commands work without any AI. Add your own AI below for anything else (\"make me a movie night list\", \"hide every Turkish group\"), or link the AI app you already use.":
+      "Di' a Hometivi cosa vuoi: «metti TSN 1», «cos'è questo», «pausa», «indietro 30 secondi», «metti la partita della Juventus». I comandi di tutti i giorni funzionano senza IA. Aggiungi qui sotto la tua IA per tutto il resto («fammi una lista di film per venerdì», «nascondi tutti i gruppi turchi»), oppure collega l'app di IA che usi già.",
   "Talk to Vesper now": "Parla con Vesper",
   "Opens the Vesper panel": "Apre il pannello di Vesper",
   "Voice": "Voce",
   "Remote voice button opens Vesper":
       "Il tasto vocale del telecomando apre Vesper",
-  "The microphone / search button of your remote, while VesperTV is open. Off: it opens the device's own assistant.":
-      "Il tasto microfono / ricerca del telecomando, con VesperTV aperto. Disattivato: apre l'assistente del dispositivo.",
+  "The microphone / search button of your remote, while Hometivi is open. Off: it opens the device's own assistant.":
+      "Il tasto microfono / ricerca del telecomando, con Hometivi aperto. Disattivato: apre l'assistente del dispositivo.",
   "Press your remote's button now...": "Premi ora il tasto del telecomando...",
   "Teach it your remote's button": "Insegnagli il tasto del telecomando",
   "For a remote whose button is not found by itself":
@@ -2999,13 +2999,13 @@ const Map<String, String> kIt = {
       "Un codice QR per il telefono: scrivi o parla lì",
   "Make Vesper the TV's assistant (advanced)":
       "Rendi Vesper l'assistente della TV (avanzato)",
-  "On some Android TV boxes the remote's assistant button can open Vesper even outside VesperTV. From a computer with ADB connected to the box, run:":
-      "Su alcuni box Android TV il tasto assistente del telecomando può aprire Vesper anche fuori da VesperTV. Da un computer con ADB collegato al box, esegui:",
+  "On some Android TV boxes the remote's assistant button can open Vesper even outside Hometivi. From a computer with ADB connected to the box, run:":
+      "Su alcuni box Android TV il tasto assistente del telecomando può aprire Vesper anche fuori da Hometivi. Da un computer con ADB collegato al box, esegui:",
   "To undo it, pick your assistant again in the TV's settings (Apps > Default apps > Assistant), or run: adb shell settings delete secure assistant. Google TV and Fire TV may ignore it.":
       "Per annullare, scegli di nuovo l'assistente nelle impostazioni della TV (App > App predefinite > Assistente) o esegui: adb shell settings delete secure assistant. Google TV e Fire TV potrebbero ignorarlo.",
   "Your AI": "La tua IA",
-  "Bring your own AI key: VesperTV sends what you say and what it finds in your playlists straight to that AI, never through us. You pay the AI service for what you use.":
-      "Usa la tua chiave IA: VesperTV invia ciò che dici e ciò che trova nelle tue playlist direttamente a quell'IA, mai tramite noi. Paghi il servizio IA per quello che usi.",
+  "Bring your own AI key: Hometivi sends what you say and what it finds in your playlists straight to that AI, never through us. You pay the AI service for what you use.":
+      "Usa la tua chiave IA: Hometivi invia ciò che dici e ciò che trova nelle tue playlist direttamente a quell'IA, mai tramite noi. Paghi il servizio IA per quello che usi.",
   "OpenAI-compatible": "Compatibile OpenAI",
   "Key from console.anthropic.com. Models: {list}.":
       "Chiave da console.anthropic.com. Modelli: {list}.",
@@ -3019,20 +3019,20 @@ const Map<String, String> kIt = {
   "Save and test": "Salva e prova",
   "Key from phone": "Chiave dal telefono",
   "AI apps": "App di IA",
-  "Use VesperTV from the AI app you already have (Claude, ChatGPT or any app with MCP connectors), on your phone or computer, by voice or text, with your own subscription. Plays and changes are confirmed on the TV.":
-      "Usa VesperTV dall'app di IA che hai già (Claude, ChatGPT o qualsiasi app con connettori MCP), su telefono o computer, a voce o per iscritto, con il tuo abbonamento. Riproduzioni e modifiche si confermano sulla TV.",
-  "Let AI apps control VesperTV":
-      "Lascia che le app di IA controllino VesperTV",
-  "Requests pass through the VesperTV relay to this TV while the app is open. The relay keeps nothing.":
-      "Le richieste passano dal relay di VesperTV a questa TV mentre l'app è aperta. Il relay non conserva nulla.",
+  "Use Hometivi from the AI app you already have (Claude, ChatGPT or any app with MCP connectors), on your phone or computer, by voice or text, with your own subscription. Plays and changes are confirmed on the TV.":
+      "Usa Hometivi dall'app di IA che hai già (Claude, ChatGPT o qualsiasi app con connettori MCP), su telefono o computer, a voce o per iscritto, con il tuo abbonamento. Riproduzioni e modifiche si confermano sulla TV.",
+  "Let AI apps control Hometivi":
+      "Lascia che le app di IA controllino Hometivi",
+  "Requests pass through the Hometivi relay to this TV while the app is open. The relay keeps nothing.":
+      "Le richieste passano dal relay di Hometivi a questa TV mentre l'app è aperta. Il relay non conserva nulla.",
   "Scan with your phone to copy this connector address, then add it in your AI app:":
       "Scansiona con il telefono per copiare questo indirizzo del connettore, poi aggiungilo nella tua app di IA:",
   "Claude: Settings > Connectors > Add custom connector. ChatGPT: Settings > Connectors > Create (developer mode, no authentication).":
       "Claude: Impostazioni > Connettori > Aggiungi connettore personalizzato. ChatGPT: Impostazioni > Connettori > Crea (modalità sviluppatore, senza autenticazione).",
   "Connecting to the relay...": "Connessione al relay...",
   "Connected to the relay": "Connesso al relay",
-  "Keep this address private: anyone with it can control VesperTV while it is open.":
-      "Tieni privato questo indirizzo: chi lo ha può controllare VesperTV mentre è aperto.",
+  "Keep this address private: anyone with it can control Hometivi while it is open.":
+      "Tieni privato questo indirizzo: chi lo ha può controllare Hometivi mentre è aperto.",
   "Ask on the TV first": "Chiedi prima sulla TV",
   "Playing, hiding, changing settings or clearing history from an AI app waits for OK on the TV.":
       "Riprodurre, nascondere, cambiare impostazioni o cancellare la cronologia da un'app di IA aspetta OK sulla TV.",
@@ -3040,8 +3040,8 @@ const Map<String, String> kIt = {
   "The old address stops working; add the new one":
       "Il vecchio indirizzo smette di funzionare; aggiungi quello nuovo",
   "Recent requests": "Richieste recenti",
-  "Talk to VesperTV with your remote's microphone, your phone or by typing. Bring your own AI for more, or link the AI app you already use.":
-      "Parla con VesperTV con il microfono del telecomando, il telefono o scrivendo. Usa la tua IA per fare di più, o collega l'app di IA che usi già.",
+  "Talk to Hometivi with your remote's microphone, your phone or by typing. Bring your own AI for more, or link the AI app you already use.":
+      "Parla con Hometivi con il microfono del telecomando, il telefono o scrivendo. Usa la tua IA per fare di più, o collega l'app di IA che usi già.",
   "Voice, your own AI, AI apps": "Voce, la tua IA, app di IA",
   "An AI app wants to play {title}.": "Un'app di IA vuole riprodurre {title}.",
   "An AI app wants to open {title}.": "Un'app di IA vuole aprire {title}.",
@@ -3218,8 +3218,8 @@ const Map<String, String> kIt = {
   "Opening picture-in-picture…": "Apertura del picture-in-picture…",
   "Playing in picture-in-picture": "In riproduzione in picture-in-picture",
   "Watch here": "Guarda qui",
-  "VesperTV may not use the microphone. Allow Microphone and Speech Recognition in Settings > VesperTV, or type instead.":
-      "VesperTV non può usare il microfono. Consenti Microfono e Riconoscimento vocale in Impostazioni > VesperTV, oppure scrivi.",
+  "Hometivi may not use the microphone. Allow Microphone and Speech Recognition in Settings > Hometivi, or type instead.":
+      "Hometivi non può usare il microfono. Consenti Microfono e Riconoscimento vocale in Impostazioni > Hometivi, oppure scrivi.",
   // Downloads and the network folder (recording_service.dart).
   "Like watching": "Come in visione",
   "No limit": "Nessun limite",
@@ -3357,8 +3357,8 @@ const Map<String, String> kIt = {
       "Download programmato {when}. Compare in Download.",
   "Downloading. It shows in Downloads.":
       "Download in corso. Compare in Download.",
-  "VesperTV has to be open then (minimized is fine).":
-      "VesperTV deve essere aperto a quell'ora (anche ridotto a icona).",
+  "Hometivi has to be open then (minimized is fine).":
+      "Hometivi deve essere aperto a quell'ora (anche ridotto a icona).",
   // Series recording (2026-11-10).
   "Record this show": "Registra questo programma",
   "Record series…": "Registra la serie…",
@@ -3472,8 +3472,8 @@ const Map<String, String> kIt = {
   "Not available right now. Try again in a moment.":
       "Non disponibile ora. Riprova tra un momento.",
   "Scan with your phone's camera.": "Scansiona con la fotocamera del telefono.",
-  "Works from any network while VesperTV is open, for an hour after its last use. On and Under Other are for the profile in use here.":
-      "Funziona da qualsiasi rete con VesperTV aperto, per un’ora dall’ultimo uso. Attiva e In Altro valgono per il profilo in uso qui.",
+  "Works from any network while Hometivi is open, for an hour after its last use. On and Under Other are for the profile in use here.":
+      "Funziona da qualsiasi rete con Hometivi aperto, per un’ora dall’ultimo uso. Attiva e In Altro valgono per il profilo in uso qui.",
   "Order, rename, pin or hide its rows":
       "Ordina, rinomina, fissa o nascondi le righe",
   "The rows of the Media Hub tab. Hiding a row keeps its source.":
@@ -3633,8 +3633,8 @@ const Map<String, String> kIt = {
   "Press: {action}": "Pressione: {action}",
   "OK, Back and the arrows keep their jobs. A button set here only does what you set: a hold you leave on Nothing does nothing.":
       "OK, Indietro e le frecce mantengono il loro compito. Un tasto impostato qui fa solo ciò che scegli: una pressione lunga lasciata su Niente non fa nulla.",
-  "Move your whole setup to another device, keep a backup of it, update VesperTV and set up your remote.":
-      "Copia l’intera configurazione su un altro dispositivo, conservane un backup, aggiorna VesperTV e configura il telecomando.",
+  "Move your whole setup to another device, keep a backup of it, update Hometivi and set up your remote.":
+      "Copia l’intera configurazione su un altro dispositivo, conservane un backup, aggiorna Hometivi e configura il telecomando.",
   "Remote": "Telecomando",
   "Give spare buttons a job": "Dai un compito ai tasti liberi",
   "Press a button on your remote, then choose what a short press and a hold do: open Favourites or the guide, change the audio track, record... For this profile on this device.":
@@ -3746,24 +3746,24 @@ const Map<String, String> kIt = {
       "Impossibile scaricare il pacchetto di badge ({error}).",
   "Show picture badges such as 4K, Dolby Vision or Atmos on Media Hub sources. Paste the address of a badge pack made for Nuvio or Fusion (their badge URL).":
       "Mostra badge con immagini come 4K, Dolby Vision o Atmos sulle fonti del Media Hub. Incolla l'indirizzo di un pacchetto di badge fatto per Nuvio o Fusion (il loro URL dei badge).",
-  "Without a pack, sources show VesperTV's own tags. Leave empty to turn it off.":
-      "Senza pacchetto, le fonti mostrano le etichette di VesperTV. Lascia vuoto per disattivarlo.",
+  "Without a pack, sources show Hometivi's own tags. Leave empty to turn it off.":
+      "Senza pacchetto, le fonti mostrano le etichette di Hometivi. Lascia vuoto per disattivarlo.",
   "Badge pack address": "Indirizzo del pacchetto di badge",
   "{n} badges in this pack": "{n} badge in questo pacchetto",
   "{n} could not be read and are left out.":
       "{n} non sono leggibili e sono esclusi.",
   "Stream badges saved: {n} badges. Turn them on or off under Stream badges.":
       "Badge delle fonti salvati: {n} badge. Attivali o disattivali in Badge delle fonti.",
-  "Badge pack removed: sources show VesperTV's own tags.":
-      "Pacchetto di badge rimosso: le fonti mostrano le etichette di VesperTV.",
+  "Badge pack removed: sources show Hometivi's own tags.":
+      "Pacchetto di badge rimosso: le fonti mostrano le etichette di Hometivi.",
   "Show stream badges": "Mostra i badge delle fonti",
   "Change badge pack": "Cambia pacchetto di badge",
   "Add a badge pack": "Aggiungi un pacchetto di badge",
   "Its address, typed or from your phone":
       "Il suo indirizzo, digitato o dal telefono",
   "Remove badge pack": "Rimuovi pacchetto di badge",
-  "Sources show VesperTV's own tags":
-      "Le fonti mostrano le etichette di VesperTV",
+  "Sources show Hometivi's own tags":
+      "Le fonti mostrano le etichette di Hometivi",
   "Every stream of a channel in the player's Sources":
       "Tutti i flussi di un canale nelle Fonti del lettore",
   "Dispatcharr switched the channel to {stream}.":
@@ -3785,12 +3785,12 @@ const Map<String, String> kIt = {
   "Which streams Sources lists for a Dispatcharr channel":
       "Quali stream mostra Fonti per un canale Dispatcharr",
   "Dispatcharr's first": "Prima quelli di Dispatcharr",
-  "Then VesperTV's matches: quality copies, fallbacks, other playlists":
-      "Poi quelli trovati da VesperTV: copie di altra qualità, riserve, altre playlist",
+  "Then Hometivi's matches: quality copies, fallbacks, other playlists":
+      "Poi quelli trovati da Hometivi: copie di altra qualità, riserve, altre playlist",
   "Only Dispatcharr's": "Solo quelli di Dispatcharr",
   "The channel and the streams you assigned to it in Dispatcharr":
       "Il canale e gli stream che gli hai assegnato in Dispatcharr",
-  "Only VesperTV's": "Solo quelli di VesperTV",
+  "Only Hometivi's": "Solo quelli di Hometivi",
   "Quality copies, fallbacks and other playlists, as without Dispatcharr":
       "Copie di altra qualità, riserve e altre playlist, come senza Dispatcharr",
   "An AI app wants to save the network folder {folder}.":
@@ -3815,8 +3815,8 @@ const Map<String, String> kIt = {
   "Add another playlist from it": "Aggiungi un'altra playlist da esso",
   "Dispatcharr merges several provider streams into each channel. Sign in to load its channels and to pick those streams from the player's Sources.":
       "Dispatcharr riunisce più flussi dei fornitori in ogni canale. Accedi per caricare i suoi canali e scegliere quei flussi dalle Fonti del lettore.",
-  "Your password is only sent to your server, once. VesperTV keeps your Dispatcharr API key (an existing one is reused, never replaced), not the password.":
-      "La tua password viene inviata solo al tuo server, una volta. VesperTV conserva la tua chiave API di Dispatcharr (una esistente viene riutilizzata, mai sostituita), non la password.",
+  "Your password is only sent to your server, once. Hometivi keeps your Dispatcharr API key (an existing one is reused, never replaced), not the password.":
+      "La tua password viene inviata solo al tuo server, una volta. Hometivi conserva la tua chiave API di Dispatcharr (una esistente viene riutilizzata, mai sostituita), non la password.",
   "Too many tries. Wait a minute, then connect again.":
       "Troppi tentativi. Attendi un minuto, poi riconnettiti.",
   "This Dispatcharr user has no XC password, so it would be added as an M3U playlist. For an Xtream playlist (steadier, with catch-up, movies and shows), give the user an XC password in Dispatcharr (Users > Edit), then come back here.":
@@ -3853,8 +3853,8 @@ const Map<String, String> kIt = {
   "Tuliprox can merge the same channel from several providers into one and switch between them on the server. Sign in with your Tuliprox Web UI login to see and switch those sources from the player's Sources.":
       "Tuliprox può unire lo stesso canale di più provider in uno e passare dall'uno all'altro sul server. Accedi con il tuo account della Web UI di Tuliprox per vedere e cambiare queste fonti da Fonti nel player.",
   "Web UI address": "Indirizzo della Web UI",
-  "Your password is only sent to your server, once. VesperTV keeps a sign-in token, not the password.":
-      "La password viene inviata solo al tuo server, una volta. VesperTV conserva un token di accesso, non la password.",
+  "Your password is only sent to your server, once. Hometivi keeps a sign-in token, not the password.":
+      "La password viene inviata solo al tuo server, una volta. Hometivi conserva un token di accesso, non la password.",
   "Changing source to {stream}…": "Cambio fonte su {stream}…",
   "Source changed to {stream}.": "Fonte cambiata: {stream}.",
   "Source {n}": "Fonte {n}",
@@ -3894,15 +3894,15 @@ const Map<String, String> kIt = {
   "Pick a user, then type its password":
       "Scegli un utente, poi scrivi la sua password",
   "Create a user for this TV": "Crea un utente per questa TV",
-  "A new user with 1 connection and a password VesperTV picks":
-      "Un nuovo utente con 1 connessione e una password scelta da VesperTV",
+  "A new user with 1 connection and a password Hometivi picks":
+      "Un nuovo utente con 1 connessione e una password scelta da Hometivi",
   "This login can't manage the server's users.":
       "Questo accesso non può gestire gli utenti del server.",
   "Pick a user": "Scegli un utente",
   "Which playlist?": "Quale playlist?",
   "Create {user} on {playlist}?": "Creare {user} su {playlist}?",
-  "1 connection, a password VesperTV picks. You can delete the user in the Tuliprox Web UI.":
-      "1 connessione, una password scelta da VesperTV. Puoi eliminare l'utente nella Web UI di Tuliprox.",
+  "1 connection, a password Hometivi picks. You can delete the user in the Tuliprox Web UI.":
+      "1 connessione, una password scelta da Hometivi. Puoi eliminare l'utente nella Web UI di Tuliprox.",
   "Tuliprox didn't create the user (HTTP {code}).":
       "Tuliprox non ha creato l'utente (HTTP {code}).",
   "Tuliprox's first": "Prima Tuliprox",
@@ -3973,16 +3973,16 @@ const Map<String, String> kIt = {
   "Very sensitive": "Molto sensibile",
   // First launch > From another device (2026-11-22).
   "From another device": "Da un altro dispositivo",
-  "Already use VesperTV on another device? Bring your playlists, favourites and settings here.":
-      "Usi già VesperTV su un altro dispositivo? Porta qui le tue liste, i preferiti e le impostazioni.",
+  "Already use Hometivi on another device? Bring your playlists, favourites and settings here.":
+      "Usi già Hometivi su un altro dispositivo? Porta qui le tue liste, i preferiti e le impostazioni.",
   "Both devices stay up to date. On the other device: Settings > Backup & devices > Sync > Link a device, then enter its code here.":
       "Entrambi i dispositivi restano aggiornati. Sull’altro dispositivo: Impostazioni > Backup e dispositivi > Sincronizzazione > Collega un dispositivo, poi inserisci qui il suo codice.",
   "Receive a transfer": "Ricevi un trasferimento",
   "Copies everything once. On the other device: Settings > Backup & devices > Transfer to another device > Send from this device.":
       "Copia tutto una volta sola. Sull’altro dispositivo: Impostazioni > Backup e dispositivi > Trasferisci su un altro dispositivo > Invia da questo dispositivo.",
   "Restore a backup": "Ripristina un backup",
-  "From a backup file VesperTV saved":
-      "Da un file di backup salvato da VesperTV",
+  "From a backup file Hometivi saved":
+      "Da un file di backup salvato da Hometivi",
   // Backup folder (iPhone / iPad) + iCloud backups (2026-11-22).
   "this Apple TV": "questa Apple TV",
   "Sign in to iCloud in this device's Settings to keep backups in iCloud.":
@@ -4014,8 +4014,8 @@ const Map<String, String> kIt = {
       "Porta il televisore alla frequenza fotogrammi del video quando inizia (50 Hz per i canali britannici ed europei, 24 Hz per i film), per un movimento fluido. Attiva anche Adatta frequenza fotogrammi in Impostazioni > Video e audio > Adatta contenuto dell’Apple TV (tvOS 17 o successivo). Lo schermo diventa nero per un secondo o due durante il cambio; i canali con la stessa frequenza non cambiano di nuovo.",
   "Frame rate": "Frequenza fotogrammi",
   "Sound out": "Audio in uscita",
-  "Continue watching, new episodes, your Watch list and your favourite channels above the Apple TV's home screen when VesperTV is in its top row (Top Shelf).":
-      "Continua a guardare, nuovi episodi, la tua lista da guardare e i tuoi canali preferiti sopra la schermata Home dell’Apple TV quando VesperTV è nella riga in alto (Top Shelf).",
+  "Continue watching, new episodes, your Watch list and your favourite channels above the Apple TV's home screen when Hometivi is in its top row (Top Shelf).":
+      "Continua a guardare, nuovi episodi, la tua lista da guardare e i tuoi canali preferiti sopra la schermata Home dell’Apple TV quando Hometivi è nella riga in alto (Top Shelf).",
   "Rename group": "Rinomina gruppo",
   "You already have a group named {group}.":
       "Hai già un gruppo chiamato {group}.",
@@ -4212,8 +4212,8 @@ const Map<String, String> kIt = {
       "Viene da un link con {n} stili: vengono tolti tutti (il link lo riporterebbe).",
   "Make your own moving backgrounds for groups and bring them in here: a link to a style file, or the style itself.":
       "Crea i tuoi sfondi animati per i gruppi e aggiungili qui: il link di un file di stile, o lo stile stesso.",
-  "How to make one, with a starter file: {address}. An AI app connected to VesperTV can also make one for you.":
-      "Come crearne uno, con un file di partenza: {address}. Anche un’app di IA collegata a VesperTV può crearlo per te.",
+  "How to make one, with a starter file: {address}. An AI app connected to Hometivi can also make one for you.":
+      "Come crearne uno, con un file di partenza: {address}. Anche un’app di IA collegata a Hometivi può crearlo per te.",
   "Link or style": "Link o stile",
   "No styles of your own yet.": "Ancora nessuno stile tuo.",
   "Your styles": "I tuoi stili",
@@ -4346,8 +4346,8 @@ const Map<String, String> kIt = {
       "Rimuovine uno per fare spazio a questo dispositivo.",
   "A device without a name":
       "Un dispositivo senza nome",
-  "Its name shows once it has VesperTV 1.0.74 or newer.":
-      "Il nome appare quando avrà VesperTV 1.0.74 o successivo.",
+  "Its name shows once it has Hometivi 1.0.74 or newer.":
+      "Il nome appare quando avrà Hometivi 1.0.74 o successivo.",
   "Remove {name}":
       "Rimuovi {name}",
   "It stops syncing and its place is freed. What is on it stays there. To sync it again, link it with a new code.":
@@ -4390,8 +4390,8 @@ const Map<String, String> kIt = {
       "Il tuo provider consente 1 connessione. Una seconda interromperebbe il film, quindi resta disattivato.",
   "A heavy movie can take up to {n} of your provider's connections at once. If someone else uses the same account, a stream can be cut.":
       "Un film pesante può occupare fino a {n} connessioni del tuo provider insieme. Se qualcun altro usa lo stesso account, uno stream può interrompersi.",
-  "VesperTV can't see how many connections your provider allows. Only turn it on if it allows more than one.":
-      "VesperTV non può vedere quante connessioni consente il tuo provider. Attivalo solo se ne consente più di una.",
+  "Hometivi can't see how many connections your provider allows. Only turn it on if it allows more than one.":
+      "Hometivi non può vedere quante connessioni consente il tuo provider. Attivalo solo se ne consente più di una.",
   "Stays on 1 connection: {names}.":
       "Resta su 1 connessione: {names}.",
   "Off for {names}: 1 connection":
@@ -4516,8 +4516,8 @@ const Map<String, String> kIt = {
       "Aggiunta",
   "{count} channels without a guide":
       "{count} canali senza guida",
-  "Fill the channels that have no guide with free guides from {site}, a free site run on donations. VesperTV links your channels to their channels by name. A guide only fills the channels no earlier guide fills.":
-      "Riempi i canali senza guida con guide gratuite di {site}, un sito gratuito sostenuto da donazioni. VesperTV collega i tuoi canali ai loro in base al nome. Una guida riempie solo i canali che nessuna guida precedente riempie.",
+  "Fill the channels that have no guide with free guides from {site}, a free site run on donations. Hometivi links your channels to their channels by name. A guide only fills the channels no earlier guide fills.":
+      "Riempi i canali senza guida con guide gratuite di {site}, un sito gratuito sostenuto da donazioni. Hometivi collega i tuoi canali ai loro in base al nome. Una guida riempie solo i canali che nessuna guida precedente riempie.",
   "Add the ticked guides ({count})":
       "Aggiungi le guide selezionate ({count})",
   "Suggested for this playlist":
@@ -4601,8 +4601,8 @@ const Map<String, String> kIt = {
       "Troppo lento: questo canale arriva più lentamente di quanto si riproduce, quindi andrà in buffering.",
   "Needs {need} Mbit/s, came in at {got} Mbit/s":
       "Richiede {need} Mbit/s, è arrivato a {got} Mbit/s",
-  "Came in at {n} Mbit/s. VesperTV can't tell what this channel needs (not MPEG-TS or HLS).":
-      "Arrivato a {n} Mbit/s. VesperTV non può sapere di cosa ha bisogno questo canale (non è MPEG-TS né HLS).",
+  "Came in at {n} Mbit/s. Hometivi can't tell what this channel needs (not MPEG-TS or HLS).":
+      "Arrivato a {n} Mbit/s. Hometivi non può sapere di cosa ha bisogno questo canale (non è MPEG-TS né HLS).",
   "Started in {s} s":
       "Partito in {s} s",
   "The provider refused the channel (HTTP {code}). If your subscription allows one connection, make sure nothing else is playing on it.":
@@ -4636,32 +4636,32 @@ const Map<String, String> kIt = {
   // Sync on your own Tuliprox (Tuliprox 3.3.215+).
   "Couldn't reach your Tuliprox server ({host}). Check this device's internet connection and try again.":
       "Impossibile raggiungere il tuo server Tuliprox ({host}). Controlla la connessione Internet di questo dispositivo e riprova.",
-  "Your Tuliprox server ({host}) turned Vesper sync off for this playlist user. Move the sync back to VesperTV's server, or ask the server's owner to turn it on again.":
-      "Il tuo server Tuliprox ({host}) ha disattivato la sincronizzazione Vesper per questo utente della playlist. Riporta la sincronizzazione sul server di VesperTV, oppure chiedi al proprietario del server di riattivarla.",
-  "Your Tuliprox server ({host}) refused the playlist's sign-in. Check the playlist's user name and password, or move the sync back to VesperTV's server.":
-      "Il tuo server Tuliprox ({host}) ha rifiutato l'accesso della playlist. Controlla nome utente e password della playlist, oppure riporta la sincronizzazione sul server di VesperTV.",
-  "Your Tuliprox server ({host}) is out of room for the sync. Free some space on it, or move the sync back to VesperTV's server.":
-      "Il tuo server Tuliprox ({host}) non ha più spazio per la sincronizzazione. Libera spazio sul server, oppure riporta la sincronizzazione sul server di VesperTV.",
-  "Kept on VesperTV's server (up to {max} devices).":
-      "Conservata sul server di VesperTV (fino a {max} dispositivi).",
+  "Your Tuliprox server ({host}) turned Vesper sync off for this playlist user. Move the sync back to Hometivi's server, or ask the server's owner to turn it on again.":
+      "Il tuo server Tuliprox ({host}) ha disattivato la sincronizzazione Vesper per questo utente della playlist. Riporta la sincronizzazione sul server di Hometivi, oppure chiedi al proprietario del server di riattivarla.",
+  "Your Tuliprox server ({host}) refused the playlist's sign-in. Check the playlist's user name and password, or move the sync back to Hometivi's server.":
+      "Il tuo server Tuliprox ({host}) ha rifiutato l'accesso della playlist. Controlla nome utente e password della playlist, oppure riporta la sincronizzazione sul server di Hometivi.",
+  "Your Tuliprox server ({host}) is out of room for the sync. Free some space on it, or move the sync back to Hometivi's server.":
+      "Il tuo server Tuliprox ({host}) non ha più spazio per la sincronizzazione. Libera spazio sul server, oppure riporta la sincronizzazione sul server di Hometivi.",
+  "Kept on Hometivi's server (up to {max} devices).":
+      "Conservata sul server di Hometivi (fino a {max} dispositivi).",
   "Kept on your Tuliprox server ({host}), no device limit.":
       "Conservata sul tuo server Tuliprox ({host}), senza limite di dispositivi.",
-  "Move the sync back to VesperTV's server":
-      "Riporta la sincronizzazione sul server di VesperTV",
+  "Move the sync back to Hometivi's server":
+      "Riporta la sincronizzazione sul server di Hometivi",
   "Move the sync to your Tuliprox server":
       "Sposta la sincronizzazione sul tuo server Tuliprox",
-  "VesperTV's server takes up to {max} devices. Your devices follow at their next sync; past {max}, a device stops syncing until another one is removed.":
-      "Il server di VesperTV accetta fino a {max} dispositivi. I tuoi dispositivi seguono alla prossima sincronizzazione; oltre {max}, un dispositivo smette di sincronizzarsi finché non ne viene rimosso un altro.",
-  "Your devices follow at their next sync, with no device limit. Everything keeps syncing: every playlist, Tuliprox or not. Your Tuliprox ({host}) only stores the data sealed: it can't read it. Devices on VesperTV 1.0.74 or older stay on the old copy until they're updated.":
-      "I tuoi dispositivi seguono alla prossima sincronizzazione, senza limite di dispositivi. Tutto continua a sincronizzarsi: ogni playlist, Tuliprox o no. Il tuo Tuliprox ({host}) conserva solo i dati sigillati: non può leggerli. I dispositivi con VesperTV 1.0.74 o precedente restano sulla vecchia copia finché non vengono aggiornati.",
+  "Hometivi's server takes up to {max} devices. Your devices follow at their next sync; past {max}, a device stops syncing until another one is removed.":
+      "Il server di Hometivi accetta fino a {max} dispositivi. I tuoi dispositivi seguono alla prossima sincronizzazione; oltre {max}, un dispositivo smette di sincronizzarsi finché non ne viene rimosso un altro.",
+  "Your devices follow at their next sync, with no device limit. Everything keeps syncing: every playlist, Tuliprox or not. Your Tuliprox ({host}) only stores the data sealed: it can't read it. Devices on Hometivi 1.0.74 or older stay on the old copy until they're updated.":
+      "I tuoi dispositivi seguono alla prossima sincronizzazione, senza limite di dispositivi. Tutto continua a sincronizzarsi: ogni playlist, Tuliprox o no. Il tuo Tuliprox ({host}) conserva solo i dati sigillati: non può leggerli. I dispositivi con Hometivi 1.0.74 o precedente restano sulla vecchia copia finché non vengono aggiornati.",
   "Where should the sync live?":
       "Dove tenere la sincronizzazione?",
   "Your Tuliprox server":
       "Il tuo server Tuliprox",
   "{host} · no device limit. It stores your data sealed: it can't read it.":
       "{host} · senza limite di dispositivi. Conserva i tuoi dati sigillati: non può leggerli.",
-  "VesperTV's server":
-      "Il server di VesperTV",
+  "Hometivi's server":
+      "Il server di Hometivi",
   "Up to {max} devices.":
       "Fino a {max} dispositivi.",
   "{used} devices on this sync. Your Tuliprox server has no device limit. A device unused for 30 days drops off on its own.":
@@ -4671,12 +4671,12 @@ const Map<String, String> kIt = {
       "Guarda ciò che un altro dispositivo registra o scarica in una cartella condivisa",
   "No folder with that name in the shared folder":
       "Nessuna cartella con quel nome nella cartella condivisa",
-  "This computer only accepts SMB 3, which VesperTV can't use on this device yet":
-      "Questo computer accetta solo SMB 3, che VesperTV non può ancora usare su questo dispositivo",
+  "This computer only accepts SMB 3, which Hometivi can't use on this device yet":
+      "Questo computer accetta solo SMB 3, che Hometivi non può ancora usare su questo dispositivo",
   "Saved. Its videos show in Recordings.":
       "Salvato. I suoi video compaiono in Registrazioni.",
-  "Watch what another VesperTV device (an Android box) records or downloads to a shared folder on a computer or NAS. Use the same folder, user name and password as on that device.":
-      "Guarda ciò che un altro dispositivo VesperTV (un box Android) registra o scarica in una cartella condivisa su un computer o un NAS. Usa la stessa cartella, lo stesso nome utente e la stessa password di quel dispositivo.",
+  "Watch what another Hometivi device (an Android box) records or downloads to a shared folder on a computer or NAS. Use the same folder, user name and password as on that device.":
+      "Guarda ciò che un altro dispositivo Hometivi (un box Android) registra o scarica in una cartella condivisa su un computer o un NAS. Usa la stessa cartella, lo stesso nome utente e la stessa password di quel dispositivo.",
   "The user name and password stay on this device. The videos show in Recordings > On the network folder.":
       "Il nome utente e la password restano su questo dispositivo. I video compaiono in Registrazioni > Nella cartella di rete.",
   "Folder inside it":
@@ -4704,31 +4704,31 @@ const Map<String, String> kIt = {
   // Sync on a Dispatcharr (2026-12-02).
   "Couldn't reach your Dispatcharr server ({host}). Check this device's internet connection and try again.":
       "Impossibile raggiungere il tuo server Dispatcharr ({host}). Controlla la connessione Internet di questo dispositivo e riprova.",
-  "Your Dispatcharr server ({host}) has no app data storage: it needs Dispatcharr 0.33 or newer. Update Dispatcharr, or keep the sync on VesperTV's server.":
-      "Il tuo server Dispatcharr ({host}) non ha uno spazio per i dati delle app: serve Dispatcharr 0.33 o più recente. Aggiorna Dispatcharr, oppure tieni la sincronizzazione sul server di VesperTV.",
-  "Your Dispatcharr server ({host}) refused the sign-in VesperTV keeps for the sync. Move the sync back to VesperTV's server, then move it to Dispatcharr again.":
-      "Il tuo server Dispatcharr ({host}) ha rifiutato l'accesso che VesperTV conserva per la sincronizzazione. Riporta la sincronizzazione sul server di VesperTV, poi spostala di nuovo su Dispatcharr.",
-  "Your Dispatcharr user on {host} has no room left for app data ({size} needed, {limit} free). Clear another app's data in Dispatcharr (Users, App Data), or keep the sync on VesperTV's server.":
-      "Il tuo utente Dispatcharr su {host} non ha più spazio per i dati delle app ({size} necessari, {limit} liberi). Cancella i dati di un'altra app in Dispatcharr (Utenti, App Data), oppure tieni la sincronizzazione sul server di VesperTV.",
-  "Your sync is {size}, and your Dispatcharr server ({host}) keeps up to {limit} for each app. It stays on VesperTV's server. Dispatcharr's admin may be able to raise the limit.":
-      "La tua sincronizzazione occupa {size} e il tuo server Dispatcharr ({host}) conserva fino a {limit} per app. Resta sul server di VesperTV. L'amministratore di Dispatcharr potrebbe alzare il limite.",
+  "Your Dispatcharr server ({host}) has no app data storage: it needs Dispatcharr 0.33 or newer. Update Dispatcharr, or keep the sync on Hometivi's server.":
+      "Il tuo server Dispatcharr ({host}) non ha uno spazio per i dati delle app: serve Dispatcharr 0.33 o più recente. Aggiorna Dispatcharr, oppure tieni la sincronizzazione sul server di Hometivi.",
+  "Your Dispatcharr server ({host}) refused the sign-in Hometivi keeps for the sync. Move the sync back to Hometivi's server, then move it to Dispatcharr again.":
+      "Il tuo server Dispatcharr ({host}) ha rifiutato l'accesso che Hometivi conserva per la sincronizzazione. Riporta la sincronizzazione sul server di Hometivi, poi spostala di nuovo su Dispatcharr.",
+  "Your Dispatcharr user on {host} has no room left for app data ({size} needed, {limit} free). Clear another app's data in Dispatcharr (Users, App Data), or keep the sync on Hometivi's server.":
+      "Il tuo utente Dispatcharr su {host} non ha più spazio per i dati delle app ({size} necessari, {limit} liberi). Cancella i dati di un'altra app in Dispatcharr (Utenti, App Data), oppure tieni la sincronizzazione sul server di Hometivi.",
+  "Your sync is {size}, and your Dispatcharr server ({host}) keeps up to {limit} for each app. It stays on Hometivi's server. Dispatcharr's admin may be able to raise the limit.":
+      "La tua sincronizzazione occupa {size} e il tuo server Dispatcharr ({host}) conserva fino a {limit} per app. Resta sul server di Hometivi. L'amministratore di Dispatcharr potrebbe alzare il limite.",
   "Move the sync to your Dispatcharr server":
       "Sposta la sincronizzazione sul tuo server Dispatcharr",
-  "Your devices follow at their next sync, with no device limit. Everything keeps syncing: every playlist. Your Dispatcharr ({host}) only stores the data sealed in its app data: it can't read it. Dispatcharr keeps a limited amount for each app (128 KB unless its admin raised it): if the sync grows past it, the sync moves back to VesperTV's server on its own. Devices on an older VesperTV stay on the old copy until they're updated.":
-      "I tuoi dispositivi la seguono alla prossima sincronizzazione, senza limite di dispositivi. Tutto continua a sincronizzarsi: ogni playlist. Il tuo Dispatcharr ({host}) conserva solo i dati sigillati nei suoi dati delle app: non può leggerli. Dispatcharr conserva una quantità limitata per app (128 KB se il suo amministratore non l'ha alzata): se la sincronizzazione la supera, torna da sola sul server di VesperTV. I dispositivi con un VesperTV più vecchio restano sulla copia precedente finché non vengono aggiornati.",
+  "Your devices follow at their next sync, with no device limit. Everything keeps syncing: every playlist. Your Dispatcharr ({host}) only stores the data sealed in its app data: it can't read it. Dispatcharr keeps a limited amount for each app (128 KB unless its admin raised it): if the sync grows past it, the sync moves back to Hometivi's server on its own. Devices on an older Hometivi stay on the old copy until they're updated.":
+      "I tuoi dispositivi la seguono alla prossima sincronizzazione, senza limite di dispositivi. Tutto continua a sincronizzarsi: ogni playlist. Il tuo Dispatcharr ({host}) conserva solo i dati sigillati nei suoi dati delle app: non può leggerli. Dispatcharr conserva una quantità limitata per app (128 KB se il suo amministratore non l'ha alzata): se la sincronizzazione la supera, torna da sola sul server di Hometivi. I dispositivi con un Hometivi più vecchio restano sulla copia precedente finché non vengono aggiornati.",
   "Kept on your Dispatcharr server ({host}), no device limit.":
       "Conservata sul tuo server Dispatcharr ({host}), senza limite di dispositivi.",
-  "The sync grew past what your Dispatcharr server ({host}) keeps for one app ({limit}), so it moved back to VesperTV's server. Your devices follow at their next sync.":
-      "La sincronizzazione ha superato quanto il tuo server Dispatcharr ({host}) conserva per una app ({limit}), quindi è tornata sul server di VesperTV. I tuoi dispositivi la seguono alla prossima sincronizzazione.",
+  "The sync grew past what your Dispatcharr server ({host}) keeps for one app ({limit}), so it moved back to Hometivi's server. Your devices follow at their next sync.":
+      "La sincronizzazione ha superato quanto il tuo server Dispatcharr ({host}) conserva per una app ({limit}), quindi è tornata sul server di Hometivi. I tuoi dispositivi la seguono alla prossima sincronizzazione.",
   "{used} devices on this sync. Your Dispatcharr server has no device limit. Each device shows when it last sent a change.":
       "{used} dispositivi in questa sincronizzazione. Il tuo server Dispatcharr non ha limite di dispositivi. Ogni dispositivo mostra quando ha inviato l'ultima modifica.",
-  "Your Dispatcharr server ({host}) doesn't let this device's network in (Dispatcharr's Network Access settings). Allow it there, or keep the sync on VesperTV's server.":
-      "Il tuo server Dispatcharr ({host}) non lascia entrare la rete di questo dispositivo (impostazioni Network Access di Dispatcharr). Consentila lì, oppure tieni la sincronizzazione sul server di VesperTV.",
+  "Your Dispatcharr server ({host}) doesn't let this device's network in (Dispatcharr's Network Access settings). Allow it there, or keep the sync on Hometivi's server.":
+      "Il tuo server Dispatcharr ({host}) non lascia entrare la rete di questo dispositivo (impostazioni Network Access di Dispatcharr). Consentila lì, oppure tieni la sincronizzazione sul server di Hometivi.",
   // Settings > Playback > Live TV > Connection check (2026-12-02).
   "Connection check":
       "Controllo connessioni",
-  "Before a live channel opens, VesperTV asks your provider how many of the account's connections are in use. When the account is full (another TV, a Multiview screen), the same channel plays from another of your playlists instead of cutting the other stream. Xtream playlists only, for channels another playlist also has. It can add a moment to those channel starts.":
-      "Prima che un canale in diretta si apra, VesperTV chiede al tuo fornitore quante connessioni dell'account sono in uso. Quando l'account è pieno (un'altra TV, uno schermo del Multiview), lo stesso canale viene riprodotto da un'altra delle tue playlist invece di interrompere l'altro flusso. Solo playlist Xtream, per i canali che anche un'altra playlist ha. Questi canali possono metterci un attimo in più a partire.",
+  "Before a live channel opens, Hometivi asks your provider how many of the account's connections are in use. When the account is full (another TV, a Multiview screen), the same channel plays from another of your playlists instead of cutting the other stream. Xtream playlists only, for channels another playlist also has. It can add a moment to those channel starts.":
+      "Prima che un canale in diretta si apra, Hometivi chiede al tuo fornitore quante connessioni dell'account sono in uso. Quando l'account è pieno (un'altra TV, uno schermo del Multiview), lo stesso canale viene riprodotto da un'altra delle tue playlist invece di interrompere l'altro flusso. Solo playlist Xtream, per i canali che anche un'altra playlist ha. Questi canali possono metterci un attimo in più a partire.",
   "{full} is full ({active} of {max} in use): playing from {other}":
       "{full} è pieno ({active} di {max} in uso): riproduzione da {other}",
   "In use now":
@@ -4760,8 +4760,8 @@ const Map<String, String> kIt = {
   "Not set": "Non scelta",
   "Open in the external player automatically":
       "Apri automaticamente nel lettore esterno",
-  "Off: only the streams you choose open in the Player app (Open in external player when you hold OK, or the player's External player button). Live TV, Movies & episodes or Everything: those open there by themselves instead of VesperTV's player. The guide preview, the Home mini player, Multiview, trailers, recordings and protected (DRM) channels still play here. VesperTV's own features (Live pause, catch-up controls, Multiview, recording, Sources, the Data pool overlay) don't work inside the other app. Movies and episodes carry on where you left them when the app tells VesperTV.":
-      "Disattivato: solo gli stream che scegli si aprono nell'app di riproduzione (Apri nel lettore esterno tenendo premuto OK, o il pulsante Lettore esterno del lettore). TV in diretta, Film ed episodi o Tutto: quelli si aprono lì da soli invece che nel lettore di VesperTV. L'anteprima della guida, il mini lettore della Home, Multiview, i trailer, le registrazioni e i canali protetti (DRM) si riproducono ancora qui. Le funzioni di VesperTV (pausa della diretta, comandi del catch-up, Multiview, registrazione, Fonti, la sovrapposizione del Data pool) non funzionano nell'altra app. Film ed episodi riprendono da dove li hai lasciati quando l'app lo comunica a VesperTV.",
+  "Off: only the streams you choose open in the Player app (Open in external player when you hold OK, or the player's External player button). Live TV, Movies & episodes or Everything: those open there by themselves instead of Hometivi's player. The guide preview, the Home mini player, Multiview, trailers, recordings and protected (DRM) channels still play here. Hometivi's own features (Live pause, catch-up controls, Multiview, recording, Sources, the Data pool overlay) don't work inside the other app. Movies and episodes carry on where you left them when the app tells Hometivi.":
+      "Disattivato: solo gli stream che scegli si aprono nell'app di riproduzione (Apri nel lettore esterno tenendo premuto OK, o il pulsante Lettore esterno del lettore). TV in diretta, Film ed episodi o Tutto: quelli si aprono lì da soli invece che nel lettore di Hometivi. L'anteprima della guida, il mini lettore della Home, Multiview, i trailer, le registrazioni e i canali protetti (DRM) si riproducono ancora qui. Le funzioni di Hometivi (pausa della diretta, comandi del catch-up, Multiview, registrazione, Fonti, la sovrapposizione del Data pool) non funzionano nell'altra app. Film ed episodi riprendono da dove li hai lasciati quando l'app lo comunica a Hometivi.",
   "Movies & episodes": "Film ed episodi",
   "Open in external player": "Apri nel lettore esterno",
   "Open in {app}": "Apri in {app}",
@@ -4769,19 +4769,19 @@ const Map<String, String> kIt = {
   "Play in external player": "Riproduci nel lettore esterno",
   "VLC: to keep your place, VLC needs storage access (Android Settings > Apps > VLC > Permissions). No sound? Turn on Digital audio output (passthrough) in VLC's Settings > Audio.":
       "VLC: per ricordare dove eri, VLC deve poter accedere alla memoria (Impostazioni Android > App > VLC > Autorizzazioni). Niente audio? Attiva l'uscita audio digitale (passthrough) in Impostazioni di VLC > Audio.",
-  "VesperTV couldn't see where VLC stopped. To keep your place, allow VLC's storage access (Android Settings > Apps > VLC > Permissions).":
-      "VesperTV non ha potuto vedere dove si è fermato VLC. Per ricordare dove eri, consenti a VLC l'accesso alla memoria (Impostazioni Android > App > VLC > Autorizzazioni).",
+  "Hometivi couldn't see where VLC stopped. To keep your place, allow VLC's storage access (Android Settings > Apps > VLC > Permissions).":
+      "Hometivi non ha potuto vedere dove si è fermato VLC. Per ricordare dove eri, consenti a VLC l'accesso alla memoria (Impostazioni Android > App > VLC > Autorizzazioni).",
   "External player": "Lettore esterno",
   "This channel keeps starting over at your provider.":
       "Questo canale ricomincia di continuo dal tuo provider.",
   "This channel keeps starting over at your provider. Try another source.":
       "Questo canale ricomincia di continuo dal tuo provider. Prova un'altra sorgente.",
-  "{app} is not installed any more. Playing in VesperTV.":
-      "{app} non è più installata. Riproduzione in VesperTV.",
-  "{app} can't open this link. Playing in VesperTV.":
-      "{app} non può aprire questo link. Riproduzione in VesperTV.",
-  "No other app can play this. Playing in VesperTV.":
-      "Nessun'altra app può riprodurlo. Riproduzione in VesperTV.",
+  "{app} is not installed any more. Playing in Hometivi.":
+      "{app} non è più installata. Riproduzione in Hometivi.",
+  "{app} can't open this link. Playing in Hometivi.":
+      "{app} non può aprire questo link. Riproduzione in Hometivi.",
+  "No other app can play this. Playing in Hometivi.":
+      "Nessun'altra app può riprodurlo. Riproduzione in Hometivi.",
   "Play with": "Riproduci con",
   // Settings > Appearance > Look > Frosted tab bar (phones, 2026-12-03).
   "Frosted tab bar": "Barra delle schede smerigliata",
@@ -4789,8 +4789,8 @@ const Map<String, String> kIt = {
       "Le barre delle schede in fondo allo schermo (schede principali, Media Hub) diventano di vetro smerigliato trasparente: la pagina scorre sotto, sfocata. Solo per questo profilo.",
   // Settings > Playback > Video player (AetherEngine, iOS / tvOS 18+).
   "Video player": "Lettore video",
-  "Automatic: full screen goes on with mpv, on the preview's own stream, and uses AetherEngine (through Apple's own video player) for Dolby Vision and HDR, so the TV switches to its HDR mode, and for Dolby Atmos or TrueHD sound that its tags or name announce, so Atmos with height reaches your receiver. A channel or film that played that way once opens with AetherEngine straight away. A stream AetherEngine can't open plays with mpv. AetherEngine: every full screen, never switches to mpv (also Atmos that nothing announced). mpv: the player VesperTV always had. The preview, the mini player and Multiview always use mpv. Applies from the next channel or movie.":
-      "Automatico: lo schermo intero continua con mpv, sullo stesso flusso dell'anteprima, e usa AetherEngine (tramite il lettore video di Apple) per Dolby Vision e HDR, così la TV passa alla modalità HDR, e per l'audio Dolby Atmos o TrueHD annunciato dalle etichette o dal nome, così l'Atmos con altezza arriva al ricevitore. Un canale o un film già riprodotto così si apre subito con AetherEngine. Un flusso che AetherEngine non riesce ad aprire viene riprodotto con mpv. AetherEngine: tutto lo schermo intero, senza mai passare a mpv (anche l'Atmos che nulla annuncia). mpv: il lettore che VesperTV ha sempre avuto. L'anteprima, il mini lettore e il Multiview usano sempre mpv. Si applica dal prossimo canale o film.",
+  "Automatic: full screen goes on with mpv, on the preview's own stream, and uses AetherEngine (through Apple's own video player) for Dolby Vision and HDR, so the TV switches to its HDR mode, and for Dolby Atmos or TrueHD sound that its tags or name announce, so Atmos with height reaches your receiver. A channel or film that played that way once opens with AetherEngine straight away. A stream AetherEngine can't open plays with mpv. AetherEngine: every full screen, never switches to mpv (also Atmos that nothing announced). mpv: the player Hometivi always had. The preview, the mini player and Multiview always use mpv. Applies from the next channel or movie.":
+      "Automatico: lo schermo intero continua con mpv, sullo stesso flusso dell'anteprima, e usa AetherEngine (tramite il lettore video di Apple) per Dolby Vision e HDR, così la TV passa alla modalità HDR, e per l'audio Dolby Atmos o TrueHD annunciato dalle etichette o dal nome, così l'Atmos con altezza arriva al ricevitore. Un canale o un film già riprodotto così si apre subito con AetherEngine. Un flusso che AetherEngine non riesce ad aprire viene riprodotto con mpv. AetherEngine: tutto lo schermo intero, senza mai passare a mpv (anche l'Atmos che nulla annuncia). mpv: il lettore che Hometivi ha sempre avuto. L'anteprima, il mini lettore e il Multiview usano sempre mpv. Si applica dal prossimo canale o film.",
   "Stream info in Multiview":
       "Info stream in Multivista",
   "Every Multiview screen shows the lines ticked below for its own stream. Multiview's top bar and each screen's OK menu have a Stream info button that turns it on and off.":
@@ -5127,14 +5127,14 @@ const Map<String, String> kIt = {
       "WireGuard",
   "WireGuard file or a link to it":
       "File WireGuard o un link al file",
-  "WireGuard isn't in this build of VesperTV.":
-      "WireGuard non è in questa versione di VesperTV.",
+  "WireGuard isn't in this build of Hometivi.":
+      "WireGuard non è in questa versione di Hometivi.",
   "WireGuard tunnel":
       "Tunnel WireGuard",
   "WireGuard tunnels…":
       "Tunnel WireGuard…",
-  "Without it, this channel connects straight to the provider and your internet provider can see it. VesperTV asks again once the tunnel answers.":
-      "Senza, questo canale si collega direttamente al provider e il tuo provider internet può vederlo. VesperTV lo chiederà di nuovo quando il tunnel risponde.",
+  "Without it, this channel connects straight to the provider and your internet provider can see it. Hometivi asks again once the tunnel answers.":
+      "Senza, questo canale si collega direttamente al provider e il tuo provider internet può vederlo. Hometivi lo chiederà di nuovo quando il tunnel risponde.",
   "Your tunnels":
       "I tuoi tunnel",
   "{name} imported. Pick it for a playlist in Playlist Manager.":
@@ -5158,12 +5158,12 @@ const Map<String, String> kIt = {
       "Unisci le barre durante lo scorrimento",
   "Like Square: scrolled down, the player and the tabs become one bar. Its Home button brings the tabs back; the top of the page shows both again.":
       "Come Square: scorrendo verso il basso, il player e le schede diventano un'unica barra. Il suo pulsante Home riporta le schede; in cima alla pagina si vedono di nuovo entrambi.",
-  "Scan this with an Android phone that has VesperTV, on the same Wi-Fi as this TV. Sign in to Google there: the sign-in comes straight here.":
-      "Inquadra questo codice con un telefono Android che ha VesperTV, sulla stessa Wi-Fi di questa TV. Accedi a Google da lì: l'accesso arriva direttamente qui.",
+  "Scan this with an Android phone that has Hometivi, on the same Wi-Fi as this TV. Sign in to Google there: the sign-in comes straight here.":
+      "Inquadra questo codice con un telefono Android che ha Hometivi, sulla stessa Wi-Fi di questa TV. Accedi a Google da lì: l'accesso arriva direttamente qui.",
   "On an iPhone, use Sign in on this TV.":
       "Su un iPhone, usa Accedi su questa TV.",
-  "The sign-in stays on this device, for this profile only. It never goes into sync, backups, Transfer or Send log, and never to VesperTV.":
-      "L'accesso resta su questo dispositivo, solo per questo profilo. Non entra mai nella sincronizzazione, nei backup, nel Trasferimento né in Invia log, e non arriva mai a VesperTV.",
+  "The sign-in stays on this device, for this profile only. It never goes into sync, backups, Transfer or Send log, and never to Hometivi.":
+      "L'accesso resta su questo dispositivo, solo per questo profilo. Non entra mai nella sincronizzazione, nei backup, nel Trasferimento né in Invia log, e non arriva mai a Hometivi.",
   "Sign out":
       "Esci",
   "Sign in on this TV":
@@ -5182,18 +5182,18 @@ const Map<String, String> kIt = {
       "Questo dispositivo non può mostrare la pagina di accesso di Google.",
   "Sending to {tv}…":
       "Invio a {tv}…",
-  "Open VesperTV on this phone and sign in with Google there. The sign-in goes straight to the TV over your Wi-Fi.":
-      "Apri VesperTV su questo telefono e accedi a Google da lì. L'accesso va direttamente alla TV tramite la tua Wi-Fi.",
-  "Open VesperTV":
-      "Apri VesperTV",
-  "VesperTV isn't on this phone. Install it, or use Sign in on this TV.":
-      "VesperTV non è su questo telefono. Installalo oppure usa Accedi su questa TV.",
+  "Open Hometivi on this phone and sign in with Google there. The sign-in goes straight to the TV over your Wi-Fi.":
+      "Apri Hometivi su questo telefono e accedi a Google da lì. L'accesso va direttamente alla TV tramite la tua Wi-Fi.",
+  "Open Hometivi":
+      "Apri Hometivi",
+  "Hometivi isn't on this phone. Install it, or use Sign in on this TV.":
+      "Hometivi non è su questo telefono. Installalo oppure usa Accedi su questa TV.",
   // Startup > Open on: V-Musik (2026-12-05).
   "No channel plays at start: music and live TV never play together.":
       "Nessun canale parte all'avvio: musica e TV in diretta non suonano mai insieme.",
   // V-Musik: Import from Spotify, Open VesperTV on V-Musik (2026-12-05).
-  "Open VesperTV on V-Musik":
-      "Apri VesperTV su V-Musik",
+  "Open Hometivi on V-Musik":
+      "Apri Hometivi su V-Musik",
   "This device only (never synced). No channel plays at start.":
       "Solo su questo dispositivo (mai sincronizzato). Nessun canale parte all'avvio.",
   "One playlist or album":
@@ -5222,8 +5222,8 @@ const Map<String, String> kIt = {
       "Ricerca dei tuoi album e artisti: {n} di {total}",
   "Saving to your library…":
       "Salvataggio nella tua libreria…",
-  "You can leave this page: it carries on while VesperTV is open.":
-      "Puoi lasciare questa pagina: continua finché VesperTV è aperto.",
+  "You can leave this page: it carries on while Hometivi is open.":
+      "Puoi lasciare questa pagina: continua finché Hometivi è aperto.",
   "Stop (nothing is added)":
       "Interrompi (non viene aggiunto nulla)",
   "Added: {liked} liked songs, {playlists} playlists, {saved} albums and artists.":
@@ -5283,10 +5283,10 @@ const Map<String, String> kIt = {
       "Ascolto",
   "What plays when a list ends":
       "Cosa suona quando finisce una lista",
-  "What VesperTV opens on":
-      "Cosa mostra VesperTV all’apertura",
-  "V-Musik speaks VesperTV's language ({language}). Change it in VesperTV's Settings.":
-      "V-Musik usa la lingua di VesperTV ({language}). Cambiala nelle impostazioni di VesperTV.",
+  "What Hometivi opens on":
+      "Cosa mostra Hometivi all’apertura",
+  "V-Musik speaks Hometivi's language ({language}). Change it in Hometivi's Settings.":
+      "V-Musik usa la lingua di Hometivi ({language}). Cambiala nelle impostazioni di Hometivi.",
   "Glass":
       "Vetro",
   "The mini player and the tab bar":
@@ -5460,10 +5460,10 @@ const Map<String, String> kIt = {
       "Attivo",
   "Use this device as a V-Musik server":
       "Usa questo dispositivo come server V-Musik",
-  "VesperTV on an iPhone, iPad or Apple TV plays V-Musik from this device.":
-      "VesperTV su iPhone, iPad o Apple TV riproduce V-Musik da questo dispositivo.",
-  "Keep this device on and VesperTV open: Back keeps the server running, Exit VesperTV stops it.":
-      "Tieni acceso questo dispositivo e VesperTV aperto: Indietro lascia il server in funzione, Esci da VesperTV lo ferma.",
+  "Hometivi on an iPhone, iPad or Apple TV plays V-Musik from this device.":
+      "Hometivi su iPhone, iPad o Apple TV riproduce V-Musik da questo dispositivo.",
+  "Keep this device on and Hometivi open: Back keeps the server running, Exit Hometivi stops it.":
+      "Tieni acceso questo dispositivo e Hometivi aperto: Indietro lascia il server in funzione, Esci da Hometivi lo ferma.",
   "Your login":
       "Il tuo accesso",
   "For the profile in use. Each profile has its own.":
@@ -5482,8 +5482,8 @@ const Map<String, String> kIt = {
       "Come fare",
   "On the iPhone, iPad or Apple TV":
       "Su iPhone, iPad o Apple TV",
-  "On the iPhone, iPad or Apple TV: VesperTV > Settings > Media Hub sources > Media servers > Jellyfin, Emby or Plex. Type the address, your profile name and this password. The V-Musik tab then appears.":
-      "Su iPhone, iPad o Apple TV: VesperTV > Impostazioni > Fonti Media Hub > Server multimediali > Jellyfin, Emby o Plex. Inserisci l'indirizzo, il nome del tuo profilo e questa password. Poi compare la scheda V-Musik.",
+  "On the iPhone, iPad or Apple TV: Hometivi > Settings > Media Hub sources > Media servers > Jellyfin, Emby or Plex. Type the address, your profile name and this password. The V-Musik tab then appears.":
+      "Su iPhone, iPad o Apple TV: Hometivi > Impostazioni > Fonti Media Hub > Server multimediali > Jellyfin, Emby o Plex. Inserisci l'indirizzo, il nome del tuo profilo e questa password. Poi compare la scheda V-Musik.",
   "Away from home (the car, the gym): install Tailscale on this device and on the iPhone, sign in to the same account, then use the Tailscale address.":
       "Fuori casa (in auto, in palestra): installa Tailscale su questo dispositivo e sull'iPhone, accedi con lo stesso account, poi usa l'indirizzo Tailscale.",
   "The server couldn't start: port {port} is in use.":
@@ -5515,8 +5515,8 @@ const Map<String, String> kIt = {
       "Audio, stile e archiviazione",
   // Settings > Interface > Search from the TV home screen (2026-12-07).
   "Search from the TV home screen": "Cerca dalla schermata home della TV",
-  "The TV's own search finds your channels, movies and shows and opens them in VesperTV. Hidden channels and groups, groups locked with the PIN and adult groups never show there. Android TV home screens only: Google TV and Fire TV search only their partners' apps.":
-      "La ricerca della TV trova i tuoi canali, film e serie e li apre in VesperTV. Canali e gruppi nascosti, gruppi bloccati con il PIN e gruppi per adulti non vi compaiono mai. Solo schermate home Android TV: la ricerca di Google TV e Fire TV mostra solo le app dei loro partner.",
+  "The TV's own search finds your channels, movies and shows and opens them in Hometivi. Hidden channels and groups, groups locked with the PIN and adult groups never show there. Android TV home screens only: Google TV and Fire TV search only their partners' apps.":
+      "La ricerca della TV trova i tuoi canali, film e serie e li apre in Hometivi. Canali e gruppi nascosti, gruppi bloccati con il PIN e gruppi per adulti non vi compaiono mai. Solo schermate home Android TV: la ricerca di Google TV e Fire TV mostra solo le app dei loro partner.",
   // Moved out of the Streams map (2026-12-07): App Store builds never read it.
   // Dispatcharr DVR (2026-12-03)
   "Dispatcharr records it, even with this box off.":
@@ -5562,18 +5562,18 @@ const Map<String, String> kIt = {
   "Updating TV guide…": "Aggiornamento guida TV…",
   "Updating TV guide… {n} of {total}": "Aggiornamento guida TV… {n} di {total}",
   "Loading guide…": "Caricamento guida…",
-  "Each update downloads and reads the whole guide again, so every hour uses more of the box. On a slow box, pick 3 hours or more. While VesperTV is closed, the guide updates every 3 hours at most.":
-      "Ogni aggiornamento scarica e rilegge tutta la guida, quindi ogni ora impegna di più il dispositivo. Su un dispositivo lento, scegli 3 ore o più. Con VesperTV chiuso, la guida si aggiorna al massimo ogni 3 ore.",
+  "Each update downloads and reads the whole guide again, so every hour uses more of the box. On a slow box, pick 3 hours or more. While Hometivi is closed, the guide updates every 3 hours at most.":
+      "Ogni aggiornamento scarica e rilegge tutta la guida, quindi ogni ora impegna di più il dispositivo. Su un dispositivo lento, scegli 3 ore o più. Con Hometivi chiuso, la guida si aggiorna al massimo ogni 3 ore.",
   // Play on TV (2026-12-07).
   "Play on TV": "Riproduci sulla TV",
   "Looking for TVs…": "Ricerca delle TV…",
-  "No TV found. Open VesperTV on your TV, on the same Wi-Fi or linked with Sync.":
-      "Nessuna TV trovata. Apri VesperTV sulla TV, sullo stesso Wi-Fi o collegata con Sincronizzazione.",
+  "No TV found. Open Hometivi on your TV, on the same Wi-Fi or linked with Sync.":
+      "Nessuna TV trovata. Apri Hometivi sulla TV, sullo stesso Wi-Fi o collegata con Sincronizzazione.",
   "Same Wi-Fi": "Stesso Wi-Fi",
   "Through Sync": "Tramite Sincronizzazione",
   "Not open now": "Non aperta ora",
   "Playing on {tv}": "In riproduzione su {tv}",
-  "VesperTV isn't open on {tv}": "VesperTV non è aperto su {tv}",
+  "Hometivi isn't open on {tv}": "Hometivi non è aperto su {tv}",
   "{tv} doesn't have this": "{tv} non ha questo contenuto",
   "{tv} asks for the PIN": "{tv} chiede il PIN",
   "{tv} said no": "{tv} ha detto no",
@@ -5590,8 +5590,8 @@ const Map<String, String> kIt = {
       "{phone} ha inviato {title}: non presente su questa TV",
   "Phones can send what to play here":
       "I telefoni possono inviare cosa riprodurre qui",
-  "A phone with VesperTV on the same Wi-Fi asks once: OK on this screen allows it. Your devices linked with Sync work from anywhere. Only while VesperTV is open.":
-      "Un telefono con VesperTV sullo stesso Wi-Fi lo chiede una volta sola: OK su questa schermata lo consente. I dispositivi collegati con Sincronizzazione funzionano da ovunque. Solo mentre VesperTV è aperto.",
+  "A phone with Hometivi on the same Wi-Fi asks once: OK on this screen allows it. Your devices linked with Sync work from anywhere. Only while Hometivi is open.":
+      "Un telefono con Hometivi sullo stesso Wi-Fi lo chiede una volta sola: OK su questa schermata lo consente. I dispositivi collegati con Sincronizzazione funzionano da ovunque. Solo mentre Hometivi è aperto.",
   "Forget allowed phones": "Dimentica i telefoni consentiti",
   "Each phone asks again next time":
       "Ogni telefono lo chiederà di nuovo la prossima volta",
@@ -5612,7 +5612,7 @@ const Map<String, String> kIt = {
   "That isn't a server address.": "Questo non è un indirizzo di server.",
   "{tv} can't play music": "{tv} non può riprodurre musica",
   "Can't play music": "Non può riprodurre musica",
-  "Update VesperTV on this TV": "Aggiorna VesperTV su questa TV",
+  "Update Hometivi on this TV": "Aggiorna Hometivi su questa TV",
   'Pick a profile on the TV first, then try again.':
       'Scegli prima un profilo sulla TV, poi riprova.',
   '{phone} wants to play something. Pick a profile first.':
@@ -5631,16 +5631,16 @@ const Map<String, String> kIt = {
   // V-Musik settings > App > Music only (2026-12-09).
   "Music only":
       "Solo musica",
-  "VesperTV opens on V-Musik alone: no live TV, movies, shows or guide updates. Profiles, sync and the V-Musik server keep working.":
-      "VesperTV si apre solo su V-Musik: niente TV in diretta, film, serie o aggiornamenti della guida. Profili, sincronizzazione e server V-Musik continuano a funzionare.",
+  "Hometivi opens on V-Musik alone: no live TV, movies, shows or guide updates. Profiles, sync and the V-Musik server keep working.":
+      "Hometivi si apre solo su V-Musik: niente TV in diretta, film, serie o aggiornamenti della guida. Profili, sincronizzazione e server V-Musik continuano a funzionare.",
   "Turn on Music only?":
       "Attivare Solo musica?",
   "Turn off Music only?":
       "Disattivare Solo musica?",
-  "VesperTV restarts to apply it. Music playing now stops.":
-      "VesperTV si riavvia per applicarlo. La musica in riproduzione si ferma.",
-  "VesperTV settings":
-      "Impostazioni di VesperTV",
+  "Hometivi restarts to apply it. Music playing now stops.":
+      "Hometivi si riavvia per applicarlo. La musica in riproduzione si ferma.",
+  "Hometivi settings":
+      "Impostazioni di Hometivi",
   "Profiles, sync, backups and updates":
       "Profili, sincronizzazione, backup e aggiornamenti",
   // V-Musik server: keep running on Windows (2026-12-09).
@@ -5652,24 +5652,24 @@ const Map<String, String> kIt = {
       "Esci",
   "On this PC":
       "Su questo PC",
-  "Keep running when VesperTV is closed":
-      "Continua quando VesperTV è chiuso",
-  "Closing VesperTV leaves it in the notification area (beside the clock), so iPhones and Apple TVs can still play. Quit it from that icon.":
-      "Chiudendo VesperTV resta nell'area di notifica (vicino all'orologio), così iPhone e Apple TV possono ancora riprodurre. Chiudilo da quell'icona.",
+  "Keep running when Hometivi is closed":
+      "Continua quando Hometivi è chiuso",
+  "Closing Hometivi leaves it in the notification area (beside the clock), so iPhones and Apple TVs can still play. Quit it from that icon.":
+      "Chiudendo Hometivi resta nell'area di notifica (vicino all'orologio), così iPhone e Apple TV possono ancora riprodurre. Chiudilo da quell'icona.",
   "Start with Windows":
       "Avvia con Windows",
-  "VesperTV starts in the notification area when you sign in to Windows, without a window.":
-      "VesperTV si avvia nell'area di notifica quando accedi a Windows, senza finestra.",
+  "Hometivi starts in the notification area when you sign in to Windows, without a window.":
+      "Hometivi si avvia nell'area di notifica quando accedi a Windows, senza finestra.",
   "While an iPhone or Apple TV plays, this PC doesn't go to sleep.":
       "Mentre un iPhone o una Apple TV riproduce, questo PC non va in sospensione.",
-  "If Windows asks, allow VesperTV on private networks.":
-      "Se Windows lo chiede, consenti VesperTV sulle reti private.",
+  "If Windows asks, allow Hometivi on private networks.":
+      "Se Windows lo chiede, consenti Hometivi sulle reti private.",
   "Windows didn't allow it. Try again.":
       "Windows non l'ha consentito. Riprova.",
   // Remote assistance: the helper (Help someone).
   'Help someone': 'Aiuta qualcuno',
-  'See their VesperTV and press its buttons for them': 'Vedi il suo VesperTV e premi i suoi tasti al posto suo',
-  'They open Settings > Help > Remote assistance and read you the code. Then you see their VesperTV and press its buttons with your remote, phone or computer.': 'La persona apre Impostazioni > Aiuto > Assistenza remota e ti legge il codice. Poi vedi il suo VesperTV e premi i suoi tasti con il tuo telecomando, telefono o computer.',
+  'See their Hometivi and press its buttons for them': 'Vedi il suo Hometivi e premi i suoi tasti al posto suo',
+  'They open Settings > Help > Remote assistance and read you the code. Then you see their Hometivi and press its buttons with your remote, phone or computer.': 'La persona apre Impostazioni > Aiuto > Assistenza remota e ti legge il codice. Poi vedi il suo Hometivi e premi i suoi tasti con il tuo telecomando, telefono o computer.',
   'Enter the code shown on their screen': 'Inserisci il codice mostrato sul suo schermo',
   'They open Settings > Help > Remote assistance on their box and read you the code.': 'La persona apre Impostazioni > Aiuto > Assistenza remota sul suo dispositivo e ti legge il codice.',
   'Read this number to them:': 'Leggigli questo numero:',
@@ -5707,21 +5707,21 @@ const Map<String, String> kIt = {
   "Too many codes asked from here. Try again later.": "Troppi codici richiesti da qui. Riprova più tardi.",
   "Remote assistance is busy. Try again in a minute.": "L'assistenza remota è occupata. Riprova tra un minuto.",
   "The connection was lost. Check the internet connection.": "La connessione è stata persa. Controlla la connessione a internet.",
-  "Remote assistance stopped when VesperTV was closed.": "L'assistenza remota si è interrotta alla chiusura di VesperTV.",
+  "Remote assistance stopped when Hometivi was closed.": "L'assistenza remota si è interrotta alla chiusura di Hometivi.",
   "Remote assistance stopped.": "L'assistenza remota si è interrotta.",
   "Getting a code...": "Recupero di un codice...",
-  "Give this code to the person helping you. They open VesperTV > Settings > Help > Remote assistance > Help someone, or pair.vespertv.app/help on a phone or computer.": "Dai questo codice alla persona che ti aiuta. Apre VesperTV > Impostazioni > Aiuto > Assistenza remota > Aiuta qualcuno, oppure pair.vespertv.app/help su un telefono o un computer.",
+  "Give this code to the person helping you. They open Hometivi > Settings > Help > Remote assistance > Help someone, or pair.vespertv.app/help on a phone or computer.": "Dai questo codice alla persona che ti aiuta. Apre Hometivi > Impostazioni > Aiuto > Assistenza remota > Aiuta qualcuno, oppure pair.vespertv.app/help su un telefono o un computer.",
   "Waiting for them to type it...": "In attesa che lo digiti...",
   "Someone": "Qualcuno",
   "Let {name} help you?": "Vuoi che {name} ti aiuti?",
-  "They will see VesperTV's screen and press its buttons until you stop it. Only say yes if they read you this number:": "Vedrà lo schermo di VesperTV e premerà i suoi pulsanti finché non lo interrompi. Di' di sì solo se ti legge questo numero:",
+  "They will see Hometivi's screen and press its buttons until you stop it. Only say yes if they read you this number:": "Vedrà lo schermo di Hometivi e premerà i suoi pulsanti finché non lo interrompi. Di' di sì solo se ti legge questo numero:",
   "Yes, let them help": "Sì, lascia che aiuti",
   "{name} is helping you": "{name} ti sta aiutando",
-  "They see VesperTV's screen and can press its buttons. You can keep using the remote too. To stop: press Stop here, or hold Back for 3 seconds anywhere.": "Vede lo schermo di VesperTV e può premere i suoi pulsanti. Puoi continuare a usare anche il telecomando. Per interrompere: premi Interrompi qui, oppure tieni premuto Indietro per 3 secondi ovunque.",
+  "They see Hometivi's screen and can press its buttons. You can keep using the remote too. To stop: press Stop here, or hold Back for 3 seconds anywhere.": "Vede lo schermo di Hometivi e può premere i suoi pulsanti. Puoi continuare a usare anche il telecomando. Per interrompere: premi Interrompi qui, oppure tieni premuto Indietro per 3 secondi ovunque.",
   "Get a new code": "Ottieni un nuovo codice",
   "Remote assistance": "Assistenza remota",
   "Let someone you trust help from their phone or TV": "Lascia che una persona di fiducia ti aiuti dal suo telefono o dalla sua TV",
-  "Get help shows a code. The person helping types it in VesperTV (Settings > Help > Remote assistance > Help someone) or at pair.vespertv.app/help, then sees this screen and presses its buttons. You say yes first, and you can stop it any time. Help someone is the other way round: you see their VesperTV and press its buttons.": "Ricevi aiuto mostra un codice. La persona che ti aiuta lo digita in VesperTV (Impostazioni > Aiuto > Assistenza remota > Aiuta qualcuno) o su pair.vespertv.app/help, poi vede questa schermata e preme i suoi tasti. Prima dici di sì e puoi fermarlo in qualsiasi momento. Aiuta qualcuno è il contrario: vedi il suo VesperTV e premi i suoi tasti.",
+  "Get help shows a code. The person helping types it in Hometivi (Settings > Help > Remote assistance > Help someone) or at pair.vespertv.app/help, then sees this screen and presses its buttons. You say yes first, and you can stop it any time. Help someone is the other way round: you see their Hometivi and press its buttons.": "Ricevi aiuto mostra un codice. La persona che ti aiuta lo digita in Hometivi (Impostazioni > Aiuto > Assistenza remota > Aiuta qualcuno) o su pair.vespertv.app/help, poi vede questa schermata e preme i suoi tasti. Prima dici di sì e puoi fermarlo in qualsiasi momento. Aiuta qualcuno è il contrario: vedi il suo Hometivi e premi i suoi tasti.",
   "{name} is helping you · Hold Back to stop": "{name} ti sta aiutando · Tieni premuto Indietro per interrompere",
   "{name} is helping you · Stop it in Settings > Help": "{name} ti sta aiutando · Interrompi in Impostazioni > Aiuto",
   // Settings > Appearance > Look > OLED black (2026-12-09).
@@ -5757,22 +5757,22 @@ const Map<String, String> kIt = {
   // VesperTV's own on-screen keyboard (TvTextFieldGate).
   "On-screen keyboard":
       "Tastiera su schermo",
-  "The keyboard that comes up when you press OK on a text field. VesperTV's keyboard: for a TV whose own keyboard doesn't move with the remote. This device only.":
-      "La tastiera che si apre premendo OK su un campo di testo. Tastiera di VesperTV: per una TV la cui tastiera non si muove con il telecomando. Solo questo dispositivo.",
-  "The keyboard that comes up when you click a text field. Apple's full-screen keyboard is the default. VesperTV's keyboard types with the remote over the page, without dictation (Siri) or typing from your iPhone's keyboard notification. This device only.":
-      "La tastiera che compare quando fai clic su un campo di testo. La tastiera a schermo intero di Apple è quella predefinita. La tastiera di VesperTV scrive con il telecomando sopra la pagina, senza dettatura (Siri) né digitazione dalla notifica tastiera dell'iPhone. Solo questo dispositivo.",
+  "The keyboard that comes up when you press OK on a text field. Hometivi's keyboard: for a TV whose own keyboard doesn't move with the remote. This device only.":
+      "La tastiera che si apre premendo OK su un campo di testo. Tastiera di Hometivi: per una TV la cui tastiera non si muove con il telecomando. Solo questo dispositivo.",
+  "The keyboard that comes up when you click a text field. Apple's full-screen keyboard is the default. Hometivi's keyboard types with the remote over the page, without dictation (Siri) or typing from your iPhone's keyboard notification. This device only.":
+      "La tastiera che compare quando fai clic su un campo di testo. La tastiera a schermo intero di Apple è quella predefinita. La tastiera di Hometivi scrive con il telecomando sopra la pagina, senza dettatura (Siri) né digitazione dalla notifica tastiera dell'iPhone. Solo questo dispositivo.",
   "TV keyboard":
       "Tastiera della TV",
-  "VesperTV's keyboard":
-      "Tastiera di VesperTV",
+  "Hometivi's keyboard":
+      "Tastiera di Hometivi",
   "Letters, numbers and symbols; no voice typing":
       "Lettere, numeri e simboli; niente dettatura",
   "The TV's keyboard isn't taking the remote.":
       "La tastiera della TV non risponde al telecomando.",
-  "VesperTV's keyboard types with the remote: letters, numbers and symbols. You can change it in Settings > Advanced > Device fixes.":
-      "La tastiera di VesperTV scrive con il telecomando: lettere, numeri e simboli. Puoi cambiarla in Impostazioni > Avanzate > Correzioni dispositivo.",
-  "Use VesperTV's keyboard":
-      "Usa la tastiera di VesperTV",
+  "Hometivi's keyboard types with the remote: letters, numbers and symbols. You can change it in Settings > Advanced > Device fixes.":
+      "La tastiera di Hometivi scrive con il telecomando: lettere, numeri e simboli. Puoi cambiarla in Impostazioni > Avanzate > Correzioni dispositivo.",
+  "Use Hometivi's keyboard":
+      "Usa la tastiera di Hometivi",
   "Keep the TV keyboard":
       "Tieni la tastiera della TV",
   "OK types · hold OK: capital · Back closes":
@@ -5809,11 +5809,11 @@ const Map<String, String> kIt = {
   "Where the resume reminder sits on the screen.":
       "Dove compare sullo schermo il promemoria per riprendere.",
   // Setup walkthrough (2026-12-11).
-  'If asked, allow VesperTV to find devices on your network.':
-      'Se richiesto, consenti a VesperTV di trovare i dispositivi sulla tua rete.',
+  'If asked, allow Hometivi to find devices on your network.':
+      'Se richiesto, consenti a Hometivi di trovare i dispositivi sulla tua rete.',
   'Yes, walk me through it': "Sì, guidami",
   'No, I know my way': "No, so come fare",
-  'First time on VesperTV?': "Prima volta su VesperTV?",
+  'First time on Hometivi?': "Prima volta su Hometivi?",
   'A short walkthrough helps you add your playlist, tidy it up and set up the app the way you like. Every part can be skipped.':
       "Una breve guida ti aiuta ad aggiungere la tua lista, metterla in ordine e impostare l'app come preferisci. Ogni parte si può saltare.",
   'Back: return to the setup walkthrough':
@@ -5835,7 +5835,7 @@ const Map<String, String> kIt = {
   'Run this again: Settings > Help > Setup walkthrough.':
       "Per rifarla: Impostazioni > Aiuto > Guida alla configurazione.",
   "You're all set": "Tutto pronto",
-  'Enjoy VesperTV.': "Buona visione con VesperTV.",
+  'Enjoy Hometivi.': "Buona visione con Hometivi.",
   'Tidy up your groups': "Metti in ordine i tuoi gruppi",
   'Most providers send hundreds of groups: countries, languages, sports, adult. Group Management hides the ones you never watch, so the guide is shorter, easier to browse and faster on small boxes. Nothing is deleted: you can show them again any time.\n\nA small playlist with a few groups? You can skip this.':
       "La maggior parte dei fornitori invia centinaia di gruppi: paesi, lingue, sport, adulti. Gestione gruppi nasconde quelli che non guardi mai, così la guida è più corta, più facile da sfogliare e più veloce sui box piccoli. Non viene eliminato nulla: puoi mostrarli di nuovo quando vuoi.\n\nUna lista piccola con pochi gruppi? Puoi saltare questo passaggio.",
@@ -5860,8 +5860,8 @@ const Map<String, String> kIt = {
   'Pick what your provider gave you: Xtream Codes (server, username, password), an M3U URL or a File.':
       "Scegli quello che ti ha dato il fornitore: Xtream Codes (server, nome utente, password), una M3U URL o un File.",
   'Add your playlist': "Aggiungi la tua lista",
-  'A playlist is what your TV provider gave you: an Xtream login (server, username and password), an M3U link, or a file. VesperTV comes with no channels of its own: everything you watch comes from your playlist.':
-      "Una lista è ciò che ti ha dato il tuo fornitore TV: un accesso Xtream (server, nome utente e password), un link M3U o un file. VesperTV non ha canali propri: tutto ciò che guardi viene dalla tua lista.",
+  'A playlist is what your TV provider gave you: an Xtream login (server, username and password), an M3U link, or a file. Hometivi comes with no channels of its own: everything you watch comes from your playlist.':
+      "Una lista è ciò che ti ha dato il tuo fornitore TV: un accesso Xtream (server, nome utente e password), un link M3U o un file. Hometivi non ha canali propri: tutto ciò che guardi viene dalla tua lista.",
   'Add another playlist': "Aggiungi un'altra lista",
   'Add a playlist': "Aggiungi una lista",
   'You already have 1 playlist.': "Hai già 1 lista.",
@@ -5896,20 +5896,20 @@ const Map<String, String> kIt = {
       "Scegli le mie squadre",
   "Choose rows":
       "Scegli le righe",
-  "Choose what you see when VesperTV opens.":
-      "Scegli cosa vedi quando VesperTV si apre.",
+  "Choose what you see when Hometivi opens.":
+      "Scegli cosa vedi quando Hometivi si apre.",
   "Edit my profile":
       "Modifica il mio profilo",
   "Follow your teams to see their next games and scores first, and get a reminder when they play.":
       "Segui le tue squadre per vedere prima le loro prossime partite e i risultati, e ricevere un promemoria quando giocano.",
   "Give your profile a name and a picture. Each profile keeps its own favourites, history and settings.":
       "Dai al tuo profilo un nome e un'immagine. Ogni profilo conserva i propri preferiti, la cronologia e le impostazioni.",
-  "Give yourself a name and a picture, and choose what VesperTV shows first when it opens.":
-      "Dai a te stesso un nome e un'immagine e scegli cosa mostra per primo VesperTV all'apertura.",
+  "Give yourself a name and a picture, and choose what Hometivi shows first when it opens.":
+      "Dai a te stesso un nome e un'immagine e scegli cosa mostra per primo Hometivi all'apertura.",
   "Home shows rows: your recent channels, favourites, movies and more. Choose the ones you want to see.":
       "Home mostra delle righe: i canali recenti, i preferiti, i film e altro. Scegli quelle che vuoi vedere.",
-  "How VesperTV starts":
-      "Come si avvia VesperTV",
+  "How Hometivi starts":
+      "Come si avvia Hometivi",
   "Is there a child watching?":
       "C'è un bambino che guarda?",
   "Live scores, schedules and standings for the leagues you follow, with the channel showing each game. Choose the leagues you want to see.":
@@ -5920,8 +5920,8 @@ const Map<String, String> kIt = {
       "Dai un nome al nuovo profilo e crealo. Indietro quando hai finito.",
   "Open Sports Trak on":
       "Apri Sports Trak su",
-  "Open VesperTV on":
-      "Apri VesperTV su",
+  "Open Hometivi on":
+      "Apri Hometivi su",
   "Pick a picture, or send one from your phone. Back when you are done.":
       "Scegli un'immagine o inviane una dal telefono. Indietro quando hai finito.",
   "Put a picture of your own behind Home. You can send it from your phone. This is optional.":
@@ -5947,16 +5947,16 @@ const Map<String, String> kIt = {
   // Setup walkthrough: Media Hub, V-Musik, TV guide, devices (The Senate).
   "Start a sync here, or join one with its link code. Press Back to go on.":
       "Avvia qui una sincronizzazione, o unisciti a una con il suo codice di collegamento. Premi Indietro per continuare.",
-  "VesperTV on another device too?":
-      "VesperTV anche su un altro dispositivo?",
+  "Hometivi on another device too?":
+      "Hometivi anche su un altro dispositivo?",
   "Sync keeps your playlists, favourites, settings and where you stopped the same on every device you link. Link one later with its code in Settings > Backup & devices > Sync.":
       "La sincronizzazione mantiene uguali playlist, preferiti, impostazioni e il punto in cui ti sei fermato su ogni dispositivo collegato. Collegane uno più tardi con il suo codice in Impostazioni > Backup e dispositivi > Sincronizzazione.",
   "Set up Sync":
       "Configura la sincronizzazione",
   "Skip devices":
       "Salta i dispositivi",
-  "Play on TV: hold a channel, a film or an episode on this phone and pick Play on TV to start it on a TV with VesperTV.":
-      "Riproduci sulla TV: tieni premuto un canale, un film o un episodio su questo telefono e scegli Riproduci sulla TV per avviarlo su una TV con VesperTV.",
+  "Play on TV: hold a channel, a film or an episode on this phone and pick Play on TV to start it on a TV with Hometivi.":
+      "Riproduci sulla TV: tieni premuto un canale, un film o un episodio su questo telefono e scegli Riproduci sulla TV per avviarlo su una TV con Hometivi.",
   "Your remote":
       "Il tuo telecomando",
   "A few things that make the remote nicer. All of them are optional and stay in Settings.":
@@ -5987,12 +5987,12 @@ const Map<String, String> kIt = {
       "La guida e le tue playlist si aggiornano durante la notte, pronte quando apri l'app.",
   "Your own media server: Jellyfin, Emby, Plex or Silo.":
       "Il tuo server multimediale: Jellyfin, Emby, Plex o Silo.",
-  "A V-Musik server: an Android box or computer with VesperTV shares its V-Musik. Add its address like a Jellyfin server.":
-      "Un server V-Musik: un box Android o un computer con VesperTV condivide il suo V-Musik. Aggiungi il suo indirizzo come un server Jellyfin.",
+  "A V-Musik server: an Android box or computer with Hometivi shares its V-Musik. Add its address like a Jellyfin server.":
+      "Un server V-Musik: un box Android o un computer con Hometivi condivide il suo V-Musik. Aggiungi il suo indirizzo come un server Jellyfin.",
   "Trakt or Simkl: your watch list and what you watched, as rows.":
       "Trakt o Simkl: la tua lista da guardare e ciò che hai visto, in righe.",
-  "Media Hub plays films and shows from sources you add yourself. VesperTV comes with no content of its own. You can add them now or later in Settings > Media Hub sources.":
-      "Media Hub riproduce film e serie da fonti che aggiungi tu. VesperTV non include contenuti propri. Puoi aggiungerle ora o più tardi in Impostazioni > Fonti Media Hub.",
+  "Media Hub plays films and shows from sources you add yourself. Hometivi comes with no content of its own. You can add them now or later in Settings > Media Hub sources.":
+      "Media Hub riproduce film e serie da fonti che aggiungi tu. Hometivi non include contenuti propri. Puoi aggiungerle ora o più tardi in Impostazioni > Fonti Media Hub.",
   "Skip Media Hub":
       "Salta Media Hub",
   "Add a source, then press Back to go on.":
@@ -6003,17 +6003,17 @@ const Map<String, String> kIt = {
       "Salta V-Musik",
   "A longer swipe moves the selection: a light touch does nothing.":
       "Serve uno scorrimento più lungo per spostare la selezione: un tocco leggero non fa nulla.",
-  "Right for most people. VesperTV starts on this one.":
-      "Adatto alla maggior parte delle persone. VesperTV parte con questa impostazione.",
+  "Right for most people. Hometivi starts on this one.":
+      "Adatto alla maggior parte delle persone. Hometivi parte con questa impostazione.",
   "The lightest touch moves the selection.":
       "Il tocco più leggero sposta la selezione.",
   "Try a swipe after picking: it changes at once.":
       "Prova uno scorrimento dopo la scelta: cambia subito.",
   // Walkthrough: Basic or Advanced (2026-12-12).
-  "How do you want to use VesperTV?":
-      "Come vuoi usare VesperTV?",
-  "Keep it simple, or have everything VesperTV can do. Both play your playlists the same way.":
-      "Tienilo semplice, oppure avrai tutto ciò che VesperTV sa fare. Entrambi riproducono le tue playlist allo stesso modo.",
+  "How do you want to use Hometivi?":
+      "Come vuoi usare Hometivi?",
+  "Keep it simple, or have everything Hometivi can do. Both play your playlists the same way.":
+      "Tienilo semplice, oppure avrai tutto ciò che Hometivi sa fare. Entrambi riproducono le tue playlist allo stesso modo.",
   "Basic":
       "Base",
   "Your typical basic IPTV player":
@@ -6047,15 +6047,15 @@ const Map<String, String> kIt = {
   // Playback > Live TV (HVACMike, 2026-12-12).
   "Free the connection when you leave":
       "Libera la connessione quando esci",
-  "With a live channel playing, VesperTV lets go of its connection to your provider 2 minutes after you leave the app with the Home button, so another TV or app can use your account. Coming back plays the channel again at live, a moment slower than usual.":
-      "Con un canale in diretta, VesperTV libera la sua connessione al provider 2 minuti dopo che esci dall'app con il tasto Home, così un'altra TV o app può usare il tuo account. Al ritorno il canale riparte in diretta, un po' più lentamente del solito.",
-  "With a live channel playing, VesperTV lets go of its connection to your provider as soon as you leave the app (the TV button, another app, the screen saver), so another TV or app can use your account. Coming back plays the channel again at live.":
-      "Con un canale in diretta in riproduzione, VesperTV libera la connessione al tuo provider appena esci dall'app (il tasto TV, un'altra app, il salvaschermo), così un'altra TV o app può usare il tuo account. Al ritorno il canale riparte in diretta.",
+  "With a live channel playing, Hometivi lets go of its connection to your provider 2 minutes after you leave the app with the Home button, so another TV or app can use your account. Coming back plays the channel again at live, a moment slower than usual.":
+      "Con un canale in diretta, Hometivi libera la sua connessione al provider 2 minuti dopo che esci dall'app con il tasto Home, così un'altra TV o app può usare il tuo account. Al ritorno il canale riparte in diretta, un po' più lentamente del solito.",
+  "With a live channel playing, Hometivi lets go of its connection to your provider as soon as you leave the app (the TV button, another app, the screen saver), so another TV or app can use your account. Coming back plays the channel again at live.":
+      "Con un canale in diretta in riproduzione, Hometivi libera la connessione al tuo provider appena esci dall'app (il tasto TV, un'altra app, il salvaschermo), così un'altra TV o app può usare il tuo account. Al ritorno il canale riparte in diretta.",
   // Apple parity: on-screen updates, network recordings on Home (2026-12-12).
-  "Update while VesperTV is not in use":
-      "Aggiorna quando VesperTV non è in uso",
-  "While VesperTV stays on screen with nobody using it, the guide and your playlists update on their usual schedule, so they are ready when you come back. Never while something plays, records or V-Musik plays, or for 30 minutes after the remote.":
-      "Quando VesperTV resta sullo schermo senza che nessuno lo usi, la guida e le tue playlist si aggiornano secondo il solito programma, pronte al tuo ritorno. Mai mentre qualcosa è in riproduzione, in registrazione o suona V-Musik, né nei 30 minuti dopo il telecomando.",
+  "Update while Hometivi is not in use":
+      "Aggiorna quando Hometivi non è in uso",
+  "While Hometivi stays on screen with nobody using it, the guide and your playlists update on their usual schedule, so they are ready when you come back. Never while something plays, records or V-Musik plays, or for 30 minutes after the remote.":
+      "Quando Hometivi resta sullo schermo senza che nessuno lo usi, la guida e le tue playlist si aggiornano secondo il solito programma, pronte al tuo ritorno. Mai mentre qualcosa è in riproduzione, in registrazione o suona V-Musik, né nei 30 minuti dopo il telecomando.",
   "The latest recordings in your network folder, in a row on Home. OK plays one. Just for this profile.":
       "Le ultime registrazioni della tua cartella di rete, in una fila della Home. OK ne riproduce una. Solo per questo profilo.",
   // Posters > Make it your own (2026-12-12).
@@ -6174,8 +6174,8 @@ const Map<String, String> kIt = {
   // TV PiP (2026-12-13)
   "PiP couldn't start on this box.":
       "Impossibile avviare il PiP su questo box.",
-  "Back to VesperTV":
-      "Torna a VesperTV",
+  "Back to Hometivi":
+      "Torna a Hometivi",
   "Close PiP":
       "Chiudi PiP",
   "Move to another corner":
@@ -6184,14 +6184,14 @@ const Map<String, String> kIt = {
       "Apri la pagina",
   "PiP closed: another app took the video decoder.":
       "PiP chiuso: un'altra app ha preso il decoder video.",
-  "PiP keeps the picture in a corner over your other apps, which Android only allows once VesperTV has \"Display over other apps\": turn it on for VesperTV on the next page, then press PiP again.":
-      "Il PiP tiene l'immagine in un angolo sopra le altre app, cosa che Android permette solo quando VesperTV ha \"Mostra sopra altre app\": attivalo per VesperTV nella pagina successiva, poi premi di nuovo PiP.",
+  "PiP keeps the picture in a corner over your other apps, which Android only allows once Hometivi has \"Display over other apps\": turn it on for Hometivi on the next page, then press PiP again.":
+      "Il PiP tiene l'immagine in un angolo sopra le altre app, cosa che Android permette solo quando Hometivi ha \"Mostra sopra altre app\": attivalo per Hometivi nella pagina successiva, poi premi di nuovo PiP.",
   "PiP window":
       "Finestra PiP",
   "Playing in PiP":
       "In riproduzione nel PiP",
-  "Press Home to leave VesperTV. OK on the channel brings it back to full screen.":
-      "Premi Home per uscire da VesperTV. OK sul canale lo riporta a schermo intero.",
+  "Press Home to leave Hometivi. OK on the channel brings it back to full screen.":
+      "Premi Home per uscire da Hometivi. OK sul canale lo riporta a schermo intero.",
   "Size":
       "Dimensione",
   "Sound off":
@@ -6200,12 +6200,12 @@ const Map<String, String> kIt = {
       "Audio attivato",
   "This box has no page to allow Display over other apps, so PiP can't work on it.":
       "Questo box non ha una pagina per consentire Mostra sopra altre app, quindi il PiP non può funzionare.",
-  "VesperTV PiP":
-      "VesperTV PiP",
+  "Hometivi PiP":
+      "Hometivi PiP",
   "Voice typing didn't work. Try again, or type.":
       "La dettatura non ha funzionato. Riprova, oppure scrivi.",
-  "VesperTV's keyboard types with the remote: letters, numbers and symbols, and its microphone key types what you say. You can change it in Settings > Advanced > Device fixes.":
-      "La tastiera di VesperTV scrive con il telecomando: lettere, numeri e simboli, e il suo tasto microfono scrive ciò che dici. Puoi cambiarla in Impostazioni > Avanzate > Correzioni dispositivo.",
+  "Hometivi's keyboard types with the remote: letters, numbers and symbols, and its microphone key types what you say. You can change it in Settings > Advanced > Device fixes.":
+      "La tastiera di Hometivi scrive con il telecomando: lettere, numeri e simboli, e il suo tasto microfono scrive ciò che dici. Puoi cambiarla in Impostazioni > Avanzate > Correzioni dispositivo.",
   "Letters, numbers, symbols, and a microphone key where the box can type by voice":
       "Lettere, numeri, simboli e un tasto microfono se il dispositivo consente la dettatura",
   "Letters, numbers and symbols. Fire TV gives apps no voice typing: for the remote's microphone, keep the TV keyboard":
@@ -6216,8 +6216,8 @@ const Map<String, String> kIt = {
       "Pannelli in vetro smerigliato su un bagliore morbido nei colori del tuo tema, o sul tuo sfondo della Home. Solo per questo profilo.",
   "Remote: {phone}":
       "Telecomando: {phone}",
-  "Allow {phone} to control VesperTV on this TV?":
-      "Consentire a {phone} di controllare VesperTV su questa TV?",
+  "Allow {phone} to control Hometivi on this TV?":
+      "Consentire a {phone} di controllare Hometivi su questa TV?",
   "Connecting to {tv}…":
       "Connessione a {tv}…",
   "{tv} didn't allow this phone":
@@ -6236,8 +6236,8 @@ const Map<String, String> kIt = {
       "La schermata Home di questo telefono non accetta scorciatoie",
   "Choose a TV":
       "Scegli una TV",
-  "No TV found on this Wi-Fi. Open VesperTV on your TV.":
-      "Nessuna TV trovata su questa Wi-Fi. Apri VesperTV sulla TV.",
+  "No TV found on this Wi-Fi. Open Hometivi on your TV.":
+      "Nessuna TV trovata su questa Wi-Fi. Apri Hometivi sulla TV.",
   "Sections":
       "Sezioni",
   "Edit order":
@@ -6264,16 +6264,16 @@ const Map<String, String> kIt = {
       "Scrivi per la TV",
   "Typing on the TV":
       "Scrittura sulla TV",
-  "Drive VesperTV on your TV from this phone":
-      "Controlla VesperTV sulla TV da questo telefono",
+  "Drive Hometivi on your TV from this phone":
+      "Controlla Hometivi sulla TV da questo telefono",
   "Enter the TV's address":
       "Inserisci l'indirizzo della TV",
   "Full screen on the TV":
       "Schermo intero sulla TV",
   "Add this page to your Home screen to keep the remote one tap away.":
       "Aggiungi questa pagina alla schermata Home per avere il telecomando a portata di tocco.",
-  "Can't reach the TV. Is VesperTV open on it? If its address changed, scan its QR code again.":
-      "Impossibile raggiungere la TV. VesperTV è aperto lì? Se il suo indirizzo è cambiato, scansiona di nuovo il suo codice QR.",
+  "Can't reach the TV. Is Hometivi open on it? If its address changed, scan its QR code again.":
+      "Impossibile raggiungere la TV. Hometivi è aperto lì? Se il suo indirizzo è cambiato, scansiona di nuovo il suo codice QR.",
   "Scan the QR code on your TV: Settings > Backup & devices > Vesper Remote.":
       "Scansiona il codice QR sulla TV: Impostazioni > Backup e dispositivi > Vesper Remote.",
   "This TV no longer knows this phone. Scan the QR code on the TV again.":
@@ -6298,8 +6298,8 @@ const Map<String, String> kIt = {
       "Scansiona con la fotocamera del telefono: diventa il telecomando di questo computer, senza app.",
   "Your phone and this computer on the same home network. Add the page to the phone's Home screen to keep it.":
       "Il telefono e questo computer sulla stessa rete di casa. Aggiungi la pagina alla schermata Home del telefono per tenerla.",
-  "Windows may ask the first time: allow VesperTV on private networks.":
-      "La prima volta Windows potrebbe chiederlo: consenti VesperTV sulle reti private.",
+  "Windows may ask the first time: allow Hometivi on private networks.":
+      "La prima volta Windows potrebbe chiederlo: consenti Hometivi sulle reti private.",
   "Each code is new: every phone keeps its own. Play on TV > Forget allowed phones removes them.":
       "Ogni codice è nuovo: ogni telefono tiene il suo. Riproduci sulla TV > Dimentica i telefoni consentiti li rimuove.",
   "Your phone as the remote: scan a code, no app needed":
@@ -6329,8 +6329,8 @@ const Map<String, String> kIt = {
       "URL EPG (XMLTV) (facoltativo)",
   "Each choice shows on the TV at once.":
       "Ogni scelta compare subito sulla TV.",
-  "Enjoy VesperTV. Everything is in Settings on the TV.":
-      "Buon divertimento con VesperTV. Tutto è nelle Impostazioni, sulla TV.",
+  "Enjoy Hometivi. Everything is in Settings on the TV.":
+      "Buon divertimento con Hometivi. Tutto è nelle Impostazioni, sulla TV.",
   "Finish":
       "Fine",
   "Finish closes the setup on the TV. Everything stays in Settings there.":
@@ -6375,12 +6375,12 @@ const Map<String, String> kIt = {
       "Scrivi un nome.",
   "Use the remote instead":
       "Usa invece il telecomando",
-  "What VesperTV shows when it starts.":
-      "Cosa mostra VesperTV all'avvio.",
+  "What Hometivi shows when it starts.":
+      "Cosa mostra Hometivi all'avvio.",
   "What the kids profile can watch is picked on the TV: Settings > Profiles.":
       "Cosa può guardare il profilo bambini si sceglie sulla TV: Impostazioni > Profili.",
-  "What your provider gave you: an Xtream Codes login or an M3U link. VesperTV comes with no channels.":
-      "Quello che ti ha dato il tuo fornitore: un accesso Xtream Codes o un link M3U. VesperTV non include canali.",
+  "What your provider gave you: an Xtream Codes login or an M3U link. Hometivi comes with no channels.":
+      "Quello che ti ha dato il tuo fornitore: un accesso Xtream Codes o un link M3U. Hometivi non include canali.",
   "Your name":
       "Il tuo nome",
   "Your phone":
@@ -6446,8 +6446,8 @@ const Map<String, String> kIt = {
       "Argomenti",
   "Where":
       "Dove",
-  "While VesperTV is open, a small pop-up at the top left when three or more of your outlets put the same story at the top within half an hour. It never takes the remote.":
-      "Mentre VesperTV è aperto, un piccolo avviso in alto a sinistra quando tre o più delle tue testate mettono la stessa notizia in cima entro mezz'ora. Non prende mai il telecomando.",
+  "While Hometivi is open, a small pop-up at the top left when three or more of your outlets put the same story at the top within half an hour. It never takes the remote.":
+      "Mentre Hometivi è aperto, un piccolo avviso in alto a sinistra quando tre o più delle tue testate mettono la stessa notizia in cima entro mezz'ora. Non prende mai il telecomando.",
   "Whole country":
       "Tutto il paese",
   "just now":
@@ -6459,8 +6459,8 @@ const Map<String, String> kIt = {
   "{outlet} hidden. Settings > News brings it back.":
       "{outlet} nascosta. Impostazioni > Notizie la riporta.",
   // The App Store subscription (lib/services/app_purchase.dart).
-  "VesperTV subscription":
-      "Abbonamento VesperTV",
+  "Hometivi subscription":
+      "Abbonamento Hometivi",
   "Watch your own playlists, guide, Media Hub and Sports Trak on your iPhone, iPad and Apple TV.":
       "Guarda le tue playlist, la guida, Media Hub e Sports Trak su iPhone, iPad e Apple TV.",
   "Loading prices…":
@@ -6485,10 +6485,10 @@ const Map<String, String> kIt = {
       "Condizioni d'uso",
   "Privacy Policy":
       "Informativa sulla privacy",
-  "Thank you! Enjoy VesperTV.":
-      "Grazie! Buona visione con VesperTV.",
-  "Waiting for approval. VesperTV opens up once it is approved.":
-      "In attesa di approvazione. VesperTV si sblocca appena viene approvato.",
+  "Thank you! Enjoy Hometivi.":
+      "Grazie! Buona visione con Hometivi.",
+  "Waiting for approval. Hometivi opens up once it is approved.":
+      "In attesa di approvazione. Hometivi si sblocca appena viene approvato.",
   "Nothing to restore on this Apple Account.":
       "Niente da ripristinare su questo Account Apple.",
   "On Apple TV: Settings > Users and Accounts > your account > Subscriptions.":
@@ -6521,8 +6521,8 @@ const Map<String, String> kIt = {
       "Prova gratuita fino al {date}",
   "Subscribed until {date}":
       "Abbonato fino al {date}",
-  "Videos play with the VesperTV subscription. Start the free trial with Subscription below, or later from Settings > Help.":
-      "I video si guardano con l'abbonamento VesperTV. Inizia la prova gratuita con Abbonamento qui sotto, o più tardi da Impostazioni > Aiuto.",
+  "Videos play with the Hometivi subscription. Start the free trial with Subscription below, or later from Settings > Help.":
+      "I video si guardano con l'abbonamento Hometivi. Inizia la prova gratuita con Abbonamento qui sotto, o più tardi da Impostazioni > Aiuto.",
   "Subscription":
       "Abbonamento",
   "Purchases are turned off on this device (Screen Time).":
@@ -6547,10 +6547,10 @@ const Map<String, String> kIt = {
       "Leggi su {outlet}",
   "PiP window style":
       "Stile della finestra PiP",
-  "How the player's PiP plays over other apps. Automatic: VesperTV's own window when the box allows Display over other apps, else Android's picture in picture. Google TV's home screen hides VesperTV's window: pick Android's picture in picture there.":
-      "Come il PiP del lettore viene riprodotto sopra le altre app. Automatica: la finestra di VesperTV quando il dispositivo consente Mostra sopra altre app, altrimenti il picture-in-picture di Android. La schermata Home di Google TV nasconde la finestra di VesperTV: lì scegli il picture-in-picture di Android.",
-  "VesperTV's window":
-      "La finestra di VesperTV",
+  "How the player's PiP plays over other apps. Automatic: Hometivi's own window when the box allows Display over other apps, else Android's picture in picture. Google TV's home screen hides Hometivi's window: pick Android's picture in picture there.":
+      "Come il PiP del lettore viene riprodotto sopra le altre app. Automatica: la finestra di Hometivi quando il dispositivo consente Mostra sopra altre app, altrimenti il picture-in-picture di Android. La schermata Home di Google TV nasconde la finestra di Hometivi: lì scegli il picture-in-picture di Android.",
+  "Hometivi's window":
+      "La finestra di Hometivi",
   "Android's picture in picture":
       "Il picture-in-picture di Android",
   "This box doesn't offer it":
@@ -6595,12 +6595,12 @@ const Map<String, String> kIt = {
       "Muto",
   'Box volume':
       "Volume del box",
-  'VesperTV volume':
-      "Volume di VesperTV",
-  "VesperTV's volume: {n}%":
-      "Volume di VesperTV: {n}%",
-  "VesperTV's sound is off":
-      "L'audio di VesperTV è disattivato",
+  'Hometivi volume':
+      "Volume di Hometivi",
+  "Hometivi's volume: {n}%":
+      "Volume di Hometivi: {n}%",
+  "Hometivi's sound is off":
+      "L'audio di Hometivi è disattivato",
   'Show on its own row': 'Mostra in una riga tutta sua',
   'Its games of the next 7 days in {tab}, every competition':
       'Le sue partite dei prossimi 7 giorni in {tab}, tutte le competizioni',
@@ -6617,7 +6617,7 @@ const Map<String, String> kIt = {
   'Every playlist and the guide update at this time each day, on every device of your sync (a few minutes apart). Off: only on the schedule above.': 'Ogni playlist e la guida si aggiornano a quest\'ora ogni giorno, su tutti i dispositivi della tua sincronizzazione (a pochi minuti di distanza). Disattivato: solo secondo la pianificazione qui sopra.',
   'No set time': 'Nessun orario fisso',
   // Sync: what each device syncs, the mother ship.
-  "Its profiles show here once it has synced with this version of VesperTV.": "I suoi profili compaiono qui quando si sarà sincronizzato con questa versione di VesperTV.",
+  "Its profiles show here once it has synced with this version of Hometivi.": "I suoi profili compaiono qui quando si sarà sincronizzato con questa versione di Hometivi.",
   "Your playlists, their guides, channel links and content updates.": "Le tue playlist, le loro guide, i collegamenti dei canali e gli aggiornamenti dei contenuti.",
   "Favourites & groups": "Preferiti e gruppi",
   "Favourites, hidden and own groups, group colours and channel order.": "Preferiti, gruppi nascosti e personali, colori dei gruppi e ordine dei canali.",
@@ -6661,8 +6661,8 @@ const Map<String, String> kIt = {
       "Sincronizzato · {time}",
   "Every device on this sync. Remove one you no longer use.":
       "Tutti i dispositivi di questa sincronizzazione. Rimuovi quello che non usi più.",
-  "Who uses VesperTV on this device?":
-      "Chi usa VesperTV su questo dispositivo?",
+  "Who uses Hometivi on this device?":
+      "Chi usa Hometivi su questo dispositivo?",
   "Send this device's changes and get the others' now.":
       "Invia ora le modifiche di questo dispositivo e ricevi quelle degli altri.",
   "Add a device":
@@ -6677,12 +6677,12 @@ const Map<String, String> kIt = {
       "Rispondi a una domanda per iniziare a sincronizzare.",
   "Just me":
       "Solo io",
-  "Only you use VesperTV here. Your setup follows you to your other devices.":
-      "Solo tu usi VesperTV qui. La tua configurazione ti segue sugli altri dispositivi.",
+  "Only you use Hometivi here. Your setup follows you to your other devices.":
+      "Solo tu usi Hometivi qui. La tua configurazione ti segue sugli altri dispositivi.",
   "My household":
       "La mia famiglia",
-  "Several people use VesperTV here. Everyone's profiles follow to your other devices.":
-      "Più persone usano VesperTV qui. I profili di tutti passano sugli altri dispositivi.",
+  "Several people use Hometivi here. Everyone's profiles follow to your other devices.":
+      "Più persone usano Hometivi qui. I profili di tutti passano sugli altri dispositivi.",
   "Turn off a part this device keeps to itself.":
       "Disattiva una parte che questo dispositivo tiene per sé.",
   "Which profiles this device shows.":
@@ -6716,8 +6716,8 @@ const Map<String, String> kIt = {
   // Settings > Sync > Profiles (2026-12-17).
   "a device":
       "un dispositivo",
-  "Update VesperTV on {names} first":
-      "Aggiorna prima VesperTV su {names}",
+  "Update Hometivi on {names} first":
+      "Aggiorna prima Hometivi su {names}",
   "Syncs with the household":
       "Si sincronizza con la famiglia",
   "Its own sync · not synced yet on this device":
@@ -6896,10 +6896,10 @@ const Map<String, String> kIt = {
       "Computer",
   "Device":
       "Dispositivo",
-  "VesperTV {version}":
-      "VesperTV {version}",
-  "Needs the newer VesperTV for profile syncs":
-      "Serve la nuova versione di VesperTV per sincronizzare i profili",
+  "Hometivi {version}":
+      "Hometivi {version}",
+  "Needs the newer Hometivi for profile syncs":
+      "Serve la nuova versione di Hometivi per sincronizzare i profili",
   "What it syncs":
       "Cosa sincronizza",
   "No device limit.":
@@ -6942,15 +6942,15 @@ const Map<String, String> kIt = {
       "Un profilo si sincronizza con la famiglia, ha una sincronizzazione propria o è condiviso con un'altra casa.",
   "Private":
       "Privato",
-  "Everything is locked on your devices before it leaves, and the server only keeps it locked. No account. It is kept on VesperTV's server (up to {max} devices) or on your own Tuliprox or Dispatcharr.":
-      "Tutto viene bloccato sui tuoi dispositivi prima di partire, e il server lo conserva solo bloccato. Nessun account. È conservato sul server di VesperTV (fino a {max} dispositivi) o sul tuo Tuliprox o Dispatcharr.",
+  "Everything is locked on your devices before it leaves, and the server only keeps it locked. No account. It is kept on Hometivi's server (up to {max} devices) or on your own Tuliprox or Dispatcharr.":
+      "Tutto viene bloccato sui tuoi dispositivi prima di partire, e il server lo conserva solo bloccato. Nessun account. È conservato sul server di Hometivi (fino a {max} dispositivi) o sul tuo Tuliprox o Dispatcharr.",
   // Sync: the profile path in the Profiles tab, why sharing waits (2026-12-18).
   "Type the 16-digit code shown on the other home's TV (its Settings > Sync > the Profiles tab > Change how … syncs > Share on another TV).":
       "Digita il codice di 16 cifre mostrato sulla TV dell'altra casa (Impostazioni > Sincronizzazione > scheda Profili > Cambia come si sincronizza … > Condividi su un'altra TV).",
-  "Sharing and their own sync wait for: {device} (needs the newer VesperTV). Update it or remove it in Devices.":
-      "La condivisione e la sincronizzazione propria aspettano: {device} (serve la nuova versione di VesperTV). Aggiornalo o rimuovilo in Dispositivi.",
-  "Sharing and their own sync wait for: {devices} (they need the newer VesperTV). Update them or remove them in Devices.":
-      "La condivisione e la sincronizzazione propria aspettano: {devices} (serve loro la nuova versione di VesperTV). Aggiornali o rimuovili in Dispositivi.",
+  "Sharing and their own sync wait for: {device} (needs the newer Hometivi). Update it or remove it in Devices.":
+      "La condivisione e la sincronizzazione propria aspettano: {device} (serve la nuova versione di Hometivi). Aggiornalo o rimuovilo in Dispositivi.",
+  "Sharing and their own sync wait for: {devices} (they need the newer Hometivi). Update them or remove them in Devices.":
+      "La condivisione e la sincronizzazione propria aspettano: {devices} (serve loro la nuova versione di Hometivi). Aggiornali o rimuovili in Dispositivi.",
   // Settings > Backup & devices > Storage.
   "Clearing posters & pictures…":
       "Eliminazione di locandine e immagini…",
@@ -6980,10 +6980,10 @@ const Map<String, String> kIt = {
       "{size} liberati.",
   "This device is low on space. The options below can help.":
       "Questo dispositivo ha poco spazio. Le opzioni qui sotto possono aiutare.",
-  "VesperTV uses {size}.":
-      "VesperTV usa {size}.",
-  "VesperTV uses {size}. Free on this device: {free}.":
-      "VesperTV usa {size}. Libero su questo dispositivo: {free}.",
+  "Hometivi uses {size}.":
+      "Hometivi usa {size}.",
+  "Hometivi uses {size}. Free on this device: {free}.":
+      "Hometivi usa {size}. Libero su questo dispositivo: {free}.",
   "Movies & shows catalog":
       "Catalogo di film e serie",
   "Posters & pictures":
@@ -7012,8 +7012,8 @@ const Map<String, String> kIt = {
       "Risparmia fino a {size}. Le locandine che non vedi da un po' si scaricano di nuovo quando compaiono, quindi una riga può mostrare schede vuote per un attimo.",
   "Compact automatically when idle":
       "Compatta automaticamente quando inattivo",
-  "Keeps the catalog and guide files small. It runs only when VesperTV isn't in use, and only when it takes a few seconds; a longer one is left to Compact the databases now.":
-      "Mantiene piccoli i file del catalogo e della guida. Si avvia solo quando VesperTV non è in uso, e solo se richiede pochi secondi; una compattazione più lunga è lasciata a Compatta i database ora.",
+  "Keeps the catalog and guide files small. It runs only when Hometivi isn't in use, and only when it takes a few seconds; a longer one is left to Compact the databases now.":
+      "Mantiene piccoli i file del catalogo e della guida. Si avvia solo quando Hometivi non è in uso, e solo se richiede pochi secondi; una compattazione più lunga è lasciata a Compatta i database ora.",
   "Shorter TV guide":
       "Guida TV più corta",
   "Catch-up channels keep only the last 2 hours of the guide. Their past programmes come back after the next guide update when you turn this off.":
@@ -7022,8 +7022,8 @@ const Map<String, String> kIt = {
       "Risparmia circa {size}. I canali con catch-up tengono solo le ultime 2 ore della guida, quindi i programmi passati non mostrano il nome. Per chi non usa il catch-up.",
   "This device is low on space. {path} can help.":
       "Questo dispositivo ha poco spazio. {path} può aiutare.",
-  "What VesperTV keeps on this device, and room to free":
-      "Cosa conserva VesperTV su questo dispositivo, e lo spazio da liberare",
+  "What Hometivi keeps on this device, and room to free":
+      "Cosa conserva Hometivi su questo dispositivo, e lo spazio da liberare",
   // Own Movies / TV Shows groups, the streaming-service sort.
   "An AI app wants to add {count} titles to your group {group}.":
       "Un'app di IA vuole aggiungere {count} titoli al tuo gruppo {group}.",
@@ -7045,31 +7045,31 @@ const Map<String, String> kIt = {
       "Interrompi l'ordinamento dei titoli",
   "{group} deleted. Its titles stay in their categories.":
       "{group} eliminato. I suoi titoli restano nelle loro categorie.",
-  "Where-to-watch data by JustWatch (via TMDB), not affiliated with VesperTV.":
-      "Dati su dove guardare di JustWatch (tramite TMDB), non affiliato a VesperTV.",
+  "Where-to-watch data by JustWatch (via TMDB), not affiliated with Hometivi.":
+      "Dati su dove guardare di JustWatch (tramite TMDB), non affiliato a Hometivi.",
   // Settings > Help > Reset VesperTV (2026-12-18).
   "Your backups and your other devices on the sync stay.":
       "I tuoi backup e gli altri dispositivi sincronizzati restano.",
-  "Reset VesperTV":
-      "Ripristina VesperTV",
+  "Reset Hometivi":
+      "Ripristina Hometivi",
   "Erase this device and start like a fresh install":
       "Cancella questo dispositivo e riparti come una nuova installazione",
-  "Reset VesperTV isn't available on a Kids profile.":
-      "Il ripristino di VesperTV non è disponibile su un profilo Bambini.",
-  "Reset VesperTV is off while someone helps you through Remote assistance.":
-      "Il ripristino di VesperTV è disattivato mentre qualcuno ti aiuta con l'assistenza remota.",
-  "Couldn't erase VesperTV. Nothing was changed.":
-      "Impossibile cancellare VesperTV. Non è stato cambiato nulla.",
+  "Reset Hometivi isn't available on a Kids profile.":
+      "Il ripristino di Hometivi non è disponibile su un profilo Bambini.",
+  "Reset Hometivi is off while someone helps you through Remote assistance.":
+      "Il ripristino di Hometivi è disattivato mentre qualcuno ti aiuta con l'assistenza remota.",
+  "Couldn't erase Hometivi. Nothing was changed.":
+      "Impossibile cancellare Hometivi. Non è stato cambiato nulla.",
   "Settings, playlists, profiles and their photos":
       "Impostazioni, playlist, profili e le loro foto",
   "The TV guide and the movie and show catalogs":
       "La guida TV e i cataloghi di film e serie",
   "Media Hub sources and every sign-in: Trakt, Simkl, Dispatcharr, Tuliprox, V-Musik, WireGuard":
       "Le fonti del Media Hub e tutti gli accessi: Trakt, Simkl, Dispatcharr, Tuliprox, V-Musik, WireGuard",
-  "Recordings and downloads on this device, also those in VesperTV's folder on a USB drive or SD card":
-      "Le registrazioni e i download su questo dispositivo, anche quelli nella cartella di VesperTV su una chiavetta USB o scheda SD",
-  "Recordings and downloads kept in VesperTV's own storage":
-      "Le registrazioni e i download salvati nello spazio di VesperTV",
+  "Recordings and downloads on this device, also those in Hometivi's folder on a USB drive or SD card":
+      "Le registrazioni e i download su questo dispositivo, anche quelli nella cartella di Hometivi su una chiavetta USB o scheda SD",
+  "Recordings and downloads kept in Hometivi's own storage":
+      "Le registrazioni e i download salvati nello spazio di Hometivi",
   "Saved pictures, caches and the log":
       "Le immagini salvate, le cache e il log",
   "Your backups ({place})":
@@ -7080,10 +7080,10 @@ const Map<String, String> kIt = {
       "I file su una chiavetta USB o scheda SD",
   "Your other devices on the sync":
       "Gli altri dispositivi sincronizzati",
-  "Close VesperTV and open it again. It starts like a fresh install.":
-      "Chiudi VesperTV e riaprilo. Parte come una nuova installazione.",
-  "Erases everything VesperTV keeps on this device. It then starts like a fresh install.":
-      "Cancella tutto ciò che VesperTV conserva su questo dispositivo. Poi parte come una nuova installazione.",
+  "Close Hometivi and open it again. It starts like a fresh install.":
+      "Chiudi Hometivi e riaprilo. Parte come una nuova installazione.",
+  "Erases everything Hometivi keeps on this device. It then starts like a fresh install.":
+      "Cancella tutto ciò che Hometivi conserva su questo dispositivo. Poi parte come una nuova installazione.",
   "What goes":
       "Cosa viene cancellato",
   "What stays":
@@ -7100,12 +7100,12 @@ const Map<String, String> kIt = {
       "Cancellazione...",
   "Erase and start fresh":
       "Cancella e riparti da zero",
-  "VesperTV starts again on its own.":
-      "VesperTV si riavvia da solo.",
-  "VesperTV closes. Open it again to start fresh.":
-      "VesperTV si chiude. Riaprilo per ripartire da zero.",
-  "Then close VesperTV and open it again.":
-      "Poi chiudi VesperTV e riaprilo.",
+  "Hometivi starts again on its own.":
+      "Hometivi si riavvia da solo.",
+  "Hometivi closes. Open it again to start fresh.":
+      "Hometivi si chiude. Riaprilo per ripartire da zero.",
+  "Then close Hometivi and open it again.":
+      "Poi chiudi Hometivi e riaprilo.",
   "Erase everything on this device?":
       "Cancellare tutto su questo dispositivo?",
   "This can't be undone.":
@@ -7131,10 +7131,10 @@ const Map<String, String> kItStreams = {
   "Debrid accounts": "Account debrid",
   "To watch with your Real-Debrid or TorBox account, add a Media Hub source that uses it, such as Torrentio or AIOStreams set up with your debrid key. Its movies and shows then appear in the Media Hub.":
       "Per guardare con il tuo account Real-Debrid o TorBox, aggiungi una fonte Media Hub che lo usi, come Torrentio o AIOStreams configurato con la tua chiave debrid. I suoi film e serie compariranno poi nel Media Hub.",
-  "Optional. Some debrid sources answer Play with a short \"being downloaded\" video while your account fetches the title. With your key here, VesperTV asks your account directly and puts a \"Ready\" tag on the poster as soon as the title is there. Without a key it still works: VesperTV asks the source again every minute.":
-      "Facoltativo. Alcune fonti debrid rispondono a Riproduci con un breve video «in download» mentre il tuo account recupera il titolo. Con la tua chiave qui, VesperTV chiede direttamente al tuo account e mette l'etichetta «Pronto» sulla locandina appena il titolo è disponibile. Senza chiave funziona lo stesso: VesperTV richiede alla fonte ogni minuto.",
-  "Real-Debrid: real-debrid.com/apitoken. TorBox: torbox.app/settings (API key). Kept in VesperTV and only used to read your downloads list.":
-      "Real-Debrid: real-debrid.com/apitoken. TorBox: torbox.app/settings (chiave API). Conservata in VesperTV e usata solo per leggere l'elenco dei tuoi download.",
+  "Optional. Some debrid sources answer Play with a short \"being downloaded\" video while your account fetches the title. With your key here, Hometivi asks your account directly and puts a \"Ready\" tag on the poster as soon as the title is there. Without a key it still works: Hometivi asks the source again every minute.":
+      "Facoltativo. Alcune fonti debrid rispondono a Riproduci con un breve video «in download» mentre il tuo account recupera il titolo. Con la tua chiave qui, Hometivi chiede direttamente al tuo account e mette l'etichetta «Pronto» sulla locandina appena il titolo è disponibile. Senza chiave funziona lo stesso: Hometivi richiede alla fonte ogni minuto.",
+  "Real-Debrid: real-debrid.com/apitoken. TorBox: torbox.app/settings (API key). Kept in Hometivi and only used to read your downloads list.":
+      "Real-Debrid: real-debrid.com/apitoken. TorBox: torbox.app/settings (chiave API). Conservata in Hometivi e usata solo per leggere l'elenco dei tuoi download.",
   "Real-Debrid API token": "Token API Real-Debrid",
   "TorBox API key": "Chiave API TorBox",
   "Check your source or debrid account (plan limits, active downloads), or pick another stream.":
@@ -7148,8 +7148,8 @@ const Map<String, String> kItStreams = {
       "Copia gli add-on dal tuo account Stremio. Sul tuo account Stremio non cambia nulla.",
   "Then sign in to Stremio there. This page continues on its own.":
       "Poi accedi a Stremio da lì. Questa pagina prosegue da sola.",
-  "Your Stremio account has no add-ons VesperTV can copy.":
-      "Il tuo account Stremio non ha add-on che VesperTV possa copiare.",
+  "Your Stremio account has no add-ons Hometivi can copy.":
+      "Il tuo account Stremio non ha add-on che Hometivi possa copiare.",
   "Your Stremio add-ons. Untick any you don't want.":
       "I tuoi add-on di Stremio. Togli la spunta a quelli che non vuoi.",
   "Show Cinemeta catalog": "Mostra il catalogo Cinemeta",
@@ -7247,8 +7247,8 @@ const Map<String, String> kItStreams = {
       "Un servizio di trasferimento copia Spotify su YouTube Music; accedi qui e compare nella Libreria.",
   "That isn't Spotify's data download. Pick the ZIP from Spotify's email.":
       "Questo non è il download dei dati di Spotify. Scegli lo ZIP dell'email di Spotify.",
-  "V-Musik finds every song on YouTube Music and fills your Library: Liked Songs, playlists, saved albums and artists. Nothing is sent to VesperTV, and no Spotify sign-in is needed.":
-      "V-Musik trova ogni brano su YouTube Music e riempie la tua Libreria: brani che ti piacciono, playlist, album salvati e artisti. Non viene inviato nulla a VesperTV e non serve accedere a Spotify.",
+  "V-Musik finds every song on YouTube Music and fills your Library: Liked Songs, playlists, saved albums and artists. Nothing is sent to Hometivi, and no Spotify sign-in is needed.":
+      "V-Musik trova ogni brano su YouTube Music e riempie la tua Libreria: brani che ti piacciono, playlist, album salvati e artisti. Non viene inviato nulla a Hometivi e non serve accedere a Spotify.",
   "1. Ask Spotify for your data":
       "1. Chiedi i tuoi dati a Spotify",
   "On spotify.com: Account > Privacy > Download your data. Tick Account data and ask for it. Spotify emails you a link when it's ready; it can take a few days.":
@@ -7265,8 +7265,8 @@ const Map<String, String> kItStreams = {
       "Aggiungili anche al mio account YouTube Music",
   "Liked Songs and playlists, so the YouTube Music app has them too.":
       "Brani che ti piacciono e playlist, così li ha anche l'app YouTube Music.",
-  "Each song is looked up on YouTube Music, so a big library takes a while ({n} songs). You can leave this page: it carries on while VesperTV is open.":
-      "Ogni brano viene cercato su YouTube Music, quindi una libreria grande richiede un po' ({n} brani). Puoi lasciare questa pagina: continua finché VesperTV è aperto.",
+  "Each song is looked up on YouTube Music, so a big library takes a while ({n} songs). You can leave this page: it carries on while Hometivi is open.":
+      "Ogni brano viene cercato su YouTube Music, quindi una libreria grande richiede un po' ({n} brani). Puoi lasciare questa pagina: continua finché Hometivi è aperto.",
   "Finding your songs on YouTube Music: {n} of {total}":
       "Ricerca dei tuoi brani su YouTube Music: {n} di {total}",
   "Adding to your YouTube Music account: {n} of {total}":

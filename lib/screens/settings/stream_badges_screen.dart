@@ -115,7 +115,7 @@ class _StreamBadgesScreenState extends State<StreamBadgesScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          tr("Badge pack removed: sources show VesperTV's own tags."),
+          tr("Badge pack removed: sources show Hometivi's own tags."),
         ),
       ),
     );
@@ -143,7 +143,7 @@ class _StreamBadgesScreenState extends State<StreamBadgesScreen> {
               const SizedBox(height: 12),
               Text(
                 tr(
-                  "Without a pack, sources show VesperTV's own tags. Leave empty to turn it off.",
+                  "Without a pack, sources show Hometivi's own tags. Leave empty to turn it off.",
                 ),
                 style: const TextStyle(fontSize: 12, color: Colors.white60),
               ),
@@ -278,7 +278,7 @@ class _StreamBadgesPaneState extends State<StreamBadgesPane> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          tr("Badge pack removed: sources show VesperTV's own tags."),
+          tr("Badge pack removed: sources show Hometivi's own tags."),
         ),
       ),
     );
@@ -320,7 +320,7 @@ class _StreamBadgesPaneState extends State<StreamBadgesPane> {
                   SettingRow(
                     icon: Icons.delete_outline,
                     title: tr('Remove badge pack'),
-                    subtitle: tr("Sources show VesperTV's own tags"),
+                    subtitle: tr("Sources show Hometivi's own tags"),
                     onTap: _remove,
                   ),
                 if (saved && pack != null) StreamBadgePreview(pack),

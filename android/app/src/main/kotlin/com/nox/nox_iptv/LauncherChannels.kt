@@ -271,7 +271,7 @@ class LauncherChannels(activity: Activity) {
         var liveCards = 0
         for (spec in specs) {
             val id = spec["id"] as? String ?: continue
-            val name = spec["name"] as? String ?: "VesperTV"
+            val name = spec["name"] as? String ?: "Hometivi"
             val items = (spec["items"] as? List<*>)?.filterIsInstance<Map<String, Any?>>()
                 ?: emptyList()
             val old = mine.remove(id)

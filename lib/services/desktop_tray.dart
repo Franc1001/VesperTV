@@ -134,9 +134,9 @@ class DesktopTray {
         if (!_iconShown || status != _status) {
           _status = status;
           _iconShown = await _channel.invokeMethod<bool>('show', {
-                'tip': 'VesperTV',
+                'tip': 'Hometivi',
                 'status': status,
-                'open': tr('Open VesperTV'),
+                'open': tr('Open Hometivi'),
                 'quit': tr('Quit'),
               }) ??
               false;

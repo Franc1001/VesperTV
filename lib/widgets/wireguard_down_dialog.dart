@@ -21,7 +21,7 @@ Future<bool> showWireGuardDownDialog(
         width: 480,
         child: Text(
           '${tunnel.name}: ${wireGuardReason(reason)}\n\n'
-          '${tr('Without it, this channel connects straight to the provider and your internet provider can see it. VesperTV asks again once the tunnel answers.')}',
+          '${tr('Without it, this channel connects straight to the provider and your internet provider can see it. Hometivi asks again once the tunnel answers.')}',
         ),
       ),
       // ModeButton: clear D-pad focus (see CheckUpdatesScreen).

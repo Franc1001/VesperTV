@@ -114,9 +114,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
     setState(() {
       _busy = false;
       _note = switch (outcome) {
-        PurchaseOutcome.done => tr('Thank you! Enjoy VesperTV.'),
+        PurchaseOutcome.done => tr('Thank you! Enjoy Hometivi.'),
         PurchaseOutcome.pending =>
-          tr('Waiting for approval. VesperTV opens up once it is approved.'),
+          tr('Waiting for approval. Hometivi opens up once it is approved.'),
         PurchaseOutcome.cancelled => null,
         PurchaseOutcome.failed => tr('Something went wrong. Try again.'),
       };
@@ -135,7 +135,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
     setState(() {
       _busy = false;
       _note = switch (result) {
-        RestoreResult.restored => tr('Thank you! Enjoy VesperTV.'),
+        RestoreResult.restored => tr('Thank you! Enjoy Hometivi.'),
         RestoreResult.nothing =>
           tr('Nothing to restore on this Apple Account.'),
         RestoreResult.cancelled => null,
@@ -342,7 +342,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                             const SizedBox(height: 14),
                             Semantics(
                               header: true,
-                              child: Text(tr('VesperTV subscription'),
+                              child: Text(tr('Hometivi subscription'),
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
                                       color: Colors.white,

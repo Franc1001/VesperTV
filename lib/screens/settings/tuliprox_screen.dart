@@ -294,7 +294,7 @@ class _TuliproxScreenState extends State<TuliproxScreen> {
             icon: Icons.person_add_alt_1,
             title: tr('Create'),
             subtitle: tr(
-                '1 connection, a password VesperTV picks. You can delete the user in the Tuliprox Web UI.'),
+                '1 connection, a password Hometivi picks. You can delete the user in the Tuliprox Web UI.'),
             onTap: () => Navigator.pop(dialog, true),
           ),
           TvMenuTile(
@@ -319,7 +319,7 @@ class _TuliproxScreenState extends State<TuliproxScreen> {
           username: creds.username,
           password: creds.password,
           server: server,
-          comment: 'Created by VesperTV');
+          comment: 'Created by Hometivi');
       debugPrint('Tuliprox: created a user on $target');
     } on TuliproxForbiddenException {
       error = tr("This login can't manage the server's users.");
@@ -345,12 +345,12 @@ class _TuliproxScreenState extends State<TuliproxScreen> {
   static String _sourcesLabel(DispatcharrSources m) => switch (m) {
         DispatcharrSources.first => tr("Tuliprox's first"),
         DispatcharrSources.only => tr("Only Tuliprox's"),
-        DispatcharrSources.vesper => tr("Only VesperTV's"),
+        DispatcharrSources.vesper => tr("Only Hometivi's"),
       };
 
   static String _sourcesHelp(DispatcharrSources m) => switch (m) {
         DispatcharrSources.first => tr(
-            "Then VesperTV's matches: quality copies, fallbacks, other playlists"),
+            "Then Hometivi's matches: quality copies, fallbacks, other playlists"),
         DispatcharrSources.only =>
           tr('The channel and the providers Tuliprox merged into it'),
         DispatcharrSources.vesper => tr(
@@ -521,7 +521,7 @@ class _TuliproxScreenState extends State<TuliproxScreen> {
           icon: Icons.person_add_alt_1,
           title: tr('Create a user for this TV'),
           subtitle:
-              tr('A new user with 1 connection and a password VesperTV picks'),
+              tr('A new user with 1 connection and a password Hometivi picks'),
           enabled: !_busy,
           onTap: _createUser,
         ),
@@ -597,7 +597,7 @@ class _TuliproxScreenState extends State<TuliproxScreen> {
               ]),
               const SizedBox(height: 16),
               Text(
-                tr('Your password is only sent to your server, once. VesperTV keeps a sign-in token, not the password.'),
+                tr('Your password is only sent to your server, once. Hometivi keeps a sign-in token, not the password.'),
                 style: const TextStyle(fontSize: 12, color: Colors.white60),
               ),
             ],

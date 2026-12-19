@@ -464,7 +464,7 @@ class SettingsCatalog {
                       "A heavy movie can take up to {n} of your provider's connections at once. If someone else uses the same account, a stream can be cut.",
                       {'n': '${check.most}'}),
                   FasterDownloadsAnswer.unknown => tr(
-                      "VesperTV can't see how many connections your provider allows. Only turn it on if it allows more than one."),
+                      "Hometivi can't see how many connections your provider allows. Only turn it on if it allows more than one."),
                 }),
                 if (!refused && one.isNotEmpty) ...[
                   const SizedBox(height: 12),
@@ -1059,7 +1059,7 @@ class SettingsCatalog {
                 title: tr('Show on the TV home screen'),
                 help: isAppleTv
                     ? tr(
-                        "Continue watching, new episodes, your Watch list and your favourite channels above the Apple TV's home screen when VesperTV is in its top row (Top Shelf).")
+                        "Continue watching, new episodes, your Watch list and your favourite channels above the Apple TV's home screen when Hometivi is in its top row (Top Shelf).")
                     : tr(
                         "Continue watching and your Watch list in the launcher's Watch Next row, plus a row of your favourite channels. For Android TV launchers such as Projectivy."),
                 value: prefs.launcherRows,
@@ -1089,7 +1089,7 @@ class SettingsCatalog {
                 icon: Icons.manage_search,
                 title: tr('Search from the TV home screen'),
                 help: tr(
-                    "The TV's own search finds your channels, movies and shows and opens them in VesperTV. Hidden channels and groups, groups locked with the PIN and adult groups never show there. Android TV home screens only: Google TV and Fire TV search only their partners' apps."),
+                    "The TV's own search finds your channels, movies and shows and opens them in Hometivi. Hidden channels and groups, groups locked with the PIN and adult groups never show there. Android TV home screens only: Google TV and Fire TV search only their partners' apps."),
                 value: prefs.launcherSearch,
                 onChanged: (v) {
                   prefs.setLauncherSearch(v);
@@ -1506,18 +1506,18 @@ class SettingsCatalog {
                 icon: Icons.picture_in_picture_alt_outlined,
                 title: tr('PiP window style'),
                 help:
-                    '${tr("How the player's PiP plays over other apps. Automatic: VesperTV's own window when the box allows Display over other apps, else Android's picture in picture. Google TV's home screen hides VesperTV's window: pick Android's picture in picture there.")} '
+                    '${tr("How the player's PiP plays over other apps. Automatic: Hometivi's own window when the box allows Display over other apps, else Android's picture in picture. Google TV's home screen hides Hometivi's window: pick Android's picture in picture there.")} '
                     '${tr('On this box: {style}.', {
                       'style': switch (TvPip.instance.styleNow) {
                         TvPipStyle.system => tr("Android's picture in picture"),
-                        TvPipStyle.window => tr("VesperTV's window"),
+                        TvPipStyle.window => tr("Hometivi's window"),
                         _ => tr('No PiP'),
                       }
                     })}',
                 options: [
                   SettingsOption(TvPipStyle.automatic.name, tr('Automatic')),
                   SettingsOption(
-                      TvPipStyle.window.name, tr("VesperTV's window"),
+                      TvPipStyle.window.name, tr("Hometivi's window"),
                       dimmed: !TvPip.instance.windowAvailable,
                       subtitle: TvPip.instance.windowAvailable
                           ? null
@@ -1644,7 +1644,7 @@ class SettingsCatalog {
                 icon: Icons.movie_filter_outlined,
                 title: tr('Video player'),
                 help: tr(
-                    "Automatic: full screen goes on with mpv, on the preview's own stream, and uses AetherEngine (through Apple's own video player) for Dolby Vision and HDR, so the TV switches to its HDR mode, and for Dolby Atmos or TrueHD sound that its tags or name announce, so Atmos with height reaches your receiver. A channel or film that played that way once opens with AetherEngine straight away. A stream AetherEngine can't open plays with mpv. AetherEngine: every full screen, never switches to mpv (also Atmos that nothing announced). mpv: the player VesperTV always had. The preview, the mini player and Multiview always use mpv. Applies from the next channel or movie."),
+                    "Automatic: full screen goes on with mpv, on the preview's own stream, and uses AetherEngine (through Apple's own video player) for Dolby Vision and HDR, so the TV switches to its HDR mode, and for Dolby Atmos or TrueHD sound that its tags or name announce, so Atmos with height reaches your receiver. A channel or film that played that way once opens with AetherEngine straight away. A stream AetherEngine can't open plays with mpv. AetherEngine: every full screen, never switches to mpv (also Atmos that nothing announced). mpv: the player Hometivi always had. The preview, the mini player and Multiview always use mpv. Applies from the next channel or movie."),
                 options: [
                   SettingsOption('auto', tr('Automatic')),
                   const SettingsOption('aether', 'AetherEngine'),
@@ -1804,7 +1804,7 @@ class SettingsCatalog {
                 icon: Icons.lan_outlined,
                 title: tr('Connection check'),
                 help: tr(
-                    'Before a live channel opens, VesperTV asks your provider how many of the account\'s connections are in use. When the account is full (another TV, a Multiview screen), the same channel plays from another of your playlists instead of cutting the other stream. Xtream playlists only, for channels another playlist also has. It can add a moment to those channel starts.'),
+                    'Before a live channel opens, Hometivi asks your provider how many of the account\'s connections are in use. When the account is full (another TV, a Multiview screen), the same channel plays from another of your playlists instead of cutting the other stream. Xtream playlists only, for channels another playlist also has. It can add a moment to those channel starts.'),
                 value: _storage.getConnectionCheck(),
                 onChanged: (v) => _save(() => _storage.setConnectionCheck(v))),
             // HVACMike (onn 4K Pro): leaving with Home kept the provider's
@@ -1820,9 +1820,9 @@ class SettingsCatalog {
                   title: tr('Free the connection when you leave'),
                   help: isAppleTv
                       ? tr(
-                          'With a live channel playing, VesperTV lets go of its connection to your provider as soon as you leave the app (the TV button, another app, the screen saver), so another TV or app can use your account. Coming back plays the channel again at live.')
+                          'With a live channel playing, Hometivi lets go of its connection to your provider as soon as you leave the app (the TV button, another app, the screen saver), so another TV or app can use your account. Coming back plays the channel again at live.')
                       : tr(
-                          'With a live channel playing, VesperTV lets go of its connection to your provider 2 minutes after you leave the app with the Home button, so another TV or app can use your account. Coming back plays the channel again at live, a moment slower than usual.'),
+                          'With a live channel playing, Hometivi lets go of its connection to your provider 2 minutes after you leave the app with the Home button, so another TV or app can use your account. Coming back plays the channel again at live, a moment slower than usual.'),
                   value: _storage.getFreeConnectionAway(),
                   onChanged: (v) =>
                       _save(() => _storage.setFreeConnectionAway(v))),
@@ -1943,7 +1943,7 @@ class SettingsCatalog {
           icon: Icons.open_in_new,
           title: tr('Open in the external player automatically'),
           help: tr(
-              'Off: only the streams you choose open in the Player app (Open in external player when you hold OK, or the player\'s External player button). Live TV, Movies & episodes or Everything: those open there by themselves instead of VesperTV\'s player. The guide preview, the Home mini player, Multiview, trailers, recordings and protected (DRM) channels still play here. VesperTV\'s own features (Live pause, catch-up controls, Multiview, recording, Sources, the Data pool overlay) don\'t work inside the other app. Movies and episodes carry on where you left them when the app tells VesperTV.'),
+              'Off: only the streams you choose open in the Player app (Open in external player when you hold OK, or the player\'s External player button). Live TV, Movies & episodes or Everything: those open there by themselves instead of Hometivi\'s player. The guide preview, the Home mini player, Multiview, trailers, recordings and protected (DRM) channels still play here. Hometivi\'s own features (Live pause, catch-up controls, Multiview, recording, Sources, the Data pool overlay) don\'t work inside the other app. Movies and episodes carry on where you left them when the app tells Hometivi.'),
           options: [
             SettingsOption(ExternalPlayerMode.off.name, tr('Off')),
             SettingsOption(ExternalPlayerMode.live.name, tr('Live TV')),
@@ -2153,14 +2153,14 @@ class SettingsCatalog {
                       ? tr('Sports helper installed')
                       : tr('Add the Sports helper'),
                   help: tr(
-                      "ESPN, where Sports Trak gets its scores, refuses most VPN servers. The free Sports helper is a small separate app: leave it out of your VPN (split tunneling) and Sports Trak's score requests skip the VPN, while VesperTV and your channels stay in it. It only fetches scores, only for VesperTV."),
+                      "ESPN, where Sports Trak gets its scores, refuses most VPN servers. The free Sports helper is a small separate app: leave it out of your VPN (split tunneling) and Sports Trak's score requests skip the VPN, while Hometivi and your channels stay in it. It only fetches scores, only for Hometivi."),
                   value: SportsHelper.installed
                       ? tr('Leave it out of your VPN')
                       : null,
                   run: (context) async {
                     if (await SportsHelper.refresh()) {
                       _tell(tr(
-                          'The Sports helper is installed. In your VPN app, leave VesperTV Sports helper out of the VPN (split tunneling).'));
+                          'The Sports helper is installed. In your VPN app, leave Hometivi Sports helper out of the VPN (split tunneling).'));
                       return;
                     }
                     final message =
@@ -2299,9 +2299,9 @@ class SettingsCatalog {
               title: tr('Lock profiles again'),
               // Groups opened with the PIN follow the same clock.
               help:
-                  '${tr('For profiles with Lock with PIN on: how long VesperTV can be left before it shows "Who is watching?" again.')} ${tr('Groups opened with the PIN lock again at the same time.')}',
+                  '${tr('For profiles with Lock with PIN on: how long Hometivi can be left before it shows "Who is watching?" again.')} ${tr('Groups opened with the PIN lock again at the same time.')}',
               options: [
-                SettingsOption('0', tr('Every time VesperTV is left')),
+                SettingsOption('0', tr('Every time Hometivi is left')),
                 SettingsOption('1', tr('After 1 minute')),
                 for (final m in const [5, 15, 30])
                   SettingsOption('$m', tr('After {n} minutes', {'n': '$m'})),
@@ -2423,13 +2423,13 @@ class SettingsCatalog {
                 // Computers, iPhone, Apple TV: no update with the app
                 // closed, only while it stays on screen unused.
                 title: ContentUpdates.supported
-                    ? tr('Update while VesperTV is closed')
-                    : tr('Update while VesperTV is not in use'),
+                    ? tr('Update while Hometivi is closed')
+                    : tr('Update while Hometivi is not in use'),
                 help: ContentUpdates.supported
                     ? tr(
-                        'The guide and your playlists update on their usual schedule even when the app is closed, so they are ready when you open it. Some boxes pause this in standby. Also while VesperTV stays on screen with nobody using it: never while something plays, records or V-Musik plays, or for 30 minutes after the remote.')
+                        'The guide and your playlists update on their usual schedule even when the app is closed, so they are ready when you open it. Some boxes pause this in standby. Also while Hometivi stays on screen with nobody using it: never while something plays, records or V-Musik plays, or for 30 minutes after the remote.')
                     : tr(
-                        'While VesperTV stays on screen with nobody using it, the guide and your playlists update on their usual schedule, so they are ready when you come back. Never while something plays, records or V-Musik plays, or for 30 minutes after the remote.'),
+                        'While Hometivi stays on screen with nobody using it, the guide and your playlists update on their usual schedule, so they are ready when you come back. Never while something plays, records or V-Musik plays, or for 30 minutes after the remote.'),
                 value: prefs.contentUpdates,
                 onChanged: prefs.setContentUpdates),
         ]),
@@ -2672,7 +2672,7 @@ class SettingsCatalog {
                     : tr('Save downloads to'),
                 help: recording && volumes.where((v) => !v.network).length < 2
                     ? tr(
-                        'Plug in a USB drive or SD card to record to it. Recordings on this device are deleted if VesperTV is uninstalled.')
+                        'Plug in a USB drive or SD card to record to it. Recordings on this device are deleted if Hometivi is uninstalled.')
                     : null,
                 options: [
                   for (final v in volumes)
@@ -2748,7 +2748,7 @@ class SettingsCatalog {
         icon: Icons.auto_awesome,
         title: 'Vesper AI',
         description: tr(
-            'Talk to VesperTV with your remote\'s microphone, your phone or by typing. Bring your own AI for more, or link the AI app you already use.'),
+            'Talk to Hometivi with your remote\'s microphone, your phone or by typing. Bring your own AI for more, or link the AI app you already use.'),
         sections: [
           SettingsSection([
             SettingsAction(
@@ -2777,7 +2777,7 @@ class SettingsCatalog {
                   icon: Icons.settings_voice_outlined,
                   title: tr('Remote voice button opens Vesper'),
                   help: tr(
-                      "The microphone / search button of your remote, while VesperTV is open. Off: it opens the device's own assistant."),
+                      "The microphone / search button of your remote, while Hometivi is open. Off: it opens the device's own assistant."),
                   value: _storage.getAiVoiceButton(),
                   onChanged: (v) => _save(() => _storage.setAiVoiceButton(v))),
             SettingsToggle(
@@ -2833,7 +2833,7 @@ class SettingsCatalog {
                   icon: Icons.restart_alt,
                   title: tr('Restart now'),
                   subtitle: tr(
-                      'Your playlists and sources from your other devices are ready. Restart VesperTV to load them.'),
+                      'Your playlists and sources from your other devices are ready. Restart Hometivi to load them.'),
                   run: (_) => restartApp()),
             SettingsAction(
                 id: 'sync',
@@ -2893,7 +2893,7 @@ class SettingsCatalog {
             SettingsLink(
                 id: 'sync',
                 icon: Icons.people_outline,
-                title: tr('Who uses VesperTV on this device?'),
+                title: tr('Who uses Hometivi on this device?'),
                 subtitle:
                     status?.detail == null || sync?.status == SyncStatus.off
                         ? tr('Answer one question to start syncing.')
@@ -2935,9 +2935,9 @@ class SettingsCatalog {
         title: tr('Backup & devices'),
         description: _prefs.isTelevision
             ? tr(
-                'Move your whole setup to another device, keep a backup of it, update VesperTV and set up your remote.')
+                'Move your whole setup to another device, keep a backup of it, update Hometivi and set up your remote.')
             : tr(
-                'Move your whole setup to another device, keep a backup of it, and update VesperTV.'),
+                'Move your whole setup to another device, keep a backup of it, and update Hometivi.'),
         sections: [
           SettingsSection([
             SettingsLink(
@@ -2959,7 +2959,7 @@ class SettingsCatalog {
                 id: 'storage',
                 icon: Icons.sd_storage_outlined,
                 title: tr('Storage'),
-                subtitle: tr('What VesperTV keeps on this device, and room to free'),
+                subtitle: tr('What Hometivi keeps on this device, and room to free'),
                 page: (_) => const StorageScreen()),
             // App Store rules: Apple installs the updates.
             if (!appStoreBuild)
@@ -2988,7 +2988,7 @@ class SettingsCatalog {
                   id: 'vesper_remote',
                   icon: Icons.settings_remote_outlined,
                   title: 'Vesper Remote',
-                  subtitle: tr('Drive VesperTV on your TV from this phone'),
+                  subtitle: tr('Drive Hometivi on your TV from this phone'),
                   page: (_) => const VesperRemoteScreen()),
             ]),
           // A TV box: a QR code for the remote's page on a phone, no app
@@ -3020,10 +3020,10 @@ class SettingsCatalog {
           title: tr('Play on TV'),
           subtitle: tr('Phones can send what to play here'),
           help: Platform.isWindows
-              ? '${tr('A phone with VesperTV on the same Wi-Fi asks once: OK on this screen allows it. Your devices linked with Sync work from anywhere. Only while VesperTV is open.')} '
-                  '${tr('Windows may ask the first time: allow VesperTV on private networks.')}'
+              ? '${tr('A phone with Hometivi on the same Wi-Fi asks once: OK on this screen allows it. Your devices linked with Sync work from anywhere. Only while Hometivi is open.')} '
+                  '${tr('Windows may ask the first time: allow Hometivi on private networks.')}'
               : tr(
-                  'A phone with VesperTV on the same Wi-Fi asks once: OK on this screen allows it. Your devices linked with Sync work from anywhere. Only while VesperTV is open.'),
+                  'A phone with Hometivi on the same Wi-Fi asks once: OK on this screen allows it. Your devices linked with Sync work from anywhere. Only while Hometivi is open.'),
           value: play.enabled,
           onChanged: (v) async {
             await play.setEnabled(v);
@@ -3178,7 +3178,7 @@ class SettingsCatalog {
               SettingsLink(
                   id: 'subscription',
                   icon: Icons.workspace_premium_outlined,
-                  title: tr('VesperTV subscription'),
+                  title: tr('Hometivi subscription'),
                   subtitle:
                       statusText(context, AppPurchase.instance.entitlement),
                   page: (_) => const PaywallScreen()),
@@ -3221,14 +3221,14 @@ class SettingsCatalog {
                   subtitle:
                       tr('Get help, or help someone from your phone or TV'),
                   help: tr(
-                      'Get help shows a code. The person helping types it in VesperTV (Settings > Help > Remote assistance > Help someone) or at pair.vespertv.app/help, then sees this screen and presses its buttons. You say yes first, and you can stop it any time. Help someone is the other way round: you see their VesperTV and press its buttons.'),
+                      'Get help shows a code. The person helping types it in Hometivi (Settings > Help > Remote assistance > Help someone) or at pair.vespertv.app/help, then sees this screen and presses its buttons. You say yes first, and you can stop it any time. Help someone is the other way round: you see their Hometivi and press its buttons.'),
                   options: [
                     SettingsOption('get_help', tr('Get help'),
                         subtitle: tr(
                             'Shows a code for someone you trust to type in')),
                     SettingsOption('help_someone', tr('Help someone'),
                         subtitle: tr(
-                            'See their VesperTV and press its buttons for them')),
+                            'See their Hometivi and press its buttons for them')),
                   ],
                   // A menu to open things from: nothing is "the current one".
                   selected: '',
@@ -3247,11 +3247,11 @@ class SettingsCatalog {
                   icon: Icons.support_agent,
                   title: tr('Remote assistance'),
                   subtitle:
-                      tr('See their VesperTV and press its buttons for them'),
+                      tr('See their Hometivi and press its buttons for them'),
                   // Searching "Help someone" finds the row.
                   keywords: tr('Help someone'),
                   help: tr(
-                      'They open Settings > Help > Remote assistance and read you the code. Then you see their VesperTV and press its buttons with your remote, phone or computer.'),
+                      'They open Settings > Help > Remote assistance and read you the code. Then you see their Hometivi and press its buttons with your remote, phone or computer.'),
                   page: (_) => const AssistHelperScreen()),
             // Owner, 2026-11-30: how much internet the app is getting.
             SettingsLink(
@@ -3270,10 +3270,10 @@ class SettingsCatalog {
                   id: 'support',
                   floating: true,
                   icon: Icons.favorite_outline,
-                  title: tr('Support VesperTV'),
+                  title: tr('Support Hometivi'),
                   subtitle: tr('How you can help'),
                   help: tr(
-                      'VesperTV is free, with no ads. See how you can help keep it running.'),
+                      'Hometivi is free, with no ads. See how you can help keep it running.'),
                   page: (_) => const SupportScreen()),
             // Owner, 2026-12-11: the first-setup walkthrough, again from
             // its first page (dev-notes/walkthrough.md).
@@ -3292,7 +3292,7 @@ class SettingsCatalog {
               SettingsAction(
                   id: 'reset_app',
                   icon: Icons.restart_alt,
-                  title: tr('Reset VesperTV'),
+                  title: tr('Reset Hometivi'),
                   subtitle:
                       tr('Erase this device and start like a fresh install'),
                   help: tr(
@@ -3325,13 +3325,13 @@ class SettingsCatalog {
                   title: tr('On-screen keyboard'),
                   help: isAppleTv
                       ? tr(
-                          "The keyboard that comes up when you click a text field. Apple's full-screen keyboard is the default. VesperTV's keyboard types with the remote over the page, without dictation (Siri) or typing from your iPhone's keyboard notification. This device only.")
+                          "The keyboard that comes up when you click a text field. Apple's full-screen keyboard is the default. Hometivi's keyboard types with the remote over the page, without dictation (Siri) or typing from your iPhone's keyboard notification. This device only.")
                       : tr(
-                          "The keyboard that comes up when you press OK on a text field. VesperTV's keyboard: for a TV whose own keyboard doesn't move with the remote. This device only."),
+                          "The keyboard that comes up when you press OK on a text field. Hometivi's keyboard: for a TV whose own keyboard doesn't move with the remote. This device only."),
                   options: [
                     SettingsOption('tv', tr('TV keyboard'),
                         subtitle: tr('Default')),
-                    SettingsOption('vesper', tr("VesperTV's keyboard"),
+                    SettingsOption('vesper', tr("Hometivi's keyboard"),
                         // Fire TV gives apps no speech recognizer (its
                         // remote's microphone is Alexa's): no microphone key.
                         subtitle: isAppleTv

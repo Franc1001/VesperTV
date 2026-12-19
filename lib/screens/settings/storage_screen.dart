@@ -166,8 +166,8 @@ class _StorageScreenState extends State<StorageScreen> {
           r == null
               ? tr('Measuring…')
               : r.freeStorage < 0
-                  ? tr('VesperTV uses {size}.', {'size': size(r.total)})
-                  : tr('VesperTV uses {size}. Free on this device: {free}.',
+                  ? tr('Hometivi uses {size}.', {'size': size(r.total)})
+                  : tr('Hometivi uses {size}. Free on this device: {free}.',
                       {'size': size(r.total), 'free': size(r.freeStorage)}),
           style: Theme.of(context).textTheme.titleSmall),
       const SizedBox(height: 6),
@@ -259,7 +259,7 @@ class _StorageScreenState extends State<StorageScreen> {
       TvSwitchListTile(
         title: Text(tr('Compact automatically when idle')),
         subtitle: Text(tr(
-            'Keeps the catalog and guide files small. It runs only when VesperTV isn\'t in use, and only when it takes a few seconds; a longer one is left to Compact the databases now.')),
+            'Keeps the catalog and guide files small. It runs only when Hometivi isn\'t in use, and only when it takes a few seconds; a longer one is left to Compact the databases now.')),
         value: storage.getStorageAutoCompact(),
         onChanged: (on) async {
           await storage.setStorageAutoCompact(on);

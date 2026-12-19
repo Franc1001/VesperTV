@@ -32,7 +32,7 @@ class PlexApi {
 
   static Map<String, String> headers(String deviceId, [String? token]) => {
         'Accept': 'application/json',
-        'X-Plex-Product': 'VesperTV',
+        'X-Plex-Product': 'Hometivi',
         'X-Plex-Version': '1.0',
         'X-Plex-Client-Identifier': deviceId,
         if (token != null) 'X-Plex-Token': token,

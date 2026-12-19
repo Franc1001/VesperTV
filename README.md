@@ -1,3 +1,18 @@
+# Hometivi
+
+Hometivi is a fork of [VesperTV](https://github.com/NoXqc/VesperTV), an open-source media player (GPL-3.0).
+It is not VesperTV and is not made or endorsed by the VesperTV project.
+
+- **Download:** the latest APK is on the [Releases page](https://github.com/Franc1001/VesperTV/releases/latest).
+- **Build:** every push to `main` builds the APK (`.github/workflows/android-build.yml`).
+- **Get VesperTV's updates:** `git remote add upstream https://github.com/NoXqc/VesperTV.git`, then `git pull upstream main`.
+- **Not available in this fork:** features that need VesperTV's relay server (transfer over the internet, sync, Send log,
+  remote assistance, Play on TV across networks, AI apps) and VesperTV's separate add-on apps.
+
+The rest of this file is VesperTV's original README.
+
+---
+
 # VesperTV
 
 A free, open-source **universal media player** for Android TV boxes, Fire TV

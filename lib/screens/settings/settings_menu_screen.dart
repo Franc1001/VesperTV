@@ -1274,13 +1274,13 @@ class SettingsFooter extends StatelessWidget {
             // Where titles stream (own Movies / TV Shows groups by service,
             // the AI's my_groups streaming / sort_by_service): TMDB's watch
             // providers come from JustWatch, whose terms ask for the credit.
-            '${tr('Where-to-watch data by JustWatch (via TMDB), not affiliated with VesperTV.')} '
+            '${tr('Where-to-watch data by JustWatch (via TMDB), not affiliated with Hometivi.')} '
             // Credit for the watch trackers (Settings > Trakt & Simkl),
             // owner 2026-10-19.
-            '${tr('Watch tracking powered by Trakt and Simkl; VesperTV is not affiliated with or endorsed by either.')} '
+            '${tr('Watch tracking powered by Trakt and Simkl; Hometivi is not affiliated with or endorsed by either.')} '
             // Sports Trak data credit + non-affiliation (owner, 2026-11-11):
             // ESPN's public endpoints, TheSportsDB, IntroDB.
-            '${tr('Sports data from ESPN and TheSportsDB, skip intro timings from IntroDB. VesperTV is not affiliated with or endorsed by them, or by any league or team shown.')}',
+            '${tr('Sports data from ESPN and TheSportsDB, skip intro timings from IntroDB. Hometivi is not affiliated with or endorsed by them, or by any league or team shown.')}',
             style: small,
           ),
         ),

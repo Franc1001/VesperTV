@@ -537,7 +537,7 @@ class ExternalPlayer {
         !storage.getExternalPlayerVlcTold()) {
       await storage.setExternalPlayerVlcTold();
       TopNotice.show(tr(
-          'VesperTV couldn\'t see where VLC stopped. To keep your place, allow VLC\'s storage access (Android Settings > Apps > VLC > Permissions).'));
+          'Hometivi couldn\'t see where VLC stopped. To keep your place, allow VLC\'s storage access (Android Settings > Apps > VLC > Permissions).'));
     }
     return true;
   }
@@ -550,11 +550,11 @@ class ExternalPlayer {
         '';
     TopNotice.show(switch (code) {
       'APP_GONE' when name.isNotEmpty => tr(
-          '{app} is not installed any more. Playing in VesperTV.',
+          '{app} is not installed any more. Playing in Hometivi.',
           {'app': name}),
       'CANT_OPEN' when name.isNotEmpty =>
-        tr('{app} can\'t open this link. Playing in VesperTV.', {'app': name}),
-      _ => tr('No other app can play this. Playing in VesperTV.'),
+        tr('{app} can\'t open this link. Playing in Hometivi.', {'app': name}),
+      _ => tr('No other app can play this. Playing in Hometivi.'),
     });
   }
 

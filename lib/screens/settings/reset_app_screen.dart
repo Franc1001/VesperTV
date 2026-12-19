@@ -52,9 +52,9 @@ Future<void> openAppReset(BuildContext context, {bool? assisting}) async {
       assisting: assisting ?? remoteAssistHosting);
   if (block != null) {
     TopNotice.show(block == ResetBlock.kids
-        ? tr('Reset VesperTV isn\'t available on a Kids profile.')
+        ? tr('Reset Hometivi isn\'t available on a Kids profile.')
         : tr(
-            'Reset VesperTV is off while someone helps you through Remote assistance.'));
+            'Reset Hometivi is off while someone helps you through Remote assistance.'));
     return;
   }
   final pin = context.read<ParentalPin?>();
@@ -113,7 +113,7 @@ class _ResetAppScreenState extends State<ResetAppScreen> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = tr('Couldn\'t erase VesperTV. Nothing was changed.');
+        _error = tr('Couldn\'t erase Hometivi. Nothing was changed.');
       });
       _eraseNode.requestFocus();
     }
@@ -150,8 +150,8 @@ class _ResetAppScreenState extends State<ResetAppScreen> {
       tr('Media Hub sources and every sign-in: Trakt, Simkl, Dispatcharr, Tuliprox, V-Musik, WireGuard'),
       Platform.isAndroid
           ? tr(
-              'Recordings and downloads on this device, also those in VesperTV\'s folder on a USB drive or SD card')
-          : tr('Recordings and downloads kept in VesperTV\'s own storage'),
+              'Recordings and downloads on this device, also those in Hometivi\'s folder on a USB drive or SD card')
+          : tr('Recordings and downloads kept in Hometivi\'s own storage'),
       tr('Saved pictures, caches and the log'),
     ];
     final stays = [
@@ -166,13 +166,13 @@ class _ResetAppScreenState extends State<ResetAppScreen> {
       (context) => PopScope(
         canPop: !_busy && !_waiting,
         child: SettingsScaffold(
-          title: tr('Reset VesperTV'),
+          title: tr('Reset Hometivi'),
           body: _waiting
               ? Center(
                   child: Padding(
                     padding: const EdgeInsets.all(32),
                     child: Text(
-                      tr('Close VesperTV and open it again. It starts like a fresh install.'),
+                      tr('Close Hometivi and open it again. It starts like a fresh install.'),
                       textAlign: TextAlign.center,
                       style: text.titleMedium,
                     ),
@@ -182,7 +182,7 @@ class _ResetAppScreenState extends State<ResetAppScreen> {
                   padding: const EdgeInsets.all(16),
                   children: [
                     Text(
-                      tr('Erases everything VesperTV keeps on this device. It then starts like a fresh install.'),
+                      tr('Erases everything Hometivi keeps on this device. It then starts like a fresh install.'),
                       style: text.bodyMedium,
                     ),
                     const SizedBox(height: 16),
@@ -221,11 +221,11 @@ class _ResetAppScreenState extends State<ResetAppScreen> {
                           : tr('Erase and start fresh'),
                       subtitle: switch (AppReset.end) {
                         ResetEnd.restarts =>
-                          tr('VesperTV starts again on its own.'),
+                          tr('Hometivi starts again on its own.'),
                         ResetEnd.closes =>
-                          tr('VesperTV closes. Open it again to start fresh.'),
+                          tr('Hometivi closes. Open it again to start fresh.'),
                         ResetEnd.reopen =>
-                          tr('Then close VesperTV and open it again.'),
+                          tr('Then close Hometivi and open it again.'),
                       },
                       enabled: !_busy,
                       onTap: () => unawaited(_erase()),

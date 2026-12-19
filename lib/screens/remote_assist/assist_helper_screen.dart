@@ -204,7 +204,7 @@ class _AssistHelperScreenState extends State<AssistHelperScreen> {
       final label = await describeSyncDevice();
       if (label.name.isNotEmpty) return label.name;
     } catch (_) {}
-    return 'VesperTV';
+    return 'Hometivi';
   }
 
   Future<void> _join() async {

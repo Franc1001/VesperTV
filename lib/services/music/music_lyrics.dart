@@ -125,7 +125,7 @@ class MusicLyricsService {
     final seconds = song.duration?.inSeconds;
     // LRCLIB asks apps to say who they are.
     const headers = {
-      'user-agent': 'VesperTV (https://github.com/NoXqc/VesperTV)'
+      'user-agent': 'Hometivi (https://github.com/NoXqc/VesperTV)'
     };
     final exact = await _client
         .get(

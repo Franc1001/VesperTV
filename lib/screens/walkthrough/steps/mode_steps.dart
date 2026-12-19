@@ -124,9 +124,9 @@ class _ModePageState extends State<_ModePage> {
     }
 
     return WalkthroughCard(
-      title: tr('How do you want to use VesperTV?'),
+      title: tr('How do you want to use Hometivi?'),
       body: tr(
-          'Keep it simple, or have everything VesperTV can do. Both play your playlists the same way.'),
+          'Keep it simple, or have everything Hometivi can do. Both play your playlists the same way.'),
       actions: [
         WalkthroughAction(tr('Back'), host.back),
       ],

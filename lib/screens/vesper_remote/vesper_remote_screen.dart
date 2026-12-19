@@ -421,7 +421,7 @@ class _VesperRemoteScreenState extends State<VesperRemoteScreen> {
     final level = s?.volumeLevel;
     final player = s?.volume == 'player';
     // Apple TV / a computer: VesperTV's own volume, not the TV's.
-    final whose = player ? tr('VesperTV volume') : tr('Box volume');
+    final whose = player ? tr('Hometivi volume') : tr('Box volume');
     final line = muted
         ? '$whose · ${tr('Muted')}'
         : level == null
@@ -642,7 +642,7 @@ class _VesperRemoteScreenState extends State<VesperRemoteScreen> {
         status: _statusLine() ??
             (_tv == null && !_looking
                 ? (_tvs.isEmpty
-                    ? tr('No TV found on this Wi-Fi. Open VesperTV on your TV.')
+                    ? tr('No TV found on this Wi-Fi. Open Hometivi on your TV.')
                     : tr('Choose a TV'))
                 : null),
       );
@@ -1069,7 +1069,7 @@ class _TvPicker extends StatelessWidget {
                       looking
                           ? tr('Looking for TVs…')
                           : tr(
-                              'No TV found on this Wi-Fi. Open VesperTV on your TV.'),
+                              'No TV found on this Wi-Fi. Open Hometivi on your TV.'),
                       style: const TextStyle(color: Colors.white70)),
                 ),
               for (final tv in tvs)
@@ -1080,7 +1080,7 @@ class _TvPicker extends StatelessWidget {
                       maxLines: 1, overflow: TextOverflow.ellipsis),
                   subtitle: Text(
                       tooOld(tv)
-                          ? tr('Update VesperTV on this TV')
+                          ? tr('Update Hometivi on this TV')
                           : tr('Same Wi-Fi'),
                       style: TextStyle(
                           color: tooOld(tv) ? accent : Colors.white60)),

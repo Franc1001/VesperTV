@@ -85,7 +85,7 @@ class SportsService {
   static String _refusedText() {
     if (SportsHelper.lastViaHelper) {
       return tr(
-          'ESPN refused the Sports helper too: in your VPN app, leave VesperTV Sports helper out of the VPN (split tunneling).');
+          'ESPN refused the Sports helper too: in your VPN app, leave Hometivi Sports helper out of the VPN (split tunneling).');
     }
     if (SportsHelper.supported && !SportsHelper.installed) {
       return tr(

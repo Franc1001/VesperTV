@@ -27,7 +27,7 @@ class GameReminderMenuTile extends StatelessWidget {
           title: enabled ? tr('Cancel reminder') : tr('Remind me'),
           subtitle: enabled
               ? gameReminderLeadLabel(reminders.leadMinutesFor(game))
-              : tr('Choose when to be reminded (while VesperTV is open)'),
+              : tr('Choose when to be reminded (while Hometivi is open)'),
           onTap: onTap,
         ),
       if (enabled && onEdit != null && reminders.canSet(game))
@@ -54,7 +54,7 @@ class GameReminderMenuTile extends StatelessWidget {
                           .shortName
                 }),
             subtitle: tr(
-                '15 minutes before and at game time (while VesperTV is open)'),
+                '15 minutes before and at game time (while Hometivi is open)'),
             onTap: () async {
               try {
                 await reminders.setTeam(

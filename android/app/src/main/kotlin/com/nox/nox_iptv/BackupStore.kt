@@ -33,10 +33,10 @@ import java.io.IOException
  */
 class BackupStore(private val activity: Activity) {
     /** Download/VesperTV; the alpha build beside it keeps its own (Download/VesperTV Alpha). */
-    private val folder = if (AppLinks.isAlpha(activity)) "VesperTV Alpha" else FOLDER
+    private val folder = if (AppLinks.isAlpha(activity)) "Hometivi Alpha" else FOLDER
 
     companion object {
-        const val FOLDER = "VesperTV"
+        const val FOLDER = "Hometivi"
         const val PERMISSION_REQUEST = 4711
         const val PICK_REQUEST = 4712
     }

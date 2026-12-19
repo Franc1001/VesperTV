@@ -29,7 +29,7 @@ class GameScoreAlertMenuTile extends StatelessWidget {
           ? 'Remove goals alert for this match'
           : 'Set goals alert for this match'),
       subtitle: tr(
-          'Notify me when either team scores (while VesperTV is open). Hide scores pauses alerts.'),
+          'Notify me when either team scores (while Hometivi is open). Hide scores pauses alerts.'),
       onTap: () async {
         try {
           await alerts.setGame(game, !enabled);
@@ -70,7 +70,7 @@ class LeagueGoalAlertMenuTile extends StatelessWidget {
               : 'Goals alert for all of {league}',
           {'league': league.shortName}),
       subtitle: tr(
-          'Notify me of every goal in this league (while VesperTV is open). Hide scores pauses alerts.'),
+          'Notify me of every goal in this league (while Hometivi is open). Hide scores pauses alerts.'),
       onTap: () async {
         await alerts.setLeague(league, !enabled);
         onDone?.call();

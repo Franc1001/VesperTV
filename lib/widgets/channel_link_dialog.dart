@@ -65,7 +65,7 @@ Future<void> showChannelLinkDialog(
                   style: const TextStyle(fontSize: 12)),
               const SizedBox(height: 8),
               Text(
-                tr('Opening this link on an Android device with VesperTV plays this channel. Use it in a remote or automation app.'),
+                tr('Opening this link on an Android device with Hometivi plays this channel. Use it in a remote or automation app.'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 12, color: Colors.white70),
               ),

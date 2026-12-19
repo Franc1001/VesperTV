@@ -40,7 +40,7 @@ Future<void> showVesperPanel(NavigatorState navigator,
 /// iPhone: microphone and speech recognition are allowed in its own
 /// Settings app, not Android's.
 String _iosMicDenied() => tr(
-    'VesperTV may not use the microphone. Allow Microphone and Speech Recognition in Settings > VesperTV, or type instead.');
+    'Hometivi may not use the microphone. Allow Microphone and Speech Recognition in Settings > Hometivi, or type instead.');
 
 extension on String {
   String ifNotIos(String Function() ios) => Platform.isIOS ? ios() : this;
@@ -113,7 +113,7 @@ class _VesperPanelState extends State<VesperPanel> with WidgetsBindingObserver {
         failed != null &&
         DateTime.now().difference(failed) < const Duration(seconds: 3);
     if (_stage != _Stage.listening && !justFailed) return;
-    debugPrint('Voice: VesperTV left the screen while listening, stopped');
+    debugPrint('Voice: Hometivi left the screen while listening, stopped');
     _failedAt = null;
     unawaited(_listening?.cancel());
     _listening = null;
@@ -151,7 +151,7 @@ class _VesperPanelState extends State<VesperPanel> with WidgetsBindingObserver {
       setState(() {
         _stage = _Stage.answered;
         _answer =
-            tr('VesperTV may not use the microphone. Allow it in Android Settings > Apps > VesperTV, or type instead.')
+            tr('Hometivi may not use the microphone. Allow it in Android Settings > Apps > Hometivi, or type instead.')
                 .ifNotIos(_iosMicDenied);
       });
       return;
@@ -183,7 +183,7 @@ class _VesperPanelState extends State<VesperPanel> with WidgetsBindingObserver {
               'nomatch' => tr('I did not hear anything.'),
               'network' => tr('Voice needs the internet.'),
               'permission' =>
-                tr('VesperTV may not use the microphone. Allow it in Android Settings > Apps > VesperTV, or type instead.')
+                tr('Hometivi may not use the microphone. Allow it in Android Settings > Apps > Hometivi, or type instead.')
                     .ifNotIos(_iosMicDenied),
               'busy' => tr('The microphone is busy. Try again.'),
               _ => tr(

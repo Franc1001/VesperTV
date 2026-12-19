@@ -42,18 +42,18 @@ String profileSyncWaitsFor(List<String> names) {
   ];
   return shown.length == 1
       ? tr(
-          'Sharing and their own sync wait for: {device} (needs the newer VesperTV). Update it or remove it in Devices.',
+          'Sharing and their own sync wait for: {device} (needs the newer Hometivi). Update it or remove it in Devices.',
           {
               'device': shown.single
             })
       : tr(
-          'Sharing and their own sync wait for: {devices} (they need the newer VesperTV). Update them or remove them in Devices.',
+          'Sharing and their own sync wait for: {devices} (they need the newer Hometivi). Update them or remove them in Devices.',
           {'devices': shown.join(', ')});
 }
 
 /// The devices still on an older VesperTV, in one line.
 String _updateFirst(List<String> names) => tr(
-    'Update VesperTV on {names} first',
+    'Update Hometivi on {names} first',
     {'names': names.map(_deviceName).join(', ')});
 
 /// Step 7: a person alone (one profile, no other device on the sync)
@@ -1133,7 +1133,7 @@ class _SyncProfileDeviceScreenState extends State<SyncProfileDeviceScreen> {
       final choice = sync.choiceOf(widget.slot);
       if (choice.profilesHidden == null) {
         TopNotice.show(tr(
-            'Its profiles show here once it has synced with this version of VesperTV.'));
+            'Its profiles show here once it has synced with this version of Hometivi.'));
         return;
       }
       final viewers = context.read<ViewerProfileService>();

@@ -53,7 +53,7 @@ class DevicesSyncStep extends WalkthroughStep {
   Widget build(BuildContext context, WalkthroughHost host) {
     final phone = debugHandheld ?? _handheld(context);
     return WalkthroughCard(
-      title: tr('VesperTV on another device too?'),
+      title: tr('Hometivi on another device too?'),
       body: tr(
           'Sync keeps your playlists, favourites, settings and where you stopped the same on every device you link. Add one later with its code in Settings > Sync.'),
       actions: [
@@ -77,7 +77,7 @@ class DevicesSyncStep extends WalkthroughStep {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(tr(
-                      'Play on TV: hold a channel, a film or an episode on this phone and pick Play on TV to start it on a TV with VesperTV.')),
+                      'Play on TV: hold a channel, a film or an episode on this phone and pick Play on TV to start it on a TV with Hometivi.')),
                 ),
               ],
             )
@@ -242,7 +242,7 @@ class _AppleRemotePageState extends State<_AppleRemotePage> {
       (
         AppleTvRemote.normal,
         tr('Normal'),
-        tr('Right for most people. VesperTV starts on this one.')
+        tr('Right for most people. Hometivi starts on this one.')
       ),
       (
         AppleTvRemote.high,

@@ -37,7 +37,7 @@ class WelcomeStep extends WalkthroughStep {
         child: Image.asset('assets/icon/icon_flat.png',
             width: 72, height: 72, excludeFromSemantics: true),
       ),
-      title: tr('Welcome to VesperTV'),
+      title: tr('Welcome to Hometivi'),
       body: tr(
           "I'll walk you through adding your playlist, setting it up and setting up the app. Any part can be skipped, and Back goes to the page before."),
       actions: [

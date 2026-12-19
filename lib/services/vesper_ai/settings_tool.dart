@@ -412,13 +412,13 @@ final List<_AiSetting> _aiSettings = [
       'Sources in the player',
       'Dispatcharr channels (Settings > Dispatcharr): which streams the '
           "player's Sources lists. first = the channel, the streams "
-          "Dispatcharr merged into it, then VesperTV's own matches (quality "
+          "Dispatcharr merged into it, then Hometivi's own matches (quality "
           'copies, fallbacks, other playlists); only = the channel and '
-          "Dispatcharr's streams; vesper = VesperTV's matches only.",
+          "Dispatcharr's streams; vesper = Hometivi's matches only.",
       choices: const [
         ('first', "Dispatcharr's first"),
         ('only', "Only Dispatcharr's"),
-        ('vesper', "Only VesperTV's"),
+        ('vesper', "Only Hometivi's"),
       ],
       read: (b) => Dispatcharr.instance.sources.name,
       write: (b, v) => Dispatcharr.instance
@@ -475,7 +475,7 @@ final List<_AiSetting> _aiSettings = [
       'ask_before_exit',
       'startup',
       'Ask before exiting',
-      'Back on the first screen asks "Exit VesperTV?" before leaving.',
+      'Back on the first screen asks "Exit Hometivi?" before leaving.',
       (b) => b.prefs.askBeforeExit,
       (b, on) => b.prefs.setAskBeforeExit(on),
       androidOnly: true),
@@ -491,7 +491,7 @@ final List<_AiSetting> _aiSettings = [
   _switch(
       'update_while_closed',
       'startup',
-      'Update while VesperTV is closed',
+      'Update while Hometivi is closed',
       'The guide and playlists update on their usual schedule with the app '
           'closed.',
       (b) => b.prefs.contentUpdates,
@@ -1567,7 +1567,7 @@ Future<Map<String, Object?>> _clearHistory(
 
 final _settingsTool = VesperTool(
   name: 'settings',
-  description: 'The TV\'s VesperTV settings: list them (keys, current '
+  description: 'The TV\'s Hometivi settings: list them (keys, current '
       'values, choices), get one, or set one or several (playback, startup, '
       'look and language, guide, tabs, Sports Trak). Also clear histories '
       '(recent searches and channels, Continue Watching and saved progress, '

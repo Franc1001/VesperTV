@@ -109,7 +109,7 @@ class AppleTvDisplayMatch {
       final s = await _channel.invokeMapMethod<String, Object?>('status');
       debugPrint('DisplayMatch: tvOS Match Content '
           '${s?['enabled'] == true ? 'on' : 'off'} (supported '
-          '${s?['supported']}), VesperTV Match frame rate '
+          '${s?['supported']}), Hometivi Match frame rate '
           '${storage.getMatchFrameRate() ? 'on' : 'off'}, 50/60 only '
           '${storage.getMatch5060Only()}');
     } catch (e) {

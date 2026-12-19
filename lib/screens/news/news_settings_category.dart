@@ -55,7 +55,7 @@ SettingsCategory newsSettingsCategory(
             title: tr('Breaking news'),
             subtitle: kids ? tr('Not on a Kids profile') : null,
             help: tr(
-                'While VesperTV is open, a small pop-up at the top left when three or more of your outlets put the same story at the top within half an hour. It never takes the remote.'),
+                'While Hometivi is open, a small pop-up at the top left when three or more of your outlets put the same story at the top within half an hour. It never takes the remote.'),
             value: p.breaking,
             onChanged: (v) => unawaited(save(p.copyWith(breaking: v)))),
       ]),

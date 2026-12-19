@@ -19,7 +19,7 @@ const _overviewMusic = kAppStoreBinary
 /// Topic -> manual text (public for the docs-in-step test).
 const vesperHelpTopics = <String, String>{
   'overview': '''
-VesperTV tools act on the viewer's TV right now.
+Hometivi tools act on the viewer's TV right now.
 - search / play / guide / now_playing / player / open / recent / favorites /
   watchlist / sports_today / play_game / show_message: watching.
 - groups: list a tab's groups, list one live group's channels with their
@@ -532,7 +532,7 @@ Main example, "clean up my movies into the services they stream on":
    tab shows the service groups (plus Favourites, History...), and Search,
    Favourites and Continue Watching still find every title.
 3. Only when the viewer agrees: the same call with confirm true. The app
-   does the work while VesperTV is open (a pill on the TV shows it); after
+   does the work while Hometivi is open (a pill on the TV shows it); after
    a restart it carries on by itself.
 4. action job_status: done / total, found per group, matched_by_name (no
    TMDB id from the provider, found by name + year), not_found_on_tmdb (no
@@ -600,7 +600,7 @@ Example "update my content at 04:30 every morning, my server refreshes at
   'add_source': '''
 ADDING SOURCES (tool add_source)
 
-Privacy: what the viewer pastes passes through the AI app and the VesperTV
+Privacy: what the viewer pastes passes through the AI app and the Hometivi
 relay on its way to the TV; neither keeps it. Answers never repeat a
 password or a token. Removing a source is on the TV only.
 
@@ -643,7 +643,7 @@ the count -> the same without dry_run.''',
 
 final _vesperHelpTool = VesperTool(
   name: 'vesper_help',
-  description: 'The manual for VesperTV\'s tools: what they can do, their '
+  description: 'The manual for Hometivi\'s tools: what they can do, their '
       'rules and limits, with examples. Topics: "overview", '
       '"playlist_editor", "epg_matching", "sports", "music", "profiles", '
       '"watched", "content_updates", "add_source", "vod_groups". '

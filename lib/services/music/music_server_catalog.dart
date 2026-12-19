@@ -183,7 +183,7 @@ class ServerMusicCatalog implements MusicCatalog {
   bool get signedIn => _signedIn;
 
   Map<String, String> get _headers => {
-        'authorization': 'MediaBrowser Client="VesperTV", Device="VesperTV", '
+        'authorization': 'MediaBrowser Client="Hometivi", Device="Hometivi", '
             'DeviceId="$_deviceId", Version="1", Token="$token"',
         'x-emby-token': token,
         'accept': 'application/json',

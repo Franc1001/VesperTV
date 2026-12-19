@@ -173,7 +173,7 @@ class SiloApi {
   static Map<String, String> _deviceHeaders(String deviceId) => {
         'Accept': 'application/json',
         'X-Silo-Device-Id': deviceId,
-        'X-Silo-Device-Name': 'VesperTV',
+        'X-Silo-Device-Name': 'Hometivi',
         'X-Silo-Device-Platform': _platform,
       };
 
@@ -303,7 +303,7 @@ class SiloApi {
       'POST',
       Uri.parse('$base/api/v2/auth/device/start'),
       _deviceHeaders(deviceId),
-      {'device_name': 'VesperTV', 'device_platform': _platform},
+      {'device_name': 'Hometivi', 'device_platform': _platform},
     );
     if (r.statusCode != 201 && r.statusCode != 200) _fail(r);
     final j = _map(r);

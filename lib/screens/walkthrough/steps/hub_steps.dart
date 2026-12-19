@@ -56,7 +56,7 @@ class HubIntroStep extends WalkthroughStep {
         if (Platform.isIOS)
           (
             Icons.library_music_outlined,
-            tr('A V-Musik server: an Android box or computer with VesperTV shares its V-Musik. Add its address like a Jellyfin server.')
+            tr('A V-Musik server: an Android box or computer with Hometivi shares its V-Musik. Add its address like a Jellyfin server.')
           ),
         // On the const itself, so an App Store binary has none of it.
         if (!kAppStoreBinary)
@@ -80,7 +80,7 @@ class HubIntroStep extends WalkthroughStep {
   Widget build(BuildContext context, WalkthroughHost host) => WalkthroughCard(
         title: tr('Media Hub'),
         body: tr(
-            'Media Hub plays films and shows from sources you add yourself. VesperTV comes with no content of its own. You can add them now or later in Settings > Media Hub sources.'),
+            'Media Hub plays films and shows from sources you add yourself. Hometivi comes with no content of its own. You can add them now or later in Settings > Media Hub sources.'),
         actions: [
           WalkthroughAction(tr('Add sources'), host.next, primary: true),
           WalkthroughAction(tr('Skip Media Hub'), host.skipSection),

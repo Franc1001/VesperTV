@@ -753,7 +753,7 @@ class StreamingSortJob {
       'state': state,
       if (_waiting != null && state != 'done') 'waiting': _waiting,
       if (_hidden && state == 'paused')
-        'note': 'VesperTV is off screen: the '
+        'note': 'Hometivi is off screen: the '
             'sort carries on when it comes back.',
       'tab': st['kind'] == 'series' ? 'series' : 'movies',
       'done': done,

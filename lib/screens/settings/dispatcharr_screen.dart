@@ -322,12 +322,12 @@ class _DispatcharrScreenState extends State<DispatcharrScreen> {
   static String _sourcesLabel(DispatcharrSources m) => switch (m) {
         DispatcharrSources.first => tr("Dispatcharr's first"),
         DispatcharrSources.only => tr("Only Dispatcharr's"),
-        DispatcharrSources.vesper => tr("Only VesperTV's"),
+        DispatcharrSources.vesper => tr("Only Hometivi's"),
       };
 
   static String _sourcesHelp(DispatcharrSources m) => switch (m) {
         DispatcharrSources.first => tr(
-            "Then VesperTV's matches: quality copies, fallbacks, other playlists"),
+            "Then Hometivi's matches: quality copies, fallbacks, other playlists"),
         DispatcharrSources.only =>
           tr('The channel and the streams you assigned to it in Dispatcharr'),
         DispatcharrSources.vesper => tr(
@@ -511,7 +511,7 @@ class _DispatcharrScreenState extends State<DispatcharrScreen> {
               ]),
               const SizedBox(height: 16),
               Text(
-                tr('Your password is only sent to your server, once. VesperTV keeps your Dispatcharr API key (an existing one is reused, never replaced), not the password.'),
+                tr('Your password is only sent to your server, once. Hometivi keeps your Dispatcharr API key (an existing one is reused, never replaced), not the password.'),
                 style: const TextStyle(fontSize: 12, color: Colors.white60),
               ),
             ],

@@ -31,7 +31,7 @@ class FinishStep extends WalkthroughStep {
       if (AppPurchase.required && !AppPurchase.instance.unlocked)
         (
           Icons.workspace_premium_outlined,
-          tr('Videos play with the VesperTV subscription. Start the free trial with Subscription below, or later from Settings > Help.')
+          tr('Videos play with the Hometivi subscription. Start the free trial with Subscription below, or later from Settings > Help.')
         ),
       (
         Icons.settings_outlined,
@@ -57,7 +57,7 @@ class FinishStep extends WalkthroughStep {
       picture: Icon(Icons.check_circle_outline,
           size: 64, color: Theme.of(context).colorScheme.primary),
       title: tr("You're all set"),
-      body: tr('Enjoy VesperTV.'),
+      body: tr('Enjoy Hometivi.'),
       actions: [
         WalkthroughAction(tr('Done'), host.finish, primary: true),
         if (AppPurchase.required && !AppPurchase.instance.unlocked)

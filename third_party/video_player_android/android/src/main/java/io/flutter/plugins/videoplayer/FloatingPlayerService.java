@@ -125,7 +125,7 @@ public final class FloatingPlayerService extends Service {
             c, 3, new Intent(c, FloatingPlayerService.class).setAction(ACTION_CLOSE),
             PendingIntent.FLAG_UPDATE_CURRENT | immutable);
     b.setSmallIcon(android.R.drawable.ic_media_play)
-        .setContentTitle(owner.text("title", "VesperTV"))
+        .setContentTitle(owner.text("title", "Hometivi"))
         .setContentText(owner.text("channelName", ""))
         .setOngoing(true)
         .setShowWhen(false)
@@ -143,7 +143,7 @@ public final class FloatingPlayerService extends Service {
           .addAction(
               new Notification.Action.Builder(
                       android.R.drawable.ic_menu_revert,
-                      owner.text("back", "Back to VesperTV"),
+                      owner.text("back", "Back to Hometivi"),
                       back)
                   .build());
     }

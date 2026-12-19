@@ -191,7 +191,7 @@ class _MyLiveStylesScreenState extends State<MyLiveStylesScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      tr('How to make one, with a starter file: {address}. An AI app connected to VesperTV can also make one for you.',
+                      tr('How to make one, with a starter file: {address}. An AI app connected to Hometivi can also make one for you.',
                           {'address': MyLiveStylesScreen.howToUrl}),
                       style: muted,
                     ),

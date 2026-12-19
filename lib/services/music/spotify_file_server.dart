@@ -166,7 +166,7 @@ class SpotifyFileServer {
     return '''<!doctype html>
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VesperTV</title>
+<title>Hometivi</title>
 <style>
 body{background:#050505;color:#eee;font-family:system-ui,-apple-system,sans-serif;margin:0;padding:32px 22px;line-height:1.45}
 h1{font-size:23px;margin:0 0 14px}

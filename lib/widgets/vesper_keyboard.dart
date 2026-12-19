@@ -190,7 +190,7 @@ class VesperKeyboard with TextInputControl {
     unawaited(keyboard._navigator.push(keyboard._route!));
     FocusManager.instance.addEarlyKeyEventHandler(keyboard._onKey);
     scheduleMicrotask(() => keyboard._justOpened = false);
-    debugPrint('TextGate: VesperTV keyboard opened'
+    debugPrint('TextGate: Hometivi keyboard opened'
         '${field != null ? ' (no system keyboard)' : ''}');
     return keyboard;
   }
@@ -249,7 +249,7 @@ class VesperKeyboard with TextInputControl {
     final byKey = _backAt != null &&
         DateTime.now().difference(_backAt!) < _guardAfterBack;
     if (!_closing && !byKey) {
-      debugPrint('TextGate: VesperTV keyboard closed: Back (system)');
+      debugPrint('TextGate: Hometivi keyboard closed: Back (system)');
       _onBack();
     }
   }
@@ -395,14 +395,14 @@ class VesperKeyboard with TextInputControl {
     if (!await VoiceInput.instance.ensurePermission()) {
       if (_closing) return;
       _voiceNote = tr(
-          'VesperTV may not use the microphone. Allow it in Android Settings > Apps > VesperTV, or type instead.');
+          'Hometivi may not use the microphone. Allow it in Android Settings > Apps > Hometivi, or type instead.');
       _bump();
       return;
     }
     if (_closing || _listening != null) return;
     _heard = '';
     _voiceNote = tr('Listening...');
-    debugPrint('TextGate: VesperTV keyboard listening');
+    debugPrint('TextGate: Hometivi keyboard listening');
     _listening = VoiceInput.instance.listen().listen((e) {
       if (_closing) return;
       switch (e.type) {
@@ -418,7 +418,7 @@ class VesperKeyboard with TextInputControl {
             'nomatch' => tr('I did not hear anything.'),
             'network' => tr('Voice needs the internet.'),
             'permission' => tr(
-                'VesperTV may not use the microphone. Allow it in Android Settings > Apps > VesperTV, or type instead.'),
+                'Hometivi may not use the microphone. Allow it in Android Settings > Apps > Hometivi, or type instead.'),
             'busy' => tr('The microphone is busy. Try again.'),
             _ => tr("Voice typing didn't work. Try again, or type."),
           };
@@ -608,7 +608,7 @@ class VesperKeyboard with TextInputControl {
       if (event is KeyDownEvent) {
         _backAt = DateTime.now();
         HeldKeySwallow.restOfPress(key);
-        debugPrint('TextGate: VesperTV keyboard closed: Back');
+        debugPrint('TextGate: Hometivi keyboard closed: Back');
         _onBack();
       }
       return KeyEventResult.handled;

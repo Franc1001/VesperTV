@@ -61,7 +61,7 @@ class MediaServerApi {
   }
 
   static String _authValue(String deviceId, String? token) =>
-      'MediaBrowser Client="VesperTV", Device="VesperTV", '
+      'MediaBrowser Client="Hometivi", Device="Hometivi", '
       'DeviceId="$deviceId", Version="1.0"'
       '${token == null ? '' : ', Token="$token"'}';
 

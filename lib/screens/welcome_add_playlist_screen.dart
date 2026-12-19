@@ -104,7 +104,7 @@ class WelcomeAddPlaylistScreen extends StatelessWidget {
                           Semantics(
                             header: true,
                             child: Text(
-                              tr('Welcome to VesperTV'),
+                              tr('Welcome to Hometivi'),
                               style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 22,
@@ -132,7 +132,7 @@ class WelcomeAddPlaylistScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            tr('Already use VesperTV on another device? Bring your playlists, favourites and settings here.'),
+                            tr('Already use Hometivi on another device? Bring your playlists, favourites and settings here.'),
                             style: const TextStyle(color: Colors.white70),
                             textAlign: TextAlign.center,
                           ),

@@ -278,7 +278,7 @@ class _GuideUpdatesPageState extends State<_GuideUpdatesPage> {
                 child: SwitchListTile(
                   key: const ValueKey('guide-closed-updates'),
                   contentPadding: EdgeInsets.zero,
-                  title: Text(tr('Update while VesperTV is closed')),
+                  title: Text(tr('Update while Hometivi is closed')),
                   subtitle: Text(tr(
                       'The guide and your playlists stay fresh overnight, ready when you open the app.')),
                   value: prefs.contentUpdates,

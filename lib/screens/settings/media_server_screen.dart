@@ -288,7 +288,7 @@ class _MediaServerScreenState extends State<MediaServerScreen> {
                 ]),
                 const SizedBox(height: 16),
                 Text(
-                  tr('Your password is only sent to your server. VesperTV keeps the sign-in token the server gives back, not the password.'),
+                  tr('Your password is only sent to your server. Hometivi keeps the sign-in token the server gives back, not the password.'),
                   style: const TextStyle(fontSize: 12, color: Colors.white60),
                 ),
               ]),

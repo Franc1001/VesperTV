@@ -29,7 +29,7 @@ class EpisodeNotifier(private val context: Context, private val activity: Activi
             "episode" -> {
                 post(
                     call.argument<Int>("id") ?: 0,
-                    call.argument<String>("title") ?: "VesperTV",
+                    call.argument<String>("title") ?: "Hometivi",
                     call.argument<String>("text") ?: "",
                     call.argument<String>("channel") ?: "New episodes"
                 )

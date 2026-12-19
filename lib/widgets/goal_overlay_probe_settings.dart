@@ -109,7 +109,7 @@ class _GoalOverlayProbeSettingsState extends State<GoalOverlayProbeSettings>
           icon: Icons.settings_outlined,
           title: tr('Open overlay settings'),
           subtitle: tr(
-              'Allow VesperTV to display over other apps, then return here.'),
+              'Allow Hometivi to display over other apps, then return here.'),
           enabled: !_busy && (status?.canOpenSettings ?? false),
           onTap: _openSettings,
         ),

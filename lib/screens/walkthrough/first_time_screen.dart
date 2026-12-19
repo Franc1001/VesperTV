@@ -78,7 +78,7 @@ class FirstTimeQuestionScreen extends StatelessWidget {
                                   color: Colors.white70, fontSize: 16)),
                           Semantics(
                             header: true,
-                            child: Text(tr('First time on VesperTV?'),
+                            child: Text(tr('First time on Hometivi?'),
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                     color: Colors.white,

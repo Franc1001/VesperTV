@@ -135,7 +135,7 @@ class _StorageImportScreenState extends State<StorageImportScreen> {
       final choice = await showDialog<String>(
         context: context,
         builder: (context) => SimpleDialog(
-          title: Text(tr('This is a VesperTV backup.')),
+          title: Text(tr('This is a Hometivi backup.')),
           children: [
             TvDialogOption(
               autofocus: true,

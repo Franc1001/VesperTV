@@ -18,7 +18,7 @@ class PlayerUserAgent {
   static const exoPlayerLib = '1.9.2';
 
   static String forVersion(String version) =>
-      'VesperTV/$version (Linux; Android) ExoPlayerLib/$exoPlayerLib';
+      'Hometivi/$version (Linux; Android) ExoPlayerLib/$exoPlayerLib';
 
   /// The current one (also for requests that should look like the player).
   static String get value => AndroidVideoPlayer.defaultUserAgent;
@@ -30,7 +30,7 @@ class PlayerUserAgent {
       version = (await PackageInfo.fromPlatform()).version;
     } catch (_) {/* The name without a version still says VesperTV. */}
     AndroidVideoPlayer.defaultUserAgent = version.isEmpty
-        ? 'VesperTV (Linux; Android) ExoPlayerLib/$exoPlayerLib'
+        ? 'Hometivi (Linux; Android) ExoPlayerLib/$exoPlayerLib'
         : forVersion(version);
   }
 }

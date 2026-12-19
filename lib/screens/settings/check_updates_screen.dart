@@ -173,7 +173,7 @@ class _CheckUpdatesScreenState extends State<CheckUpdatesScreen> {
         builder: (context) => AlertDialog(
           title: Text(tr('Allow installing updates')),
           content: Text(
-            tr('Android needs one-time permission for VesperTV to install an update it downloaded. The next screen is Android\'s own settings — turn the toggle on, then come back here and press Install again.'),
+            tr('Android needs one-time permission for Hometivi to install an update it downloaded. The next screen is Android\'s own settings — turn the toggle on, then come back here and press Install again.'),
           ),
           // Plain TextButton/FilledButton left which one has D-pad focus
           // ambiguous — FilledButton's permanent solid fill looks the
@@ -296,7 +296,7 @@ class _CheckUpdatesScreenState extends State<CheckUpdatesScreen> {
               // macOS gets the release's .dmg (since 1.0.73), Windows a zip.
               defaultTargetPlatform == TargetPlatform.macOS
                   ? tr(
-                      'Opens in your browser — open the downloaded file and drag VesperTV into Applications, replacing the old one.')
+                      'Opens in your browser — open the downloaded file and drag Hometivi into Applications, replacing the old one.')
                   : tr(
                       'Opens in your browser — unzip the download and run VesperTV.exe to update, replacing the old folder.'),
               style: Theme.of(context).textTheme.bodySmall,

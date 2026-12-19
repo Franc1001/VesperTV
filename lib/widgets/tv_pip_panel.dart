@@ -410,7 +410,7 @@ Future<void> showTvPipMenu(BuildContext context,
       final carriesOn = channel.isLive && keepsLive;
       final playback = context.read<PlaybackService>();
       final resumeTo = playback.catchup?.live ?? channel;
-      await pip.end('Close PiP in VesperTV',
+      await pip.end('Close PiP in Hometivi',
           handBack: carriesOn, stop: !carriesOn);
       if (channel.isLive && !carriesOn) {
         playback.setPendingResumeChannel(resumeTo);

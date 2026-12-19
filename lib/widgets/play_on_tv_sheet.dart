@@ -54,10 +54,10 @@ String playOnTvResultText(PlayOnTvResult result, String tv) {
     PlayOnTvResult.pin => tr('{tv} asks for the PIN', args),
     PlayOnTvResult.missing => tr("{tv} doesn't have this", args),
     PlayOnTvResult.refused => tr('{tv} said no', args),
-    PlayOnTvResult.offline => tr("VesperTV isn't open on {tv}", args),
+    PlayOnTvResult.offline => tr("Hometivi isn't open on {tv}", args),
     PlayOnTvResult.unreachable => tr("Couldn't reach {tv}", args),
     PlayOnTvResult.nomusic => tr("{tv} can't play music", args),
-    PlayOnTvResult.update => tr('Update VesperTV on this TV'),
+    PlayOnTvResult.update => tr('Update Hometivi on this TV'),
     PlayOnTvResult.notready =>
       tr('Pick a profile on the TV first, then try again.'),
     PlayOnTvResult.busy ||
@@ -186,7 +186,7 @@ class _PlayOnTvSheetState extends State<_PlayOnTvSheet> {
                     _looking
                         ? tr('Looking for TVs…')
                         : tr(
-                            'No TV found. Open VesperTV on your TV, on the same Wi-Fi or linked with Sync.'),
+                            'No TV found. Open Hometivi on your TV, on the same Wi-Fi or linked with Sync.'),
                     style: const TextStyle(color: Colors.white70)),
               ),
             for (final tv in _tvs)
@@ -200,7 +200,7 @@ class _PlayOnTvSheetState extends State<_PlayOnTvSheet> {
                     Text(tv.name, maxLines: 1, overflow: TextOverflow.ellipsis),
                 subtitle: Text(
                     _tooOld == tv.key
-                        ? tr('Update VesperTV on this TV')
+                        ? tr('Update Hometivi on this TV')
                         : _status(tv),
                     style: TextStyle(
                         color: _tooOld == tv.key

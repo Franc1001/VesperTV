@@ -27,7 +27,7 @@ String addonImportSummary(AddonImportResult r) => [
       if (r.alreadyThere.isNotEmpty)
         tr('Already added: {names}', {'names': r.alreadyThere.join(', ')}),
       if (r.unusable.isNotEmpty)
-        tr('Not usable in VesperTV: {names}', {'names': r.unusable.join(', ')}),
+        tr('Not usable in Hometivi: {names}', {'names': r.unusable.join(', ')}),
       if (r.unreachable.isNotEmpty)
         tr("Couldn't reach: {names}", {'names': r.unreachable.join(', ')}),
     ].join('\n\n');
@@ -255,7 +255,7 @@ class _StremioImportScreenState extends State<StremioImportScreen> {
     final service = context.read<ArchiveService>();
     if (_addons.isEmpty) {
       return _message(
-          tr('Your Stremio account has no add-ons VesperTV can copy.'),
+          tr('Your Stremio account has no add-ons Hometivi can copy.'),
           tr('Done'),
           () => Navigator.of(context).pop());
     }
@@ -284,7 +284,7 @@ class _StremioImportScreenState extends State<StremioImportScreen> {
             value: _picked.contains(a.url),
             title: Text(a.name),
             subtitle: _isUnsupportedAddon(a.url)
-                ? Text(tr("Can't play in VesperTV"))
+                ? Text(tr("Can't play in Hometivi"))
                 : service.hasSourceOn(a.url)
                     ? Text(tr('Already added'))
                     : service.hasSource(a.url)

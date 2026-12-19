@@ -204,7 +204,7 @@ class _EpgSettingsScreenState extends State<EpgSettingsScreen>
                                 helperText: _refreshInterval ==
                                         AppConstants.hourlyRefreshMinutes
                                     ? tr(
-                                        'Each update downloads and reads the whole guide again, so every hour uses more of the box. On a slow box, pick 3 hours or more. While VesperTV is closed, the guide updates every 3 hours at most.')
+                                        'Each update downloads and reads the whole guide again, so every hour uses more of the box. On a slow box, pick 3 hours or more. While Hometivi is closed, the guide updates every 3 hours at most.')
                                     : null,
                                 helperMaxLines: 3,
                               ),

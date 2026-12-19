@@ -644,7 +644,7 @@ class TuliproxApi {
   static Map<String, String> _headers({String? bearer}) => {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
-        'User-Agent': 'VesperTV',
+        'User-Agent': 'Hometivi',
         if (bearer != null) 'Authorization': 'Bearer $bearer',
         // Every Player API / admin request is to Tuliprox itself.
         TuliproxSession.header: TuliproxSession.id,
@@ -1345,7 +1345,7 @@ class Tuliprox {
           base: base,
           user: login.user,
           pass: login.pass);
-      debugPrint('Tuliprox: keeps VesperTV sync on ${hostOf(base)}');
+      debugPrint('Tuliprox: keeps Hometivi sync on ${hostOf(base)}');
     }
     return homes.values.toList();
   }

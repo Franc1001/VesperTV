@@ -378,7 +378,7 @@ class _SpotifyLibraryImportScreenState
     final pickHere = !tv && !kIsWeb;
     return _Page(title: title, children: [
       _text(
-          tr("V-Musik finds every song on YouTube Music and fills your Library: Liked Songs, playlists, saved albums and artists. Nothing is sent to VesperTV, and no Spotify sign-in is needed."),
+          tr("V-Musik finds every song on YouTube Music and fills your Library: Liked Songs, playlists, saved albums and artists. Nothing is sent to Hometivi, and no Spotify sign-in is needed."),
           color: Colors.white70),
       _step(tr('1. Ask Spotify for your data')),
       _text(tr(
@@ -493,7 +493,7 @@ class _SpotifyLibraryImportScreenState
                 'Liked Songs and playlists, so the YouTube Music app has them too.')),
       const SizedBox(height: 10),
       _text(tr(
-          'Each song is looked up on YouTube Music, so a big library takes a while ({n} songs). You can leave this page: it carries on while VesperTV is open.',
+          'Each song is looked up on YouTube Music, so a big library takes a while ({n} songs). You can leave this page: it carries on while Hometivi is open.',
           {'n': '$songs'})),
       // Import full width under the choices, so Down lands on it; Cancel
       // under it.
@@ -541,7 +541,7 @@ class _SpotifyLibraryImportScreenState
           value: i.total == 0 ? null : (i.done / i.total).clamp(0.0, 1.0)),
       const SizedBox(height: 16),
       _text(
-          tr('You can leave this page: it carries on while VesperTV is open.')),
+          tr('You can leave this page: it carries on while Hometivi is open.')),
       Align(
         alignment: Alignment.centerLeft,
         child: OutlinedButton(

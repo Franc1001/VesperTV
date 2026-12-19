@@ -146,7 +146,7 @@ class _AddonsScreenState extends State<AddonsScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(tr(
-                'Add-ons find subtitles online for movies and episodes, in many languages. They are free community services, separate from your provider — VesperTV only uses them for subtitles. Turn one on, then pick "Search online subtitles" in the player\'s Subtitles button.')),
+                'Add-ons find subtitles online for movies and episodes, in many languages. They are free community services, separate from your provider — Hometivi only uses them for subtitles. Turn one on, then pick "Search online subtitles" in the player\'s Subtitles button.')),
             const SizedBox(height: 16),
             SectionLabel(tr('Subtitle add-ons')),
             const SizedBox(height: 4),

@@ -351,7 +351,7 @@ class DispatcharrApi {
   static Map<String, String> _headers({String? apiKey, String? bearer}) => {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
-        'User-Agent': 'VesperTV',
+        'User-Agent': 'Hometivi',
         if (apiKey != null) 'X-API-Key': apiKey,
         if (bearer != null) 'Authorization': 'Bearer $bearer',
       };
@@ -512,7 +512,7 @@ class DispatcharrApi {
   Future<Stream<List<int>>> openStream(
       String url, Map<String, String> headers) async {
     final request = http.Request('GET', Uri.parse(url))
-      ..headers.addAll({'User-Agent': 'VesperTV', ...headers});
+      ..headers.addAll({'User-Agent': 'Hometivi', ...headers});
     final r = await _client.send(request).timeout(_timeout);
     if (r.statusCode < 200 || r.statusCode >= 300) {
       unawaited(r.stream.listen(null).cancel());

@@ -2345,7 +2345,7 @@ class NetworkFolderConfig {
   const NetworkFolderConfig({
     required this.host,
     required this.share,
-    this.folder = 'VesperTV',
+    this.folder = 'Hometivi',
     this.user = '',
     this.password = '',
     this.domain = '',

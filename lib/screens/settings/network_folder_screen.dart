@@ -52,7 +52,7 @@ class _NetworkFolderScreenState extends State<NetworkFolderScreen> {
     final c = _service.settings.network;
     _address = TextEditingController(
         text: c == null ? '' : '\\\\${c.host}\\${c.share}');
-    _folder = TextEditingController(text: c?.folder ?? 'VesperTV');
+    _folder = TextEditingController(text: c?.folder ?? 'Hometivi');
     _user = TextEditingController(text: c?.user ?? '');
     _password = TextEditingController(text: c?.password ?? '');
     HardwareKeyboard.instance.addHandler(_handleFieldEscapeKey);
@@ -232,7 +232,7 @@ class _NetworkFolderScreenState extends State<NetworkFolderScreen> {
           children: [
             if (_browseOnly) ...[
               Text(tr(
-                  'Watch what another VesperTV device (an Android box) records or downloads to a shared folder on a computer or NAS. Use the same folder, user name and password as on that device.')),
+                  'Watch what another Hometivi device (an Android box) records or downloads to a shared folder on a computer or NAS. Use the same folder, user name and password as on that device.')),
               const SizedBox(height: 6),
               Text(
                 tr('The user name and password stay on this device. The videos show in Recordings > On the network folder.'),
@@ -277,7 +277,7 @@ class _NetworkFolderScreenState extends State<NetworkFolderScreen> {
                   _browseOnly
                       ? tr('Folder inside it')
                       : tr('Folder inside it (made if missing)'),
-                  hint: 'VesperTV');
+                  hint: 'Hometivi');
               final user = _field(_user, _userFocus, _passwordFocus,
                   tr('User name (empty for a guest share)'));
               final password = _field(

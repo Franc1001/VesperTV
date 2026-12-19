@@ -13,7 +13,7 @@ final _networkFolderTool = VesperTool(
       'SMB) for recordings and downloads. action get: the folder saved now '
       '(never its password). action set: address '
       r'("\\192.168.1.20\Media" or "smb://192.168.1.20/Media"), folder '
-      'inside it (default VesperTV), '
+      'inside it (default Hometivi), '
       'user, password; the TV tests it first and saves only when it works. '
       'use false = only browse it (the TV keeps saving to itself). action '
       'clear: forget it. set and clear need one OK on the TV. Android only.',
@@ -30,7 +30,7 @@ final _networkFolderTool = VesperTool(
       },
       'folder': {
         'type': 'string',
-        'description': 'For set: the folder inside the share (VesperTV '
+        'description': 'For set: the folder inside the share (Hometivi '
             'when left out and the address names none).',
       },
       'user': {'type': 'string', 'description': 'For set.'},
@@ -78,7 +78,7 @@ final _networkFolderTool = VesperTool(
           if (a.folder.isNotEmpty) a.folder,
           if (extra.isNotEmpty) extra,
         ].join('/').replaceAll(RegExp(r'^/+|/+$'), '');
-        if (inside.isEmpty && args['folder'] == null) inside = 'VesperTV';
+        if (inside.isEmpty && args['folder'] == null) inside = 'Hometivi';
         final config = NetworkFolderConfig(
           host: a.host,
           share: a.share,

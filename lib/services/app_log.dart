@@ -249,7 +249,7 @@ class AppLog {
     final lines = <String>[];
     try {
       final info = await PackageInfo.fromPlatform();
-      lines.add('App: VesperTV ${info.version}+${info.buildNumber}');
+      lines.add('App: Hometivi ${info.version}+${info.buildNumber}');
     } catch (_) {}
     if (Platform.isAndroid) {
       Future<String> prop(String name) async {

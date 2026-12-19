@@ -54,7 +54,7 @@ class _WebRemoteQrScreenState extends State<WebRemoteQrScreen> {
   Widget get _firewall => Padding(
         padding: const EdgeInsets.only(top: 12),
         child: Text(
-          tr('Windows may ask the first time: allow VesperTV on private networks.'),
+          tr('Windows may ask the first time: allow Hometivi on private networks.'),
           style: const TextStyle(color: Colors.white70),
         ),
       );

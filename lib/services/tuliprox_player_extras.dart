@@ -682,7 +682,7 @@ extension TuliproxPlayerApi on TuliproxApi {
       {Duration timeout = const Duration(seconds: 12)}) async {
     final ws = await WebSocket.connect(_wsUrl(l.base, '/ws'),
         headers: {
-          'User-Agent': 'VesperTV',
+          'User-Agent': 'Hometivi',
           TuliproxSession.header: TuliproxSession.id,
         }).timeout(timeout);
     final frames = StreamIterator<dynamic>(ws);
@@ -796,7 +796,7 @@ class TuliproxEventSocket {
           headers: {
             'Authorization': 'Bearer ${login.token}',
             TuliproxSession.header: TuliproxSession.id,
-            'User-Agent': 'VesperTV',
+            'User-Agent': 'Hometivi',
           }).timeout(const Duration(seconds: 12));
       if (_closed) {
         await ws.close();

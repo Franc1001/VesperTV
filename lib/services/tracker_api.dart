@@ -290,7 +290,7 @@ class TrackerApi {
           'simkl-api-key': kSimklClientId,
           'app-name': 'vespertv',
           'app-version': '1',
-          'User-Agent': 'VesperTV',
+          'User-Agent': 'Hometivi',
         },
         if (token != null) 'Authorization': 'Bearer $token',
       };

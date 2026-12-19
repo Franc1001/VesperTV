@@ -196,7 +196,7 @@ class TvPip {
     final using = now == TvPipStyle.system
         ? "Android's picture in picture"
         : now == TvPipStyle.window
-            ? "VesperTV's window"
+            ? "Hometivi's window"
             : 'none';
     if (style == TvPipStyle.system && now != TvPipStyle.system) {
       return 'android chosen but not on this box '
@@ -289,12 +289,12 @@ class TvPip {
             'size': size.name,
             'muted': !soundOn,
             'texts': {
-              'title': tr('VesperTV PiP'),
+              'title': tr('Hometivi PiP'),
               'channelName': channel.name,
               'channel': tr('PiP window'),
               'soundOn': tr('Sound on'),
               'soundOff': tr('Sound off'),
-              'back': tr('Back to VesperTV'),
+              'back': tr('Back to Hometivi'),
               'close': tr('Close'),
             },
           }) ??
@@ -351,7 +351,7 @@ class TvPip {
     final c = _controller;
     if (c == null) return;
     if (!identical(_playback?.controller, c)) {
-      unawaited(end('another player in VesperTV'));
+      unawaited(end('another player in Hometivi'));
     }
   }
 
@@ -363,7 +363,7 @@ class TvPip {
     // After video_player's own observer (registered later, runs later).
     Timer.run(() {
       if (identical(_controller, c) && !c.value.isPlaying) {
-        debugPrint('TvPip: VesperTV left, the window keeps playing');
+        debugPrint('TvPip: Hometivi left, the window keeps playing');
         unawaited(c.play());
       }
     });
@@ -383,7 +383,7 @@ class TvPip {
     // Send log: who brought VesperTV back while the window floats
     // (LOG-RGYBPY: in front again 2-5 s after Home, by itself).
     unawaited(AppFront.instance.forReturn().then((from) => debugPrint(
-        'TvPip: back in VesperTV while floating, brought by '
+        'TvPip: back in Hometivi while floating, brought by '
         '${from ?? 'unknown (no note from Android)'}')));
     // After main.dart's relock check (it may bring Who's watching up).
     await Future<void>.delayed(Duration.zero);
@@ -393,26 +393,26 @@ class TvPip {
     // too: the window stays floating (box 1293: closing the notification
     // panel took it full screen).
     if (!await _userLeft()) {
-      debugPrint('TvPip: back in VesperTV after a system panel: the window '
+      debugPrint('TvPip: back in Hometivi after a system panel: the window '
           'stays');
       return;
     }
     if (!identical(_controller, c)) return;
     if (resumeHeld?.call() ?? false) {
       // Never shown before the PIN: the relock stops the stream.
-      await end("back in VesperTV, Who's watching first");
+      await end("back in Hometivi, Who's watching first");
       return;
     }
     final open = openFullScreen;
     if (open == null) {
-      await end('back in VesperTV', handBack: true);
+      await end('back in Hometivi', handBack: true);
       return;
     }
     // The page first, so its hole takes the picture the moment the window
     // lets it go.
     unawaited(open(channel));
     await WidgetsBinding.instance.endOfFrame;
-    await end('back in VesperTV', handBack: true);
+    await end('back in Hometivi', handBack: true);
   }
 
   /// Android's "the viewer chose to leave" since the window started (Home,

@@ -211,7 +211,7 @@ class RecorderService : Service() {
         }
         if (waiting > 0) parts.add("$waiting waiting")
         val text = if (parts.isEmpty()) "Starting…" else parts.joinToString(" · ")
-        val heading = if (titles.isEmpty() && downloads.isNotEmpty()) "VesperTV · Downloading" else "VesperTV · Recording"
+        val heading = if (titles.isEmpty() && downloads.isNotEmpty()) "Hometivi · Downloading" else "Hometivi · Recording"
         val open = packageManager.getLaunchIntentForPackage(packageName)?.let {
             it.putExtra(AppFront.EXTRA, "recorder_notification")
             PendingIntent.getActivity(

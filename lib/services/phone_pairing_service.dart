@@ -15,7 +15,7 @@ import 'package:http/http.dart' as http;
 /// session for a few minutes and never sees the key.
 const String kPairRelayBase = String.fromEnvironment('VESPER_PAIR_RELAY',
     // Only a developer's local relay test overrides it (--dart-define).
-    defaultValue: 'https://pair.vespertv.app');
+    defaultValue: 'https://relay.invalid');
 
 /// Sent on every app call to the relay so it can tell the official app from
 /// forks that kept [kPairRelayBase] (forks must run their own relay, see

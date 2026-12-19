@@ -82,9 +82,9 @@ class BackupService {
   /// Where the files go, as the user would look for it. macOS keeps them in
   /// the sandbox container (hidden from Finder): Export saves a copy.
   static String get locationLabel => Platform.isWindows
-      ? r'Documents\VesperTV'
+      ? r'Documents\Hometivi'
       : Platform.isLinux
-          ? '~/Documents/VesperTV'
+          ? '~/Documents/Hometivi'
           : Platform.isMacOS
               ? tr('the app\'s own storage')
               : isAppleTv
@@ -92,10 +92,10 @@ class BackupService {
                   // iOS: Documents is shared with the Files app
                   // (UIFileSharingEnabled + LSSupportsOpeningDocumentsInPlace).
                   : Platform.isIOS
-                      ? 'Files > On My iPhone > VesperTV > VesperTV'
+                      ? 'Files > On My iPhone > Hometivi > Hometivi'
                       : kAlphaBuild
-                          ? 'Download/VesperTV Alpha'
-                          : 'Download/VesperTV';
+                          ? 'Download/Hometivi Alpha'
+                          : 'Download/Hometivi';
 
   /// The chosen backup folder's name (iPhone / iPad), or null for the
   /// usual place ([locationLabel]).
@@ -111,14 +111,14 @@ class BackupService {
   }
 
   static const _jsonFiles = XTypeGroup(
-      label: 'VesperTV backup',
+      label: 'Hometivi backup',
       extensions: ['json'],
       mimeTypes: ['application/json'],
       uniformTypeIdentifiers: ['public.json']);
 
   Future<Directory> _windowsDir() async {
     final docs = await getApplicationDocumentsDirectory();
-    return Directory(p.join(docs.path, 'VesperTV')).create(recursive: true);
+    return Directory(p.join(docs.path, 'Hometivi')).create(recursive: true);
   }
 
   /// Android 9 and older ask for storage access (once); everything else is
@@ -293,10 +293,10 @@ class BackupService {
     try {
       json = jsonDecode(raw);
     } on FormatException {
-      throw const FormatException('not a VesperTV backup');
+      throw const FormatException('not a Hometivi backup');
     }
     if (json is! Map || json['format'] != _format || json['data'] is! Map) {
-      throw const FormatException('not a VesperTV backup');
+      throw const FormatException('not a Hometivi backup');
     }
     return Map<String, Object?>.from(json['data'] as Map);
   }

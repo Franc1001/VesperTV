@@ -84,7 +84,7 @@ class _SendLogScreenState extends State<SendLogScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              tr('Something not working? Send the app\'s log to the VesperTV developer. It holds what the app did recently (this session and the last one) and your device model, nothing else.'),
+              tr('Something not working? Send the app\'s log to the Hometivi developer. It holds what the app did recently (this session and the last one) and your device model, nothing else.'),
               style: text.bodyMedium,
             ),
             const SizedBox(height: 8),

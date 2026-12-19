@@ -440,7 +440,7 @@ class _SpeedTestScreenState extends State<SpeedTestScreen> {
       ProviderVerdict.tooSlow => tr(
           'Too slow: this channel comes in slower than it plays, so it will buffer.'),
       ProviderVerdict.unknown => tr(
-          'Came in at {n} Mbit/s. VesperTV can\'t tell what this channel needs (not MPEG-TS or HLS).',
+          'Came in at {n} Mbit/s. Hometivi can\'t tell what this channel needs (not MPEG-TS or HLS).',
           {'n': _mbps(r.receivedMbps)}),
       ProviderVerdict.failed => switch (r.failure) {
           ProviderFailure.refused => tr(

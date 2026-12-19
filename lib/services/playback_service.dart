@@ -2582,7 +2582,7 @@ class PlaybackService extends ChangeNotifier {
     }
     debugPrint('LiveComeback: away ${LiveComeback.awayLabel(
         LiveComeback.after)}, letting go of the stream of ${ch.name} (its '
-        'connection closes until VesperTV is back)');
+        'connection closes until Hometivi is back)');
     _releasedWhileHidden = ch;
     _nativeZapGeneration++;
     _playGen++;

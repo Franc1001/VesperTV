@@ -241,7 +241,7 @@ Future<void> disposeAllDesktopPlayers() async {
 /// the channel's own, else its playlist's choice (`PlaylistUserAgent`,
 /// added in [openDesktopStream]).
 String get kDesktopStreamUserAgent =>
-    'Dalvik/2.1.0 (Linux; U; Android 11; VesperTV $desktopDeviceName)';
+    'Dalvik/2.1.0 (Linux; U; Android 11; Hometivi $desktopDeviceName)';
 
 /// Windows, Mac, Linux, iPhone (iPad too) or Apple TV.
 String get desktopDeviceName => isAppleTv

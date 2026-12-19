@@ -60,7 +60,7 @@ class _SyncHowItWorksScreenState extends State<SyncHowItWorksScreen> {
         _Slide(
             const _Locked(),
             tr('Private'),
-            tr('Everything is locked on your devices before it leaves, and the server only keeps it locked. No account. It is kept on VesperTV\'s server (up to {max} devices) or on your own Tuliprox or Dispatcharr.',
+            tr('Everything is locked on your devices before it leaves, and the server only keeps it locked. No account. It is kept on Hometivi\'s server (up to {max} devices) or on your own Tuliprox or Dispatcharr.',
                 {'max': kSyncMaxDevices})),
       ];
 

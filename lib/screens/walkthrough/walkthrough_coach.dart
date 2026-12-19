@@ -30,7 +30,7 @@ double get walkthroughSafeMargin => walkthroughAppleTv ? 30 : 0;
 /// code (a server on the Wi-Fi): iPhone and Apple TV ask for Local Network
 /// permission the first time. Empty elsewhere.
 String walkthroughLanHint() => walkthroughAppleTv || walkthroughIos
-    ? tr('If asked, allow VesperTV to find devices on your network.')
+    ? tr('If asked, allow Hometivi to find devices on your network.')
     : '';
 
 /// [line] and the [walkthroughLanHint] after it, when there is one.
