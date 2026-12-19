@@ -6783,7 +6783,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
         const RollDownMenuItem(
             value: 'web_remote',
             icon: Icons.settings_remote_outlined,
-            label: 'Vesper Remote'),
+            label: 'Hometivi Remote'),
       // The tabs moved here (Recordings by default), after Settings (owner,
       // 2026-12-08); hold OK on one = Move to tabs.
       for (final (id, spec) in _shownMoreTabs())
@@ -6798,7 +6798,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
           label: tr('Update Content')),
       if (prefs.vesperShortcut)
         const RollDownMenuItem(
-            value: 'vesper', icon: Icons.auto_awesome, label: 'Vesper AI'),
+            value: 'vesper', icon: Icons.auto_awesome, label: 'Hometivi AI'),
       if (!onHome && _tab == 'TV')
         RollDownMenuItem(
             value: 'sort', icon: Icons.filter_list, label: tr('Sort groups')),
@@ -9206,7 +9206,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
           if (context.watch<AppPreferences>().vesperShortcut)
             IconButton(
               icon: const Icon(Icons.mic_none, color: Colors.white),
-              tooltip: 'Vesper AI',
+              tooltip: 'Hometivi AI',
               visualDensity: VisualDensity.compact,
               onPressed: () => VesperAi.instance.openPanel(),
             ),
@@ -9231,7 +9231,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
               icon: const Icon(Icons.settings_remote_outlined,
                   color: Colors.white),
               // A name, not translated.
-              tooltip: 'Vesper Remote',
+              tooltip: 'Hometivi Remote',
               visualDensity: VisualDensity.compact,
               onPressed: () => unawaited(VesperRemoteScreen.open(context)),
             ),
@@ -9537,7 +9537,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
           const RollDownMenuItem(
               value: 'remote',
               icon: Icons.settings_remote_outlined,
-              label: 'Vesper Remote'),
+              label: 'Hometivi Remote'),
         RollDownMenuItem(
             value: 'update',
             icon: Icons.playlist_add_check,

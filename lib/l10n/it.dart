@@ -2900,8 +2900,8 @@ const Map<String, String> kIt = {
   "I did not hear anything.": "Non ho sentito nulla.",
   "Listening stopped because another screen opened. Press Talk to try again, or type instead.":
       "L'ascolto si è interrotto perché si è aperta un'altra schermata. Premi Parla per riprovare, oppure scrivi.",
-  "I did not understand \"{text}\". Try \"play TSN 1\", \"what's on\" or \"open the movies\". Add your own AI in Settings > Vesper AI for anything else.":
-      "Non ho capito «{text}». Prova «metti TSN 1», «cos'è questo» o «apri i film». Aggiungi la tua IA in Impostazioni > Vesper AI per tutto il resto.",
+  "I did not understand \"{text}\". Try \"play TSN 1\", \"what's on\" or \"open the movies\". Add your own AI in Settings > Hometivi AI for anything else.":
+      "Non ho capito «{text}». Prova «metti TSN 1», «cos'è questo» o «apri i film». Aggiungi la tua IA in Impostazioni > Hometivi AI per tutto il resto.",
   "Opened {title}": "{title} aperto",
   "Playing {title}": "In riproduzione: {title}",
   "Playing {game} on {title}": "{game} su {title}",
@@ -3131,8 +3131,8 @@ const Map<String, String> kIt = {
   "{title} is already on your watch list": "{title} è già nella tua lista",
   "Ask me anything about what's on: \"play TSN 1\", \"what's on tonight\", \"put on the Habs game\", \"make me a movie night list for Friday\", \"hide every Turkish group\", \"go back 30 seconds\".":
       "Chiedimi qualsiasi cosa su cosa c'è: «metti TSN 1», «cosa c'è stasera», «metti la partita della Juventus», «fammi una lista di film per venerdì», «nascondi tutti i gruppi turchi», «indietro 30 secondi».",
-  "Try: \"play TSN 1\", \"what's on\", \"pause\", \"go back 30 seconds\", \"open the movies\", \"put on the Habs game\", \"add this to my watch list\". Add your own AI in Settings > Vesper AI for anything else.":
-      "Prova: «metti TSN 1», «cos'è questo», «pausa», «indietro 30 secondi», «apri i film», «metti la partita della Juventus», «aggiungi alla mia lista». Aggiungi la tua IA in Impostazioni > Vesper AI per tutto il resto.",
+  "Try: \"play TSN 1\", \"what's on\", \"pause\", \"go back 30 seconds\", \"open the movies\", \"put on the Habs game\", \"add this to my watch list\". Add your own AI in Settings > Hometivi AI for anything else.":
+      "Prova: «metti TSN 1», «cos'è questo», «pausa», «indietro 30 secondi», «apri i film», «metti la partita della Juventus», «aggiungi alla mia lista». Aggiungi la tua IA in Impostazioni > Hometivi AI per tutto il resto.",
   "Vesper shortcut": "Scorciatoia Vesper",
   "A ✨ Vesper 🎙️ row in the TV menu, under Search (a mic in the phone header).":
       "Una riga ✨ Vesper 🎙️ nel menu TV, sotto Cerca (un microfono nell'intestazione sul telefono).",
@@ -4359,8 +4359,8 @@ const Map<String, String> kIt = {
   // Settings > Appearance > Look > Main tabs (2026-11-29).
   "Main tabs":
       "Schede principali",
-  "Where the main tabs sit: the column on the left, or a pill along the top (Settings, Update Content, Vesper AI and Exit are in its More). The pill can stay up or slide away while you browse: Up brings it back. Just for this profile.":
-      "Dove stanno le schede principali: la colonna a sinistra o una pillola in alto (Impostazioni, Agg. contenuti, Vesper AI ed Esci sono nel suo Altro). La pillola può restare visibile o nascondersi mentre navighi: Su la fa tornare. Solo per questo profilo.",
+  "Where the main tabs sit: the column on the left, or a pill along the top (Settings, Update Content, Hometivi AI and Exit are in its More). The pill can stay up or slide away while you browse: Up brings it back. Just for this profile.":
+      "Dove stanno le schede principali: la colonna a sinistra o una pillola in alto (Impostazioni, Agg. contenuti, Hometivi AI ed Esci sono nel suo Altro). La pillola può restare visibile o nascondersi mentre navighi: Su la fa tornare. Solo per questo profilo.",
   "Left column":
       "Colonna a sinistra",
   "Top pill":
@@ -5830,8 +5830,8 @@ const Map<String, String> kIt = {
       "Tutto ciò che imposti qui si trova in Impostazioni, per cambiarlo quando vuoi.",
   'Every hold menu and remote shortcut: Settings > Help > Remote tips (a code to open on your phone).':
       "Tutti i menu a pressione lunga e le scorciatoie del telecomando: Impostazioni > Aiuto > Trucchi telecomando (un codice da aprire sul telefono).",
-  'Ask Vesper: say or type what you want, like "play the hockey game" or "make the text bigger". Vesper AI is with the tabs.':
-      "Chiedi a Vesper: di' o scrivi cosa vuoi, come «metti la partita di hockey» o «ingrandisci il testo». Vesper AI è accanto alle schede.",
+  'Ask Vesper: say or type what you want, like "play the hockey game" or "make the text bigger". Hometivi AI is with the tabs.':
+      "Chiedi a Vesper: di' o scrivi cosa vuoi, come «metti la partita di hockey» o «ingrandisci il testo». Hometivi AI è accanto alle schede.",
   'Run this again: Settings > Help > Setup walkthrough.':
       "Per rifarla: Impostazioni > Aiuto > Guida alla configurazione.",
   "You're all set": "Tutto pronto",
@@ -6274,26 +6274,26 @@ const Map<String, String> kIt = {
       "Aggiungi questa pagina alla schermata Home per avere il telecomando a portata di tocco.",
   "Can't reach the TV. Is Hometivi open on it? If its address changed, scan its QR code again.":
       "Impossibile raggiungere la TV. Hometivi è aperto lì? Se il suo indirizzo è cambiato, scansiona di nuovo il suo codice QR.",
-  "Scan the QR code on your TV: Settings > Backup & devices > Vesper Remote.":
-      "Scansiona il codice QR sulla TV: Impostazioni > Backup e dispositivi > Vesper Remote.",
+  "Scan the QR code on your TV: Settings > Backup & devices > Hometivi Remote.":
+      "Scansiona il codice QR sulla TV: Impostazioni > Backup e dispositivi > Hometivi Remote.",
   "This TV no longer knows this phone. Scan the QR code on the TV again.":
       "Questa TV non riconosce più questo telefono. Scansiona di nuovo il codice QR sulla TV.",
   "This is another TV. Scan the QR code on the TV you want to use.":
       "È un'altra TV. Scansiona il codice QR sulla TV che vuoi usare.",
-  "Vesper Remote uses the Play on TV switch, which is off on this TV.":
-      "Vesper Remote usa l'interruttore Riproduci sulla TV, disattivato su questa TV.",
+  "Hometivi Remote uses the Play on TV switch, which is off on this TV.":
+      "Hometivi Remote usa l'interruttore Riproduci sulla TV, disattivato su questa TV.",
   "Turn on Play on TV":
       "Attiva Riproduci sulla TV",
-  "Connect this TV to Wi-Fi to use Vesper Remote.":
-      "Collega questa TV al Wi-Fi per usare Vesper Remote.",
+  "Connect this TV to Wi-Fi to use Hometivi Remote.":
+      "Collega questa TV al Wi-Fi per usare Hometivi Remote.",
   "Scan with your phone's camera: it becomes this TV's remote, no app needed.":
       "Scansiona con la fotocamera del telefono: diventa il telecomando di questa TV, senza app.",
   "Your phone and this TV on the same Wi-Fi. Add the page to the phone's Home screen to keep it.":
       "Il telefono e questa TV sulla stessa rete Wi-Fi. Aggiungi la pagina alla schermata Home del telefono per tenerla.",
-  "Vesper Remote uses the Play on TV switch, which is off on this computer.":
-      "Vesper Remote usa l'interruttore Riproduci sulla TV, disattivato su questo computer.",
-  "Connect this computer to your home network to use Vesper Remote.":
-      "Collega questo computer alla rete di casa per usare Vesper Remote.",
+  "Hometivi Remote uses the Play on TV switch, which is off on this computer.":
+      "Hometivi Remote usa l'interruttore Riproduci sulla TV, disattivato su questo computer.",
+  "Connect this computer to your home network to use Hometivi Remote.":
+      "Collega questo computer alla rete di casa per usare Hometivi Remote.",
   "Scan with your phone's camera: it becomes this computer's remote, no app needed.":
       "Scansiona con la fotocamera del telefono: diventa il telecomando di questo computer, senza app.",
   "Your phone and this computer on the same home network. Add the page to the phone's Home screen to keep it.":

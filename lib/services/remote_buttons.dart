@@ -66,7 +66,7 @@ class RemoteAction {
         RemoteActionGroup.open),
     RemoteAction('search', 'Search', Icons.search, RemoteActionGroup.open),
     RemoteAction(
-        'vesper', 'Vesper AI', Icons.auto_awesome, RemoteActionGroup.open),
+        'vesper', 'Hometivi AI', Icons.auto_awesome, RemoteActionGroup.open),
     RemoteAction('home', 'Home', Icons.home_outlined, RemoteActionGroup.open),
     RemoteAction('settings', 'Settings', Icons.settings_outlined,
         RemoteActionGroup.open),

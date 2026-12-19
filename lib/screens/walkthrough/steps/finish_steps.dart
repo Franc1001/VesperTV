@@ -45,7 +45,7 @@ class FinishStep extends WalkthroughStep {
       if (prefs?.vesperShortcut ?? false)
         (
           Icons.auto_awesome,
-          tr('Ask Vesper: say or type what you want, like "play the hockey game" or "make the text bigger". Vesper AI is with the tabs.')
+          tr('Ask Vesper: say or type what you want, like "play the hockey game" or "make the text bigger". Hometivi AI is with the tabs.')
         ),
       (
         Icons.replay,

@@ -1557,7 +1557,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 actions: [
                   // Vesper AI: say it instead ("play TSN 1"...).
                   IconButton(
-                    tooltip: 'Vesper AI',
+                    tooltip: 'Hometivi AI',
                     icon: const Icon(Icons.mic_none),
                     onPressed: () => VesperAi.instance.openPanel(),
                   ),

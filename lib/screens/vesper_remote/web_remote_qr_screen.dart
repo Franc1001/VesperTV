@@ -101,7 +101,7 @@ class _WebRemoteQrScreenState extends State<WebRemoteQrScreen> {
   Widget build(BuildContext context) {
     final link = _link;
     return SettingsScaffold(
-      title: 'Vesper Remote',
+      title: 'Hometivi Remote',
       body: ListView(
         shrinkWrap: true,
         padding: const EdgeInsets.all(16),
@@ -109,9 +109,9 @@ class _WebRemoteQrScreenState extends State<WebRemoteQrScreen> {
           if (!_on) ...[
             Text(_computer
                 ? tr(
-                    'Vesper Remote uses the Play on TV switch, which is off on this computer.')
+                    'Hometivi Remote uses the Play on TV switch, which is off on this computer.')
                 : tr(
-                    'Vesper Remote uses the Play on TV switch, which is off on this TV.')),
+                    'Hometivi Remote uses the Play on TV switch, which is off on this TV.')),
             if (_windows) _firewall,
             const SizedBox(height: 16),
             Align(
@@ -131,8 +131,8 @@ class _WebRemoteQrScreenState extends State<WebRemoteQrScreen> {
           else if (link == null)
             Text(_computer
                 ? tr(
-                    'Connect this computer to your home network to use Vesper Remote.')
-                : tr('Connect this TV to Wi-Fi to use Vesper Remote.'))
+                    'Connect this computer to your home network to use Hometivi Remote.')
+                : tr('Connect this TV to Wi-Fi to use Hometivi Remote.'))
           else ...[
             Text(_computer
                 ? tr(

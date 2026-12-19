@@ -2755,8 +2755,8 @@ const Map<String, String> kUk = {
   "I did not hear anything.": "Я нічого не почув.",
   "Listening stopped because another screen opened. Press Talk to try again, or type instead.":
       "Прослуховування зупинено, бо відкрився інший екран. Натисніть «Говорити», щоб спробувати ще раз, або введіть текст.",
-  "I did not understand \"{text}\". Try \"play TSN 1\", \"what's on\" or \"open the movies\". Add your own AI in Settings > Vesper AI for anything else.":
-      "Я не зрозумів «{text}». Спробуйте \"play TSN 1\", \"what's on\" або \"open the movies\". Для всього іншого додайте власний ШІ в Налаштування > Vesper AI.",
+  "I did not understand \"{text}\". Try \"play TSN 1\", \"what's on\" or \"open the movies\". Add your own AI in Settings > Hometivi AI for anything else.":
+      "Я не зрозумів «{text}». Спробуйте \"play TSN 1\", \"what's on\" або \"open the movies\". Для всього іншого додайте власний ШІ в Налаштування > Hometivi AI.",
   "Opened {title}": "Відкрито {title}",
   "Playing {title}": "Відтворюється {title}",
   "Playing {game} on {title}": "Відтворюється {game} на {title}",
@@ -2982,8 +2982,8 @@ const Map<String, String> kUk = {
       "{title} уже є у вашому списку перегляду",
   "Ask me anything about what's on: \"play TSN 1\", \"what's on tonight\", \"put on the Habs game\", \"make me a movie night list for Friday\", \"hide every Turkish group\", \"go back 30 seconds\".":
       "Питайте що завгодно про те, що йде: \"play TSN 1\", \"what's on tonight\", \"put on the Habs game\", \"make me a movie night list for Friday\", \"hide every Turkish group\", \"go back 30 seconds\".",
-  "Try: \"play TSN 1\", \"what's on\", \"pause\", \"go back 30 seconds\", \"open the movies\", \"put on the Habs game\", \"add this to my watch list\". Add your own AI in Settings > Vesper AI for anything else.":
-      "Спробуйте: \"play TSN 1\", \"what's on\", \"pause\", \"go back 30 seconds\", \"open the movies\", \"put on the Habs game\", \"add this to my watch list\". Для всього іншого додайте власний ШІ в Налаштування > Vesper AI.",
+  "Try: \"play TSN 1\", \"what's on\", \"pause\", \"go back 30 seconds\", \"open the movies\", \"put on the Habs game\", \"add this to my watch list\". Add your own AI in Settings > Hometivi AI for anything else.":
+      "Спробуйте: \"play TSN 1\", \"what's on\", \"pause\", \"go back 30 seconds\", \"open the movies\", \"put on the Habs game\", \"add this to my watch list\". Для всього іншого додайте власний ШІ в Налаштування > Hometivi AI.",
   "Vesper shortcut": "Ярлик Vesper",
   "A ✨ Vesper 🎙️ row in the TV menu, under Search (a mic in the phone header).":
       "Рядок ✨ Vesper 🎙️ у меню ТБ під «Пошуком» (мікрофон у заголовку на телефоні).",
@@ -4179,8 +4179,8 @@ const Map<String, String> kUk = {
   // Settings > Appearance > Look > Main tabs (2026-11-29).
   "Main tabs":
       "Головні вкладки",
-  "Where the main tabs sit: the column on the left, or a pill along the top (Settings, Update Content, Vesper AI and Exit are in its More). The pill can stay up or slide away while you browse: Up brings it back. Just for this profile.":
-      "Де розташовані головні вкладки: колонка ліворуч або пігулка вгорі (Налаштування, Оновити вміст, Vesper AI і Вихід у її «Більше»). Пігулка може лишатися видимою або ховатися, поки ви переглядаєте: «Вгору» повертає її. Лише для цього профілю.",
+  "Where the main tabs sit: the column on the left, or a pill along the top (Settings, Update Content, Hometivi AI and Exit are in its More). The pill can stay up or slide away while you browse: Up brings it back. Just for this profile.":
+      "Де розташовані головні вкладки: колонка ліворуч або пігулка вгорі (Налаштування, Оновити вміст, Hometivi AI і Вихід у її «Більше»). Пігулка може лишатися видимою або ховатися, поки ви переглядаєте: «Вгору» повертає її. Лише для цього профілю.",
   "Left column":
       "Колонка ліворуч",
   "Top pill":
@@ -5650,8 +5650,8 @@ const Map<String, String> kUk = {
       "Усе, що ви налаштуєте тут, є в Налаштуваннях, щоб змінити будь-коли.",
   'Every hold menu and remote shortcut: Settings > Help > Remote tips (a code to open on your phone).':
       "Усі меню довгого натискання та скорочення пульта: Налаштування > Довідка > Поради щодо пульта (код, який відкривається на телефоні).",
-  'Ask Vesper: say or type what you want, like "play the hockey game" or "make the text bigger". Vesper AI is with the tabs.':
-      "Запитайте Vesper: скажіть або введіть, що хочете, наприклад «увімкни хокейний матч» чи «збільш текст». Vesper AI поруч із вкладками.",
+  'Ask Vesper: say or type what you want, like "play the hockey game" or "make the text bigger". Hometivi AI is with the tabs.':
+      "Запитайте Vesper: скажіть або введіть, що хочете, наприклад «увімкни хокейний матч» чи «збільш текст». Hometivi AI поруч із вкладками.",
   'Run this again: Settings > Help > Setup walkthrough.':
       "Щоб запустити знову: Налаштування > Довідка > Майстер налаштування.",
   "You're all set": "Усе готово",
@@ -6094,26 +6094,26 @@ const Map<String, String> kUk = {
       "Додайте цю сторінку на головний екран, щоб пульт був під рукою.",
   "Can't reach the TV. Is Hometivi open on it? If its address changed, scan its QR code again.":
       "Не вдається з'єднатися з телевізором. Чи відкрито на ньому Hometivi? Якщо його адреса змінилася, знову відскануйте QR-код.",
-  "Scan the QR code on your TV: Settings > Backup & devices > Vesper Remote.":
-      "Відскануйте QR-код на телевізорі: Налаштування > Резервні копії та пристрої > Vesper Remote.",
+  "Scan the QR code on your TV: Settings > Backup & devices > Hometivi Remote.":
+      "Відскануйте QR-код на телевізорі: Налаштування > Резервні копії та пристрої > Hometivi Remote.",
   "This TV no longer knows this phone. Scan the QR code on the TV again.":
       "Цей телевізор більше не знає цей телефон. Знову відскануйте QR-код на телевізорі.",
   "This is another TV. Scan the QR code on the TV you want to use.":
       "Це інший телевізор. Відскануйте QR-код на телевізорі, яким хочете керувати.",
-  "Vesper Remote uses the Play on TV switch, which is off on this TV.":
-      "Vesper Remote використовує перемикач «Відтворити на телевізорі», який на цьому телевізорі вимкнено.",
+  "Hometivi Remote uses the Play on TV switch, which is off on this TV.":
+      "Hometivi Remote використовує перемикач «Відтворити на телевізорі», який на цьому телевізорі вимкнено.",
   "Turn on Play on TV":
       "Увімкнути «Відтворити на телевізорі»",
-  "Connect this TV to Wi-Fi to use Vesper Remote.":
-      "Під'єднайте цей телевізор до Wi-Fi, щоб користуватися Vesper Remote.",
+  "Connect this TV to Wi-Fi to use Hometivi Remote.":
+      "Під'єднайте цей телевізор до Wi-Fi, щоб користуватися Hometivi Remote.",
   "Scan with your phone's camera: it becomes this TV's remote, no app needed.":
       "Відскануйте камерою телефона: він стане пультом цього телевізора, без застосунку.",
   "Your phone and this TV on the same Wi-Fi. Add the page to the phone's Home screen to keep it.":
       "Телефон і цей телевізор в одній мережі Wi-Fi. Додайте сторінку на головний екран телефона, щоб зберегти її.",
-  "Vesper Remote uses the Play on TV switch, which is off on this computer.":
-      "Vesper Remote використовує перемикач «Відтворити на телевізорі», який на цьому комп'ютері вимкнено.",
-  "Connect this computer to your home network to use Vesper Remote.":
-      "Під'єднайте цей комп'ютер до домашньої мережі, щоб користуватися Vesper Remote.",
+  "Hometivi Remote uses the Play on TV switch, which is off on this computer.":
+      "Hometivi Remote використовує перемикач «Відтворити на телевізорі», який на цьому комп'ютері вимкнено.",
+  "Connect this computer to your home network to use Hometivi Remote.":
+      "Під'єднайте цей комп'ютер до домашньої мережі, щоб користуватися Hometivi Remote.",
   "Scan with your phone's camera: it becomes this computer's remote, no app needed.":
       "Відскануйте камерою телефона: він стане пультом цього комп'ютера, без застосунку.",
   "Your phone and this computer on the same home network. Add the page to the phone's Home screen to keep it.":

@@ -2854,8 +2854,8 @@ const Map<String, String> kEl = {
   "I did not hear anything.": "Δεν άκουσα τίποτα.",
   "Listening stopped because another screen opened. Press Talk to try again, or type instead.":
       "Η ακρόαση σταμάτησε επειδή άνοιξε άλλη οθόνη. Πατήστε «Μίλα» για να δοκιμάσετε ξανά ή πληκτρολογήστε.",
-  "I did not understand \"{text}\". Try \"play TSN 1\", \"what's on\" or \"open the movies\". Add your own AI in Settings > Vesper AI for anything else.":
-      "Δεν κατάλαβα «{text}». Δοκίμασε «play TSN 1», «what's on» ή «open the movies». Πρόσθεσε τη δική σου AI στις Ρυθμίσεις > Vesper AI για οτιδήποτε άλλο.",
+  "I did not understand \"{text}\". Try \"play TSN 1\", \"what's on\" or \"open the movies\". Add your own AI in Settings > Hometivi AI for anything else.":
+      "Δεν κατάλαβα «{text}». Δοκίμασε «play TSN 1», «what's on» ή «open the movies». Πρόσθεσε τη δική σου AI στις Ρυθμίσεις > Hometivi AI για οτιδήποτε άλλο.",
   "Opened {title}": "Άνοιξε: {title}",
   "Playing {title}": "Παίζει: {title}",
   "Playing {game} on {title}": "{game} στο {title}",
@@ -3087,8 +3087,8 @@ const Map<String, String> kEl = {
   "{title} is already on your watch list": "Το {title} είναι ήδη στη λίστα σου",
   "Ask me anything about what's on: \"play TSN 1\", \"what's on tonight\", \"put on the Habs game\", \"make me a movie night list for Friday\", \"hide every Turkish group\", \"go back 30 seconds\".":
       "Ρώτα με ό,τι θέλεις για το πρόγραμμα: «play TSN 1», «τι παίζει απόψε», «put on the Olympiacos game», «κάνε μου λίστα ταινιών για την Παρασκευή», «κρύψε όλες τις τουρκικές ομάδες», «go back 30 seconds».",
-  "Try: \"play TSN 1\", \"what's on\", \"pause\", \"go back 30 seconds\", \"open the movies\", \"put on the Habs game\", \"add this to my watch list\". Add your own AI in Settings > Vesper AI for anything else.":
-      "Δοκίμασε: «play TSN 1», «what's on», «pause», «go back 30 seconds», «open the movies», «put on the Olympiacos game», «add this to my watch list». Πρόσθεσε τη δική σου AI στις Ρυθμίσεις > Vesper AI για οτιδήποτε άλλο.",
+  "Try: \"play TSN 1\", \"what's on\", \"pause\", \"go back 30 seconds\", \"open the movies\", \"put on the Habs game\", \"add this to my watch list\". Add your own AI in Settings > Hometivi AI for anything else.":
+      "Δοκίμασε: «play TSN 1», «what's on», «pause», «go back 30 seconds», «open the movies», «put on the Olympiacos game», «add this to my watch list». Πρόσθεσε τη δική σου AI στις Ρυθμίσεις > Hometivi AI για οτιδήποτε άλλο.",
   "Vesper shortcut": "Συντόμευση Vesper",
   "A ✨ Vesper 🎙️ row in the TV menu, under Search (a mic in the phone header).":
       "Μια γραμμή ✨ Vesper 🎙️ στο μενού της τηλεόρασης, κάτω από την Αναζήτηση (ένα μικρόφωνο στην κεφαλίδα στο κινητό).",
@@ -4321,8 +4321,8 @@ const Map<String, String> kEl = {
   // Settings > Appearance > Look > Main tabs (2026-11-29).
   "Main tabs":
       "Κύριες καρτέλες",
-  "Where the main tabs sit: the column on the left, or a pill along the top (Settings, Update Content, Vesper AI and Exit are in its More). The pill can stay up or slide away while you browse: Up brings it back. Just for this profile.":
-      "Πού βρίσκονται οι κύριες καρτέλες: η στήλη αριστερά ή μια μπάρα επάνω (οι Ρυθμίσεις, η Ενημέρωση περιεχομένου, το Vesper AI και η Έξοδος είναι στο Περισσότερα της). Η μπάρα μπορεί να μένει ορατή ή να κρύβεται όσο περιηγείστε: το Πάνω την επαναφέρει. Μόνο για αυτό το προφίλ.",
+  "Where the main tabs sit: the column on the left, or a pill along the top (Settings, Update Content, Hometivi AI and Exit are in its More). The pill can stay up or slide away while you browse: Up brings it back. Just for this profile.":
+      "Πού βρίσκονται οι κύριες καρτέλες: η στήλη αριστερά ή μια μπάρα επάνω (οι Ρυθμίσεις, η Ενημέρωση περιεχομένου, το Hometivi AI και η Έξοδος είναι στο Περισσότερα της). Η μπάρα μπορεί να μένει ορατή ή να κρύβεται όσο περιηγείστε: το Πάνω την επαναφέρει. Μόνο για αυτό το προφίλ.",
   "Left column":
       "Στήλη αριστερά",
   "Top pill":
@@ -5794,8 +5794,8 @@ const Map<String, String> kEl = {
       "Ό,τι ρυθμίσετε εδώ βρίσκεται στις Ρυθμίσεις, για να το αλλάξετε όποτε θέλετε.",
   'Every hold menu and remote shortcut: Settings > Help > Remote tips (a code to open on your phone).':
       "Όλα τα μενού παρατεταμένου πατήματος και οι συντομεύσεις του τηλεχειριστηρίου: Ρυθμίσεις > Βοήθεια > Συμβουλές τηλεχειριστηρίου (ένας κωδικός για να ανοίξετε στο κινητό σας).",
-  'Ask Vesper: say or type what you want, like "play the hockey game" or "make the text bigger". Vesper AI is with the tabs.':
-      "Ρωτήστε τη Vesper: πείτε ή γράψτε τι θέλετε, όπως «παίξε τον αγώνα χόκεϊ» ή «μεγάλωσε το κείμενο». Η Vesper AI βρίσκεται μαζί με τις καρτέλες.",
+  'Ask Vesper: say or type what you want, like "play the hockey game" or "make the text bigger". Hometivi AI is with the tabs.':
+      "Ρωτήστε τη Vesper: πείτε ή γράψτε τι θέλετε, όπως «παίξε τον αγώνα χόκεϊ» ή «μεγάλωσε το κείμενο». Η Hometivi AI βρίσκεται μαζί με τις καρτέλες.",
   'Run this again: Settings > Help > Setup walkthrough.':
       "Για να το ξανακάνετε: Ρυθμίσεις > Βοήθεια > Οδηγός ρύθμισης.",
   "You're all set": "Όλα έτοιμα",
@@ -6238,26 +6238,26 @@ const Map<String, String> kEl = {
       "Προσθέστε αυτή τη σελίδα στην αρχική οθόνη για να έχετε το τηλεχειριστήριο με ένα άγγιγμα.",
   "Can't reach the TV. Is Hometivi open on it? If its address changed, scan its QR code again.":
       "Δεν είναι δυνατή η σύνδεση με την τηλεόραση. Είναι ανοιχτό το Hometivi; Αν άλλαξε η διεύθυνσή της, σαρώστε ξανά τον κωδικό QR.",
-  "Scan the QR code on your TV: Settings > Backup & devices > Vesper Remote.":
-      "Σαρώστε τον κωδικό QR στην τηλεόρασή σας: Ρυθμίσεις > Αντίγραφα και συσκευές > Vesper Remote.",
+  "Scan the QR code on your TV: Settings > Backup & devices > Hometivi Remote.":
+      "Σαρώστε τον κωδικό QR στην τηλεόρασή σας: Ρυθμίσεις > Αντίγραφα και συσκευές > Hometivi Remote.",
   "This TV no longer knows this phone. Scan the QR code on the TV again.":
       "Αυτή η τηλεόραση δεν αναγνωρίζει πια αυτό το τηλέφωνο. Σαρώστε ξανά τον κωδικό QR στην τηλεόραση.",
   "This is another TV. Scan the QR code on the TV you want to use.":
       "Αυτή είναι άλλη τηλεόραση. Σαρώστε τον κωδικό QR στην τηλεόραση που θέλετε να χρησιμοποιήσετε.",
-  "Vesper Remote uses the Play on TV switch, which is off on this TV.":
-      "Το Vesper Remote χρησιμοποιεί τον διακόπτη Αναπαραγωγή στην τηλεόραση, που είναι κλειστός σε αυτή την τηλεόραση.",
+  "Hometivi Remote uses the Play on TV switch, which is off on this TV.":
+      "Το Hometivi Remote χρησιμοποιεί τον διακόπτη Αναπαραγωγή στην τηλεόραση, που είναι κλειστός σε αυτή την τηλεόραση.",
   "Turn on Play on TV":
       "Ενεργοποίηση: Αναπαραγωγή στην τηλεόραση",
-  "Connect this TV to Wi-Fi to use Vesper Remote.":
-      "Συνδέστε αυτή την τηλεόραση στο Wi-Fi για να χρησιμοποιήσετε το Vesper Remote.",
+  "Connect this TV to Wi-Fi to use Hometivi Remote.":
+      "Συνδέστε αυτή την τηλεόραση στο Wi-Fi για να χρησιμοποιήσετε το Hometivi Remote.",
   "Scan with your phone's camera: it becomes this TV's remote, no app needed.":
       "Σαρώστε με την κάμερα του τηλεφώνου σας: γίνεται το τηλεχειριστήριο αυτής της τηλεόρασης, χωρίς εφαρμογή.",
   "Your phone and this TV on the same Wi-Fi. Add the page to the phone's Home screen to keep it.":
       "Το τηλέφωνο και αυτή η τηλεόραση στο ίδιο Wi-Fi. Προσθέστε τη σελίδα στην αρχική οθόνη του τηλεφώνου για να την κρατήσετε.",
-  "Vesper Remote uses the Play on TV switch, which is off on this computer.":
-      "Το Vesper Remote χρησιμοποιεί τον διακόπτη Αναπαραγωγή στην τηλεόραση, που είναι κλειστός σε αυτόν τον υπολογιστή.",
-  "Connect this computer to your home network to use Vesper Remote.":
-      "Συνδέστε αυτόν τον υπολογιστή στο οικιακό σας δίκτυο για να χρησιμοποιήσετε το Vesper Remote.",
+  "Hometivi Remote uses the Play on TV switch, which is off on this computer.":
+      "Το Hometivi Remote χρησιμοποιεί τον διακόπτη Αναπαραγωγή στην τηλεόραση, που είναι κλειστός σε αυτόν τον υπολογιστή.",
+  "Connect this computer to your home network to use Hometivi Remote.":
+      "Συνδέστε αυτόν τον υπολογιστή στο οικιακό σας δίκτυο για να χρησιμοποιήσετε το Hometivi Remote.",
   "Scan with your phone's camera: it becomes this computer's remote, no app needed.":
       "Σαρώστε με την κάμερα του τηλεφώνου σας: γίνεται το τηλεχειριστήριο αυτού του υπολογιστή, χωρίς εφαρμογή.",
   "Your phone and this computer on the same home network. Add the page to the phone's Home screen to keep it.":

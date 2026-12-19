@@ -205,7 +205,7 @@ class _VesperAiSettingsScreenState extends State<VesperAiSettingsScreen> {
     final linkOn = _storage.getAiLinkEnabled();
     final connector = McpBridge.instance.connectorUrl;
     return SettingsScaffold(
-      title: 'Vesper AI',
+      title: 'Hometivi AI',
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(

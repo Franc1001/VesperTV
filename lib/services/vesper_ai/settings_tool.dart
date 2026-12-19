@@ -868,7 +868,7 @@ final List<_AiSetting> _aiSettings = [
           '{"tabs": [...], "more": [...]}. tabs = the pill in order, more = '
           'the ones moved into More menu. Ids: Home, search, multiview, '
           'sports, TV, ondemand, hub, music, recordings. More, Settings, '
-          'Update Content, Vesper AI and Exit always stay in More. Keep at '
+          'Update Content, Hometivi AI and Exit always stay in More. Keep at '
           'least 2 in tabs. The left tabs column has its own order: '
           'column_tab_order.',
       read: (b) => b.prefs.tabLayoutJson,

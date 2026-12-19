@@ -729,7 +729,7 @@ class SettingsCatalog {
               icon: Icons.view_week_outlined,
               title: tr('Main tabs'),
               help: tr(
-                  "Where the main tabs sit: the column on the left, or a pill along the top (Settings, Update Content, Vesper AI and Exit are in its More). The pill can stay up or slide away while you browse: Up brings it back. Just for this profile."),
+                  "Where the main tabs sit: the column on the left, or a pill along the top (Settings, Update Content, Hometivi AI and Exit are in its More). The pill can stay up or slide away while you browse: Up brings it back. Just for this profile."),
               options: [
                 SettingsOption('column', tr('Left column')),
                 SettingsOption('pill', tr('Top pill')),
@@ -2807,7 +2807,7 @@ class SettingsCatalog {
   SettingsCategory _vesper() => SettingsCategory(
         id: 'vesper',
         icon: Icons.auto_awesome,
-        title: 'Vesper AI',
+        title: 'Hometivi AI',
         description: tr(
             'Talk to Hometivi with your remote\'s microphone, your phone or by typing. Bring your own AI for more, or link the AI app you already use.'),
         sections: [
@@ -2852,7 +2852,7 @@ class SettingsCatalog {
             SettingsLink(
                 id: 'vesper_ai',
                 icon: Icons.tune,
-                title: 'Vesper AI',
+                title: 'Hometivi AI',
                 subtitle: tr('Voice, your own AI, AI apps'),
                 page: (_) => const VesperAiSettingsScreen()),
           ]),
@@ -3044,23 +3044,23 @@ class SettingsCatalog {
           if (PlayOnTv.canReceive) _playOnTv(),
           // A phone: Vesper Remote drives VesperTV on a TV on the Wi-Fi.
           if (VesperRemoteScreen.available)
-            SettingsSection(title: 'Vesper Remote', [
+            SettingsSection(title: 'Hometivi Remote', [
               SettingsLink(
                   id: 'vesper_remote',
                   icon: Icons.settings_remote_outlined,
-                  title: 'Vesper Remote',
+                  title: 'Hometivi Remote',
                   subtitle: tr('Drive Hometivi on your TV from this phone'),
                   page: (_) => const VesperRemoteScreen()),
             ]),
           // A TV box: a QR code for the remote's page on a phone, no app
           // needed (Vesper Remote on the web).
           if (WebRemoteQrScreen.available)
-            SettingsSection(title: 'Vesper Remote', [
+            SettingsSection(title: 'Hometivi Remote', [
               SettingsLink(
                   id: 'vesper_remote_web',
                   floating: true,
                   icon: Icons.settings_remote_outlined,
-                  title: 'Vesper Remote',
+                  title: 'Hometivi Remote',
                   subtitle: tr(
                       'Your phone as the remote: scan a code, no app needed'),
                   page: (_) => const WebRemoteQrScreen()),

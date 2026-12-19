@@ -245,7 +245,7 @@ class McpBridge {
         'error': {
           'code': -32000,
           'message': 'AI apps are off on this TV. Turn them on in Settings > '
-              'Vesper AI > AI apps.'
+              'Hometivi AI > AI apps.'
         }
       };
     }

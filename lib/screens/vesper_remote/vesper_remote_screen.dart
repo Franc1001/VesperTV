@@ -570,7 +570,7 @@ class _VesperRemoteScreenState extends State<VesperRemoteScreen> {
       const Icon(Icons.settings_remote_outlined, size: 22),
       const SizedBox(width: 8),
       const Expanded(
-        child: Text('Vesper Remote',
+        child: Text('Hometivi Remote',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
@@ -638,7 +638,7 @@ class _VesperRemoteScreenState extends State<VesperRemoteScreen> {
         // Full screen on what plays (the card says when it can).
         onTap: () => _client.action(RemoteActions.fullScreen),
         age: _client.stateAge,
-        tvName: _tv?.name ?? 'Vesper Remote',
+        tvName: _tv?.name ?? 'Hometivi Remote',
         status: _statusLine() ??
             (_tv == null && !_looking
                 ? (_tvs.isEmpty

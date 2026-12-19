@@ -215,7 +215,7 @@ class _ConfirmDialog extends StatelessWidget {
       title: Row(children: [
         Icon(Icons.auto_awesome, color: Theme.of(context).colorScheme.primary),
         const SizedBox(width: 10),
-        const Text('Vesper AI'),
+        const Text('Hometivi AI'),
       ]),
       content: Text(text),
       actions: [

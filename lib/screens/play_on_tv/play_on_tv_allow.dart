@@ -105,7 +105,7 @@ class _AllowDialogState extends State<_AllowDialog>
             color: accent),
         const SizedBox(width: 10),
         Flexible(
-            child: Text(widget.remote ? 'Vesper Remote' : tr('Play on TV'))),
+            child: Text(widget.remote ? 'Hometivi Remote' : tr('Play on TV'))),
       ]),
       content: Text(widget.remote
           ? tr('Allow {phone} to control Hometivi on this TV?',

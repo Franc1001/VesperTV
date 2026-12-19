@@ -2795,8 +2795,8 @@ const Map<String, String> kDe = {
   "I did not hear anything.": "Ich habe nichts gehört.",
   "Listening stopped because another screen opened. Press Talk to try again, or type instead.":
       "Das Zuhören wurde beendet, weil sich ein anderer Bildschirm geöffnet hat. Drücken Sie Sprechen, um es erneut zu versuchen, oder tippen Sie.",
-  "I did not understand \"{text}\". Try \"play TSN 1\", \"what's on\" or \"open the movies\". Add your own AI in Settings > Vesper AI for anything else.":
-      "„{text}“ habe ich nicht verstanden. Versuche „spiel TSN 1“, „was läuft“ oder „öffne die Filme“. Für alles andere füge in Einstellungen > Vesper AI deine eigene KI hinzu.",
+  "I did not understand \"{text}\". Try \"play TSN 1\", \"what's on\" or \"open the movies\". Add your own AI in Settings > Hometivi AI for anything else.":
+      "„{text}“ habe ich nicht verstanden. Versuche „spiel TSN 1“, „was läuft“ oder „öffne die Filme“. Für alles andere füge in Einstellungen > Hometivi AI deine eigene KI hinzu.",
   "Opened {title}": "{title} geöffnet",
   "Playing {title}": "{title} läuft",
   "Playing {game} on {title}": "{game} auf {title}",
@@ -3029,8 +3029,8 @@ const Map<String, String> kDe = {
       "{title} ist schon auf deiner Merkliste",
   "Ask me anything about what's on: \"play TSN 1\", \"what's on tonight\", \"put on the Habs game\", \"make me a movie night list for Friday\", \"hide every Turkish group\", \"go back 30 seconds\".":
       "Frag mich alles zum Programm: „spiel TSN 1“, „was läuft heute Abend“, „das Spiel von Bayern“, „mach mir eine Filmliste für Freitag“, „blende alle türkischen Gruppen aus“, „zurück 30 Sekunden“.",
-  "Try: \"play TSN 1\", \"what's on\", \"pause\", \"go back 30 seconds\", \"open the movies\", \"put on the Habs game\", \"add this to my watch list\". Add your own AI in Settings > Vesper AI for anything else.":
-      "Versuche: „spiel TSN 1“, „was läuft“, „pausieren“, „zurück 30 Sekunden“, „öffne die Filme“, „das Spiel von Bayern“, „zur Merkliste hinzufügen“. Für alles andere füge in Einstellungen > Vesper AI deine eigene KI hinzu.",
+  "Try: \"play TSN 1\", \"what's on\", \"pause\", \"go back 30 seconds\", \"open the movies\", \"put on the Habs game\", \"add this to my watch list\". Add your own AI in Settings > Hometivi AI for anything else.":
+      "Versuche: „spiel TSN 1“, „was läuft“, „pausieren“, „zurück 30 Sekunden“, „öffne die Filme“, „das Spiel von Bayern“, „zur Merkliste hinzufügen“. Für alles andere füge in Einstellungen > Hometivi AI deine eigene KI hinzu.",
   "Vesper shortcut": "Vesper-Verknüpfung",
   "A ✨ Vesper 🎙️ row in the TV menu, under Search (a mic in the phone header).":
       "Eine Zeile ✨ Vesper 🎙️ im TV-Menü unter Suche (ein Mikrofon in der Kopfzeile am Handy).",
@@ -4253,8 +4253,8 @@ const Map<String, String> kDe = {
   // Settings > Appearance > Look > Main tabs (2026-11-29).
   "Main tabs":
       "Hauptreiter",
-  "Where the main tabs sit: the column on the left, or a pill along the top (Settings, Update Content, Vesper AI and Exit are in its More). The pill can stay up or slide away while you browse: Up brings it back. Just for this profile.":
-      "Wo die Hauptreiter sitzen: die Spalte links oder eine Pille oben (Einstellungen, Inhalte aktualisieren, Vesper AI und Beenden sind in ihrem Mehr). Die Pille kann sichtbar bleiben oder beim Stöbern wegfahren: Hoch holt sie zurück. Nur für dieses Profil.",
+  "Where the main tabs sit: the column on the left, or a pill along the top (Settings, Update Content, Hometivi AI and Exit are in its More). The pill can stay up or slide away while you browse: Up brings it back. Just for this profile.":
+      "Wo die Hauptreiter sitzen: die Spalte links oder eine Pille oben (Einstellungen, Inhalte aktualisieren, Hometivi AI und Beenden sind in ihrem Mehr). Die Pille kann sichtbar bleiben oder beim Stöbern wegfahren: Hoch holt sie zurück. Nur für dieses Profil.",
   "Left column":
       "Spalte links",
   "Top pill":
@@ -5726,8 +5726,8 @@ const Map<String, String> kDe = {
       "Alles, was du hier einstellst, findest du in den Einstellungen, um es jederzeit zu ändern.",
   'Every hold menu and remote shortcut: Settings > Help > Remote tips (a code to open on your phone).':
       "Alle Haltemenüs und Fernbedienungs-Shortcuts: Einstellungen > Hilfe > Tipps zur Fernbedienung (ein Code, den du auf dem Handy öffnest).",
-  'Ask Vesper: say or type what you want, like "play the hockey game" or "make the text bigger". Vesper AI is with the tabs.':
-      "Frag Vesper: sag oder tipp, was du willst, zum Beispiel „spiel das Eishockeyspiel“ oder „mach den Text größer“. Vesper AI ist bei den Tabs.",
+  'Ask Vesper: say or type what you want, like "play the hockey game" or "make the text bigger". Hometivi AI is with the tabs.':
+      "Frag Vesper: sag oder tipp, was du willst, zum Beispiel „spiel das Eishockeyspiel“ oder „mach den Text größer“. Hometivi AI ist bei den Tabs.",
   'Run this again: Settings > Help > Setup walkthrough.':
       "Noch einmal ausführen: Einstellungen > Hilfe > Einrichtungsassistent.",
   "You're all set": "Alles bereit",
@@ -6170,26 +6170,26 @@ const Map<String, String> kDe = {
       "Füge diese Seite zum Home-Bildschirm hinzu, damit die Fernbedienung nur einen Tipp entfernt ist.",
   "Can't reach the TV. Is Hometivi open on it? If its address changed, scan its QR code again.":
       "Der Fernseher ist nicht erreichbar. Ist Hometivi dort geöffnet? Wenn sich seine Adresse geändert hat, scanne seinen QR-Code erneut.",
-  "Scan the QR code on your TV: Settings > Backup & devices > Vesper Remote.":
-      "Scanne den QR-Code auf deinem Fernseher: Einstellungen > Sicherung & Geräte > Vesper Remote.",
+  "Scan the QR code on your TV: Settings > Backup & devices > Hometivi Remote.":
+      "Scanne den QR-Code auf deinem Fernseher: Einstellungen > Sicherung & Geräte > Hometivi Remote.",
   "This TV no longer knows this phone. Scan the QR code on the TV again.":
       "Dieser Fernseher kennt dieses Telefon nicht mehr. Scanne den QR-Code auf dem Fernseher erneut.",
   "This is another TV. Scan the QR code on the TV you want to use.":
       "Das ist ein anderer Fernseher. Scanne den QR-Code auf dem Fernseher, den du nutzen möchtest.",
-  "Vesper Remote uses the Play on TV switch, which is off on this TV.":
-      "Vesper Remote nutzt den Schalter Auf dem TV abspielen, der auf diesem Fernseher aus ist.",
+  "Hometivi Remote uses the Play on TV switch, which is off on this TV.":
+      "Hometivi Remote nutzt den Schalter Auf dem TV abspielen, der auf diesem Fernseher aus ist.",
   "Turn on Play on TV":
       "Auf dem TV abspielen einschalten",
-  "Connect this TV to Wi-Fi to use Vesper Remote.":
-      "Verbinde diesen Fernseher mit dem WLAN, um Vesper Remote zu nutzen.",
+  "Connect this TV to Wi-Fi to use Hometivi Remote.":
+      "Verbinde diesen Fernseher mit dem WLAN, um Hometivi Remote zu nutzen.",
   "Scan with your phone's camera: it becomes this TV's remote, no app needed.":
       "Mit der Kamera des Telefons scannen: Es wird zur Fernbedienung dieses Fernsehers, ganz ohne App.",
   "Your phone and this TV on the same Wi-Fi. Add the page to the phone's Home screen to keep it.":
       "Telefon und dieser Fernseher im selben WLAN. Füge die Seite zum Home-Bildschirm des Telefons hinzu, um sie zu behalten.",
-  "Vesper Remote uses the Play on TV switch, which is off on this computer.":
-      "Vesper Remote nutzt den Schalter Auf dem TV abspielen, der auf diesem Computer aus ist.",
-  "Connect this computer to your home network to use Vesper Remote.":
-      "Verbinde diesen Computer mit deinem Heimnetz, um Vesper Remote zu nutzen.",
+  "Hometivi Remote uses the Play on TV switch, which is off on this computer.":
+      "Hometivi Remote nutzt den Schalter Auf dem TV abspielen, der auf diesem Computer aus ist.",
+  "Connect this computer to your home network to use Hometivi Remote.":
+      "Verbinde diesen Computer mit deinem Heimnetz, um Hometivi Remote zu nutzen.",
   "Scan with your phone's camera: it becomes this computer's remote, no app needed.":
       "Mit der Kamera des Telefons scannen: Es wird zur Fernbedienung dieses Computers, ganz ohne App.",
   "Your phone and this computer on the same home network. Add the page to the phone's Home screen to keep it.":

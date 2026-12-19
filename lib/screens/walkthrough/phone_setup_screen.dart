@@ -175,7 +175,7 @@ class _PhoneSetupScreenState extends State<PhoneSetupScreen> {
     } else if (_looking) {
       body = '';
     } else if (link == null) {
-      body = tr('Connect this TV to Wi-Fi to use Vesper Remote.');
+      body = tr('Connect this TV to Wi-Fi to use Hometivi Remote.');
     } else if (_setup.phones > 0) {
       body = _setup.busy == PhoneSetup.playlist
           ? tr('Checking the playlist…')

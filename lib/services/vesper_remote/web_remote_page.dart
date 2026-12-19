@@ -55,7 +55,7 @@ class WebRemotePage {
     'Reconnecting...',
     'Rewind',
     'Round trip',
-    'Scan the QR code on your TV: Settings > Backup & devices > Vesper Remote.',
+    'Scan the QR code on your TV: Settings > Backup & devices > Hometivi Remote.',
     'Search',
     'Sections',
     'Send',
@@ -209,7 +209,7 @@ class WebRemotePage {
   /// Add to Home Screen: no start_url, so the phone keeps the address it
   /// opened, the key after the '#' included (an iPhone's Home screen copy
   /// has its own storage: the address is how it knows the key).
-  static const manifest = '{"name":"Vesper Remote","short_name":"Remote",'
+  static const manifest = '{"name":"Hometivi Remote","short_name":"Remote",'
       '"display":"standalone","background_color":"#0b0d10",'
       '"theme_color":"#0b0d10","icons":[{"src":"/remote/icon.png",'
       '"sizes":"192x192","type":"image/png"}]}';
