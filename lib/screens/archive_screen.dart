@@ -54,6 +54,8 @@ import '../widgets/hub_row_label.dart';
 import '../utils/hub_title_order.dart';
 import '../utils/refined_finish.dart';
 import '../utils/smooth_scroll.dart';
+import '../utils/plum_look.dart';
+import '../widgets/baked_backdrop.dart';
 
 /// The Archive tab: classic, public-domain films and series from the
 /// user's own sources (Settings > Archive sources, any server speaking the
@@ -1459,6 +1461,12 @@ class _ArchiveScreenState extends State<ArchiveScreen>
           backgroundColor: Colors.black,
           body: Stack(
             children: [
+              // Hometivi: the theme's own page, not black (owner, 2026-12-20).
+              if (HomeLook.backdrop() case final page?
+                  when !context.read<AppPreferences>().oledBlack)
+                Positioned.fill(
+                    child: RepaintBoundary(
+                        child: BakedBackdrop(layers: page))),
               Positioned.fill(
                 child: ListenableBuilder(
                   listenable: Listenable.merge(

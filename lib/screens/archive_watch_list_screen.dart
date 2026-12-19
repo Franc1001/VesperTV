@@ -15,6 +15,7 @@ import 'archive_detail_screen.dart';
 import 'archive_playback.dart';
 import '../utils/hub_title_order.dart';
 import '../utils/smooth_scroll.dart';
+import '../utils/plum_look.dart';
 
 /// Media Hub > Watch list: the viewer's Media Hub titles on their watch
 /// list (Watch list button on a movie / show page, or Vesper AI), in two
@@ -196,9 +197,9 @@ class _ArchiveWatchListScreenState extends State<ArchiveWatchListScreen> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: HomeLook.pageColour,
       appBar: AppBar(
-        backgroundColor: Colors.black,
+        backgroundColor: HomeLook.pageColour,
         title: Text(tr('Watch list')),
       ),
       body: items.isEmpty

@@ -10,6 +10,7 @@ import '../utils/tv_theme.dart';
 import '../widgets/mode_button.dart';
 import '../l10n/l10n.dart';
 import '../utils/app_font.dart';
+import '../utils/plum_look.dart';
 
 /// The actual progress UI for a full catalog sync — phase text + a
 /// progress bar off [PlaylistManager]'s existing warm-up counters.
@@ -135,7 +136,7 @@ class CatalogSyncScreen extends StatelessWidget {
           if (!didPop) onBack?.call();
         },
         child: Scaffold(
-          backgroundColor: Colors.black,
+          backgroundColor: HomeLook.pageColour,
           body: CatalogSyncBody(
             playlist: playlist,
             footer: [
@@ -223,7 +224,7 @@ Future<bool> confirmAndRunFullCatalogSync(
     Navigator.of(context),
     syncFuture,
     (_) => Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: HomeLook.pageColour,
         body: CatalogSyncBody(playlist: playlist)),
   );
   refreshGuideAfterContentUpdate(epg);

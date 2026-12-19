@@ -16,6 +16,7 @@ import 'desktop_player_screen.dart';
 import 'player_screen.dart';
 import '../utils/desktop_platform.dart';
 import '../utils/smooth_scroll.dart';
+import '../utils/plum_look.dart';
 
 /// One row of Media Hub > Live TV: a TV add-on catalog, or one genre of it.
 class LiveTvRow {
@@ -246,9 +247,9 @@ class _ArchiveLiveTvScreenState extends State<ArchiveLiveTvScreen> {
   Widget build(BuildContext context) {
     final rows = _rows;
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: HomeLook.pageColour,
       appBar: AppBar(
-        backgroundColor: Colors.black,
+        backgroundColor: HomeLook.pageColour,
         title: Text(tr('Live TV')),
       ),
       body: Focus(

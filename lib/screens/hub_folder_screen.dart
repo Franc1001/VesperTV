@@ -25,6 +25,7 @@ import 'archive_detail_screen.dart';
 import 'archive_playback.dart';
 import '../utils/hub_title_order.dart';
 import '../utils/smooth_scroll.dart';
+import '../utils/plum_look.dart';
 
 /// A collection tile's page (OK on "Netflix" in the Media Hub tab's
 /// Streaming row): the folder's backdrop and title logo, then one poster
@@ -427,7 +428,7 @@ class _HubFolderScreenState extends State<HubFolderScreen> {
               Navigator.of(context).maybePop(),
       },
       child: Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: HomeLook.pageColour,
         body: Stack(
           children: [
             Positioned(

@@ -6,6 +6,7 @@ import '../utils/tv_theme.dart';
 import '../widgets/mode_button.dart';
 import '../l10n/l10n.dart';
 import '../utils/app_font.dart';
+import '../utils/plum_look.dart';
 
 /// What the new viewer picked on [WelcomeAddPlaylistScreen].
 enum WelcomeChoice {
@@ -47,7 +48,7 @@ class WelcomeAddPlaylistScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.watch<AppPreferences>().palette;
     final page = Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: HomeLook.pageColour,
         body: SafeArea(
           // Scrolls and stacks the buttons: with a phone's largest font and
           // display size the text pushed the buttons off the screen

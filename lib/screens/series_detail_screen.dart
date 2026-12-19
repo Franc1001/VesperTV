@@ -56,6 +56,7 @@ import '../models/stream_drm.dart';
 import '../utils/refined_finish.dart';
 import '../services/tuliprox_session_id.dart';
 import '../utils/smooth_scroll.dart';
+import '../utils/plum_look.dart';
 
 /// What the primary button plays: the episode to resume (saved position,
 /// not finished), else the one after the last finished, else the first.
@@ -1168,7 +1169,7 @@ class _SeriesDetailScreenState extends State<SeriesDetailScreen> {
     return withTvThemeIfNeeded(
       context,
       (context) => Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: HomeLook.pageColour,
         body: DetailTrailer(
           key: _backgroundTrailer,
           enabled: context.watch<AppPreferences?>()?.autoTrailers ?? false,

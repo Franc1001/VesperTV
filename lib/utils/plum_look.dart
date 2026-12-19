@@ -74,6 +74,14 @@ class HomeLook {
     );
   }
 
+  /// A plain page colour in the theme (a Scaffold's background): the
+  /// theme's own page colour, black for the black themes.
+  static Color get pageColour {
+    final p = current;
+    if (p == null || p.trueBlack) return Colors.black;
+    return p.glass?[1] ?? p.surface ?? _pageOf(p.secondary);
+  }
+
   /// The page of the glass theme in use, or null when the theme isn't one.
   static List<Decoration>? backdrop() {
     final p = current;
@@ -87,8 +95,12 @@ class HomeLook {
   /// the page glows softly in its own colours, like the glass themes
   /// (owner, 2026-12-20: Settings was plain black).
   static List<Color>? _derived(CyberpunkPalette p) {
-    final surface = p.surface;
-    if (surface == null || p.trueBlack) return null;
+    // Only the black themes (OLED black, Dark / Gold) stay black. A theme
+    // without a page colour of its own (Platinum...) gets one from its
+    // second colour: Home, Sports Trak and Media Hub stayed black on
+    // Platinum (owner's video, 2026-12-20).
+    if (p.trueBlack) return null;
+    final surface = p.surface ?? _pageOf(p.secondary);
     final glow = Color.lerp(p.secondary, p.primary, 0.3)!;
     return [
       Color.lerp(surface, glow, 0.22)!,
@@ -113,6 +125,15 @@ SwitchThemeData? glassSwitchTheme(CyberpunkPalette palette) {
             : Colors.white.withValues(alpha: 0.18)),
     trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
   );
+}
+
+/// A dark page in [colour]'s hue: quiet, readable under white text.
+Color _pageOf(Color colour) {
+  final hsl = HSLColor.fromColor(colour);
+  return hsl
+      .withSaturation((hsl.saturation * 0.4).clamp(0.0, 0.35))
+      .withLightness(0.11)
+      .toColor();
 }
 
 /// A glass theme's page: its colour from top to bottom, a glow from the
