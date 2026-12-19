@@ -17675,7 +17675,17 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
                                   // the gap is the same widget either way.
                                   (context, i) => Align(
                                     alignment: Alignment.topCenter,
-                                    child: _ChannelLabel(
+                                    // Hometivi: a tap on the name opens the
+                                    // channel like a tap on its programme
+                                    // (only the programmes answered before);
+                                    // a long press = its menu.
+                                    child: GestureDetector(
+                                     behavior: HitTestBehavior.opaque,
+                                     onTap: () =>
+                                         widget.onOpen(widget.channels[i]),
+                                     onLongPress: () => widget
+                                         .onShowOptions(widget.channels[i]),
+                                     child: _ChannelLabel(
                                         channel: widget.channels[i],
                                         // The provider's numbers (Settings >
                                         // Your provider's channel numbers),
@@ -17692,6 +17702,7 @@ class _TimelineGuideState extends State<_TimelineGuide> with RouteAware {
                                         moving: widget.channels[i].id ==
                                             widget.movingChannelId,
                                         selection: widget.selection),
+                                    ),
                                   ),
                                   childCount: widget.channels.length,
                                 ),
