@@ -239,9 +239,12 @@ class _TvMenuTileState extends State<TvMenuTile> {
                         radius: compact ? 15 : null,
                         child: Icon(widget.icon, size: compact ? 18 : null),
                       ),
+                  // Hometivi: on a phone a long channel name took two
+                  // lines and its note four or five (owner's S24, game
+                  // menu): one line for the name, two for the note.
                   title: Text(widget.title,
-                      maxLines: widget.titleMaxLines,
-                      overflow: widget.titleMaxLines == null
+                      maxLines: widget.titleMaxLines ?? (_narrow ? 1 : null),
+                      overflow: widget.titleMaxLines == null && !_narrow
                           ? null
                           : TextOverflow.ellipsis,
                       style:
@@ -257,11 +260,15 @@ class _TvMenuTileState extends State<TvMenuTile> {
             )));
   }
 
+  bool get _narrow => MediaQuery.sizeOf(context).width < 600;
+
   Widget? _subtitle(Color focusForeground) {
     final text = widget.subtitle == null
         ? null
         : Text(
             widget.subtitle!,
+            maxLines: _narrow ? 2 : null,
+            overflow: _narrow ? TextOverflow.ellipsis : null,
             style: TextStyle(
                 color:
                     _focused ? focusForeground.withValues(alpha: 0.85) : null),

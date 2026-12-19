@@ -7200,12 +7200,21 @@ class _GameDialog extends StatelessWidget {
   Widget _build(BuildContext context, MenuLook look, bool showScore,
       bool playlistsMixed) {
     final rows = _rows(context, look, playlistsMixed);
+    // Hometivi: a phone gets almost its whole width (the rows wrapped to
+    // four or five lines in the narrow menu, owner's S24).
+    final narrow = MediaQuery.sizeOf(context).width < 600;
     return GlassMenuDialog.custom(
       look: look,
+      insetPadding: narrow
+          ? const EdgeInsets.symmetric(horizontal: 8, vertical: 20)
+          : const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560, maxHeight: 520),
+        constraints: BoxConstraints(
+            maxWidth: 560, maxHeight: narrow ? 640 : 520),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+          padding: narrow
+              ? const EdgeInsets.fromLTRB(12, 14, 12, 10)
+              : const EdgeInsets.fromLTRB(20, 18, 20, 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
