@@ -2024,16 +2024,10 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     await _previewOrOpenChannel(pick);
   }
 
-  static final _copyWords = RegExp(
-      r'(?<![\w+])(8K|4K|UHD|FHD|1080P|HD|720P|SD|HEVC|H\.?265|H\.?264|50FPS|60FPS|RAW)(?![\w+])',
-      caseSensitive: false);
-
   /// A copy's quality words ("4K HEVC"), or "Standard" without any.
   static String _copyLabel(Channel c) {
-    final words = <String>{
-      for (final m in _copyWords.allMatches(c.sourceName)) m[1]!.toUpperCase()
-    };
-    return words.isEmpty ? tr('Standard') : words.join(' ');
+    final words = ChannelCopyFallback.versionWords(c.sourceName);
+    return words.isEmpty ? tr('Standard') : words;
   }
 
   Future<void> _showChannelOptions(Channel channel) async {

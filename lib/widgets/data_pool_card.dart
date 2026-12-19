@@ -1,4 +1,3 @@
-import '../utils/refined_finish.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -352,67 +351,86 @@ class _DataPoolCardState extends State<DataPoolCard> {
             ? reportedBytes
             : widget.fileSizeBytes);
     final https = c.dataSource.toLowerCase().startsWith('https');
+    final rebuffers = (_last?['rebuffers'] as num?)?.toInt();
+    final declaredFps = v?.frameRate;
     return DataPoolFrame(
       read: _read,
+      leftTitle: tr('Stream'),
+      rightTitle: tr('Smoothness'),
       left: [
-        _row(tr('Video'),
-            videoParts.isEmpty ? notReported : videoParts.join(' · ')),
+        if (size.width > 0 && size.height > 0)
+          _row(tr('Picture'),
+              '${size.width.round()} × ${size.height.round()} · ${_aspect(size)}'
+              '${declaredFps != null ? ' · ${declaredFps.toStringAsFixed(declaredFps % 1 == 0 ? 0 : 2)} fps' : ''}'),
+        _row(tr('Video format'), _codec(v?.codec) ?? notReported),
+        _row(tr('Sound'),
+            audioParts.isEmpty ? notReported : audioParts.join(' · ')),
         _row(
-            tr('Stream bitrate'),
+            tr('Connection speed'),
             _measuredBitrate != null
-                ? '${_rate(_measuredBitrate)} ${tr('(measured)')}'
+                ? _rate(_measuredBitrate)!
                 : _first == null || identical(_first, _last)
                     ? tr('Measuring…')
                     : notReported),
         if (_rate(v?.bitrate) != null)
           _row(tr('Declared bitrate'), _rate(v?.bitrate)!),
-        if (_last?['dropped'] is num)
-          _row(tr('Dropped frames'), '${_last!['dropped']}'),
-        if (size.width > 0 && size.height > 0)
-          _row(tr('Picture'),
-              '${size.width.round()}×${size.height.round()} · ${_aspect(size)}'),
-        // Source or decoder evidence, not the TV's active HDMI mode.
-        if (_last?['hdr'] is String)
-          _row(tr('Video HDR'), VideoHdrReport.label(_last!)),
-        if (_last != null && VideoHdrReport.decoderDifference(_last!) != null)
-          _row(tr('Decoder HDR'), VideoHdrReport.decoderDifference(_last!)!),
         _row(
-            tr('Quality variants'),
-            heights.length > 1
-                ? heights.map((h) => '${h}p').join(' · ')
-                : tr('One (not adaptive)')),
-      ],
-      right: [
-        _row(tr('Audio'),
-            audioParts.isEmpty ? notReported : audioParts.join(' · ')),
+            tr('Buffer'),
+            buffered == null
+                ? notReported
+                : [
+                    tr('{seconds} s ahead', {
+                      'seconds': (buffered.inMilliseconds / 1000)
+                          .toStringAsFixed(buffered.inSeconds >= 10 ? 0 : 1)
+                    }),
+                    // Live buffer > Gradual (VideoPlayer.cushionTick).
+                    if (_last?['cushionSlow'] == true)
+                      tr('building at 96 % speed'),
+                  ].join(' · ')),
+        if (widget.showFileSize)
+          _row(tr('File size'), fileSize ?? tr('File size unavailable')),
+        _row(tr('Stream'), '${_container(c)} · ${https ? 'HTTPS' : 'HTTP'}'),
+        if (heights.length > 1)
+          _row(tr('Quality variants'),
+              heights.map((h) => '${h}p').join(' · ')),
         if (_audioTracks.length > 1)
           _row(
               tr('Audio tracks'),
               languages.isEmpty
                   ? '${_audioTracks.length}'
                   : '${_audioTracks.length} · ${languages.join(', ')}'),
-        if (widget.showFileSize)
-          _row(tr('File size'), fileSize ?? tr('File size unavailable')),
-        _row(tr('Stream'), '${_container(c)} · ${https ? 'HTTPS' : 'HTTP'}'),
-        _row(
-            tr('Buffered'),
-            buffered == null
-                ? notReported
-                : [
-                    tr('{seconds} s', {
-                      'seconds':
-                          (buffered.inMilliseconds / 1000).toStringAsFixed(1)
-                    }),
-                    // Live buffer > Gradual (VideoPlayer.cushionTick).
-                    if (_last?['cushionSlow'] == true)
-                      tr('building at 96 % speed'),
-                  ].join(' · ')),
+      ],
+      right: [
         // The whole channel / file, not just while this card is open.
-        if (_last?['rebuffers'] case final num n)
+        if (rebuffers != null)
           _row(
-              tr('Rebuffers'),
-              DataPoolCard.rebuffersName(
-                  n.toInt(), (_last!['rebufferMs'] as num?)?.toInt())),
+              tr('Hitches'),
+              rebuffers == 0
+                  ? tr('None')
+                  : DataPoolCard.rebuffersName(
+                      rebuffers, (_last!['rebufferMs'] as num?)?.toInt())),
+        if (_measuredFps != null)
+          _row(
+              tr('Shown'),
+              declaredFps != null
+                  ? tr('{shown} of {fps} fps', {
+                      'shown': _measuredFps!.round(),
+                      'fps': declaredFps.round()
+                    })
+                  : '${_measuredFps!.toStringAsFixed(2)} fps'),
+        if (_last?['dropped'] is num)
+          _row(tr('Dropped frames'), '${_last!['dropped']}'),
+        // Source or decoder evidence, not the TV's active HDMI mode.
+        if (_last?['hdr'] is String)
+          _row(tr('Video HDR'), VideoHdrReport.label(_last!)),
+        if (_last != null && VideoHdrReport.decoderDifference(_last!) != null)
+          _row(tr('Decoder HDR'), VideoHdrReport.decoderDifference(_last!)!),
+        FutureBuilder<String?>(
+          future: _hdr,
+          builder: (context, snap) => snap.data == null
+              ? const SizedBox.shrink()
+              : _row(tr('Screen HDR'), snap.data!),
+        ),
         _row(
             tr('State'),
             value.isBuffering
@@ -424,12 +442,6 @@ class _DataPoolCardState extends State<DataPoolCard> {
                             : DateTime.now().difference(widget.since!))
                       })
                     : tr('Paused')),
-        FutureBuilder<String?>(
-          future: _hdr,
-          builder: (context, snap) => snap.data == null
-              ? const SizedBox.shrink()
-              : _row(tr('Device HDR'), snap.data!),
-        ),
       ],
     );
   }
@@ -442,27 +454,44 @@ class _DataPoolCardState extends State<DataPoolCard> {
 /// [DataPoolCard] and Windows' `DesktopDataPoolCard` (mpv's numbers).
 class DataPoolFrame extends StatelessWidget {
   const DataPoolFrame(
-      {super.key, required this.read, required this.left, required this.right});
+      {super.key,
+      required this.read,
+      required this.left,
+      required this.right,
+      this.leftTitle,
+      this.rightTitle});
 
   /// False until the first reading: "Reading the stream…" instead of rows.
   final bool read;
   final List<Widget> left;
   final List<Widget> right;
 
+  /// Section headings over the two tables (Hometivi: Stream / Smoothness).
+  final String? leftTitle, rightTitle;
+
+  /// A label on the left, its value lined up on the right.
   static Widget row(String label, String value) => Padding(
-        padding: const EdgeInsets.only(top: 2),
+        padding: const EdgeInsets.symmetric(vertical: 3),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              flex: 2,
+              flex: 4,
               child: Text(label,
-                  style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                  style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500)),
             ),
+            const SizedBox(width: 10),
             Expanded(
-              flex: 3,
+              flex: 5,
               child: Text(value,
-                  style: const TextStyle(color: Colors.white, fontSize: 12)),
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600)),
             ),
           ],
         ),
@@ -470,49 +499,67 @@ class DataPoolFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    Widget heading(String text) => Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Text(text.toUpperCase(),
+              style: TextStyle(
+                  color: accent,
+                  fontSize: 11,
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w700)),
+        );
+    Widget section(String? title, List<Widget> rows) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (title != null) heading(title),
+            ...rows,
+          ],
+        );
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-      decoration: RefinedFinish.decorate(
-          context,
-          BoxDecoration(
-            // Same see-through card as the OK info card.
-            color: Colors.black.withValues(alpha: 0.45),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          focused: false),
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+      decoration: BoxDecoration(
+        color: const Color(0xE61C1C1F),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(Icons.analytics_outlined,
-                  size: 18, color: Theme.of(context).colorScheme.primary),
-              const SizedBox(width: 6),
-              Text(tr('Data pool'),
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleSmall
-                      ?.copyWith(color: Colors.white)),
-            ],
-          ),
-          const SizedBox(height: 6),
+          Text(tr('Stream info').toUpperCase(),
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  letterSpacing: 1.4,
+                  fontWeight: FontWeight.w700)),
+          const SizedBox(height: 10),
           if (!read)
             Text(tr('Reading the stream…'),
-                style: const TextStyle(color: Colors.white70, fontSize: 12))
+                style: const TextStyle(color: Colors.white70, fontSize: 13))
           else
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                    child:
-                        Column(mainAxisSize: MainAxisSize.min, children: left)),
-                const SizedBox(width: 16),
-                Expanded(
-                    child: Column(
-                        mainAxisSize: MainAxisSize.min, children: right)),
-              ],
+            LayoutBuilder(
+              builder: (context, box) => box.maxWidth < 520
+                  // A phone held upright: one table under the other.
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        section(leftTitle, left),
+                        const SizedBox(height: 12),
+                        section(rightTitle, right),
+                      ],
+                    )
+                  : Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: section(leftTitle, left)),
+                        const SizedBox(width: 28),
+                        Expanded(child: section(rightTitle, right)),
+                      ],
+                    ),
             ),
         ],
       ),

@@ -585,6 +585,7 @@ class PlayerControls extends StatelessWidget {
     this.onOpenMultiview,
     this.onPip,
     this.onStreamInfo,
+    this.onQuality,
     this.onToggleDataOverlay,
     this.dataOverlayShown = true,
     this.onGameStats,
@@ -733,6 +734,10 @@ class PlayerControls extends StatelessWidget {
   /// Data pool display). A remote opens it from the options row's Stream
   /// info; a phone had no way to (owner, 2026-11-29). Null hides it.
   final VoidCallback? onStreamInfo;
+
+  /// [touchLayout], live: the versions of this channel (Hometivi's
+  /// Quality: HD, FHD, 4K, HEVC…). Null hides it.
+  final VoidCallback? onQuality;
 
   /// [touchLayout]: the pill's More > Hide overlay / Show overlay, while
   /// Settings > Data pool overlay is on. Null hides it.
@@ -1684,6 +1689,15 @@ class PlayerControls extends StatelessWidget {
       if (favourite != null) first.add(favourite);
       if (isLive) {
         if (tiles.remove('recall') case final recall?) first.add(recall);
+        if (onQuality != null) {
+          first.add(LabeledIconButton(
+              icon: Icons.hd_outlined,
+              label: tr('Quality'),
+              onPressed: () {
+                onActivity?.call();
+                onQuality!();
+              }));
+        }
       } else if (onNext != null) {
         first.add(LabeledIconButton(
             icon: Icons.skip_next,

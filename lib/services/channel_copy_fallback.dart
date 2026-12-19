@@ -31,6 +31,16 @@ class ChannelCopyFallback {
 
   static int failuresOf(String url) => _failures[url] ?? 0;
 
+  static final _versionWords = RegExp(
+      r'(?<![\w+])(8K|4K|UHD|FHD|1080P|HD|720P|SD|HEVC|H\.?265|H\.?264|50FPS|60FPS|RAW)(?![\w+])',
+      caseSensitive: false);
+
+  /// A copy's quality words from its name ("4K HEVC"), '' with none
+  /// (Hometivi's Versions / Quality lists).
+  static String versionWords(String name) => <String>{
+        for (final m in _versionWords.allMatches(name)) m[1]!.toUpperCase()
+      }.join(' ');
+
   // A quality word on its own (letters, digits, _ and + glue words
   // together, as the old upper-case/split/set version read them). One scan,
   // nothing allocated per word: the editor ranks every channel of a

@@ -29,6 +29,9 @@ import '../services/live_sources.dart';
 import '../services/play_on_tv/play_on_tv.dart';
 import '../services/play_on_tv/play_on_tv_items.dart';
 import '../services/playlist_manager.dart';
+import '../services/channel_copy_fallback.dart';
+import '../widgets/glass_menu.dart';
+import '../widgets/tv_dialog_option.dart';
 import '../widgets/play_on_tv_sheet.dart';
 import '../services/skip_segments.dart';
 import '../services/same_show.dart';
@@ -1084,6 +1087,81 @@ class _PlayerScreenState extends State<PlayerScreen>
   /// Live: the playing channel's other sources (quality copies, editor
   /// fallbacks, the same channel in other playlists), picked by hand; the
   /// last row adds one (a playlist editor fallback) and reopens the list.
+  /// Hometivi: Quality = the versions of this channel in its playlist (HD,
+  /// FHD, 4K, HEVC…), the ones Merge copies hides too. The picked one plays
+  /// on this channel (its guide, favourites and history stay).
+  Future<void> _openQuality() async {
+    final channel = _playback.currentChannel;
+    if (channel == null || !channel.isLive) return;
+    final session =
+        context.read<PlaylistManager>().editorSession(channel.playlistId);
+    final copies = session == null
+        ? const <Channel>[]
+        : ChannelCopyFallback.copiesOf(channel, session.allLiveChannels);
+    if (copies.isEmpty) {
+      TopNotice.show(tr('This channel has only one version.'));
+      return;
+    }
+    String label(Channel c) {
+      final words = ChannelCopyFallback.versionWords(c.sourceName);
+      return words.isEmpty ? tr('Standard') : words;
+    }
+
+    final all = [channel, ...copies];
+    final picked = await showGlassMenu<Channel>(
+      context: context,
+      builder: (context) => GlassMenuDialog(
+        maxWidth: 440,
+        title: Text(tr('Quality')),
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
+            child: Text(tr('Versions of this channel').toUpperCase(),
+                style: const TextStyle(
+                    color: Colors.white60,
+                    fontSize: 11,
+                    letterSpacing: 1.1,
+                    fontWeight: FontWeight.w700)),
+          ),
+          for (final c in all)
+            TvDialogOption(
+              autofocus: identical(c, channel),
+              onPressed: () => Navigator.of(context).pop(c),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 26,
+                    child: identical(c, channel)
+                        ? const Icon(Icons.check, size: 18)
+                        : null,
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(label(c)),
+                        const SizedBox(height: 2),
+                        Text(c.sourceName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.normal,
+                                color: Colors.white60)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+    if (!mounted || picked == null || identical(picked, channel)) return;
+    if (_playback.currentChannel?.id != channel.id) return;
+    await _playback.playLiveSource(picked);
+  }
+
   Future<void> _openLiveSources() async {
     final channel = _playback.currentChannel;
     if (channel == null || !channel.isLive || _sourceDrawerOpen) return;
@@ -2821,30 +2899,40 @@ class _PlayerScreenState extends State<PlayerScreen>
                                         child: SubtitleOverlay(
                                             controller: controller),
                                       ),
-                                      if (_dataPoolVisible)
-                                        Padding(
-                                          padding: const EdgeInsets.fromLTRB(
-                                              16, 8, 16, 0),
-                                          child: ConstrainedBox(
-                                            constraints: BoxConstraints(
-                                              maxHeight:
-                                                  MediaQuery.sizeOf(context)
-                                                          .height *
-                                                      0.45,
-                                            ),
-                                            child: SingleChildScrollView(
-                                              child: DataPoolCard(
-                                                controller: controller,
-                                                since: playback.playingSince,
-                                                showFileSize: !channel.isLive &&
-                                                    !channel.transientPlayback,
-                                                fileSizeBytes: channel
-                                                    .mediaFileInfo?.sizeBytes,
-                                              ),
+                                    ],
+                                  ),
+                                ),
+
+                              // Hometivi: Stream info as a panel in the
+                              // middle of the screen (it sat over the seek
+                              // bar and the phone's pill).
+                              if (controller != null && _dataPoolVisible)
+                                Positioned.fill(
+                                  child: SafeArea(
+                                    child: Center(
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(16),
+                                        child: ConstrainedBox(
+                                          constraints: BoxConstraints(
+                                            maxWidth: 760,
+                                            maxHeight:
+                                                MediaQuery.sizeOf(context)
+                                                        .height *
+                                                    0.7,
+                                          ),
+                                          child: SingleChildScrollView(
+                                            child: DataPoolCard(
+                                              controller: controller,
+                                              since: playback.playingSince,
+                                              showFileSize: !channel.isLive &&
+                                                  !channel.transientPlayback,
+                                              fileSizeBytes: channel
+                                                  .mediaFileInfo?.sizeBytes,
                                             ),
                                           ),
                                         ),
-                                    ],
+                                      ),
+                                    ),
                                   ),
                                 ),
 
@@ -2909,6 +2997,11 @@ class _PlayerScreenState extends State<PlayerScreen>
                                                 _touch && prefs.dataPool
                                                     ? _toggleTouchDataPool
                                                     : null,
+                                            onQuality: _touch &&
+                                                    channel.isLive &&
+                                                    playback.catchup == null
+                                                ? _openQuality
+                                                : null,
                                             onToggleDataOverlay: _touch &&
                                                     prefs.dataOverlay
                                                 ? prefs.toggleDataOverlayShown
@@ -3035,6 +3128,14 @@ class _PlayerScreenState extends State<PlayerScreen>
                                                     label: tr('Channels'),
                                                     onPressed: _openPanel,
                                                   ),
+                                                  if (channel.isLive &&
+                                                      playback.catchup == null)
+                                                    PlayerOption(
+                                                      id: 'quality',
+                                                      icon: Icons.hd_outlined,
+                                                      label: tr('Quality'),
+                                                      onPressed: _openQuality,
+                                                    ),
                                                   if (channel.isLive &&
                                                       playback.catchup == null)
                                                     PlayerOption(
