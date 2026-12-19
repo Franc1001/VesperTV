@@ -190,6 +190,7 @@ import 'widgets/breaking_news_overlay.dart';
 import 'services/app_purchase.dart';
 import 'services/app_reset.dart';
 import 'screens/purchase/paywall_screen.dart';
+import 'utils/app_font.dart';
 
 @pragma('vm:entry-point')
 void sportsPhoneGoalMain() => sportsGoalBackgroundMain();
@@ -3296,14 +3297,14 @@ class _NoxIptvAppState extends State<NoxIptvApp>
   /// palette: a theme built in `build` must come back equal (CLAUDE.md §10
   /// "Frame cost on weak boxes" (2)).
   static ThemeData _appTheme(CyberpunkPalette palette, bool tv) {
-    final key = (palette, tv);
+    final key = (palette, tv, AppFont.family);
     final cached = _appThemes[key];
     if (cached != null) return cached;
     if (_appThemes.length >= 16) _appThemes.clear();
     final scheme = buildPaletteColorScheme(palette, Brightness.dark);
     return _appThemes[key] = ThemeData(
       brightness: Brightness.dark,
-      fontFamily: 'DMSans',
+      fontFamily: AppFont.family,
       colorScheme: scheme,
       useMaterial3: true,
       filledButtonTheme:
@@ -3320,7 +3321,7 @@ class _NoxIptvAppState extends State<NoxIptvApp>
     );
   }
 
-  static final _appThemes = <(CyberpunkPalette, bool), ThemeData>{};
+  static final _appThemes = <(CyberpunkPalette, bool, String), ThemeData>{};
 
   /// Same rule as TvHomeScreen's one-column phone layout (`_compact`).
   static bool _isPortraitPhone(BuildContext context) {

@@ -5,6 +5,7 @@ import '../services/app_preferences.dart';
 import '../utils/tv_theme.dart';
 import '../widgets/mode_button.dart';
 import '../l10n/l10n.dart';
+import '../utils/app_font.dart';
 
 /// Asks before the automatic full catalog sync runs — this fires from
 /// main.dart's bootstrap (a persisted "last synced" timestamp going stale),
@@ -47,7 +48,7 @@ class CatalogSyncPromptScreen extends StatelessWidget {
       theme: ThemeData(
         colorScheme: buildPaletteColorScheme(palette, Brightness.dark),
         useMaterial3: true,
-        fontFamily: 'DMSans',
+        fontFamily: AppFont.family,
       ),
       home: Scaffold(
         backgroundColor: Colors.black,

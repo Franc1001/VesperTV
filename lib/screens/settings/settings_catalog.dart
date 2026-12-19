@@ -110,6 +110,7 @@ import '../../services/news/news_service.dart';
 import '../news/news_settings_category.dart';
 import '../../services/app_purchase.dart';
 import '../purchase/paywall_screen.dart';
+import '../../utils/app_font.dart';
 
 /// One row of a Settings category. [title] stays short, [subtitle] is one
 /// line at most, and [help] (the full explanation) shows under the list
@@ -747,6 +748,17 @@ class SettingsCatalog {
                     'The tab bars at the bottom of the screen (main tabs, Media Hub) turn to see-through frosted glass: the page scrolls on under them, blurred. Just for this profile.'),
                 value: prefs.frostedTabBar,
                 onChanged: prefs.setFrostedTabBar),
+          // Hometivi: the app's letters (owner's reference app).
+          SettingsChoice(
+              id: 'app_font',
+              icon: Icons.text_fields,
+              title: tr('Font'),
+              help: tr('The letters of Hometivi, on this device.'),
+              options: [
+                for (final f in AppFont.choices) SettingsOption(f.$1, f.$2),
+              ],
+              selected: prefs.appFont,
+              onPick: prefs.setAppFont),
           // Hometivi: one look for every menu and panel in the app.
           SettingsChoice(
               id: 'menu_look',

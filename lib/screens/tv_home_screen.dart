@@ -156,6 +156,7 @@ import 'vesper_remote/vesper_remote_screen.dart';
 import 'vesper_remote/web_remote_qr_screen.dart';
 import '../services/news/news_service.dart';
 import 'news/news_screen.dart';
+import '../utils/app_font.dart';
 
 /// Directional D-pad focus movement between widgets (arrow keys via the
 /// default `FocusTraversalPolicy`) does *not* automatically scroll a newly
@@ -8600,7 +8601,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
           ThemeData(
               colorScheme: darkScheme,
               useMaterial3: true,
-              fontFamily: 'DMSans'),
+              fontFamily: AppFont.family),
           prefs.refinedFinish,
           quiet: prefs.quietFocus),
       // Back walks out one column at a time — content -> groups -> tabs —

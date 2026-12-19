@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../models/cyberpunk_palette.dart';
 import '../services/app_preferences.dart';
 import 'constants.dart';
+import 'app_font.dart';
 
 /// Shared by both `main.dart`'s root `MaterialApp.theme` and
 /// [withTvThemeIfNeeded] below — having two separate copies of the
@@ -282,14 +283,14 @@ Widget withTvThemeIfNeeded(BuildContext context, WidgetBuilder builder) {
 /// "Frame cost on weak boxes" (2)).
 ThemeData tvThemeFor(CyberpunkPalette palette, bool refinedFinish,
     {bool quiet = false}) {
-  final key = (palette, refinedFinish, quiet);
+  final key = (palette, refinedFinish, quiet, AppFont.family);
   final cached = _tvThemes[key];
   if (cached != null) return cached;
   if (_tvThemes.length >= 16) _tvThemes.clear();
   return _tvThemes[key] = _tvTheme(palette, refinedFinish, quiet);
 }
 
-final _tvThemes = <(CyberpunkPalette, bool, bool), ThemeData>{};
+final _tvThemes = <(CyberpunkPalette, bool, bool, String), ThemeData>{};
 
 ThemeData _tvTheme(CyberpunkPalette palette, bool refinedFinish, bool quiet) {
   // The Minimalist palette deliberately does NOT seed the app's whole
@@ -307,7 +308,7 @@ ThemeData _tvTheme(CyberpunkPalette palette, bool refinedFinish, bool quiet) {
       ThemeData(
         colorScheme: scheme,
         useMaterial3: true,
-        fontFamily: 'DMSans',
+        fontFamily: AppFont.family,
         // Titles on the left on every TV (Flutter centres them in Apple's
         // style on Apple TV; owner's photos: Settings didn't look like Android).
         appBarTheme: const AppBarTheme(centerTitle: false),

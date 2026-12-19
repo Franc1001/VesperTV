@@ -9,6 +9,7 @@ import '../../services/app_preferences.dart';
 import '../../utils/tv_theme.dart';
 import '../../widgets/mode_button.dart';
 import 'walkthrough_coach.dart';
+import '../../utils/app_font.dart';
 
 /// The very first question of a fresh install (no playlist yet), before
 /// [WelcomeAddPlaylistScreen]: Yes = the setup walkthrough, No = the usual
@@ -28,7 +29,7 @@ class FirstTimeQuestionScreen extends StatelessWidget {
       theme: ThemeData(
         colorScheme: buildPaletteColorScheme(palette, Brightness.dark),
         useMaterial3: true,
-        fontFamily: 'DMSans',
+        fontFamily: AppFont.family,
       ),
       // Apple TV: Menu here is App Review's "top level": no dialog, it
       // answers No (the usual welcome screen). Elsewhere Back is as before.

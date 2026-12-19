@@ -9,6 +9,7 @@ import '../services/playlist_manager.dart';
 import '../utils/tv_theme.dart';
 import '../widgets/mode_button.dart';
 import '../l10n/l10n.dart';
+import '../utils/app_font.dart';
 
 /// The actual progress UI for a full catalog sync — phase text + a
 /// progress bar off [PlaylistManager]'s existing warm-up counters.
@@ -124,7 +125,7 @@ class CatalogSyncScreen extends StatelessWidget {
       theme: ThemeData(
         colorScheme: buildPaletteColorScheme(palette, Brightness.dark),
         useMaterial3: true,
-        fontFamily: 'DMSans',
+        fontFamily: AppFont.family,
       ),
       // Back opens the app and the update keeps going behind it (Fire TV
       // user: Back here left the app, and Fire OS then stopped the update).

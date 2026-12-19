@@ -5,6 +5,7 @@ import '../services/app_preferences.dart';
 import '../utils/tv_theme.dart';
 import '../widgets/mode_button.dart';
 import '../l10n/l10n.dart';
+import '../utils/app_font.dart';
 
 /// What the new viewer picked on [WelcomeAddPlaylistScreen].
 enum WelcomeChoice {
@@ -187,7 +188,7 @@ class WelcomeAddPlaylistScreen extends StatelessWidget {
       theme: ThemeData(
         colorScheme: buildPaletteColorScheme(palette, Brightness.dark),
         useMaterial3: true,
-        fontFamily: 'DMSans',
+        fontFamily: AppFont.family,
       ),
       home: page,
     );

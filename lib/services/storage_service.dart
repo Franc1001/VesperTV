@@ -24,6 +24,7 @@ import '../utils/app_store.dart';
 import '../utils/constants.dart';
 import '../utils/group_hides.dart';
 import 'auto_start.dart';
+import '../utils/app_font.dart';
 
 /// Wraps [SharedPreferences] for small settings values, and the OS temp
 /// directory for larger cached payloads (parsed playlist/catalog JSON) —
@@ -2202,8 +2203,15 @@ class StorageService {
   /// See [AppConstants.keyMainTabs].
   String getMainTabs() {
     final v = _prefs.getString(_vk(AppConstants.keyMainTabs));
-    return v == 'pill' || v == 'pill_auto' ? v! : 'column';
+    // Hometivi: the top pill (Home / Live TV / Sports...) unless the viewer
+    // picked the column.
+    return v == 'column' || v == 'pill_auto' ? v! : 'pill';
   }
+
+  /// Hometivi: the app's font ([AppFont]), this device only.
+  String getAppFont() => AppFont.valid(_prefs.getString('hometivi_font'));
+  Future<void> setAppFont(String value) =>
+      _prefs.setString('hometivi_font', value);
 
   Future<void> setMainTabs(String value) =>
       _prefs.setString(_vk(AppConstants.keyMainTabs), value);

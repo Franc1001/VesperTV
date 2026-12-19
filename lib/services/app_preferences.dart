@@ -26,6 +26,7 @@ import 'storage_service.dart';
 import '../utils/desktop_platform.dart';
 import '../utils/subtitle_style.dart';
 import 'music/music_catalog.dart';
+import '../utils/app_font.dart';
 
 /// App-wide UI/behavior preferences (theme, clock, layout mode, whether
 /// this device is allowed to play anything right now).
@@ -919,6 +920,7 @@ class AppPreferences extends ChangeNotifier {
     guideCompact = _storage.getGuideCompact();
     uiSize = _storage.getUiSize();
     mainTabs = _storage.getMainTabs();
+    AppFont.family = _storage.getAppFont();
     columnLines = _storage.getColumnLines();
     oledBlack = _storage.getOledBlack();
     frostTheme = _storage.getFrostTheme();
@@ -1021,6 +1023,7 @@ class AppPreferences extends ChangeNotifier {
     guideCompact = _storage.getGuideCompact();
     uiSize = _storage.getUiSize();
     mainTabs = _storage.getMainTabs();
+    AppFont.family = _storage.getAppFont();
     columnLines = _storage.getColumnLines();
     oledBlack = _storage.getOledBlack();
     frostTheme = _storage.getFrostTheme();
@@ -1196,6 +1199,15 @@ class AppPreferences extends ChangeNotifier {
 
   /// Hometivi: the look of every menu and panel ([AppMenuLook], this device).
   String get menuLook => AppMenuLook.value.value.name;
+
+  /// Hometivi: the app's font ([AppFont], this device). Every theme is
+  /// cached per font, so the whole app redraws in the new letters.
+  String get appFont => AppFont.family;
+  void setAppFont(String value) {
+    AppFont.family = AppFont.valid(value);
+    _storage.setAppFont(AppFont.family);
+    notifyListeners();
+  }
   void setMenuLook(String value) {
     AppMenuLook.set(value);
     notifyListeners();
