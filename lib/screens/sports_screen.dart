@@ -7185,7 +7185,19 @@ class _GameDialog extends StatelessWidget {
         game.state != GameState.pre && !hideScores && !game.isEventOnly;
     final playlistsMixed =
         matches.map((m) => m.channel.playlistId).toSet().length > 1;
+    GameMenuLook.load();
+    return ValueListenableBuilder<MenuLook>(
+      valueListenable: GameMenuLook.value,
+      builder: (context, look, _) => _build(context, look, showScore,
+          playlistsMixed),
+    );
+  }
+
+  Widget _build(BuildContext context, MenuLook look, bool showScore,
+      bool playlistsMixed) {
+    final rows = _rows(context, look, playlistsMixed);
     return GlassMenuDialog.custom(
+      look: look,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560, maxHeight: 520),
         child: Padding(
@@ -7253,7 +7265,29 @@ class _GameDialog extends StatelessWidget {
                       fontSize: 12, letterSpacing: 1, color: Colors.white54)),
               const SizedBox(height: 6),
               Flexible(
-                child: ListView(
+                // Grouped (iOS-style): every row inside one rounded group.
+                // The same widgets for every look, so changing the look
+                // keeps the remote on its row.
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(
+                      look == MenuLook.grouped ? 14 : 0),
+                  child: ColoredBox(
+                    color: look == MenuLook.grouped
+                        ? Colors.white.withValues(alpha: 0.06)
+                        : Colors.transparent,
+                    child: rows,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _rows(BuildContext context, MenuLook look, bool playlistsMixed) {
+    return ListView(
                   shrinkWrap: true,
                   children: [
                     // A finished game's videos (owner, 2026-12-04): first,
@@ -7364,14 +7398,18 @@ class _GameDialog extends StatelessWidget {
                             Navigator.of(context).pop(_ForgetPickAction()),
                       ),
                     ..._recordTiles(context),
+                    // Hometivi: the menu's own look, changed right here.
+                    TvMenuTile(
+                      focusNode: GameMenuLook.rowFocus,
+                      icon: Icons.palette_outlined,
+                      title: tr('Menu look'),
+                      subtitle: GameMenuLook.label(look),
+                      trailing: const Icon(Icons.swap_horiz,
+                          color: Colors.white54, size: 20),
+                      onTap: GameMenuLook.next,
+                    ),
                   ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+                );
   }
 }
 

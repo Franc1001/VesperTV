@@ -9,6 +9,9 @@ import 'package:flutter/rendering.dart';
 import '../utils/focus_look.dart';
 import '../utils/refined_finish.dart';
 import 'ink_layer.dart';
+import 'menu_look.dart';
+
+export 'menu_look.dart' show MenuLook, GameMenuLook;
 
 /// Keeps the backdrop visible while preserving each menu's dismissal policy.
 Future<T?> showGlassMenu<T>({
@@ -243,10 +246,22 @@ class _FrostedBackdropState extends State<_FrostedBackdrop> {
 /// Shared glass surface for context menus, including anchored roll-down menus.
 /// One clipped blur per panel; interactive children retain their focus nodes.
 class GlassMenuSurface extends StatelessWidget {
-  const GlassMenuSurface({super.key, required this.child, this.radius = 20});
+  const GlassMenuSurface(
+      {super.key,
+      required this.child,
+      this.radius = 20,
+      this.look = MenuLook.glass});
 
   final Widget child;
   final double radius;
+
+  /// [MenuLook.glass] = the frosted panel; the others are less see-through.
+  final MenuLook look;
+
+  /// The look of the menu around [context] (glass outside any menu).
+  static MenuLook lookOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_GlassMenuScope>()?.look ??
+      MenuLook.glass;
 
   static ThemeData? _menuThemeFor, _menuTheme;
 
@@ -283,6 +298,41 @@ class GlassMenuSurface extends StatelessWidget {
       return BoxDecoration(
           borderRadius: BorderRadius.circular(radius),
           border: Border.all(color: Colors.transparent, width: 2));
+    }
+    switch (lookOf(context)) {
+      case MenuLook.glass:
+        break;
+      case MenuLook.light:
+        return BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          color: Colors.white.withValues(alpha: lit ? 0.13 : 0.06),
+          border: Border.all(
+              color: focused ? accent : Colors.white.withValues(alpha: 0.08),
+              width: 2),
+        );
+      case MenuLook.solid:
+        return BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          color: Color.alphaBlend(accent.withValues(alpha: lit ? 0.14 : 0.04),
+              const Color(0xFF2A2A2E)),
+          border: Border.all(
+              color: focused ? accent : Colors.transparent, width: 2),
+        );
+      case MenuLook.grouped:
+        // One list: rows split by thin lines, the focused one tinted.
+        return BoxDecoration(
+          color: lit ? accent.withValues(alpha: 0.20) : Colors.transparent,
+          border: Border(
+              bottom: BorderSide(
+                  color: Colors.white.withValues(alpha: 0.08), width: 1)),
+        );
+      case MenuLook.gold:
+        return BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          color: lit ? accent.withValues(alpha: 0.24) : Colors.transparent,
+          border: Border.all(
+              color: focused ? accent : Colors.transparent, width: 2),
+        );
     }
     return RefinedFinish.decorate(
         context,
@@ -351,6 +401,38 @@ class GlassMenuSurface extends StatelessWidget {
             dividerColor: Colors.white12,
           );
     _menuThemeFor = theme;
+    if (look != MenuLook.glass) {
+      // Hometivi's quieter panels: a plain fill, no frost or gloss.
+      final fill = switch (look) {
+        MenuLook.light => const Color(0xD61C1B1D),
+        MenuLook.gold => const Color(0xFF111112),
+        _ => Color.alphaBlend(
+            accent.withValues(alpha: 0.04), const Color(0xFF1C1C1F)),
+      };
+      final edge = look == MenuLook.gold
+          ? accent.withValues(alpha: 0.5)
+          : Colors.white.withValues(alpha: 0.12);
+      return _GlassMenuScope(
+        look: look,
+        child: Theme(
+          data: menuTheme,
+          child: ClipRRect(
+            borderRadius: borderRadius,
+            child: Material(
+              type: MaterialType.transparency,
+              child: Ink(
+                decoration: BoxDecoration(
+                  color: fill,
+                  borderRadius: borderRadius,
+                  border: Border.all(color: edge),
+                ),
+                child: RepaintBoundary(child: child),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return _GlassMenuScope(
       child: Theme(
         data: menuTheme,
@@ -414,11 +496,13 @@ class GlassMenuSurface extends StatelessWidget {
 }
 
 class _GlassMenuScope extends InheritedWidget {
-  const _GlassMenuScope({required super.child, this.quiet = false});
+  const _GlassMenuScope(
+      {required super.child, this.quiet = false, this.look = MenuLook.glass});
   final bool quiet;
+  final MenuLook look;
   @override
   bool updateShouldNotify(_GlassMenuScope oldWidget) =>
-      quiet != oldWidget.quiet;
+      quiet != oldWidget.quiet || look != oldWidget.look;
 }
 
 /// Rows below take the glass row look ([GlassMenuSurface.of] is true)
@@ -582,6 +666,7 @@ class GlassMenuDialog extends StatelessWidget {
     this.alignment,
     this.maxWidth = 560,
     this.scrollable = true,
+    this.look = MenuLook.glass,
   })  : assert(children == null || content == null),
         child = null;
 
@@ -593,6 +678,7 @@ class GlassMenuDialog extends StatelessWidget {
         const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
     this.alignment,
     this.maxWidth = 760,
+    this.look = MenuLook.glass,
   })  : title = null,
         children = null,
         content = null,
@@ -613,6 +699,9 @@ class GlassMenuDialog extends StatelessWidget {
   final double maxWidth;
   final bool scrollable;
 
+  /// The panel's look ([GlassMenuSurface.look]).
+  final MenuLook look;
+
   @override
   Widget build(BuildContext context) {
     final body = content ??
@@ -632,6 +721,7 @@ class GlassMenuDialog extends StatelessWidget {
             maxWidth: maxWidth,
             maxHeight: MediaQuery.sizeOf(context).height * 0.85),
         child: GlassMenuSurface(
+          look: look,
           child: child ??
               Column(
                 mainAxisSize: MainAxisSize.min,
