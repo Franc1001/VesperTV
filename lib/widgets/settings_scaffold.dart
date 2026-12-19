@@ -1,4 +1,5 @@
 import 'baked_backdrop.dart';
+import '../utils/plum_look.dart';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -459,6 +460,11 @@ class _SettingsGradientBackground extends StatelessWidget {
     // Deep blue (utils/deep_blue.dart): the night sky in place of black.
     if (DeepBlue.effective(context)) {
       return const DeepBlueBackdrop(shootingStars: false);
+    }
+    // Hometivi's Plum theme: its plum page with a rose glow, painted once.
+    if (Theme.of(context).colorScheme.primary == kPlumAccent &&
+        !OledBlack.of(context)) {
+      return BakedBackdrop(layers: plumBackdropLayers());
     }
     // OLED black (the TV home): pure black, no palette light.
     if (!RefinedFinish.of(context) || OledBlack.of(context)) {

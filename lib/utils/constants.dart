@@ -1300,7 +1300,15 @@ class AppConstants {
   /// option for a shared device an older user might also use.
   static const List<CyberpunkPalette> cyberpunkPalettes = [
     // Hometivi themes (hand-built like Graphite: the accent stays as given).
-    // Cinematic is first, so it's the fresh-install default.
+    // Plum is first, so it's the fresh-install default (the owner's
+    // reference screenshots, 2026-12-19).
+    CyberpunkPalette(
+      id: 'plum',
+      label: 'Plum',
+      primary: Color(0xFFFF5A1F),
+      secondary: Color(0xFFB23A62),
+      surface: Color(0xFF2A1820),
+    ),
     CyberpunkPalette(
       id: 'cinematic',
       label: 'Cinematic',

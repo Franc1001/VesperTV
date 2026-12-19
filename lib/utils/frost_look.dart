@@ -35,32 +35,27 @@ class FrostScope extends InheritedWidget {
 /// The frost look's colours.
 abstract final class Frost {
   /// The focused tile.
-  static const focusFill = Color(0xFAFFFFFF);
+  static const focusFill = Color(0xFFFF5A1F);
 
   /// Text on the focused tile.
-  static const onFocus = Color(0xFF17171C);
+  static const onFocus = Color(0xFFFFFFFF);
 
   /// Dim text on the focused tile (counts, times).
-  static const onFocusDim = Color(0x9917171C);
+  static const onFocusDim = Color(0xD9FFFFFF);
 
   /// A guide block (TiviMate-like): flat, a light tint.
-  static const block = Color(0x14FFFFFF);
+  static const block = Color(0x21FFFFFF);
 
   /// A guide block over full-screen video (the panel there is smoked).
-  static const blockOnVideo = Color(0x1FFFFFFF);
+  static const blockOnVideo = Color(0x2BFFFFFF);
 
   /// The focused channel's row in the guide.
-  static const focusedRow = Color(0x12FFFFFF);
+  static const focusedRow = Color(0x1CFFFFFF);
 
   /// Lines inside a panel (guide ruler, channel column).
-  static const line = Color(0x1FFFFFFF);
+  static const line = Color(0x29FFFFFF);
 
   /// [accent] deep enough to read on the white tile (icons there).
-  static Color ink(Color accent) {
-    final hsl = HSLColor.fromColor(accent);
-    return hsl
-        .withLightness((hsl.lightness * 0.62).clamp(0.18, 0.42))
-        .withSaturation((hsl.saturation * 1.05).clamp(0.0, 1.0))
-        .toColor();
-  }
+  /// Hometivi: the focused tile is orange, so its icons are white.
+  static Color ink(Color accent) => const Color(0xFFFFFFFF);
 }

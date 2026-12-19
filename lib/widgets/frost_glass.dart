@@ -40,6 +40,7 @@ import '../services/home_wallpaper.dart';
 import 'baked_backdrop.dart';
 import 'frost_bake.dart';
 import 'settings_scaffold.dart' show SettingsBackdrop;
+import '../utils/plum_look.dart';
 
 enum FrostKind {
   /// Nothing (keeps the widget's shape while its state changes).
@@ -176,19 +177,19 @@ class _FrostGlassPainter extends CustomPainter {
   /// A flat tint: drawn as a plain rounded rectangle, no image (TiviMate's
   /// blocks, the focused flat block).
   static Color? _flat(FrostKind kind) => switch (kind) {
-        FrostKind.block => const Color(0x14FFFFFF),
-        FrostKind.blockOnVideo => const Color(0x1FFFFFFF),
-        FrostKind.focusFlat => const Color(0xFAFFFFFF),
+        FrostKind.block => const Color(0x21FFFFFF),
+        FrostKind.blockOnVideo => const Color(0x2BFFFFFF),
+        FrostKind.focusFlat => const Color(0xFFFF5A1F),
         _ => null,
       };
 
   /// The plain colour inside a panel / tile's edge band: the image's middle
   /// (the sheen has faded out there), drawn as a plain rectangle.
   static Color _middleColor(FrostKind kind) => switch (kind) {
-        FrostKind.focus => const Color(0xFAFFFFFF),
+        FrostKind.focus => const Color(0xFFFF5A1F),
         FrostKind.smoked => const Color(0x9E0C0D11),
-        FrostKind.selected => const Color(0x33FFFFFF),
-        _ => const Color(0x17FFFFFF),
+        FrostKind.selected => const Color(0x45FFFFFF),
+        _ => const Color(0x26FFFFFF),
       };
 
   /// The stretched middle of the nine-slice image.
@@ -338,14 +339,14 @@ void paintFrostGlass(Canvas canvas, Size size, FrostKind kind, double radius) {
   final rect = Offset.zero & size;
   final rr = RRect.fromRectAndRadius(rect, Radius.circular(radius));
   if (kind == FrostKind.focusFlat) {
-    canvas.drawRRect(rr, Paint()..color = const Color(0xFAFFFFFF));
+    canvas.drawRRect(rr, Paint()..color = const Color(0xFFFF5A1F));
     return;
   }
   if (kind == FrostKind.block || kind == FrostKind.blockOnVideo) {
     canvas.drawRRect(
         rr,
         Paint()
-          ..color = Color(kind == FrostKind.block ? 0x14FFFFFF : 0x1FFFFFFF));
+          ..color = Color(kind == FrostKind.block ? 0x21FFFFFF : 0x2BFFFFFF));
     return;
   }
   if (kind == FrostKind.bubbleFocus) {
@@ -359,7 +360,7 @@ void paintFrostGlass(Canvas canvas, Size size, FrostKind kind, double radius) {
           ..color = const Color(0x70000000)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12));
     canvas.restore();
-    canvas.drawRRect(rr, Paint()..color = const Color(0xFAFFFFFF));
+    canvas.drawRRect(rr, Paint()..color = const Color(0xFFFF5A1F));
     canvas.save();
     canvas.clipRRect(rr);
     canvas.drawRect(
@@ -443,13 +444,13 @@ void paintFrostGlass(Canvas canvas, Size size, FrostKind kind, double radius) {
           ..color = const Color(0x66000000)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.5));
     canvas.restore();
-    canvas.drawRRect(rr, Paint()..color = const Color(0xFAFFFFFF));
+    canvas.drawRRect(rr, Paint()..color = const Color(0xFFFF5A1F));
     return;
   }
   final fill = switch (kind) {
     FrostKind.smoked => const Color(0x9E0C0D11),
-    FrostKind.selected => const Color(0x33FFFFFF),
-    _ => const Color(0x17FFFFFF),
+    FrostKind.selected => const Color(0x45FFFFFF),
+    _ => const Color(0x26FFFFFF),
   };
   canvas.drawRRect(rr, Paint()..color = fill);
   canvas.save();
@@ -503,6 +504,8 @@ class FrostBackdrop extends StatefulWidget {
 
   /// The glow's layers (also the mockup tool's).
   static List<Decoration> glowLayers(Color primary, Color secondary) {
+    // Hometivi's Plum theme: its own plum page with a rose glow.
+    if (primary == kPlumAccent) return plumBackdropLayers();
     final p = HSLColor.fromColor(primary);
     final s = HSLColor.fromColor(secondary);
     Color hsl(double hue, double sat, double light) =>

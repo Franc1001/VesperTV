@@ -294,19 +294,29 @@ class GlassMenuSurface extends StatelessWidget {
           border: Border.all(color: Colors.transparent, width: 2));
       return selected ? FocusLook.selectedBar(accent, base: idle) : idle;
     }
+    final look = lookOf(context);
     if (quiet && !lit) {
+      // Hometivi (Light glass): Settings rows are outlined glass pills, like
+      // the owner's reference app.
+      if (look == MenuLook.light) {
+        return BoxDecoration(
+            borderRadius: BorderRadius.circular(radius + 8),
+            color: Colors.white.withValues(alpha: 0.05),
+            border: Border.all(
+                color: Colors.white.withValues(alpha: 0.20), width: 2));
+      }
       // Same border width as the lit row, so focus never shifts the text.
       return BoxDecoration(
           borderRadius: BorderRadius.circular(radius),
           border: Border.all(color: Colors.transparent, width: 2));
     }
-    switch (lookOf(context)) {
+    switch (look) {
       case MenuLook.glass:
         break;
       case MenuLook.light:
         return BoxDecoration(
-          borderRadius: BorderRadius.circular(radius),
-          color: Colors.white.withValues(alpha: lit ? 0.13 : 0.06),
+          borderRadius: BorderRadius.circular(radius + 8),
+          color: Colors.white.withValues(alpha: lit ? 0.28 : 0.06),
           border: Border.all(
               color: focused ? accent : Colors.white.withValues(alpha: 0.08),
               width: 2),
@@ -809,13 +819,16 @@ class GlassMenuDialog extends StatelessWidget {
 
 /// A quieter look's panel fill ([MenuLook]; not used for glass).
 Color menuLookFill(MenuLook look, Color accent) => switch (look) {
-      MenuLook.light => const Color(0xD61C1B1D),
+      // Translucent violet glass (the owner's reference app).
+      MenuLook.light => const Color(0xD13A2F52),
       MenuLook.gold => const Color(0xFF111112),
       _ => Color.alphaBlend(
           accent.withValues(alpha: 0.04), const Color(0xFF1C1C1F)),
     };
 
 /// A quieter look's panel edge.
-Color menuLookEdge(MenuLook look, Color accent) => look == MenuLook.gold
-    ? accent.withValues(alpha: 0.5)
-    : Colors.white.withValues(alpha: 0.12);
+Color menuLookEdge(MenuLook look, Color accent) => switch (look) {
+      MenuLook.gold => accent.withValues(alpha: 0.5),
+      MenuLook.light => Colors.white.withValues(alpha: 0.30),
+      _ => Colors.white.withValues(alpha: 0.12),
+    };

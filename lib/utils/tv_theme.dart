@@ -67,7 +67,10 @@ ColorScheme buildPaletteColorScheme(
     if (palette.id != 'graphite') {
       return base.copyWith(
         primary: palette.primary,
-        onPrimary: Color.lerp(surface, Colors.black, 0.4)!,
+        // White on a strong accent (Plum's orange), dark on a light one.
+        onPrimary: palette.primary.computeLuminance() < 0.4
+            ? Colors.white
+            : Color.lerp(surface, Colors.black, 0.4)!,
         primaryContainer: palette.primary,
         onPrimaryContainer: palette.primary,
         secondary: palette.secondary,
