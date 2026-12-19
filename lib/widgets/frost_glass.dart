@@ -146,6 +146,9 @@ class _FrostGlassPainter extends CustomPainter {
   final double radius;
   final double dpr;
 
+  /// The accent when this was painted (a new one repaints the focus).
+  final Color accent = HomeLook.accent;
+
   /// One image per kind + radius + pixel ratio (+ height for the bubbles):
   /// a handful in all.
   static final Map<String, ui.Image> _cache = {};
@@ -179,14 +182,14 @@ class _FrostGlassPainter extends CustomPainter {
   static Color? _flat(FrostKind kind) => switch (kind) {
         FrostKind.block => const Color(0x21FFFFFF),
         FrostKind.blockOnVideo => const Color(0x2BFFFFFF),
-        FrostKind.focusFlat => const Color(0xFFFF5A1F),
+        FrostKind.focusFlat => HomeLook.accent,
         _ => null,
       };
 
   /// The plain colour inside a panel / tile's edge band: the image's middle
   /// (the sheen has faded out there), drawn as a plain rectangle.
   static Color _middleColor(FrostKind kind) => switch (kind) {
-        FrostKind.focus => const Color(0xFFFF5A1F),
+        FrostKind.focus => HomeLook.accent,
         FrostKind.smoked => const Color(0x9E0C0D11),
         FrostKind.selected => const Color(0x45FFFFFF),
         _ => const Color(0x26FFFFFF),
@@ -199,7 +202,7 @@ class _FrostGlassPainter extends CustomPainter {
 
   static String _key(
           FrostKind kind, double radius, double height, double dpr) =>
-      '${kind.index}|$radius|$height|$dpr';
+      '${kind.index}|$radius|$height|$dpr|${HomeLook.accent.toARGB32()}';
 
   static ui.Image _image(
       FrostKind kind, double radius, double height, double dpr) {
@@ -329,7 +332,10 @@ class _FrostGlassPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_FrostGlassPainter old) =>
-      old.kind != kind || old.radius != radius || old.dpr != dpr;
+      old.kind != kind ||
+      old.radius != radius ||
+      old.dpr != dpr ||
+      old.accent != accent;
 }
 
 /// The glass of [kind] over [size] (no margin): drawn once into the
@@ -339,7 +345,7 @@ void paintFrostGlass(Canvas canvas, Size size, FrostKind kind, double radius) {
   final rect = Offset.zero & size;
   final rr = RRect.fromRectAndRadius(rect, Radius.circular(radius));
   if (kind == FrostKind.focusFlat) {
-    canvas.drawRRect(rr, Paint()..color = const Color(0xFFFF5A1F));
+    canvas.drawRRect(rr, Paint()..color = HomeLook.accent);
     return;
   }
   if (kind == FrostKind.block || kind == FrostKind.blockOnVideo) {
@@ -360,7 +366,7 @@ void paintFrostGlass(Canvas canvas, Size size, FrostKind kind, double radius) {
           ..color = const Color(0x70000000)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12));
     canvas.restore();
-    canvas.drawRRect(rr, Paint()..color = const Color(0xFFFF5A1F));
+    canvas.drawRRect(rr, Paint()..color = HomeLook.accent);
     canvas.save();
     canvas.clipRRect(rr);
     canvas.drawRect(
@@ -444,7 +450,7 @@ void paintFrostGlass(Canvas canvas, Size size, FrostKind kind, double radius) {
           ..color = const Color(0x66000000)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.5));
     canvas.restore();
-    canvas.drawRRect(rr, Paint()..color = const Color(0xFFFF5A1F));
+    canvas.drawRRect(rr, Paint()..color = HomeLook.accent);
     return;
   }
   final fill = switch (kind) {
@@ -505,7 +511,8 @@ class FrostBackdrop extends StatefulWidget {
   /// The glow's layers (also the mockup tool's).
   static List<Decoration> glowLayers(Color primary, Color secondary) {
     // Hometivi's Plum theme: its own plum page with a rose glow.
-    if (primary == kPlumAccent) return plumBackdropLayers();
+    final glass = HomeLook.backdrop();
+    if (glass != null) return glass;
     final p = HSLColor.fromColor(primary);
     final s = HSLColor.fromColor(secondary);
     Color hsl(double hue, double sat, double light) =>

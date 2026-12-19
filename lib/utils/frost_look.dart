@@ -18,6 +18,7 @@
 library;
 
 import 'package:flutter/widgets.dart';
+import 'plum_look.dart';
 
 class FrostScope extends InheritedWidget {
   const FrostScope({super.key, required this.on, required super.child});
@@ -35,13 +36,13 @@ class FrostScope extends InheritedWidget {
 /// The frost look's colours.
 abstract final class Frost {
   /// The focused tile.
-  static const focusFill = Color(0xFFFF5A1F);
+  static Color get focusFill => HomeLook.accent;
 
   /// Text on the focused tile.
-  static const onFocus = Color(0xFFFFFFFF);
+  static Color get onFocus => HomeLook.onAccent;
 
   /// Dim text on the focused tile (counts, times).
-  static const onFocusDim = Color(0xD9FFFFFF);
+  static Color get onFocusDim => HomeLook.onAccent.withValues(alpha: 0.85);
 
   /// A guide block (TiviMate-like): flat, a light tint.
   static const block = Color(0x21FFFFFF);
@@ -57,5 +58,5 @@ abstract final class Frost {
 
   /// [accent] deep enough to read on the white tile (icons there).
   /// Hometivi: the focused tile is orange, so its icons are white.
-  static Color ink(Color accent) => const Color(0xFFFFFFFF);
+  static Color ink(Color accent) => HomeLook.onAccent;
 }

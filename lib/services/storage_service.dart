@@ -2208,6 +2208,12 @@ class StorageService {
     return v == 'column' || v == 'pill_auto' ? v! : 'pill';
   }
 
+  /// Hometivi: the accent colour (kAccentColours id; '' = the theme's own),
+  /// this device only.
+  String getAccentColour() => _prefs.getString('hometivi_accent') ?? '';
+  Future<void> setAccentColour(String value) =>
+      _prefs.setString('hometivi_accent', value);
+
   /// Hometivi: the app's font ([AppFont]), this device only.
   String getAppFont() => AppFont.valid(_prefs.getString('hometivi_font'));
   Future<void> setAppFont(String value) =>

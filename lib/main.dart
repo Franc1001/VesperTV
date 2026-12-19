@@ -191,6 +191,7 @@ import 'services/app_purchase.dart';
 import 'services/app_reset.dart';
 import 'screens/purchase/paywall_screen.dart';
 import 'utils/app_font.dart';
+import 'utils/plum_look.dart';
 
 @pragma('vm:entry-point')
 void sportsPhoneGoalMain() => sportsGoalBackgroundMain();
@@ -3305,6 +3306,7 @@ class _NoxIptvAppState extends State<NoxIptvApp>
     return _appThemes[key] = ThemeData(
       brightness: Brightness.dark,
       fontFamily: AppFont.family,
+      switchTheme: glassSwitchTheme(palette),
       colorScheme: scheme,
       useMaterial3: true,
       filledButtonTheme:

@@ -462,9 +462,9 @@ class _SettingsGradientBackground extends StatelessWidget {
       return const DeepBlueBackdrop(shootingStars: false);
     }
     // Hometivi's Plum theme: its plum page with a rose glow, painted once.
-    if (Theme.of(context).colorScheme.primary == kPlumAccent &&
-        !OledBlack.of(context)) {
-      return BakedBackdrop(layers: plumBackdropLayers());
+    final glass = HomeLook.backdrop();
+    if (glass != null && !OledBlack.of(context)) {
+      return BakedBackdrop(layers: glass);
     }
     // OLED black (the TV home): pure black, no palette light.
     if (!RefinedFinish.of(context) || OledBlack.of(context)) {

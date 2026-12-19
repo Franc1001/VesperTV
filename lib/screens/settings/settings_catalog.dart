@@ -111,6 +111,7 @@ import '../news/news_settings_category.dart';
 import '../../services/app_purchase.dart';
 import '../purchase/paywall_screen.dart';
 import '../../utils/app_font.dart';
+import '../../utils/plum_look.dart';
 
 /// One row of a Settings category. [title] stays short, [subtitle] is one
 /// line at most, and [help] (the full explanation) shows under the list
@@ -748,6 +749,19 @@ class SettingsCatalog {
                     'The tab bars at the bottom of the screen (main tabs, Media Hub) turn to see-through frosted glass: the page scrolls on under them, blurred. Just for this profile.'),
                 value: prefs.frostedTabBar,
                 onChanged: prefs.setFrostedTabBar),
+          // Hometivi: the highlight colour, on any theme.
+          SettingsChoice(
+              id: 'accent_colour',
+              icon: Icons.palette_outlined,
+              title: tr('Accent colour'),
+              help: tr(
+                  'The colour of the highlight, the LIVE tags and the buttons. Works with every theme. On this device.'),
+              options: [
+                SettingsOption('', tr("Theme's own")),
+                for (final a in kAccentColours) SettingsOption(a.$1, tr(a.$2)),
+              ],
+              selected: prefs.accentColour,
+              onPick: prefs.setAccentColour),
           // Hometivi: the app's letters (owner's reference app).
           SettingsChoice(
               id: 'app_font',

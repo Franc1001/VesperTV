@@ -8,6 +8,7 @@ import '../models/cyberpunk_palette.dart';
 import '../services/app_preferences.dart';
 import 'constants.dart';
 import 'app_font.dart';
+import 'plum_look.dart';
 
 /// Shared by both `main.dart`'s root `MaterialApp.theme` and
 /// [withTvThemeIfNeeded] below — having two separate copies of the
@@ -309,6 +310,7 @@ ThemeData _tvTheme(CyberpunkPalette palette, bool refinedFinish, bool quiet) {
         colorScheme: scheme,
         useMaterial3: true,
         fontFamily: AppFont.family,
+        switchTheme: glassSwitchTheme(palette),
         // Titles on the left on every TV (Flutter centres them in Apple's
         // style on Apple TV; owner's photos: Settings didn't look like Android).
         appBarTheme: const AppBarTheme(centerTitle: false),

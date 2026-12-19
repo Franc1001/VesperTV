@@ -27,6 +27,7 @@ import '../utils/desktop_platform.dart';
 import '../utils/subtitle_style.dart';
 import 'music/music_catalog.dart';
 import '../utils/app_font.dart';
+import '../utils/plum_look.dart';
 
 /// App-wide UI/behavior preferences (theme, clock, layout mode, whether
 /// this device is allowed to play anything right now).
@@ -905,7 +906,7 @@ class AppPreferences extends ChangeNotifier {
     quietFocus = _storage.getQuietFocus();
     showClock = _storage.getShowClock();
     playerClock = _storage.getPlayerClock();
-    palette = _paletteById(_storage.getPaletteId());
+    _usePalette(_paletteById(_storage.getPaletteId()));
     layoutMode = _storage.getLayoutMode();
     guideViewMode = _storage.getGuideViewMode();
     guideFullVideo = _storage.getGuideFullVideo();
@@ -1007,7 +1008,7 @@ class AppPreferences extends ChangeNotifier {
   /// guide layout and the Tabs switches. Device settings (layout, video
   /// compatibility, clock, etc.) stay as they are.
   void reloadPaletteForViewer() {
-    palette = _paletteById(_storage.getPaletteId());
+    _usePalette(_paletteById(_storage.getPaletteId()));
     refinedFinish = _storage.getRefinedFinish();
     quietFocus = _storage.getQuietFocus();
     guideViewMode = _storage.getGuideViewMode();
@@ -1056,8 +1057,26 @@ class AppPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Hometivi: [base] with the chosen accent colour, also handed to the
+  /// painters that have no BuildContext ([HomeLook.current]).
+  void _usePalette(CyberpunkPalette base) {
+    _basePalette = base;
+    palette = HomeLook.withAccent(base, accentColour);
+    HomeLook.current = palette;
+  }
+
+  CyberpunkPalette? _basePalette;
+
+  /// Hometivi: the accent colour id ('' = the theme's own), this device.
+  String get accentColour => _storage.getAccentColour();
+  void setAccentColour(String value) {
+    _storage.setAccentColour(value);
+    _usePalette(_basePalette ?? palette);
+    notifyListeners();
+  }
+
   void setPalette(CyberpunkPalette newPalette) {
-    palette = newPalette;
+    _usePalette(newPalette);
     _storage.setPaletteId(newPalette.id);
     notifyListeners();
   }

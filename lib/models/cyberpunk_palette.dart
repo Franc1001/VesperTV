@@ -15,7 +15,13 @@ class CyberpunkPalette {
     this.trueBlack = false,
     this.vivid = false,
     this.surface,
+    this.glass,
   });
+
+  /// Hometivi's glass themes: the page's colours (top, middle, bottom,
+  /// first glow, second glow) behind light grey frosted panels. Null for
+  /// every other theme.
+  final List<Color>? glass;
 
   /// A seeded duo-tone palette (gradient background like Neon Purple) whose
   /// [primary] is used as-is instead of `ColorScheme.fromSeed`'s tone — the

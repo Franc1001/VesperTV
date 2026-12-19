@@ -1,25 +1,107 @@
 // Copyright (C) 2026 VesperTV contributors
 // SPDX-License-Identifier: GPL-3.0-only
 
-/// Hometivi's Plum theme (the owner's reference screenshots, 2026-12-19): a
-/// deep plum page that glows rose at the top, light grey frosted panels,
-/// and a solid orange highlight with white text.
+/// Hometivi's glass themes (the owner's reference screenshots, 2026-12-19):
+/// a deep coloured page that glows at the top, light grey frosted panels,
+/// and a solid accent highlight. The page colour is the theme (Wine,
+/// Violet, Midnight...); the highlight is the Accent colour, which works
+/// on every theme.
 library;
 
-import 'package:flutter/painting.dart';
+import 'package:flutter/material.dart';
 
-/// The Plum theme's accent: the orange highlight and the LIVE badge.
+import '../models/cyberpunk_palette.dart';
+
+/// Wine's accent: the orange highlight and the LIVE badge.
 const kPlumAccent = Color(0xFFFF5A1F);
 
-/// The rose under it (the glow's colour).
-const kPlumRose = Color(0xFFB23A62);
+/// The accent colours (Settings > Appearance > Look > Accent colour).
+/// '' = the theme's own.
+const kAccentColours = <(String, String, Color)>[
+  ('orange', 'Orange', Color(0xFFFF5A1F)),
+  ('red', 'Red', Color(0xFFFF3B30)),
+  ('pink', 'Pink', Color(0xFFFF2D78)),
+  ('purple', 'Purple', Color(0xFFB45CF0)),
+  ('indigo', 'Indigo', Color(0xFF6E6CF0)),
+  ('blue', 'Blue', Color(0xFF0A84FF)),
+  ('mint', 'Mint', Color(0xFF2CD3C4)),
+  ('green', 'Green', Color(0xFF30C85A)),
+  ('yellow', 'Yellow', Color(0xFFFFCC00)),
+  ('mango', 'Mango', Color(0xFFFF9F0A)),
+  ('graphite', 'Graphite', Color(0xFFB8B8C0)),
+];
 
-/// The page's plum, for the theme's surfaces.
-const kPlumSurface = Color(0xFF2A1820);
+class HomeLook {
+  HomeLook._();
 
-/// The Plum page: plum, a rose glow from the top left, a softer magenta
-/// one from the top right, darker towards the bottom.
-List<Decoration> plumBackdropLayers() {
+  /// The palette in use, with the accent applied (set by AppPreferences).
+  static CyberpunkPalette? current;
+
+  /// The highlight colour painters draw (no BuildContext there).
+  static Color get accent => current?.primary ?? kPlumAccent;
+
+  /// Text and icons on [accent]: dark on a light accent (yellow, mint).
+  static Color get onAccent => accent.computeLuminance() > 0.5
+      ? const Color(0xFF1A1015)
+      : const Color(0xFFFFFFFF);
+
+  static Color? colourOf(String id) {
+    for (final a in kAccentColours) {
+      if (a.$1 == id) return a.$3;
+    }
+    return null;
+  }
+
+  static final _accented = <(String, String), CyberpunkPalette>{};
+
+  /// [base] with the accent [id] as its primary colour; [base] itself for
+  /// '' or an unknown id. The same object every time (themes are cached per
+  /// palette).
+  static CyberpunkPalette withAccent(CyberpunkPalette base, String id) {
+    final colour = colourOf(id);
+    if (colour == null || colour == base.primary) return base;
+    return _accented[(base.id, id)] ??= CyberpunkPalette(
+      id: base.id,
+      label: base.label,
+      primary: colour,
+      secondary: base.secondary,
+      isMinimal: base.isMinimal,
+      highlight: base.highlight,
+      trueBlack: base.trueBlack,
+      vivid: base.vivid,
+      surface: base.surface,
+      glass: base.glass,
+    );
+  }
+
+  /// The page of the glass theme in use, or null when the theme isn't one.
+  static List<Decoration>? backdrop() {
+    final p = current;
+    final g = p?.glass;
+    if (p == null || g == null) return null;
+    return glassBackdropLayers(g);
+  }
+}
+
+/// Hometivi: green switches on the glass themes (the owner's reference
+/// app), null (the theme's own) on the others.
+SwitchThemeData? glassSwitchTheme(CyberpunkPalette palette) {
+  if (palette.glass == null) return null;
+  return SwitchThemeData(
+    thumbColor: WidgetStateProperty.resolveWith((s) =>
+        s.contains(WidgetState.selected) ? Colors.white : const Color(0xFFD8D2DA)),
+    trackColor: WidgetStateProperty.resolveWith((s) =>
+        s.contains(WidgetState.selected)
+            ? const Color(0xFF34C759)
+            : Colors.white.withValues(alpha: 0.18)),
+    trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+  );
+}
+
+/// A glass theme's page: its colour from top to bottom, a glow from the
+/// top left, a softer one from the top right, darker at the bottom.
+/// [g] = top, middle, bottom, first glow, second glow.
+List<Decoration> glassBackdropLayers(List<Color> g) {
   BoxDecoration blob(Alignment at, double radius, Color c, double a) =>
       BoxDecoration(
           gradient: RadialGradient(
@@ -27,14 +109,23 @@ List<Decoration> plumBackdropLayers() {
               radius: radius,
               colors: [c.withValues(alpha: a), c.withValues(alpha: 0)]));
   return [
-    const BoxDecoration(
+    BoxDecoration(
         gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF4A2332), Color(0xFF2A1820), Color(0xFF1A1015)],
-            stops: [0, 0.55, 1])),
-    blob(const Alignment(-0.7, -1.05), 1.25, const Color(0xFFB23A62), 0.75),
-    blob(const Alignment(0.85, -0.9), 1.0, const Color(0xFF7A2E5C), 0.55),
-    blob(const Alignment(0.2, 1.2), 1.1, const Color(0xFF3A1A2A), 0.6),
+            colors: [g[0], g[1], g[2]],
+            stops: const [0, 0.55, 1])),
+    blob(const Alignment(-0.7, -1.05), 1.25, g[3], 0.75),
+    blob(const Alignment(0.85, -0.9), 1.0, g[4], 0.55),
+    blob(const Alignment(0.2, 1.2), 1.1, g[2], 0.6),
   ];
 }
+
+/// Wine's page (kept for callers that want it by name).
+List<Decoration> plumBackdropLayers() => glassBackdropLayers(const [
+      Color(0xFF4A2332),
+      Color(0xFF2A1820),
+      Color(0xFF1A1015),
+      Color(0xFFB23A62),
+      Color(0xFF7A2E5C),
+    ]);
