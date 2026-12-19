@@ -47,6 +47,7 @@ class CatalogSyncPromptScreen extends StatelessWidget {
       theme: ThemeData(
         colorScheme: buildPaletteColorScheme(palette, Brightness.dark),
         useMaterial3: true,
+        fontFamily: 'DMSans',
       ),
       home: Scaffold(
         backgroundColor: Colors.black,

@@ -124,6 +124,7 @@ class CatalogSyncScreen extends StatelessWidget {
       theme: ThemeData(
         colorScheme: buildPaletteColorScheme(palette, Brightness.dark),
         useMaterial3: true,
+        fontFamily: 'DMSans',
       ),
       // Back opens the app and the update keeps going behind it (Fire TV
       // user: Back here left the app, and Fire OS then stopped the update).

@@ -28,6 +28,7 @@ class FirstTimeQuestionScreen extends StatelessWidget {
       theme: ThemeData(
         colorScheme: buildPaletteColorScheme(palette, Brightness.dark),
         useMaterial3: true,
+        fontFamily: 'DMSans',
       ),
       // Apple TV: Menu here is App Review's "top level": no dialog, it
       // answers No (the usual welcome screen). Elsewhere Back is as before.

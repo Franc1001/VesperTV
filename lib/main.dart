@@ -3302,12 +3302,20 @@ class _NoxIptvAppState extends State<NoxIptvApp>
     final scheme = buildPaletteColorScheme(palette, Brightness.dark);
     return _appThemes[key] = ThemeData(
       brightness: Brightness.dark,
+      fontFamily: 'DMSans',
       colorScheme: scheme,
       useMaterial3: true,
       filledButtonTheme:
           tv ? FilledButtonThemeData(style: tvFilledButtonStyle(scheme)) : null,
       // TVs: titles on the left (Apple TV centred them, iPhone style).
       appBarTheme: tv ? const AppBarTheme(centerTitle: false) : null,
+      // Phones and tablets: iOS-style pages that slide in from the side.
+      pageTransitionsTheme: tv
+          ? null
+          : const PageTransitionsTheme(builders: {
+              TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+              TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+            }),
     );
   }
 

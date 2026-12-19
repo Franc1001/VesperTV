@@ -2235,7 +2235,7 @@ class StorageService {
 
   /// See [AppConstants.keyFrostTheme].
   bool getFrostTheme() =>
-      _prefs.getBool(_vk(AppConstants.keyFrostTheme)) ?? false;
+      _prefs.getBool(_vk(AppConstants.keyFrostTheme)) ?? true;
   Future<void> setFrostTheme(bool value) =>
       _prefs.setBool(_vk(AppConstants.keyFrostTheme), value);
 
@@ -2259,7 +2259,7 @@ class StorageService {
       : _prefs.remove(_vk(AppConstants.keyOledBeforeFrost));
 
   bool getFrostedTabBar() =>
-      _prefs.getBool(_vk(AppConstants.keyFrostedTabBar)) ?? false;
+      _prefs.getBool(_vk(AppConstants.keyFrostedTabBar)) ?? true;
   Future<void> setFrostedTabBar(bool value) =>
       _prefs.setBool(_vk(AppConstants.keyFrostedTabBar), value);
 

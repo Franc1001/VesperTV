@@ -8521,7 +8521,10 @@ class _TvHomeScreenState extends State<TvHomeScreen>
 
     return Theme(
       data: RefinedFinish.apply(
-          ThemeData(colorScheme: darkScheme, useMaterial3: true),
+          ThemeData(
+              colorScheme: darkScheme,
+              useMaterial3: true,
+              fontFamily: 'DMSans'),
           prefs.refinedFinish,
           quiet: prefs.quietFocus),
       // Back walks out one column at a time — content -> groups -> tabs —

@@ -1299,6 +1299,36 @@ class AppConstants {
   /// restrained of the four — muted rather than neon — so there's a safe
   /// option for a shared device an older user might also use.
   static const List<CyberpunkPalette> cyberpunkPalettes = [
+    // Hometivi themes (hand-built like Graphite: the accent stays as given).
+    // Cinematic is first, so it's the fresh-install default.
+    CyberpunkPalette(
+      id: 'cinematic',
+      label: 'Cinematic',
+      primary: Color(0xFFCDB07E),
+      secondary: Color(0xFF8C7652),
+      surface: Color(0xFF201C19),
+    ),
+    CyberpunkPalette(
+      id: 'frosted_glass',
+      label: 'Frosted glass',
+      primary: Color(0xFF99CAF3),
+      secondary: Color(0xFF7A86D6),
+      surface: Color(0xFF231D2B),
+    ),
+    CyberpunkPalette(
+      id: 'midnight_blue',
+      label: 'Midnight blue',
+      primary: Color(0xFFA1B1FF),
+      secondary: Color(0xFF6C7BD9),
+      surface: Color(0xFF131829),
+    ),
+    CyberpunkPalette(
+      id: 'oled_aqua',
+      label: 'OLED black',
+      primary: Color(0xFF5AEBDC),
+      secondary: Color(0xFF26B5A6),
+      trueBlack: true,
+    ),
     // First entry is the fresh-install default — see
     // StorageService.getPaletteId's fallback and AppPreferences._paletteById's
     // orElse, both of which fall back to cyberpunkPalettes.first.

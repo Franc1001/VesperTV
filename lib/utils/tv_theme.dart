@@ -60,8 +60,33 @@ ColorScheme buildPaletteColorScheme(
     );
   }
   if (palette.surface case final surface?) {
-    // Graphite: charcoal surfaces, soft grey lines, a muted accent.
+    // Graphite and Hometivi's themes: surfaces in the theme's own tint,
+    // soft lines, the accent as given.
     final base = isDark ? const ColorScheme.dark() : const ColorScheme.light();
+    Color lift(double t) => Color.lerp(surface, Colors.white, t)!;
+    if (palette.id != 'graphite') {
+      return base.copyWith(
+        primary: palette.primary,
+        onPrimary: Color.lerp(surface, Colors.black, 0.4)!,
+        primaryContainer: palette.primary,
+        onPrimaryContainer: palette.primary,
+        secondary: palette.secondary,
+        onSecondary: Colors.white,
+        secondaryContainer: palette.secondary.withValues(alpha: 0.22),
+        onSecondaryContainer: palette.primary,
+        tertiary: palette.primary,
+        surface: isDark ? surface : Colors.white,
+        surfaceContainerLowest:
+            isDark ? Color.lerp(surface, Colors.black, 0.25)! : null,
+        surfaceContainerLow: isDark ? lift(0.03) : null,
+        surfaceContainer: isDark ? lift(0.06) : null,
+        surfaceContainerHigh: isDark ? lift(0.09) : null,
+        surfaceContainerHighest: isDark ? lift(0.13) : null,
+        outline: isDark ? lift(0.35) : null,
+        outlineVariant: isDark ? lift(0.15) : null,
+        surfaceTint: Colors.transparent,
+      );
+    }
     return base.copyWith(
       primary: palette.primary,
       onPrimary: const Color(0xFF12161C),
@@ -279,6 +304,7 @@ ThemeData _tvTheme(CyberpunkPalette palette, bool refinedFinish, bool quiet) {
       ThemeData(
         colorScheme: scheme,
         useMaterial3: true,
+        fontFamily: 'DMSans',
         // Titles on the left on every TV (Flutter centres them in Apple's
         // style on Apple TV; owner's photos: Settings didn't look like Android).
         appBarTheme: const AppBarTheme(centerTitle: false),
