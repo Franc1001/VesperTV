@@ -55,6 +55,7 @@ import '../utils/desktop_platform.dart';
 import '../models/stream_drm.dart';
 import '../utils/refined_finish.dart';
 import '../services/tuliprox_session_id.dart';
+import '../utils/smooth_scroll.dart';
 
 /// What the primary button plays: the episode to resume (saved position,
 /// not finished), else the one after the last finished, else the first.
@@ -892,7 +893,7 @@ class _SeriesDetailScreenState extends State<SeriesDetailScreen> {
       target = end + _rowPadding - p.viewportDimension;
     }
     target = target.clamp(p.minScrollExtent, p.maxScrollExtent);
-    if (target != p.pixels) _episodeScroll.jumpTo(target);
+    if (target != p.pixels) _episodeScroll.smoothJumpTo(target);
   }
 
   void _focusEpisode(int index) {
@@ -926,7 +927,7 @@ class _SeriesDetailScreenState extends State<SeriesDetailScreen> {
   void _reveal(GlobalKey key, {required bool atEnd}) {
     final ctx = key.currentContext;
     if (ctx == null) return;
-    Scrollable.ensureVisible(ctx,
+    SmoothScroll.ensureVisible(ctx,
         duration: Duration.zero,
         alignmentPolicy: atEnd
             ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd
@@ -935,7 +936,7 @@ class _SeriesDetailScreenState extends State<SeriesDetailScreen> {
 
   void _revealTop() {
     if (_pageScroll.hasClients && _pageScroll.offset != 0) {
-      _pageScroll.jumpTo(0);
+      _pageScroll.smoothJumpTo(0);
     }
   }
 
@@ -1691,7 +1692,7 @@ class _SeriesDetailScreenState extends State<SeriesDetailScreen> {
                     },
                     onFocused: () {
                       _selectSeason(season);
-                      Scrollable.ensureVisible(chipContext,
+                      SmoothScroll.ensureVisible(chipContext,
                           duration: Duration.zero,
                           alignmentPolicy:
                               ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
@@ -1699,7 +1700,7 @@ class _SeriesDetailScreenState extends State<SeriesDetailScreen> {
                       // a chip hidden past the left edge left the row stuck
                       // (38-season show, owner 2026-11-02). Start policy is
                       // a no-op unless the chip's start is off screen.
-                      Scrollable.ensureVisible(chipContext,
+                      SmoothScroll.ensureVisible(chipContext,
                           duration: Duration.zero,
                           alignmentPolicy:
                               ScrollPositionAlignmentPolicy.keepVisibleAtStart);

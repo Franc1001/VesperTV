@@ -4,6 +4,7 @@ import 'glass_menu.dart';
 import 'package:flutter/material.dart';
 
 import '../utils/tv_theme.dart';
+import '../utils/smooth_scroll.dart';
 
 /// Smaller menu rows below this widget: every Settings page on a TV box or
 /// a computer (SettingsScaffold). Owner, 2026-11-09: the Settings rows were
@@ -115,9 +116,9 @@ class _TvMenuTileState extends State<TvMenuTile> {
   void _revealSoon() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_focused) return;
-      Scrollable.ensureVisible(context,
+      SmoothScroll.ensureVisible(context,
           alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
-      Scrollable.ensureVisible(context,
+      SmoothScroll.ensureVisible(context,
           alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart);
     });
   }

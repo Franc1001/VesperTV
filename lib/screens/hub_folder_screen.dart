@@ -24,6 +24,7 @@ import '../widgets/trimmed_logo.dart';
 import 'archive_detail_screen.dart';
 import 'archive_playback.dart';
 import '../utils/hub_title_order.dart';
+import '../utils/smooth_scroll.dart';
 
 /// A collection tile's page (OK on "Netflix" in the Media Hub tab's
 /// Streaming row): the folder's backdrop and title logo, then one poster
@@ -332,9 +333,9 @@ class _HubFolderScreenState extends State<HubFolderScreen> {
     final width = wide ? _wideSlot : _slot;
     final pos = c.position;
     if (start - _slot < pos.pixels) {
-      c.jumpTo((start - _slot).clamp(0.0, pos.maxScrollExtent));
+      c.smoothJumpTo((start - _slot).clamp(0.0, pos.maxScrollExtent));
     } else if (start + width + _slot > pos.pixels + pos.viewportDimension) {
-      c.jumpTo((start + width + _slot - pos.viewportDimension)
+      c.smoothJumpTo((start + width + _slot - pos.viewportDimension)
           .clamp(0.0, pos.maxScrollExtent));
     }
   }
@@ -348,7 +349,7 @@ class _HubFolderScreenState extends State<HubFolderScreen> {
       final top = r * _rowExtent;
       if (top < pos.pixels ||
           top + _rowExtent > pos.pixels + pos.viewportDimension) {
-        _scroll.jumpTo(top.clamp(0.0, pos.maxScrollExtent));
+        _scroll.smoothJumpTo(top.clamp(0.0, pos.maxScrollExtent));
       }
     }
     final i = (_lastIndex[row.key] ?? 0).clamp(0, row.items.length - 1);

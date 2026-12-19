@@ -25,6 +25,7 @@ import 'music_menus.dart';
 import 'music_page_screen.dart';
 import 'music_video_screen.dart';
 import 'music_widgets.dart';
+import '../../utils/smooth_scroll.dart';
 
 enum _Panel { art, lyrics, queue, sound, info }
 
@@ -1263,7 +1264,7 @@ class _LyricsPanelState extends State<_LyricsPanel> {
         final key = _keys[math.max(0, line)];
         final ctx = key?.currentContext;
         if (ctx != null) {
-          Scrollable.ensureVisible(ctx,
+          SmoothScroll.ensureVisible(ctx,
               alignment: 0.35, duration: Duration.zero);
         }
       });
@@ -1324,7 +1325,7 @@ class _LyricsPanelState extends State<_LyricsPanel> {
         final to = (_scroll.offset + step)
             .clamp(0.0, _scroll.position.maxScrollExtent);
         if (to == _scroll.offset) return KeyEventResult.ignored;
-        _scroll.jumpTo(to);
+        _scroll.smoothJumpTo(to);
         return KeyEventResult.handled;
       },
       child: SingleChildScrollView(

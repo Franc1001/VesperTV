@@ -8,6 +8,7 @@ import '../utils/frost_look.dart';
 import 'frost_glass.dart';
 import 'hold_to_activate.dart';
 import 'phone_pill_bar.dart';
+import '../utils/smooth_scroll.dart';
 
 /// One slot of the [TvTopPill]: a tab (selected when it's the one on
 /// screen) or a button (Search, Settings, More...). [onTap] gets the
@@ -502,7 +503,7 @@ class _TvPillSlotState extends State<_TvPillSlot> {
     setState(() => _focused = f);
     // Scrolled pill: bring the slot in (a jump, never an animation: §10).
     if (f) {
-      Scrollable.ensureVisible(
+      SmoothScroll.ensureVisible(
         context,
         alignment: 0.5,
         duration: Duration.zero,

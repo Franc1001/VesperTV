@@ -26,6 +26,7 @@ import 'hidden_channel_tag.dart';
 import 'hold_to_activate.dart';
 import 'sports_widgets.dart';
 import 'player_panel_parts.dart';
+import '../utils/smooth_scroll.dart';
 
 /// Left on the remote in the fullscreen live player: a see-through panel
 /// over the left of the picture with up to five tabs — This game (the
@@ -385,9 +386,9 @@ class _PlayerSidePanelState extends State<PlayerSidePanel> {
       final pos = _scroll.position;
       final top = _index[_shown]! * _rowHeight;
       if (top < pos.pixels) {
-        _scroll.jumpTo(top);
+        _scroll.smoothJumpTo(top);
       } else if (top + _rowHeight > pos.pixels + pos.viewportDimension) {
-        _scroll.jumpTo((top + _rowHeight - pos.viewportDimension)
+        _scroll.smoothJumpTo((top + _rowHeight - pos.viewportDimension)
             .clamp(0.0, pos.maxScrollExtent));
       }
     });
@@ -396,7 +397,7 @@ class _PlayerSidePanelState extends State<PlayerSidePanel> {
   void _switchTab(_PanelTab tab) {
     if (tab == _shown) return;
     _zapTimer?.cancel();
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (_scroll.hasClients) _scroll.smoothJumpTo(0);
     // This game and Favourites keep their row (the playing source /
     // channel at first).
     _select(

@@ -44,6 +44,7 @@ import 'sync/sync_how_it_works.dart';
 import 'profiles_here_screen.dart';
 import 'sync/profile_sync_screens.dart';
 import 'transfer_screen.dart' show TransferCodeKey;
+import '../../utils/smooth_scroll.dart';
 
 String _syncDeviceLimitText([int max = kSyncMaxDevices]) => tr(
     'This sync already has {max} devices. Stop syncing on one of them, then try again. A device unused for 30 days frees its place on its own.',
@@ -637,7 +638,7 @@ class _SyncScreenState extends State<SyncScreen> {
   void _showTab(SyncTab t) {
     if (_tab == t) return;
     setState(() => _tab = t);
-    if (_bodyScroll.hasClients) _bodyScroll.jumpTo(0);
+    if (_bodyScroll.hasClients) _bodyScroll.smoothJumpTo(0);
   }
 
   /// The tab's controls that can take the remote now.
@@ -764,7 +765,7 @@ class _SyncScreenState extends State<SyncScreen> {
       } else if (!_embedded) {
         _back.requestFocus();
       }
-      if (_bodyScroll.hasClients) _bodyScroll.jumpTo(0);
+      if (_bodyScroll.hasClients) _bodyScroll.smoothJumpTo(0);
       return KeyEventResult.handled;
     }
     if (left && _embedded) return KeyEventResult.ignored;
@@ -1768,7 +1769,7 @@ class SyncNavigation extends StatelessWidget {
     final node = available[next];
     node.requestFocus();
     final ctx = node.context;
-    if (ctx != null) Scrollable.ensureVisible(ctx);
+    if (ctx != null) SmoothScroll.ensureVisible(ctx);
   }
 
   @override

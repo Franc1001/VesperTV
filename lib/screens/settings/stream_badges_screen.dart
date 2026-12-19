@@ -13,6 +13,7 @@ import '../../widgets/tv_text_field_gate.dart';
 import 'phone_link_screen.dart';
 import 'settings_catalog.dart' show SettingsCategory;
 import 'settings_menu_screen.dart' show SettingsPaneHeader;
+import '../../utils/smooth_scroll.dart';
 
 /// Settings > Playback > Stream badges: the address of a Nuvio / Fusion
 /// badge pack ([StreamBadges]). Same field/Save layout as Custom posters.
@@ -340,7 +341,7 @@ class StreamBadgePreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Focus(
         onFocusChange: (focused) {
-          if (focused) Scrollable.ensureVisible(context);
+          if (focused) SmoothScroll.ensureVisible(context);
         },
         child: Builder(
           builder: (context) {

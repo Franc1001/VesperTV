@@ -13,6 +13,7 @@ import '../widgets/sports_widgets.dart';
 import '../widgets/game_score_alert_menu_tile.dart';
 import '../widgets/tv_menu_tile.dart';
 import '../l10n/l10n.dart';
+import '../utils/smooth_scroll.dart';
 
 const _bankSports = [
   ('football', 'Football 🏈'),
@@ -247,9 +248,9 @@ class _SportsLeagueManagerScreenState extends State<SportsLeagueManagerScreen> {
     final node = _nodes[id];
     if (node?.context == null) return;
     node!.requestFocus();
-    Scrollable.ensureVisible(node.context!,
+    SmoothScroll.ensureVisible(node.context!,
         alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
-    Scrollable.ensureVisible(node.context!,
+    SmoothScroll.ensureVisible(node.context!,
         alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart);
   }
 

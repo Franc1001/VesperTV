@@ -42,6 +42,7 @@ import '../utils/desktop_platform.dart';
 import '../models/stream_drm.dart';
 import '../utils/refined_finish.dart';
 import '../services/tuliprox_session_id.dart';
+import '../utils/smooth_scroll.dart';
 
 /// A movie's detail page, in the same visual language as
 /// `SeriesDetailScreen` (shared pieces in `widgets/detail_header.dart`):
@@ -277,7 +278,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
 
   void _revealTop() {
     if (_pageScroll.hasClients && _pageScroll.offset != 0) {
-      _pageScroll.jumpTo(0);
+      _pageScroll.smoothJumpTo(0);
     }
   }
 

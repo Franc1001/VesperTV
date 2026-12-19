@@ -17,6 +17,7 @@ import '../utils/time_format.dart';
 import 'connection_badge.dart';
 import 'roll_down_menu.dart';
 import 'sports_widgets.dart';
+import '../utils/smooth_scroll.dart';
 
 /// A game playing now and its matched channels, as a groups-column row
 /// ([SportsModeLivePanel.liveGames]).
@@ -385,7 +386,7 @@ class SportsModeLivePanelState extends State<SportsModeLivePanel> {
         to = top + extent - pos.viewportDimension;
       }
       if (to != null) {
-        scroll.jumpTo(to.clamp(0.0, pos.maxScrollExtent));
+        scroll.smoothJumpTo(to.clamp(0.0, pos.maxScrollExtent));
       }
     });
   }

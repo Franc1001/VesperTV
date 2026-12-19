@@ -12,6 +12,7 @@ import '../services/same_show.dart';
 import '../utils/refined_finish.dart';
 import 'player_panel_parts.dart';
 import 'tv_text_field_gate.dart';
+import '../utils/smooth_scroll.dart';
 
 /// [showLiveSourceDrawer]'s answer for the "Add another source" row.
 const liveSourceAdd = -1;
@@ -211,7 +212,7 @@ class _LiveSourceDrawerState extends State<_LiveSourceDrawer> {
         : bottom > position.pixels + position.viewportDimension
             ? bottom - position.viewportDimension
             : position.pixels;
-    _scroll.jumpTo(target.clamp(0, position.maxScrollExtent));
+    _scroll.smoothJumpTo(target.clamp(0, position.maxScrollExtent));
   }
 
   void _select(int index) {
@@ -572,7 +573,7 @@ class _LiveSourceSearchState extends State<_LiveSourceSearch> {
 
     // initState runs it before the first build.
     mounted ? setState(apply) : apply();
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (_scroll.hasClients) _scroll.smoothJumpTo(0);
   }
 
   void _onChanged(String value) {
@@ -612,7 +613,7 @@ class _LiveSourceSearchState extends State<_LiveSourceSearch> {
         : bottom > position.pixels + position.viewportDimension
             ? bottom - position.viewportDimension
             : position.pixels;
-    _scroll.jumpTo(target.clamp(0, position.maxScrollExtent));
+    _scroll.smoothJumpTo(target.clamp(0, position.maxScrollExtent));
   }
 
   KeyEventResult _onListKey(FocusNode _, KeyEvent event) {

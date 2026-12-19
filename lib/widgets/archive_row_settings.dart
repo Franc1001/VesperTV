@@ -8,6 +8,7 @@ import '../services/archive_service.dart';
 import 'archive_playback_settings.dart';
 import 'tv_text_field_gate.dart';
 import 'glass_menu.dart';
+import '../utils/smooth_scroll.dart';
 
 Future<void> renameArchiveRow(BuildContext context, ArchiveRow row) async {
   final service = context.read<ArchiveService>();
@@ -127,9 +128,9 @@ class _ArchiveRowSettingsState extends State<_ArchiveRowSettings> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || node.context == null) return;
       if (!node.hasPrimaryFocus) node.requestFocus();
-      Scrollable.ensureVisible(node.context!,
+      SmoothScroll.ensureVisible(node.context!,
           alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
-      Scrollable.ensureVisible(node.context!,
+      SmoothScroll.ensureVisible(node.context!,
           alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart);
     });
   }

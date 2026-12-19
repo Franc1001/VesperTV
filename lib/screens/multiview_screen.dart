@@ -57,6 +57,7 @@ import '../widgets/wireguard_down_dialog.dart';
 import '../services/music/music_player.dart';
 import '../utils/app_store.dart';
 import '../utils/typing_pause.dart';
+import '../utils/smooth_scroll.dart';
 
 /// TV-remote-first multiview grid — several live channels playing at
 /// once, one with audio focus at a time. Same idea/UX as
@@ -3966,7 +3967,7 @@ class _ChannelPickerScreenState extends State<_ChannelPickerScreen> {
                       // Back to the top so Right lands on the new
                       // group's first channel (row 0 must be built).
                       if (_resultsScroll.hasClients) {
-                        _resultsScroll.jumpTo(0);
+                        _resultsScroll.smoothJumpTo(0);
                       }
                     },
                   );

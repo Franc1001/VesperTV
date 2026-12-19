@@ -25,6 +25,7 @@ import '../widgets/watch_list_button.dart';
 import '../services/vesper_ai/watch_list.dart';
 import 'archive_playback.dart';
 import '../utils/desktop_platform.dart';
+import '../utils/smooth_scroll.dart';
 
 /// An Archive movie's page: backdrop, poster, year/genres, description and
 /// Play. Built from the same `detail_header.dart` pieces as
@@ -205,7 +206,7 @@ class _ArchiveDetailScreenState extends State<ArchiveDetailScreen> {
                           if (has &&
                               _pageScroll.hasClients &&
                               _pageScroll.offset != 0) {
-                            _pageScroll.jumpTo(0);
+                            _pageScroll.smoothJumpTo(0);
                           }
                         },
                         child: Row(

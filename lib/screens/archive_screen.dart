@@ -53,6 +53,7 @@ import '../widgets/tv_dialog_option.dart';
 import '../widgets/hub_row_label.dart';
 import '../utils/hub_title_order.dart';
 import '../utils/refined_finish.dart';
+import '../utils/smooth_scroll.dart';
 
 /// The Archive tab: classic, public-domain films and series from the
 /// user's own sources (Settings > Archive sources, any server speaking the
@@ -279,7 +280,7 @@ class _ArchiveScreenState extends State<ArchiveScreen>
     final row = rows[r];
     setState(() => _focusedRow = r);
     final ctx = _rowKey(row.key).currentContext;
-    if (ctx != null) Scrollable.ensureVisible(ctx, alignment: 0.05);
+    if (ctx != null) SmoothScroll.ensureVisible(ctx, alignment: 0.05);
     _focusWhenBuilt(_eyeNode(row.key));
   }
 
@@ -428,7 +429,7 @@ class _ArchiveScreenState extends State<ArchiveScreen>
     final c = _rowScrolls[row.key];
     if (c == null || !c.hasClients || c.positions.length != 1) return;
     final to = c.offset - (_wideExtent - _cardExtent);
-    c.jumpTo(to < 0 ? 0 : to);
+    c.smoothJumpTo(to < 0 ? 0 : to);
   }
 
   late final VoidCallback _releaseResumeHint;
@@ -472,7 +473,7 @@ class _ArchiveScreenState extends State<ArchiveScreen>
       if (!service.canSearch(type)) continue;
       _setType(type);
       setState(() => _focusedRow = 0);
-      if (_scroll.hasClients) _scroll.jumpTo(0);
+      if (_scroll.hasClients) _scroll.smoothJumpTo(0);
       await service.search(type, query);
       if (!mounted || _type != type) return;
       final rows = _rowsOf(service, type);
@@ -942,11 +943,11 @@ class _ArchiveScreenState extends State<ArchiveScreen>
             pos.pixels + pos.viewportDimension - _rowPadding) {
           to = start + width - pos.viewportDimension + _rowPadding;
         }
-        if (to != null) c.jumpTo(to.clamp(0.0, pos.maxScrollExtent));
+        if (to != null) c.smoothJumpTo(to.clamp(0.0, pos.maxScrollExtent));
       } else if (_wideCards) {
         // Move the row from the selector's position, showing the upcoming
         // titles immediately. At the actual end, retain the natural clamp.
-        c.jumpTo((start - _rowPadding).clamp(0.0, pos.maxScrollExtent));
+        c.smoothJumpTo((start - _rowPadding).clamp(0.0, pos.maxScrollExtent));
       } else {
         // Narrow/touch rows retain their existing minimal-reveal behavior.
         double? to;
@@ -955,7 +956,7 @@ class _ArchiveScreenState extends State<ArchiveScreen>
         } else if (start + slot * 2 > pos.pixels + pos.viewportDimension) {
           to = start + slot * 2 - pos.viewportDimension;
         }
-        if (to != null) c.jumpTo(to.clamp(0.0, pos.maxScrollExtent));
+        if (to != null) c.smoothJumpTo(to.clamp(0.0, pos.maxScrollExtent));
       }
     }
   }
@@ -1064,7 +1065,7 @@ class _ArchiveScreenState extends State<ArchiveScreen>
       _selectedHero = null;
       _hoverTimer?.cancel();
     });
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (_scroll.hasClients) _scroll.smoothJumpTo(0);
     await service.setGenre(type, genre);
   }
 
@@ -1087,7 +1088,7 @@ class _ArchiveScreenState extends State<ArchiveScreen>
     );
     if (query == null || query.trim().isEmpty || !mounted) return;
     setState(() => _focusedRow = 0);
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (_scroll.hasClients) _scroll.smoothJumpTo(0);
     await service.search(type, query);
     if (!mounted || type != _type) return;
     if (!_railSearchNode.hasFocus ||
@@ -1188,7 +1189,7 @@ class _ArchiveScreenState extends State<ArchiveScreen>
 
   void _clearSearch(ArchiveService service) {
     setState(() => _focusedRow = 0);
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (_scroll.hasClients) _scroll.smoothJumpTo(0);
     service.clearSearch(_type);
   }
 
@@ -1205,7 +1206,7 @@ class _ArchiveScreenState extends State<ArchiveScreen>
       _selectedHero = null;
       _hoverTimer?.cancel();
     });
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (_scroll.hasClients) _scroll.smoothJumpTo(0);
   }
 
   /// What's New's spotlight shows at the top of [_type]: Movies / TV Shows on
@@ -1285,7 +1286,7 @@ class _ArchiveScreenState extends State<ArchiveScreen>
     final i = (_lastIndex[row.key] ?? 0).clamp(0, row.items.length - 1);
     final ctx = _rowKey(row.key).currentContext;
     if (ctx != null) {
-      Scrollable.ensureVisible(ctx, alignment: 0.05);
+      SmoothScroll.ensureVisible(ctx, alignment: 0.05);
     } else if (_scroll.hasClients) {
       // Lazy rows have no context yet. Materialize the destination first,
       // including long jumps from the catalog buttons in the floating bar.
@@ -1295,7 +1296,7 @@ class _ArchiveScreenState extends State<ArchiveScreen>
       for (var k = 0; k < r; k++) {
         offset += _extentOf(rows[k]);
       }
-      _scroll.jumpTo(offset.clamp(0.0, _scroll.position.maxScrollExtent));
+      _scroll.smoothJumpTo(offset.clamp(0.0, _scroll.position.maxScrollExtent));
     }
     // A hidden row has only its eye to land on.
     if (_rowHidden(row)) {
@@ -1567,9 +1568,9 @@ class _ArchiveScreenState extends State<ArchiveScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final ctx = node.context;
       if (!mounted || !node.hasFocus || ctx == null) return;
-      Scrollable.ensureVisible(ctx,
+      SmoothScroll.ensureVisible(ctx,
           alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
-      Scrollable.ensureVisible(ctx,
+      SmoothScroll.ensureVisible(ctx,
           alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart);
     });
   }
@@ -2135,7 +2136,7 @@ class _ArchiveScreenState extends State<ArchiveScreen>
       _selectedHero = null;
       _hoverTimer?.cancel();
     });
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (_scroll.hasClients) _scroll.smoothJumpTo(0);
     await service.setNewest(type, !service.newest(type));
   }
 
@@ -2160,7 +2161,7 @@ class _ArchiveScreenState extends State<ArchiveScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final ctx = node.context;
       if (mounted && ctx != null) {
-        Scrollable.ensureVisible(ctx, alignment: 0.5);
+        SmoothScroll.ensureVisible(ctx, alignment: 0.5);
       }
     });
   }

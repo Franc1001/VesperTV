@@ -25,15 +25,17 @@ class PosterLook {
     this.cornerStep = defaultCornerStep,
     this.spacingStep = defaultSpacingStep,
     this.showTitles = true,
-    this.widthStep = defaultShapeStep,
-    this.heightStep = defaultShapeStep,
+    this.widthStep = defaultWidthStep,
+    this.heightStep = defaultHeightStep,
   });
 
   /// Card size in percent of today's card (owner, 2026-12-12: up to 150 %).
   /// The screens make room for the biggest (the Media Hub's hero shrinks);
   /// only a phone caps it ([phoneMaxPercent]).
   static const sizeSteps = [70, 80, 90, 100, 110, 120, 130, 140, 150];
-  static const defaultSizeStep = 3;
+  // Hometivi defaults = the owner's own setup (2026-12-19): 80 %, -15 %
+  // wide and high, 14 px corners, 8 px between cards.
+  static const defaultSizeStep = 1;
 
   /// Card width / height on top of the size, in percent: a poster slimmer,
   /// wider, taller or shorter than its shape (both shapes). The title row
@@ -54,14 +56,16 @@ class PosterLook {
     30
   ];
   static const defaultShapeStep = 6;
+  static const defaultWidthStep = 3;
+  static const defaultHeightStep = 3;
 
   /// Corner radius of the artwork, in logical pixels (today: 10).
   static const cornerSteps = [0.0, 4.0, 7.0, 10.0, 14.0, 18.0, 24.0];
-  static const defaultCornerStep = 3;
+  static const defaultCornerStep = 4;
 
   /// Space between two cards, in logical pixels (today: 6 + 6).
   static const spacingSteps = [4.0, 8.0, 12.0, 16.0, 22.0, 28.0, 36.0];
-  static const defaultSpacingStep = 2;
+  static const defaultSpacingStep = 1;
 
   final int sizeStep;
   final int cornerStep;
@@ -259,8 +263,8 @@ class PosterLook {
         cornerStep: step('corners', defaultCornerStep, cornerSteps.length),
         spacingStep: step('spacing', defaultSpacingStep, spacingSteps.length),
         showTitles: map['titles'] is bool ? map['titles'] as bool : true,
-        widthStep: step('width', defaultShapeStep, shapeSteps.length),
-        heightStep: step('height', defaultShapeStep, shapeSteps.length),
+        widthStep: step('width', defaultWidthStep, shapeSteps.length),
+        heightStep: step('height', defaultHeightStep, shapeSteps.length),
       );
     } catch (_) {
       return standard;

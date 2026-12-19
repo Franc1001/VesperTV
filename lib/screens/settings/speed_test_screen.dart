@@ -22,6 +22,7 @@ import '../../widgets/hold_to_activate.dart';
 import '../../widgets/mode_button.dart';
 import '../../widgets/settings_scaffold.dart';
 import '../../widgets/tv_dialog_option.dart';
+import '../../utils/smooth_scroll.dart';
 
 /// Settings > Help > Speed test ([SpeedTest]): the internet, then the
 /// provider on one of the viewer's live channels (the one played last, or
@@ -323,7 +324,7 @@ class _SpeedTestScreenState extends State<SpeedTestScreen> {
                   if (focused) {
                     final box = _resultsNode.context;
                     if (box != null) {
-                      Scrollable.ensureVisible(box,
+                      SmoothScroll.ensureVisible(box,
                           alignmentPolicy:
                               ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
                     }

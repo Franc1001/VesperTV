@@ -86,6 +86,7 @@ import '../widgets/plane_video.dart';
 import '../services/game_highlights.dart';
 import '../utils/app_store.dart';
 import '../widgets/game_highlights_sheet.dart';
+import '../utils/smooth_scroll.dart';
 
 // Keep UI and playback routing on the same Flutter target. This also lets
 // Android widget tests on a Windows development PC exercise the TV path.
@@ -1367,7 +1368,7 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
       node.requestFocus();
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final ctx = node.context;
-        if (ctx != null) Scrollable.ensureVisible(ctx, alignment: 0.5);
+        if (ctx != null) SmoothScroll.ensureVisible(ctx, alignment: 0.5);
       });
     } else if (zone == 1 || zone == 2) {
       // One tools row led by the day menu (zone 1 folds into it).
@@ -1499,7 +1500,7 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
     final index = sections[i].games.indexWhere((g) => _gameKey(g) == key);
     final c = _rowScrolls[s.id];
     if (index >= 0 && c != null && c.hasClients) {
-      c.jumpTo((index * (_GameCard.widthOf(context) + 12))
+      c.smoothJumpTo((index * (_GameCard.widthOf(context) + 12))
           .clamp(c.position.minScrollExtent, c.position.maxScrollExtent));
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1507,7 +1508,7 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
       _focusZone(_firstRowZone + i, sections);
       final ctx = _cardNodes[key]?.context;
       if (ctx != null && ctx.mounted) {
-        Scrollable.ensureVisible(ctx, alignment: 0.5);
+        SmoothScroll.ensureVisible(ctx, alignment: 0.5);
       }
       _ensureRowVisible(s.id);
     });
@@ -1592,7 +1593,7 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
       if (ctx != null && ctx.mounted) {
         // A jump, like the TV home's columns and Media Hub's rows: a 200 ms
         // glide restarted on every held Down (CLAUDE.md §10).
-        Scrollable.ensureVisible(ctx, alignment: 0.05);
+        SmoothScroll.ensureVisible(ctx, alignment: 0.05);
       }
     });
   }
@@ -1981,7 +1982,7 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
       final node = _chipNode('league:$id');
       if (_modeActive) node.requestFocus();
       final ctx = node.context;
-      if (ctx != null && ctx.mounted) Scrollable.ensureVisible(ctx);
+      if (ctx != null && ctx.mounted) SmoothScroll.ensureVisible(ctx);
     });
   }
 
@@ -3035,7 +3036,7 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final ctx = node.context;
       if (mounted && ctx != null && ctx.mounted) {
-        Scrollable.ensureVisible(ctx);
+        SmoothScroll.ensureVisible(ctx);
       }
     });
   }
@@ -3312,9 +3313,9 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
       final top = (item - 1) * _feedRowHeight;
       final bottom = (item + 1) * _feedRowHeight;
       if (top < pos.pixels) {
-        _feedScroll.jumpTo(top.clamp(0.0, pos.maxScrollExtent));
+        _feedScroll.smoothJumpTo(top.clamp(0.0, pos.maxScrollExtent));
       } else if (bottom > pos.pixels + pos.viewportDimension) {
-        _feedScroll.jumpTo(
+        _feedScroll.smoothJumpTo(
             (bottom - pos.viewportDimension).clamp(0.0, pos.maxScrollExtent));
       }
     });
@@ -3485,7 +3486,7 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
         // In-page list (phones / short screens): the page scrolls.
         final ctx = _guideRowKeys[key]?.currentContext;
         if (ctx != null && ctx.mounted && !_touch) {
-          Scrollable.ensureVisible(ctx,
+          SmoothScroll.ensureVisible(ctx,
               duration: Duration.zero, alignment: 0.3);
         }
       }
@@ -4728,7 +4729,7 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
       if (ctx == null || !ctx.mounted) return;
       node.requestFocus();
       // No duration = a jump (CLAUDE.md §10).
-      Scrollable.ensureVisible(ctx,
+      SmoothScroll.ensureVisible(ctx,
           alignmentPolicy: delta > 0
               ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd
               : ScrollPositionAlignmentPolicy.keepVisibleAtStart);

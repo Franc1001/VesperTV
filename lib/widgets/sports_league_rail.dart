@@ -4,6 +4,7 @@ import '../utils/constants.dart';
 import 'hold_to_activate.dart';
 import '../utils/refined_finish.dart';
 import 'sports_widgets.dart';
+import '../utils/smooth_scroll.dart';
 
 /// One row of [SportsLeagueRail]: a league (logo) or a tool (icon).
 class SportsLeagueRailItem {
@@ -153,7 +154,7 @@ class _RailTileState extends State<_RailTile> {
             if (!f) return;
             item.onFocus?.call();
             // Jump, never animate (CLAUDE.md §10).
-            Scrollable.ensureVisible(context,
+            SmoothScroll.ensureVisible(context,
                 alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
                 alignment: 0.5);
           },

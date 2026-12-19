@@ -21,6 +21,7 @@ import '../widgets/roll_down_menu.dart';
 import '../widgets/settings_scaffold.dart';
 import '../widgets/sports_widgets.dart';
 import 'sports_my_teams_screen.dart' show SportsGameAction;
+import '../utils/smooth_scroll.dart';
 
 /// The Highlights page's day choice: the days it lists finished games of,
 /// [back] days before today the newest one, [length] days in all (0 = the
@@ -267,7 +268,7 @@ class _SportsHighlightsScreenState extends State<SportsHighlightsScreen> {
       _loading = false;
       _row = 0;
     });
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (_scroll.hasClients) _scroll.smoothJumpTo(0);
     debugPrint('SportsHighlights: ${_league.id} ${_days.id}'
         '${_team == null ? '' : ' team ${_team!.id}'}: '
         '${games == null ? 'not loaded' : '${games.length} games'}');
@@ -372,9 +373,9 @@ class _SportsHighlightsScreenState extends State<SportsHighlightsScreen> {
     final top = i * _rowHeight;
     final bottom = top + _rowHeight;
     if (top < pos.pixels) {
-      _scroll.jumpTo(top);
+      _scroll.smoothJumpTo(top);
     } else if (bottom > pos.pixels + pos.viewportDimension) {
-      _scroll.jumpTo(
+      _scroll.smoothJumpTo(
           (bottom - pos.viewportDimension).clamp(0.0, pos.maxScrollExtent));
     }
   }

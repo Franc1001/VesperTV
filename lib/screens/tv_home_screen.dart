@@ -157,6 +157,7 @@ import 'vesper_remote/web_remote_qr_screen.dart';
 import '../services/news/news_service.dart';
 import 'news/news_screen.dart';
 import '../utils/app_font.dart';
+import '../utils/smooth_scroll.dart';
 
 /// Directional D-pad focus movement between widgets (arrow keys via the
 /// default `FocusTraversalPolicy`) does *not* automatically scroll a newly
@@ -172,7 +173,7 @@ import '../utils/app_font.dart';
 /// scroll on every row, and the groups column stuttered on the Homatics
 /// (owner, 2026-11-12).
 void _ensureVisible(BuildContext context) {
-  Scrollable.ensureVisible(context, alignment: 0.5);
+  SmoothScroll.ensureVisible(context, alignment: 0.5);
 }
 
 /// [node]'s widget is on screen now. Flutter's `FocusAttachment.detach`
@@ -632,10 +633,10 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       if (mounted && ModalRoute.of(context)?.isCurrent == true) {
         if (resetFavorites) {
           if (_groupsScroll.hasClients) {
-            _groupsScroll.jumpTo(0);
+            _groupsScroll.smoothJumpTo(0);
           }
           if (_liveListController.hasClients) {
-            _liveListController.jumpTo(0);
+            _liveListController.smoothJumpTo(0);
           }
         }
         _landingNode(tab).requestFocus();
@@ -1890,7 +1891,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final focused = FocusManager.instance.primaryFocus?.context;
       if (focused != null && focused.mounted) {
-        Scrollable.ensureVisible(focused,
+        SmoothScroll.ensureVisible(focused,
             alignmentPolicy: delta < 0
                 ? ScrollPositionAlignmentPolicy.keepVisibleAtStart
                 : ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
@@ -1976,7 +1977,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     if (!mounted) return;
     setState(() => _focusGroupKeyOnBuild = _groupKey(playlistId, title));
     final topRow = _firstGroupRowFocusNode.context;
-    if (topRow != null && topRow.mounted) Scrollable.ensureVisible(topRow);
+    if (topRow != null && topRow.mounted) SmoothScroll.ensureVisible(topRow);
   }
 
   /// Timeline Guide equivalent of [_showGroupOptions] — reported directly:
@@ -2930,7 +2931,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       final row = _movingChannelFocusNode.context;
       if (row != null && row.mounted) {
         // Zero duration = jump, never animate (CLAUDE.md §10).
-        Scrollable.ensureVisible(row,
+        SmoothScroll.ensureVisible(row,
             alignmentPolicy: delta < 0
                 ? ScrollPositionAlignmentPolicy.keepVisibleAtStart
                 : ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
@@ -3103,7 +3104,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final ctx = rowKey.currentContext;
       if (ctx != null) {
-        Scrollable.ensureVisible(ctx,
+        SmoothScroll.ensureVisible(ctx,
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOut,
             alignment: 0);
@@ -3873,7 +3874,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
         // Xtream live lists load lazily per playlist (after launch).
         unawaited(context.read<PlaylistManager>().ensureLiveChannelsLoaded());
       }
-      if (_liveListController.hasClients) _liveListController.jumpTo(0);
+      if (_liveListController.hasClients) _liveListController.smoothJumpTo(0);
     });
   }
 
@@ -3967,7 +3968,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
   /// nothing focused and the old group's channel in the card (uzumaki +
   /// owner photo, 2026-11-21).
   void _resetLiveListFocus() {
-    if (_liveListController.hasClients) _liveListController.jumpTo(0);
+    if (_liveListController.hasClients) _liveListController.smoothJumpTo(0);
     _focusFirstLiveRow(3);
   }
 
@@ -3983,7 +3984,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       if (!_focusNodeBuilt(node)) {
         // Row 0 not built yet (the list was scrolled): after the jump.
         if (_liveListController.hasClients && _liveListController.offset != 0) {
-          _liveListController.jumpTo(0);
+          _liveListController.smoothJumpTo(0);
         }
         if (tries > 0) _focusFirstLiveRow(tries - 1);
         return;
@@ -4050,7 +4051,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     // confirmed on real hardware (a live Dart VM pause during the freeze)
     // turned out to be caused by elsewhere. jumpTo sets the offset
     // instantly instead.
-    _browseScrollController.jumpTo(index * _categoryRowHeight);
+    _browseScrollController.smoothJumpTo(index * _categoryRowHeight);
     // Scrolling the row into view doesn't move the D-pad cursor by
     // itself — without this, pressing Right afterward restored whichever
     // card was focused from an earlier visit (possibly a different row
@@ -4162,7 +4163,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     // just above; the distance back to 0 can be just as large.
     if (_browseScrollController.hasClients &&
         _browseScrollController.offset > 0) {
-      _browseScrollController.jumpTo(0);
+      _browseScrollController.smoothJumpTo(0);
     }
     _focusBrowseWhenBuilt(targetNode);
   }
@@ -4204,7 +4205,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
 
   void _scrollBrowseToTop() {
     if (_browseScrollController.hasClients) {
-      _browseScrollController.jumpTo(0);
+      _browseScrollController.smoothJumpTo(0);
     }
   }
 
@@ -4467,7 +4468,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       // the row happens to build.
       debugPrint('BrowseFocus: row $target not built, scrolling to it');
       if (_browseScrollController.hasClients) {
-        _browseScrollController.jumpTo(target * _categoryRowHeight);
+        _browseScrollController.smoothJumpTo(target * _categoryRowHeight);
       }
     }
     _focusBrowseWhenBuilt(node,
@@ -5572,7 +5573,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
           ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
           ScrollPositionAlignmentPolicy.keepVisibleAtStart,
         ]) {
-          Scrollable.ensureVisible(row, alignmentPolicy: policy);
+          SmoothScroll.ensureVisible(row, alignmentPolicy: policy);
         }
         _currentChannelFocusNode.requestFocus();
         return;
@@ -5585,7 +5586,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       }
       if (_liveListController.hasClients) {
         final position = _liveListController.position;
-        _liveListController.jumpTo(
+        _liveListController.smoothJumpTo(
             (_liveRowOffset(index) - position.viewportDimension / 3)
                 .clamp(0.0, position.maxScrollExtent));
       }
@@ -7230,7 +7231,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     }
     debugPrint('TabSearch: $tab "${q.length} letters" ${found.length} found');
     // A grid scrolled along the last words' titles starts at the top again.
-    if (_tabGridScroll.hasClients) _tabGridScroll.jumpTo(0);
+    if (_tabGridScroll.hasClients) _tabGridScroll.smoothJumpTo(0);
     _tabGridAt = 0;
     setState(() => _tabResults = found);
     _landOnTabResults();
@@ -7622,7 +7623,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
             ? bottom - position.viewportDimension
             : position.pixels;
     if (to != position.pixels) {
-      _tabGridScroll.jumpTo(to);
+      _tabGridScroll.smoothJumpTo(to);
     }
   }
 
@@ -7649,7 +7650,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     final rowTitle = _tabResultsRowTitle(row);
     bool show() {
       if (_browseScrollController.hasClients) {
-        _browseScrollController.jumpTo((row * _categoryRowHeight)
+        _browseScrollController.smoothJumpTo((row * _categoryRowHeight)
             .clamp(0, _browseScrollController.position.maxScrollExtent));
       }
       final strip = _rowStrip(_keyForGroup('', rowTitle));
@@ -10378,7 +10379,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
   void _scrollGroupsTo(double offset) {
     if (!_groupsScroll.hasClients) return;
     final pos = _groupsScroll.position;
-    _groupsScroll.jumpTo(offset.clamp(0.0, pos.maxScrollExtent));
+    _groupsScroll.smoothJumpTo(offset.clamp(0.0, pos.maxScrollExtent));
   }
 
   void _settleGroupJump(String key, int index, int triesLeft) {
@@ -10388,7 +10389,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
         // Focused itself: position it. Zero duration = jump (§10).
         final row = FocusManager.instance.primaryFocus?.context;
         if (row != null && row.mounted) {
-          Scrollable.ensureVisible(row, alignment: 0.15);
+          SmoothScroll.ensureVisible(row, alignment: 0.15);
         }
         return;
       }
@@ -10463,7 +10464,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     if (!mounted || choice == null) return;
     _endGroupMove();
     prefs.setLiveGroupSort(choice);
-    if (_groupsScroll.hasClients) _groupsScroll.jumpTo(0);
+    if (_groupsScroll.hasClients) _groupsScroll.smoothJumpTo(0);
   }
 
   Widget _buildGroupsColumn(PlaylistManager playlist,

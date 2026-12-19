@@ -20,6 +20,7 @@ import '../../widgets/glass_menu.dart';
 import '../../widgets/news_read_button.dart';
 import '../../widgets/settings_scaffold.dart';
 import 'news_screen.dart' show newsAge;
+import '../../utils/smooth_scroll.dart';
 
 /// "Read the full story" (owner, 2026-12-15): the article page fetched on
 /// demand and its own text shown in a glass reading page (title, byline,
@@ -94,7 +95,7 @@ class _NewsReaderScreenState extends State<NewsReaderScreen> {
         _focus.requestFocus();
       } else {
         _readFocus.requestFocus();
-        if (_scroll.hasClients) _scroll.jumpTo(0);
+        if (_scroll.hasClients) _scroll.smoothJumpTo(0);
       }
       return KeyEventResult.handled;
     }

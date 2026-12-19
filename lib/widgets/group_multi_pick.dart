@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../l10n/l10n.dart';
 import 'glass_menu.dart';
+import '../utils/smooth_scroll.dart';
 
 /// One group in [showGroupMultiPick].
 class GroupPickEntry {
@@ -109,7 +110,7 @@ class _GroupMultiPickState extends State<GroupMultiPick> {
             : bottom > position.pixels + position.viewportDimension
                 ? bottom - position.viewportDimension
                 : position.pixels;
-    _scroll.jumpTo(target.clamp(0, position.maxScrollExtent));
+    _scroll.smoothJumpTo(target.clamp(0, position.maxScrollExtent));
   }
 
   void _moveTo(int index) {

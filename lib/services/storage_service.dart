@@ -999,7 +999,8 @@ class StorageService {
       : _prefs.setString(AppConstants.keyWalkthrough, json);
 
   bool getAskBeforeExit() =>
-      _prefs.getBool(AppConstants.keyAskBeforeExit) ?? false;
+      // Hometivi: Back never closes the app without asking (owner).
+      _prefs.getBool(AppConstants.keyAskBeforeExit) ?? true;
 
   bool getLauncherRows() =>
       _prefs.getBool(AppConstants.keyLauncherRows) ?? true;
@@ -2042,7 +2043,7 @@ class StorageService {
   /// the old single-seed-color storage, a fresh sensible default is simpler
   /// than trying to map an arbitrary old color onto the closest palette.
   bool getRefinedFinish() =>
-      _prefs.getBool(_vk(AppConstants.keyRefinedFinish)) ?? false;
+      _prefs.getBool(_vk(AppConstants.keyRefinedFinish)) ?? true;
   Future<void> setRefinedFinish(bool value) =>
       _prefs.setBool(_vk(AppConstants.keyRefinedFinish), value);
 
@@ -2054,7 +2055,8 @@ class StorageService {
 
   String getPaletteId() =>
       _prefs.getString(_vk(AppConstants.keyPaletteId)) ??
-      AppConstants.cyberpunkPalettes.first.id;
+      // Hometivi: the owner's own setup (2026-12-19).
+      'cinematic';
   Future<void> setPaletteId(String id) =>
       _prefs.setString(_vk(AppConstants.keyPaletteId), id);
 
@@ -2191,7 +2193,10 @@ class StorageService {
   String getUiSize() {
     final v = _prefs.getString(_vk(AppConstants.keyUiSize));
     if (v == 'compact' || v == 'normal' || v == 'large') return v!;
-    return getCompactUi() ? 'compact' : 'normal';
+    // Hometivi: Compact unless the viewer picked another size (owner).
+    return _prefs.containsKey(_vk(AppConstants.keyCompactUi)) && !getCompactUi()
+        ? 'normal'
+        : 'compact';
   }
 
   Future<void> setUiSize(String value) => Future.wait([
@@ -2210,9 +2215,14 @@ class StorageService {
 
   /// Hometivi: the accent colour (kAccentColours id; '' = the theme's own),
   /// this device only.
-  String getAccentColour() => _prefs.getString('hometivi_accent') ?? '';
+  String getAccentColour() => _prefs.getString('hometivi_accent') ?? 'orange';
   Future<void> setAccentColour(String value) =>
       _prefs.setString('hometivi_accent', value);
+
+  /// Hometivi: Smooth scrolling ([SmoothScroll]), this device only.
+  bool getSmoothScroll() => _prefs.getBool('hometivi_smooth_scroll') ?? true;
+  Future<void> setSmoothScroll(bool value) =>
+      _prefs.setBool('hometivi_smooth_scroll', value);
 
   /// Hometivi: the app's font ([AppFont]), this device only.
   String getAppFont() => AppFont.valid(_prefs.getString('hometivi_font'));
@@ -2249,7 +2259,7 @@ class StorageService {
 
   /// See [AppConstants.keyFrostTheme].
   bool getFrostTheme() =>
-      _prefs.getBool(_vk(AppConstants.keyFrostTheme)) ?? true;
+      _prefs.getBool(_vk(AppConstants.keyFrostTheme)) ?? false;
   Future<void> setFrostTheme(bool value) =>
       _prefs.setBool(_vk(AppConstants.keyFrostTheme), value);
 

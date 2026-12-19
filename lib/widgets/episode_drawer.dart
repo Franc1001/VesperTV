@@ -7,6 +7,7 @@ import '../l10n/l10n.dart';
 import '../models/channel.dart';
 import '../utils/refined_finish.dart';
 import 'gold_tag.dart';
+import '../utils/smooth_scroll.dart';
 
 /// One row of the player's Episodes list.
 class EpisodeEntry {
@@ -127,7 +128,7 @@ class _EpisodeDrawerState extends State<EpisodeDrawer> {
             : bottom > position.pixels + position.viewportDimension
                 ? bottom - position.viewportDimension
                 : position.pixels;
-    _scroll.jumpTo(target.clamp(0, position.maxScrollExtent));
+    _scroll.smoothJumpTo(target.clamp(0, position.maxScrollExtent));
   }
 
   void _moveTo(int index) {

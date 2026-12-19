@@ -18,6 +18,7 @@ import '../utils/time_format.dart';
 import 'guide_updating_cue.dart';
 import 'player_side_panel.dart';
 import 'programme_actions.dart';
+import '../utils/smooth_scroll.dart';
 
 /// The playing channel's schedule in the fullscreen live player (OK, Up to
 /// "Channel schedule", OK; owner + a user's TiviMate picture, 2026-10-28):
@@ -233,12 +234,12 @@ class _ChannelSchedulePanelState extends State<ChannelSchedulePanel> {
       final top = index * _rowHeight;
       if (_centredFor != count) {
         _centredFor = count;
-        _scroll.jumpTo((top - (pos.viewportDimension - _rowHeight) / 2)
+        _scroll.smoothJumpTo((top - (pos.viewportDimension - _rowHeight) / 2)
             .clamp(0.0, pos.maxScrollExtent));
       } else if (top < pos.pixels) {
-        _scroll.jumpTo(top);
+        _scroll.smoothJumpTo(top);
       } else if (top + _rowHeight > pos.pixels + pos.viewportDimension) {
-        _scroll.jumpTo((top + _rowHeight - pos.viewportDimension)
+        _scroll.smoothJumpTo((top + _rowHeight - pos.viewportDimension)
             .clamp(0.0, pos.maxScrollExtent));
       }
     });

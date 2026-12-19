@@ -12,6 +12,7 @@ import '../../services/playlist_manager.dart';
 import '../../services/storage_service.dart';
 import '../../widgets/glass_menu.dart';
 import '../../widgets/settings_scaffold.dart';
+import '../../utils/smooth_scroll.dart';
 
 /// Settings > Playlists & guide > Playlist editor: opens the local editor
 /// page for a phone (QR) or a PC (address + code), plus the quick switches
@@ -153,7 +154,7 @@ class _PlaylistEditorScreenState extends State<PlaylistEditorScreen> {
             canRequestFocus: false,
             skipTraversal: true,
             onFocusChange: (focused) {
-              if (focused && _scroll.hasClients) _scroll.jumpTo(0);
+              if (focused && _scroll.hasClients) _scroll.smoothJumpTo(0);
             },
             child: GlassFocusFrame(
                 child: SwitchListTile(

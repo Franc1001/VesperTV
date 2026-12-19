@@ -25,6 +25,7 @@ import '../widgets/tv_text_field_gate.dart';
 import '../utils/desktop_platform.dart';
 import '../widgets/desktop_video_status.dart';
 import '../widgets/plane_video.dart';
+import '../utils/smooth_scroll.dart';
 
 /// Shared all-channel picker: selection is independent of filters and paging.
 class SportsChannelPicker extends StatefulWidget {
@@ -874,7 +875,7 @@ class _SportsChannelsScreenState extends State<SportsChannelsScreen> {
     void focus() {
       node.requestFocus();
       final ctx = node.context;
-      if (ctx != null) Scrollable.ensureVisible(ctx, alignment: 0.5);
+      if (ctx != null) SmoothScroll.ensureVisible(ctx, alignment: 0.5);
     }
 
     if (node.context != null) {
@@ -884,7 +885,7 @@ class _SportsChannelsScreenState extends State<SportsChannelsScreen> {
     // A lazy row hasn't built that card: scroll it into existence first.
     final c = _rowScrolls[r.id];
     if (c != null && c.hasClients) {
-      c.jumpTo((i * _cardStride - _cardStride)
+      c.smoothJumpTo((i * _cardStride - _cardStride)
           .clamp(c.position.minScrollExtent, c.position.maxScrollExtent));
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {

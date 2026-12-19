@@ -19,7 +19,7 @@ class AppFont {
     ('SourceSans3', 'Source Sans'),
   ];
 
-  static const fallback = 'Inter';
+  static const fallback = 'Montserrat';
 
   /// The family in use; set from the saved choice before the first frame.
   static String family = fallback;

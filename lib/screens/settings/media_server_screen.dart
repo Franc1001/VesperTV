@@ -13,6 +13,7 @@ import '../../widgets/tv_text_field_gate.dart';
 import '../../widgets/tv_menu_tile.dart';
 import 'plex_connect_screen.dart';
 import 'silo_connect_screen.dart';
+import '../../utils/smooth_scroll.dart';
 
 /// Media Hub > Connect a media server: Plex and Silo open their own
 /// sign-in screens; Jellyfin / Emby here: server address, user name and
@@ -83,7 +84,7 @@ class _MediaServerScreenState extends State<MediaServerScreen> {
     if (!_connectFocus.hasFocus && !_phoneFocus.hasFocus) return;
     final ctx = _bottomKey.currentContext;
     if (ctx == null) return;
-    Scrollable.ensureVisible(ctx,
+    SmoothScroll.ensureVisible(ctx,
         alignment: 1, duration: const Duration(milliseconds: 150));
   }
 

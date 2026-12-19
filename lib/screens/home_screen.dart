@@ -90,6 +90,7 @@ import '../widgets/desktop_video_status.dart';
 import '../widgets/plane_video.dart';
 import '../widgets/team_match_card.dart';
 import '../utils/focus_look.dart';
+import '../utils/smooth_scroll.dart';
 
 /// The Home page (top of the tabs column, or Settings > Startup > Open on:
 /// Home): the viewer's profiles strip, a hero for the focused card, then
@@ -1838,11 +1839,11 @@ class _HomeScreenState extends State<HomeScreen> {
       } else if (start + 2 * ext > pos.pixels + pos.viewportDimension) {
         to = start + 2 * ext - pos.viewportDimension;
       }
-      if (to != null) c.jumpTo(to.clamp(0.0, pos.maxScrollExtent));
+      if (to != null) c.smoothJumpTo(to.clamp(0.0, pos.maxScrollExtent));
     }
     final ctx = _rowKey(row.id).currentContext;
     if (ctx != null) {
-      Scrollable.ensureVisible(ctx, alignment: 0.0, duration: Duration.zero);
+      SmoothScroll.ensureVisible(ctx, alignment: 0.0, duration: Duration.zero);
     }
     _focusWhenBuilt(_node(row.id, i));
   }
@@ -1929,7 +1930,7 @@ class _HomeScreenState extends State<HomeScreen> {
     // doesn't rebuild Home, so the slideshow was never built and Up from the
     // first row went nowhere.
     setState(() => _inProfiles = false);
-    if (_pageScroll.hasClients) _pageScroll.jumpTo(0);
+    if (_pageScroll.hasClients) _pageScroll.smoothJumpTo(0);
     _focusWhenBuilt(_spotPlay);
   }
 
@@ -1981,7 +1982,7 @@ class _HomeScreenState extends State<HomeScreen> {
         (index ?? _activeProfileIndex())
             .clamp(_musicShown ? -2 : (_gearShown ? -1 : 0), count);
     setState(() => _inProfiles = true);
-    if (_pageScroll.hasClients) _pageScroll.jumpTo(0);
+    if (_pageScroll.hasClients) _pageScroll.smoothJumpTo(0);
     _focusWhenBuilt(_profileIndex == -2
         ? _musicNode
         : _profileIndex < 0
@@ -2172,7 +2173,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _rows = const [];
       _loading = true;
       for (final c in _rowScrolls.values) {
-        if (c.hasClients) c.jumpTo(0);
+        if (c.hasClients) c.smoothJumpTo(0);
       }
       unawaited(_loadWallpaper());
       unawaited(_load());
@@ -4211,7 +4212,7 @@ class _ProfilesStrip extends StatelessWidget {
                     onHold: () => onEdit(p),
                     onFocused: () {
                       onFocus(i);
-                      Scrollable.ensureVisible(cardContext,
+                      SmoothScroll.ensureVisible(cardContext,
                           duration: Duration.zero,
                           alignmentPolicy:
                               ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
@@ -4225,7 +4226,7 @@ class _ProfilesStrip extends StatelessWidget {
                   onTap: onAdd,
                   onFocused: () {
                     onFocus(viewers.shownProfiles.length);
-                    Scrollable.ensureVisible(cardContext,
+                    SmoothScroll.ensureVisible(cardContext,
                         duration: Duration.zero,
                         alignmentPolicy:
                             ScrollPositionAlignmentPolicy.keepVisibleAtEnd);

@@ -38,6 +38,7 @@ import 'stream_badges_screen.dart';
 import 'stremio_import_screen.dart';
 import 'trackers_screen.dart';
 import '../../utils/refined_finish.dart';
+import '../../utils/smooth_scroll.dart';
 
 /// What the rail picks: a way to add, a filter of the list, or a tool.
 enum _Pane {
@@ -902,9 +903,9 @@ class _SourceRowState extends State<_SourceRow> {
   void _reveal() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      Scrollable.ensureVisible(context,
+      SmoothScroll.ensureVisible(context,
           alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
-      Scrollable.ensureVisible(context,
+      SmoothScroll.ensureVisible(context,
           alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart);
     });
   }

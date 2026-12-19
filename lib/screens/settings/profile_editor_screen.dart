@@ -22,6 +22,7 @@ import '../../widgets/pin_pad.dart';
 import '../../widgets/hold_to_activate.dart';
 import 'group_management_screen.dart';
 import 'hidden_channels_screen.dart';
+import '../../utils/smooth_scroll.dart';
 
 Future<void> openProfileEditor(BuildContext context, String id) async {
   final viewers = context.read<ViewerProfileService>();
@@ -128,7 +129,7 @@ class _AddProfileScreenState extends State<AddProfileScreen> {
   void initState() {
     super.initState();
     _nameNode.addListener(() {
-      if (_nameNode.hasFocus && _scroll.hasClients) _scroll.jumpTo(0);
+      if (_nameNode.hasFocus && _scroll.hasClients) _scroll.smoothJumpTo(0);
     });
   }
 
@@ -311,7 +312,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
   void initState() {
     super.initState();
     _nameNode.addListener(() {
-      if (_nameNode.hasFocus && _scroll.hasClients) _scroll.jumpTo(0);
+      if (_nameNode.hasFocus && _scroll.hasClients) _scroll.smoothJumpTo(0);
     });
   }
 

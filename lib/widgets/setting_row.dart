@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'glass_menu.dart';
 import 'tv_menu_tile.dart';
+import '../utils/smooth_scroll.dart';
 
 /// One Settings row (owner, 2026-11-10: Settings in the glass look of the
 /// app's menus): an icon, a title, a one-line description and, on the
@@ -60,9 +61,9 @@ class _SettingRowState extends State<SettingRow> {
   void _revealSoon() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_focused) return;
-      Scrollable.ensureVisible(context,
+      SmoothScroll.ensureVisible(context,
           alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
-      Scrollable.ensureVisible(context,
+      SmoothScroll.ensureVisible(context,
           alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart);
     });
   }

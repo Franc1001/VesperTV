@@ -18,6 +18,7 @@ import '../../services/music/music_player.dart';
 import '../../utils/desktop_platform.dart';
 import '../../widgets/desktop_row_scroller.dart';
 import '../../widgets/hold_to_activate.dart';
+import '../../utils/smooth_scroll.dart';
 
 /// V-Musik's look (owner's Square screenshots, 2026-12-04): black, big
 /// titles, square artwork with soft corners, the app's gold for focus.
@@ -141,7 +142,7 @@ class _MusicTileState extends State<MusicTile> {
     setState(() => _focused = focused);
     if (!focused) return;
     widget.onFocus?.call();
-    Scrollable.ensureVisible(context,
+    SmoothScroll.ensureVisible(context,
         alignment: 0.5,
         duration: Duration.zero,
         alignmentPolicy: ScrollPositionAlignmentPolicy.explicit);
@@ -236,7 +237,7 @@ class MusicRowHandle {
     }
     final scroll = this.scroll;
     if (scroll != null && scroll.hasClients) {
-      scroll.jumpTo(math.min(scroll.position.maxScrollExtent,
+      scroll.smoothJumpTo(math.min(scroll.position.maxScrollExtent,
           math.max(0, last * extent - extent)));
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (_built(node)) {

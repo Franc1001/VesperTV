@@ -192,6 +192,7 @@ import 'services/app_reset.dart';
 import 'screens/purchase/paywall_screen.dart';
 import 'utils/app_font.dart';
 import 'utils/plum_look.dart';
+import 'utils/smooth_scroll.dart';
 
 @pragma('vm:entry-point')
 void sportsPhoneGoalMain() => sportsGoalBackgroundMain();
@@ -3193,6 +3194,8 @@ class _NoxIptvAppState extends State<NoxIptvApp>
         return MaterialApp(
           key: const ValueKey('application'),
           title: kAppDisplayName,
+          // Hometivi: Smooth scrolling (soft bounce on phones).
+          scrollBehavior: SmoothScrollBehavior(touch: !prefs.isTelevision),
           debugShowCheckedModeBanner: false,
           scaffoldMessengerKey: _scaffoldMessengerKey,
           navigatorKey: _navigatorKey,

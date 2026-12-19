@@ -15,6 +15,7 @@ import '../services/viewer_profile_service.dart';
 import '../widgets/profile_card.dart';
 import '../widgets/settings_scaffold.dart';
 import '../utils/refined_finish.dart';
+import '../utils/smooth_scroll.dart';
 
 /// A launch-only gate. The application routes and automatic playback are not
 /// created until [onSelected], after switchTo has applied the selected viewer.
@@ -99,7 +100,7 @@ class _StartupProfileScreenState extends State<StartupProfileScreen> {
   void _reveal(FocusNode node) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && node.hasFocus && node.context != null) {
-        Scrollable.ensureVisible(node.context!, duration: Duration.zero);
+        SmoothScroll.ensureVisible(node.context!, duration: Duration.zero);
       }
     });
   }

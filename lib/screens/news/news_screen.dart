@@ -19,6 +19,7 @@ import '../../widgets/settings_scaffold.dart';
 import '../../widgets/top_notice_overlay.dart';
 import '../settings/settings_menu_screen.dart';
 import 'news_story_screen.dart';
+import '../../utils/smooth_scroll.dart';
 
 /// The topic chips' labels.
 String newsTopicLabel(String id) => switch (id) {
@@ -165,7 +166,7 @@ class _NewsScreenState extends State<NewsScreen> {
 
   void _pickChip() {
     _story = 0;
-    if (_listScroll.hasClients) _listScroll.jumpTo(0);
+    if (_listScroll.hasClients) _listScroll.smoothJumpTo(0);
     unawaited(_load());
   }
 
@@ -200,9 +201,9 @@ class _NewsScreenState extends State<NewsScreen> {
     final top = _story * rowExtent;
     final bottom = top + rowExtent;
     if (top < pos.pixels) {
-      _listScroll.jumpTo(top);
+      _listScroll.smoothJumpTo(top);
     } else if (bottom > pos.pixels + pos.viewportDimension) {
-      _listScroll.jumpTo(
+      _listScroll.smoothJumpTo(
           (bottom - pos.viewportDimension).clamp(0, pos.maxScrollExtent));
     }
   }
@@ -218,11 +219,11 @@ class _NewsScreenState extends State<NewsScreen> {
     if (!c.hasClients || count == 0) return;
     final pos = c.position;
     if (index <= 0) {
-      c.jumpTo(0);
+      c.smoothJumpTo(0);
       return;
     }
     if (index >= count - 1) {
-      c.jumpTo(pos.maxScrollExtent);
+      c.smoothJumpTo(pos.maxScrollExtent);
       return;
     }
     final keys = _chipKeys[c];
@@ -240,7 +241,7 @@ class _NewsScreenState extends State<NewsScreen> {
     } else if (right > width - chipMargin) {
       target = pos.pixels + right - (width - chipMargin);
     }
-    if (target != null) c.jumpTo(target.clamp(0.0, pos.maxScrollExtent));
+    if (target != null) c.smoothJumpTo(target.clamp(0.0, pos.maxScrollExtent));
   }
 
   // ---- keys -------------------------------------------------------------

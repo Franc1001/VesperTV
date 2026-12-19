@@ -10,6 +10,7 @@ import 'sports_mode_live_panel.dart';
 import 'sports_widgets.dart';
 import 'ink_layer.dart';
 import 'tv_canvas.dart';
+import '../utils/smooth_scroll.dart';
 
 class SportsModeRailEntry {
   const SportsModeRailEntry({
@@ -190,7 +191,7 @@ class SportsModeShellState extends State<SportsModeShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final context = node.context;
       if (mounted && context != null && context.mounted) {
-        Scrollable.ensureVisible(context, alignment: 0.5);
+        SmoothScroll.ensureVisible(context, alignment: 0.5);
       }
     });
   }

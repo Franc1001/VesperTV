@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../services/storage_service.dart';
 import 'hold_to_activate.dart';
+import '../utils/smooth_scroll.dart';
 
 /// The TV player's options row in the viewer's own order (Reddit + owner,
 /// 2026-11-21: "allow customizing of menu options when watching"). Hold OK
@@ -170,7 +171,7 @@ class _ReorderableOptionTilesState extends State<ReorderableOptionTiles> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final ctx = FocusManager.instance.primaryFocus?.context;
       if (ctx != null && ctx.mounted) {
-        Scrollable.ensureVisible(ctx, duration: Duration.zero);
+        SmoothScroll.ensureVisible(ctx, duration: Duration.zero);
       }
     });
   }

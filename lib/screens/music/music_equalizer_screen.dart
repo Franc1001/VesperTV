@@ -17,6 +17,7 @@ import '../../widgets/top_notice_overlay.dart';
 import '../../widgets/tv_dialog_option.dart';
 import 'music_menus.dart' show askMusicName;
 import 'music_widgets.dart';
+import '../../utils/smooth_scroll.dart';
 
 /// Opens the equalizer (V-Musik settings > Sound).
 Future<void> openMusicEqualizer(BuildContext context) =>
@@ -637,7 +638,7 @@ class _BandSliderState extends State<_BandSlider> {
         setState(() => _focused = f);
         if (f) {
           widget.onFocus();
-          Scrollable.ensureVisible(context,
+          SmoothScroll.ensureVisible(context,
               alignment: 0.5,
               duration: Duration.zero,
               alignmentPolicy: ScrollPositionAlignmentPolicy.explicit);

@@ -16,6 +16,7 @@ import 'hold_to_activate.dart';
 import 'dart:convert';
 import 'archive_detail_layout.dart';
 import '../utils/hub_title_order.dart';
+import '../utils/smooth_scroll.dart';
 
 Widget _remoteCard(PosterCard card) =>
     HoldToActivate(onTap: card.onTap, child: card);
@@ -158,7 +159,7 @@ class _ArchiveDiscoveryPanelState extends State<ArchiveDiscoveryPanel> {
               ? left + stride - p.viewportDimension
               : p.pixels;
       final clamped = target.clamp(0.0, p.maxScrollExtent);
-      if (clamped != p.pixels) c.jumpTo(clamped);
+      if (clamped != p.pixels) c.smoothJumpTo(clamped);
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) node(row, i).requestFocus();
@@ -592,7 +593,7 @@ class _ArchiveCreditsScreenState extends State<_ArchiveCreditsScreen> {
                       },
                       onFocusGained: () {
                         if (node.context case final c?) {
-                          Scrollable.ensureVisible(c);
+                          SmoothScroll.ensureVisible(c);
                         }
                       }));
                 });

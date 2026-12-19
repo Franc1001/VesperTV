@@ -21,6 +21,7 @@ import '../../services/music/ytm_account.dart';
 import 'music_menus.dart' show importFromSpotify;
 import 'music_settings_screen.dart' show openMusicAccount;
 import 'music_widgets.dart';
+import '../../utils/smooth_scroll.dart';
 
 /// V-Musik > Import from Spotify (Library, V-Musik settings; owner,
 /// 2026-12-05: "Build option 1 and 2 ... these settings should all be within
@@ -334,7 +335,7 @@ class _SpotifyLibraryImportScreenState
       if (!mounted || cancel == null) return;
       _cancelNode.requestFocus();
       // The whole QR and its Cancel on screen.
-      Scrollable.ensureVisible(cancel,
+      SmoothScroll.ensureVisible(cancel,
           alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
     });
     final export = await server.result;

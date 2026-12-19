@@ -37,6 +37,7 @@ import 'external_player_open.dart';
 import 'series_detail_screen.dart';
 import '../l10n/l10n.dart';
 import '../utils/refined_finish.dart';
+import '../utils/smooth_scroll.dart';
 
 /// A single movies/TV-shows group expanded into its own full poster grid —
 /// "Expand catalog" on a group's hold-Select menu (see
@@ -595,7 +596,7 @@ class _GroupCatalogScreenState extends State<GroupCatalogScreen> {
       }
     });
     if (widget.isAll) {
-      if (_gridScroll.hasClients) _gridScroll.jumpTo(0);
+      if (_gridScroll.hasClients) _gridScroll.smoothJumpTo(0);
       unawaited(_loadAllKeys());
     }
     context
@@ -742,7 +743,7 @@ class _GroupCatalogScreenState extends State<GroupCatalogScreen> {
       _lastYear[_yearKey] = filter;
     }
     // The grid starts over at its first title, which the spotlight shows.
-    if (_gridScroll.hasClients) _gridScroll.jumpTo(0);
+    if (_gridScroll.hasClients) _gridScroll.smoothJumpTo(0);
     if (widget.isAll) {
       unawaited(_keysFor(filter).then((shown) {
         if (!mounted || _yearFilter != filter) return;
@@ -789,7 +790,7 @@ class _GroupCatalogScreenState extends State<GroupCatalogScreen> {
   /// that isn't in the tree).
   void _focusFirstTitle() {
     if (!_gridScroll.hasClients) return;
-    if (_gridScroll.offset > 0) _gridScroll.jumpTo(0);
+    if (_gridScroll.offset > 0) _gridScroll.smoothJumpTo(0);
     _gridNode(0).requestFocus();
   }
 
@@ -1154,7 +1155,7 @@ class _GroupCatalogScreenState extends State<GroupCatalogScreen> {
   void _focusTitle(int index, {required bool down}) {
     void show(FocusNode node) {
       node.requestFocus();
-      Scrollable.ensureVisible(node.context!,
+      SmoothScroll.ensureVisible(node.context!,
           alignmentPolicy: down
               ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd
               : ScrollPositionAlignmentPolicy.keepVisibleAtStart);

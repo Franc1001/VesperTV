@@ -26,6 +26,7 @@ import '../l10n/l10n.dart';
 import '../utils/desktop_platform.dart';
 import '../services/game_highlights.dart';
 import '../widgets/game_highlights_sheet.dart';
+import '../utils/smooth_scroll.dart';
 
 /// "See all" beside Live now: every live game of the day as one dense row
 /// (clock + down & distance / outs, both teams, the top performers, the
@@ -253,7 +254,7 @@ class _SportsLiveListScreenState extends State<SportsLiveListScreen>
     _node(key).requestFocus();
     final ctx = _rowKeys[key]?.currentContext;
     // No duration = a jump (CLAUDE.md §10: no animateTo on a TV list).
-    if (ctx != null) Scrollable.ensureVisible(ctx, alignment: 0.4);
+    if (ctx != null) SmoothScroll.ensureVisible(ctx, alignment: 0.4);
   }
 
   Future<void> _watch(Channel channel, SportsGame g) async {

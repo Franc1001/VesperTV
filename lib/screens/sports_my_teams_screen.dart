@@ -23,6 +23,7 @@ import 'sports_standings_screen.dart';
 import 'sports_channels_screen.dart';
 import '../l10n/l10n.dart';
 import '../utils/refined_finish.dart';
+import '../utils/smooth_scroll.dart';
 
 /// Signature of the Sports screen's game actions, so My Teams plays and
 /// picks channels exactly like the game cards do (same picks, same player).
@@ -237,9 +238,9 @@ class _SportsMyTeamsScreenState extends State<SportsMyTeamsScreen>
     final top = i * extent;
     final bottom = top + extent;
     if (top < pos.pixels) {
-      c.jumpTo(top);
+      c.smoothJumpTo(top);
     } else if (bottom > pos.pixels + pos.viewportDimension) {
-      c.jumpTo(
+      c.smoothJumpTo(
           (bottom - pos.viewportDimension).clamp(0.0, pos.maxScrollExtent));
     }
   }
@@ -269,7 +270,7 @@ class _SportsMyTeamsScreenState extends State<SportsMyTeamsScreen>
       _selected = i;
       _gameRow = 0;
     });
-    if (_gameScroll.hasClients) _gameScroll.jumpTo(0);
+    if (_gameScroll.hasClients) _gameScroll.smoothJumpTo(0);
     final t = _selectedTeam;
     if (t != null && !_matches.containsKey(t.key)) unawaited(_matchTeam(t));
   }

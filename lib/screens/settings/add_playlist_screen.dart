@@ -33,6 +33,7 @@ import '../../utils/refined_finish.dart';
 import '../../utils/reveal_on_screen.dart';
 import '../../widgets/playlist_dns_field.dart';
 import 'playlist_owner.dart';
+import '../../utils/smooth_scroll.dart';
 
 /// `TextField`/`EditableText` scrolls itself into view on focus for free —
 /// plain buttons don't. Reported directly: once Smart Add's Stage 2 review
@@ -41,7 +42,7 @@ import 'playlist_owner.dart';
 /// ends up half cut off with no way to bring it fully into view. Same
 /// fix/pattern as `TvHomeScreen`'s own `_ensureVisible` helper.
 void _ensureVisible(BuildContext context) {
-  Scrollable.ensureVisible(context,
+  SmoothScroll.ensureVisible(context,
       duration: const Duration(milliseconds: 150), alignment: 0.5);
 }
 
@@ -207,7 +208,7 @@ class _AddPlaylistScreenState extends State<AddPlaylistScreen> {
       node.requestFocus();
       return;
     }
-    if (_fieldsScroll.hasClients) _fieldsScroll.jumpTo(0);
+    if (_fieldsScroll.hasClients) _fieldsScroll.smoothJumpTo(0);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) node.requestFocus();
     });

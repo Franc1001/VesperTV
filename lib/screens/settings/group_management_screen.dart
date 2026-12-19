@@ -22,6 +22,7 @@ import '../../widgets/tv_app_bar_button.dart';
 import '../../widgets/tv_text_field_gate.dart';
 import '../../l10n/l10n.dart';
 import 'group_regions_panel.dart';
+import '../../utils/smooth_scroll.dart';
 
 /// Lists every group/category (live, movies, TV shows) — including hidden
 /// ones, which is the whole point of this screen — with per-group and
@@ -596,7 +597,7 @@ class _GroupListState extends State<_GroupList> {
 
   void _setView(GroupView view) {
     if (view == _view) return;
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (_scroll.hasClients) _scroll.smoothJumpTo(0);
     setState(() => _view = view);
   }
 
@@ -612,7 +613,7 @@ class _GroupListState extends State<_GroupList> {
     // Cursor/selection changes aren't a filter.
     if (text == _lastSearch) return;
     _lastSearch = text;
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (_scroll.hasClients) _scroll.smoothJumpTo(0);
     setState(() {});
   }
 

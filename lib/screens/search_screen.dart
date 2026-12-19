@@ -57,6 +57,7 @@ import '../services/vesper_ai/vesper_ai.dart';
 import '../utils/desktop_platform.dart';
 import '../utils/hub_title_order.dart';
 import '../services/channel_name_events.dart';
+import '../utils/smooth_scroll.dart';
 
 /// Full-screen search — a search bar plus every matching result grouped
 /// into its own horizontally-scrolling poster row (Live TV, Movies, TV
@@ -1378,12 +1379,12 @@ class _SearchScreenState extends State<SearchScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (index == 0) {
         final heading = rowKey.currentContext;
-        if (heading != null) Scrollable.ensureVisible(heading, alignment: 0);
+        if (heading != null) SmoothScroll.ensureVisible(heading, alignment: 0);
         return;
       }
       final ctx = node.context;
       if (ctx == null) return;
-      Scrollable.ensureVisible(
+      SmoothScroll.ensureVisible(
         ctx,
         alignmentPolicy: _lastDelta < 0
             ? ScrollPositionAlignmentPolicy.keepVisibleAtStart
@@ -1409,7 +1410,7 @@ class _SearchScreenState extends State<SearchScreen> {
       if (ctx != null) {
         // A jump (CLAUDE.md §10): a 200 ms glide per step restarted on
         // every held Up / Down.
-        Scrollable.ensureVisible(ctx, alignment: 0);
+        SmoothScroll.ensureVisible(ctx, alignment: 0);
       }
     });
   }

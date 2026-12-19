@@ -15,6 +15,7 @@ import '../services/playback_service.dart';
 import 'desktop_player_screen.dart';
 import 'player_screen.dart';
 import '../utils/desktop_platform.dart';
+import '../utils/smooth_scroll.dart';
 
 /// One row of Media Hub > Live TV: a TV add-on catalog, or one genre of it.
 class LiveTvRow {
@@ -134,9 +135,9 @@ class _ArchiveLiveTvScreenState extends State<ArchiveLiveTvScreen> {
       if (!c.hasClients) return;
       final p = c.position;
       if (start < p.pixels) {
-        c.jumpTo(start.clamp(0, p.maxScrollExtent));
+        c.smoothJumpTo(start.clamp(0, p.maxScrollExtent));
       } else if (start + extent > p.pixels + p.viewportDimension) {
-        c.jumpTo(
+        c.smoothJumpTo(
             (start + extent - p.viewportDimension).clamp(0, p.maxScrollExtent));
       }
     }

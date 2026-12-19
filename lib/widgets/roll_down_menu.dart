@@ -8,6 +8,7 @@ import 'glass_menu.dart';
 import 'ink_layer.dart';
 import '../utils/refined_finish.dart';
 import 'tv_canvas.dart';
+import '../utils/smooth_scroll.dart';
 
 /// One choice in a [showRollDownMenu].
 class RollDownMenuItem<T> {
@@ -287,7 +288,7 @@ class _RollDownMenuButtonState extends State<_RollDownMenuButton> {
               onLongPress: onHold,
               onFocusChange: (f) {
                 setState(() => _focused = f);
-                if (f) Scrollable.ensureVisible(context, alignment: 0.5);
+                if (f) SmoothScroll.ensureVisible(context, alignment: 0.5);
               },
               onTap: widget.onTap,
               borderRadius: BorderRadius.circular(20),

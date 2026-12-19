@@ -4,6 +4,7 @@ import '../utils/focus_look.dart';
 import 'hold_to_activate.dart';
 import 'glass_menu.dart';
 import 'ink_layer.dart';
+import '../utils/smooth_scroll.dart';
 
 /// A [SimpleDialogOption] with a visible D-pad selector. The plain one
 /// draws no focus highlight on the TV theme, so a hold-OK menu showed no
@@ -56,7 +57,7 @@ class _TvDialogOptionState extends State<TvDialogOption> {
           if (f) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted && _focused) {
-                Scrollable.ensureVisible(context, alignment: 0.5);
+                SmoothScroll.ensureVisible(context, alignment: 0.5);
               }
             });
           }

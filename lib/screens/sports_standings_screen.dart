@@ -16,6 +16,7 @@ import '../widgets/sports_widgets.dart';
 import '../l10n/l10n.dart';
 import 'sports_my_teams_screen.dart' show SportsGameAction;
 import 'sports_schedule_screen.dart';
+import '../utils/smooth_scroll.dart';
 
 /// Conference / league tables for the user's Sports leagues.
 ///
@@ -246,7 +247,7 @@ class _SportsStandingsScreenState extends State<SportsStandingsScreen> {
       _row = 0;
       _loading = false;
     });
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (_scroll.hasClients) _scroll.smoothJumpTo(0);
     if (firstLoad) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -285,9 +286,9 @@ class _SportsStandingsScreenState extends State<SportsStandingsScreen> {
     final top = i * _rowHeight;
     final bottom = top + _rowHeight;
     if (top < pos.pixels) {
-      _scroll.jumpTo(top);
+      _scroll.smoothJumpTo(top);
     } else if (bottom > pos.pixels + pos.viewportDimension) {
-      _scroll.jumpTo(
+      _scroll.smoothJumpTo(
           (bottom - pos.viewportDimension).clamp(0.0, pos.maxScrollExtent));
     }
   }
@@ -329,7 +330,7 @@ class _SportsStandingsScreenState extends State<SportsStandingsScreen> {
 
   void _setGroup(int index, {bool keepRowFocus = false}) {
     setState(() => _groupIndex = index);
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (_scroll.hasClients) _scroll.smoothJumpTo(0);
     if (keepRowFocus) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _focusRow(_row);

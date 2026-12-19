@@ -38,6 +38,7 @@ import '../../services/playlist_dns.dart';
 import '../../widgets/playlist_dns_field.dart';
 import '../../services/playlist_user_agent.dart';
 import '../../services/playlist_wireguard.dart';
+import '../../utils/smooth_scroll.dart';
 
 /// Playlist selection and management share one route. Highlighting a playlist
 /// only selects its detail pane; it does not enable it or start playback.
@@ -378,7 +379,7 @@ class _PlaylistDetailsPaneState extends State<_PlaylistDetailsPane> {
         if (i == 0 || _wide) {
           _toTop();
         } else if (ctx != null && ctx.mounted) {
-          Scrollable.ensureVisible(ctx, duration: Duration.zero);
+          SmoothScroll.ensureVisible(ctx, duration: Duration.zero);
         }
       });
       return;
@@ -387,7 +388,7 @@ class _PlaylistDetailsPaneState extends State<_PlaylistDetailsPane> {
 
   void _toTop() {
     if (mounted && _bodyScroll.hasClients && _bodyScroll.offset > 0) {
-      _bodyScroll.jumpTo(0);
+      _bodyScroll.smoothJumpTo(0);
     }
   }
 
@@ -423,7 +424,7 @@ class _PlaylistDetailsPaneState extends State<_PlaylistDetailsPane> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final ctx = node.context;
       if (mounted && ctx != null && ctx.mounted) {
-        Scrollable.ensureVisible(ctx, duration: Duration.zero);
+        SmoothScroll.ensureVisible(ctx, duration: Duration.zero);
       }
     });
   }

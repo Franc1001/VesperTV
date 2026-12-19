@@ -14,6 +14,7 @@ import '../widgets/watch_list_menu.dart';
 import 'archive_detail_screen.dart';
 import 'archive_playback.dart';
 import '../utils/hub_title_order.dart';
+import '../utils/smooth_scroll.dart';
 
 /// Media Hub > Watch list: the viewer's Media Hub titles on their watch
 /// list (Watch list button on a movie / show page, or Vesper AI), in two
@@ -180,7 +181,7 @@ class _ArchiveWatchListScreenState extends State<ArchiveWatchListScreen> {
                     onFocusGained: () {
                       final ctx = nodes[i].context;
                       if (ctx != null) {
-                        Scrollable.ensureVisible(ctx,
+                        SmoothScroll.ensureVisible(ctx,
                             alignmentPolicy:
                                 ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
                       }

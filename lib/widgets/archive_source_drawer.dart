@@ -12,6 +12,7 @@ import '../services/archive_stream_size.dart';
 import 'archive_stream_picker.dart' show onlySkippedMessage;
 import 'gold_tag.dart';
 import 'stream_badge_row.dart';
+import '../utils/smooth_scroll.dart';
 
 Future<ArchiveSourceSelection?> showArchiveSourceDrawer(BuildContext context,
         {required ArchivePlaybackSources sources, required String channelId}) =>
@@ -147,7 +148,7 @@ class _ArchiveSourceDrawerState extends State<_ArchiveSourceDrawer> {
         : bottom > position.pixels + position.viewportDimension
             ? bottom - position.viewportDimension
             : position.pixels;
-    _scroll.jumpTo(target.clamp(0, position.maxScrollExtent));
+    _scroll.smoothJumpTo(target.clamp(0, position.maxScrollExtent));
   }
 
   Future<void> _select(int index) async {
