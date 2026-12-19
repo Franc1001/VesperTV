@@ -99,6 +99,7 @@ import '../widgets/live_style_view.dart';
 import '../utils/time_format.dart';
 import '../utils/constants.dart';
 import '../utils/display_title.dart';
+import '../services/channel_copy_fallback.dart';
 import '../utils/route_observer.dart';
 import '../utils/tv_theme.dart';
 import '../utils/image_urls.dart';
@@ -265,7 +266,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       return;
     }
     if (_focusDepth >= 2) return;
-    if (context.read<AppPreferences>().guideViewMode == 'timeline') {
+    if (_timelineGuideOn(context.read<AppPreferences>().guideViewMode)) {
       _focusPlayingInGuide();
     } else {
       unawaited(_restoreLiveFocus());
@@ -418,6 +419,10 @@ class _TvHomeScreenState extends State<TvHomeScreen>
   /// one is shown at a time (tabs -> groups -> content), [_phonePage]
   /// picks which, and Back walks back through them. Refreshed every build.
   bool _compact = false;
+
+  /// Hometivi: a portrait phone never shows the Timeline grid: the channel
+  /// list, with what's on in small text under each name, fits it better.
+  bool _timelineGuideOn(String mode) => mode == 'timeline' && !_compact;
 
   /// Frost theme on for this screen (set in [build], see [FrostScope]).
   bool _frost = false;
@@ -1982,6 +1987,55 @@ class _TvHomeScreenState extends State<TvHomeScreen>
   /// the user raised directly: a single hold gesture on a channel could
   /// mean either "favourite" or "hide" here, unlike the plain list where
   /// hold has only ever meant one thing.
+  /// Hometivi: the copies of a channel (HD, FHD, 4K, HEVC…), the picked
+  /// one plays.
+  Future<void> _pickChannelVersion(
+      Channel channel, List<Channel> versions) async {
+    final all = [channel, ...versions];
+    final pick = await showGlassMenu<Channel>(
+      context: context,
+      builder: (context) => GlassMenuDialog(
+        maxWidth: 420,
+        title: Text(tr('Versions')),
+        children: [
+          for (final c in all)
+            TvDialogOption(
+              autofocus: identical(c, channel),
+              onPressed: () => Navigator.of(context).pop(c),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_copyLabel(c)),
+                  const SizedBox(height: 2),
+                  Text(c.sourceName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.normal,
+                          color: Colors.white60)),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+    if (!mounted || pick == null) return;
+    await _previewOrOpenChannel(pick);
+  }
+
+  static final _copyWords = RegExp(
+      r'(?<![\w+])(8K|4K|UHD|FHD|1080P|HD|720P|SD|HEVC|H\.?265|H\.?264|50FPS|60FPS|RAW)(?![\w+])',
+      caseSensitive: false);
+
+  /// A copy's quality words ("4K HEVC"), or "Standard" without any.
+  static String _copyLabel(Channel c) {
+    final words = <String>{
+      for (final m in _copyWords.allMatches(c.sourceName)) m[1]!.toUpperCase()
+    };
+    return words.isEmpty ? tr('Standard') : words.join(' ');
+  }
+
   Future<void> _showChannelOptions(Channel channel) async {
     if (_selection.value != null) return _showSelectionOptions();
     // A Tuliprox channel: whether its server records for this account
@@ -2129,6 +2183,14 @@ class _TvHomeScreenState extends State<TvHomeScreen>
                 : twoLines(tr('Stop series recording'), seriesRule.title),
           );
 
+    // Hometivi: this channel's copies in its playlist (HD, FHD, 4K, HEVC…),
+    // also the ones Merge copies hides.
+    final copySession = playlist.editorSession(channel.playlistId);
+    final merged = copySession?.edits.hideLowerCopies ?? false;
+    final versions = copySession == null
+        ? const <Channel>[]
+        : ChannelCopyFallback.copiesOf(channel, copySession.allLiveChannels);
+
     final choice = await showGlassMenu<String>(
       context: context,
       builder: (context) => GlassMenuDialog(
@@ -2179,6 +2241,19 @@ class _TvHomeScreenState extends State<TvHomeScreen>
             onPressed: () => Navigator.of(context).pop('select'),
             child: Text(tr('Select…')),
           ),
+          if (versions.isNotEmpty)
+            TvDialogOption(
+              onPressed: () => Navigator.of(context).pop('versions'),
+              child: twoLines(tr('Versions'),
+                  [channel, ...versions].map(_copyLabel).join(' · ')),
+            ),
+          if (copySession != null && (versions.isNotEmpty || merged))
+            TvDialogOption(
+              onPressed: () => Navigator.of(context).pop('merge'),
+              child: twoLines(
+                  merged ? tr('Unmerge copies') : tr('Merge copies'),
+                  tr('HD, FHD, 4K, HEVC… shown as one channel')),
+            ),
           TvDialogOption(
             onPressed: () => Navigator.of(context).pop('hide'),
             child: Text(
@@ -2307,6 +2382,13 @@ class _TvHomeScreenState extends State<TvHomeScreen>
 
     if (!mounted) return;
     switch (choice) {
+      case 'versions':
+        await _pickChannelVersion(channel, versions);
+      case 'merge':
+        if (copySession != null) {
+          copySession.edits.hideLowerCopies = !merged;
+          await copySession.saveEdits(copySession.edits);
+        }
       case 'link':
         await showChannelLinkDialog(context, channel);
       case 'external':
@@ -2481,7 +2563,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     if (!stillHere()) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!stillHere()) return;
-      if (context.read<AppPreferences>().guideViewMode == 'timeline') {
+      if (_timelineGuideOn(context.read<AppPreferences>().guideViewMode)) {
         final channels = _filteredLiveChannelsForGuide(playlist);
         if (channels.isNotEmpty) {
           _timelineGuideKey.currentState
@@ -2845,7 +2927,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     if (!mounted) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _movingChannel?.id != channel.id) return;
-      if (context.read<AppPreferences>().guideViewMode == 'timeline') {
+      if (_timelineGuideOn(context.read<AppPreferences>().guideViewMode)) {
         _timelineGuideKey.currentState?.restoreFocusToChannel(channel.id);
         return;
       }
@@ -5053,7 +5135,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       // the channel actually playing. Reported directly: "hitting left
       // to go back to guide... doesn't bring us back to the current
       // channel but where we last were before."
-      if (context.read<AppPreferences>().guideViewMode == 'timeline') {
+      if (_timelineGuideOn(context.read<AppPreferences>().guideViewMode)) {
         _focusPlayingInGuide();
       } else {
         _restoreLiveFocus();
@@ -5344,7 +5426,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
       debugPrint('GuideFocus: the dialog closed, restore again');
-      if (context.read<AppPreferences>().guideViewMode == 'timeline') {
+      if (_timelineGuideOn(context.read<AppPreferences>().guideViewMode)) {
         _focusPlayingInGuide();
       } else {
         unawaited(_restoreLiveFocus());
@@ -8472,7 +8554,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     // _buildLiveRegion for where it actually swaps the content, and the
     // Left/Right binding override just below for why the depth-2 column's
     // own key handling needs to know about it too.
-    final showTimelineGuide = _tab == 'TV' && prefs.guideViewMode == 'timeline';
+    final showTimelineGuide = _tab == 'TV' && _timelineGuideOn(prefs.guideViewMode);
     final groupsHeld = _groupsHeldOpen;
     final playbackState = context.watch<PlaybackService>();
     final playing = playbackState.currentChannel;
@@ -11528,7 +11610,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     // above, not before: a favorited movies/shows group still needs its
     // own catalog UI regardless of this setting, same as it would with
     // the normal live-list view.
-    if (context.watch<AppPreferences>().guideViewMode == 'timeline') {
+    if (_timelineGuideOn(context.watch<AppPreferences>().guideViewMode)) {
       // A reduced, fixed-size preview plus a description panel stacked
       // *above* the guide (ynoTV's layout), rather than the guide taking
       // the whole region with no video at all — reported on real hardware
