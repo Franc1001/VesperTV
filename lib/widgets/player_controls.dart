@@ -2222,67 +2222,47 @@ class _QualityBadgeState extends State<_QualityBadge> {
   Widget build(BuildContext context) {
     final label = _label;
     if (label == null) return const SizedBox.shrink();
-    if (widget.gold) {
-      return Row(mainAxisSize: MainAxisSize.min, children: [
-        _goldTag(label),
-        if (_frameRate case final fps?) _goldTag('$fps FPS'),
-      ]);
-    }
-    final scheme = Theme.of(context).colorScheme;
-    // Same blended duo-tone glow as poster_card.dart's own focus glow —
-    // one shadow, not two, for the same compositing-cost reason
-    // documented there.
-    final glowColor = Color.lerp(scheme.primary, scheme.secondary, 0.5)!;
-    final frameRate = _frameRate;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _InfoPill(label, glowColor: glowColor),
-        if (frameRate != null) ...[
-          const SizedBox(width: 4),
-          _InfoPill('$frameRate FPS', glowColor: glowColor),
-        ],
-      ],
-    );
+    // Hometivi: one quiet pill, "FHD · 60 FPS" (owner: minimal and chic).
+    final text = [label, if (_frameRate case final fps?) '$fps FPS'].join('  ·  ');
+    return widget.gold
+        ? Padding(padding: const EdgeInsets.only(left: 8), child: _InfoPill(text))
+        : _InfoPill(text);
   }
 }
 
 /// The live info bar's quality / FPS / sound tags.
-Widget _goldTag(String label) =>
-    GoldTag(label: label, fontSize: 12, margin: const EdgeInsets.only(left: 8));
+Widget _goldTag(String label) => Padding(
+    padding: const EdgeInsets.only(left: 8), child: _InfoPill(label));
 
 /// Shared small pill style for [_QualityBadge]/[_AudioChannelBadge] —
 /// extracted once a second badge needed the exact same look rather than
 /// duplicating the container/glow decoration a third time.
 class _InfoPill extends StatelessWidget {
-  const _InfoPill(this.text, {required this.glowColor});
+  // Hometivi: a quiet frosted pill with spaced small capitals and a hairline
+  // edge, no glow (owner, 2026-12-19: "more minimal and chic").
+  const _InfoPill(this.text, {this.glowColor});
 
   final String text;
-  final Color glowColor;
+  final Color? glowColor;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: glowColor, width: 1),
-        boxShadow: GlassBlur.shadows([
-          BoxShadow(
-            color: glowColor.withValues(alpha: 0.6),
-            blurRadius: 10,
-            spreadRadius: 0.5,
-          ),
-        ]),
+        color: Colors.white.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+            color: Colors.white.withValues(alpha: 0.22), width: 0.8),
       ),
       child: Text(
         text,
         style: TextStyle(
-            color: glowColor,
-            fontSize: 11,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 0.5),
+            color: Colors.white.withValues(alpha: 0.88),
+            fontSize: 10.5,
+            height: 1.1,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 1.3),
       ),
     );
   }

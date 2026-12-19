@@ -993,6 +993,28 @@ class _PlaylistDetailsPaneState extends State<_PlaylistDetailsPane> {
             _PlaylistTunnelChoice(playlistId: profile.id),
           ]),
         ],
+      // Hometivi: one row per channel (HD / FHD / 4K / HEVC copies merged),
+      // the playlist editor's Hide lower-quality copies (owner, 2026-12-19).
+      if (playlist.editorSession(profile.id) case final session?)
+        [
+          SectionLabel(tr('Channel copies')),
+          const SizedBox(height: 8),
+          _PlaylistPanel(children: [
+            StatefulBuilder(
+              builder: (context, setLocal) => TvSwitchListTile(
+                title: Text(tr('Merge channel copies')),
+                subtitle: Text(tr(
+                    'HD, FHD, 4K and HEVC copies of a channel show as one row, the best first. Hold OK on a channel > Versions picks another copy.')),
+                value: session.edits.hideLowerCopies,
+                onChanged: (v) async {
+                  session.edits.hideLowerCopies = v;
+                  await session.saveEdits(session.edits);
+                  setLocal(() {});
+                },
+              ),
+            ),
+          ]),
+        ],
       // What this playlist says it is to its provider (PlaylistUserAgent):
       // every platform, travels with the playlist.
       [

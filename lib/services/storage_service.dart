@@ -869,7 +869,9 @@ class StorageService {
   /// the splash (Android; Windows always does). Off = the "Hold > to resume"
   /// pill only.
   bool getResumeLastChannelAtStartup() =>
-      _prefs.getBool(AppConstants.keyResumeLastChannelAtStartup) ?? true;
+      // Hometivi: the app opens on Home and plays nothing until asked
+      // (owner, 2026-12-19); a viewer who turns it on keeps it.
+      _prefs.getBool(AppConstants.keyResumeLastChannelAtStartup) ?? false;
   Future<void> setResumeLastChannelAtStartup(bool value) =>
       _prefs.setBool(AppConstants.keyResumeLastChannelAtStartup, value);
   bool getResumeLastChannelInGuide() =>

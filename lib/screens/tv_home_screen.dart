@@ -29,7 +29,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart' show ValueListenable, TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart'
@@ -10492,11 +10492,18 @@ class _TvHomeScreenState extends State<TvHomeScreen>
         break;
       }
     }
+    // Hometivi: starred groups, listed again right under Favourites
+    // (owner, 2026-12-19), so a favourite group is one step from the top.
+    final favouriteGroups = [
+      for (final g in groups)
+        if (playlist.isGroupFavorited(g.playlistId, g.title)) g
+    ];
     final playlistsRow = _playlistsRow(allGroups, groups, playlist,
         collapsed: collapsed,
         hidden: mixed,
         // Favourites + the Playlists row (+ History); mixed: no Playlists row.
         rowsAbove: (mixed ? 1 : 2) +
+            favouriteGroups.length +
             (_showHistoryGroup ? 1 : 0) +
             (_showCatchupGroup ? 1 : 0) +
             (_showRecentGroup ? 1 : 0) +
@@ -10552,6 +10559,42 @@ class _TvHomeScreenState extends State<TvHomeScreen>
                             _onGroupHighlighted(_favoritesGroupSentinel),
                       ),
                     ),
+                    for (final group in favouriteGroups)
+                      _GroupRow(
+                        key: ValueKey(
+                            'fav|${_groupKey(group.playlistId, group.title)}'),
+                        icon: Icons.star_rounded,
+                        label: group.title,
+                        detail: mixed
+                            ? playlist.playlistNameFor(group.playlistId)
+                            : null,
+                        count: showCounts && !group.isHidden
+                            ? playlist.liveGroupCountShown(
+                                group.playlistId, group.title)
+                            : null,
+                        selected: effectiveGroup == group.title,
+                        collapsed: collapsed,
+                        fontSize: _groupFontSize,
+                        isFavorited: true,
+                        isPendingHide: false,
+                        tint: GroupColor.of(playlist.groupColorOf(
+                            group.playlistId, group.title)),
+                        liveStyleId: _liveStyleIdOf(playlist.groupColorOf(
+                            group.playlistId, group.title)),
+                        onTap: () => _ifGroupOpen(
+                            playlist,
+                            group,
+                            () => _onGroupSelected(group.title,
+                                playlistId: group.playlistId)),
+                        onHighlight: () => _onGroupHighlighted(group.title),
+                        onLongPress: () =>
+                            _showGroupOptions(group.playlistId, group.title),
+                        moving: false,
+                        onMove: (_) {},
+                        onMoveDone: () {},
+                        focusOnBuild: false,
+                        onFocusedOnBuild: () {},
+                      ),
                     // A group like Favourites (owner, 2026-12-10): the
                     // channels watched last, newest first, in the list or
                     // guide. Hold Select = Colour… / Delete watched history.
@@ -13506,7 +13549,18 @@ class _SelectableRow extends StatefulWidget {
 }
 
 class _SelectableRowState extends State<_SelectableRow> {
-  bool _focused = false;
+  bool _hasFocus = false;
+
+  /// Hometivi: on a phone (touch, no remote) the playing row wears the
+  /// highlight. Focus stays wherever the app left it (the first row), so
+  /// following it lit a row nobody touched while the touched, playing one
+  /// was a pale pill (owner's S24 video, 2026-12-19).
+  bool get _focused => _touchOnly ? widget.selected : _hasFocus;
+
+  bool get _touchOnly =>
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS) &&
+      !context.read<AppPreferences>().isTelevision;
 
   Widget _label(TextStyle style) =>
       widget.labelBuilder?.call(style) ??
@@ -13683,7 +13737,7 @@ class _SelectableRowState extends State<_SelectableRow> {
               onTap: widget.onTap,
               onLongPress: widget.onLongPress,
               onFocusChange: (f) {
-                setState(() => _focused = f);
+                setState(() => _hasFocus = f);
                 if (f) _ensureVisible(context);
                 if (f) widget.onHighlight?.call();
               },

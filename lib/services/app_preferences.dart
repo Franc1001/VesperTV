@@ -635,7 +635,8 @@ class AppPreferences extends ChangeNotifier {
   /// V-Musik resumes no channel at all (music and live TV never play
   /// together). Device-only: never synced (`_syncSkipExact`), though a
   /// Transfer or backup takes it to the new device.
-  String get startSection => _storage.getStartSection() ?? 'tv';
+  // Hometivi: Home first (owner, 2026-12-19).
+  String get startSection => _storage.getStartSection() ?? 'home';
 
   void setStartSection(String value) {
     _storage.setStartSection(value);

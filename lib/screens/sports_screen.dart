@@ -6805,8 +6805,11 @@ class _GameCardState extends State<_GameCard> {
                         child: Stack(children: [
                           if (teams != null)
                             Positioned.fill(
+                                // Hometivi: Home's look, the team colours
+                                // glowing into the corners (owner,
+                                // 2026-12-19), not the darker top / bottom.
                                 child: TeamMatchBackground(
-                                    colors: teams, game: g, bands: true)),
+                                    colors: teams, game: g)),
                           Padding(
                             padding: const EdgeInsets.fromLTRB(12, 9, 12, 8),
                             child: Column(
