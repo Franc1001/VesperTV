@@ -28,6 +28,7 @@ import '../utils/subtitle_style.dart';
 import 'music/music_catalog.dart';
 import '../utils/app_font.dart';
 import '../utils/plum_look.dart';
+import '../utils/smooth_scroll.dart';
 
 /// App-wide UI/behavior preferences (theme, clock, layout mode, whether
 /// this device is allowed to play anything right now).
@@ -922,6 +923,7 @@ class AppPreferences extends ChangeNotifier {
     uiSize = _storage.getUiSize();
     mainTabs = _storage.getMainTabs();
     AppFont.family = _storage.getAppFont();
+    SmoothScroll.on = _storage.getSmoothScroll();
     columnLines = _storage.getColumnLines();
     oledBlack = _storage.getOledBlack();
     frostTheme = _storage.getFrostTheme();
@@ -1025,6 +1027,7 @@ class AppPreferences extends ChangeNotifier {
     uiSize = _storage.getUiSize();
     mainTabs = _storage.getMainTabs();
     AppFont.family = _storage.getAppFont();
+    SmoothScroll.on = _storage.getSmoothScroll();
     columnLines = _storage.getColumnLines();
     oledBlack = _storage.getOledBlack();
     frostTheme = _storage.getFrostTheme();
@@ -1218,6 +1221,14 @@ class AppPreferences extends ChangeNotifier {
 
   /// Hometivi: the look of every menu and panel ([AppMenuLook], this device).
   String get menuLook => AppMenuLook.value.value.name;
+
+  /// Hometivi: Smooth scrolling ([SmoothScroll], this device).
+  bool get smoothScroll => SmoothScroll.on;
+  void setSmoothScroll(bool value) {
+    SmoothScroll.on = value;
+    _storage.setSmoothScroll(value);
+    notifyListeners();
+  }
 
   /// Hometivi: the app's font ([AppFont], this device). Every theme is
   /// cached per font, so the whole app redraws in the new letters.

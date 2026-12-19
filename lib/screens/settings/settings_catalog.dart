@@ -749,6 +749,15 @@ class SettingsCatalog {
                     'The tab bars at the bottom of the screen (main tabs, Media Hub) turn to see-through frosted glass: the page scrolls on under them, blurred. Just for this profile.'),
                 value: prefs.frostedTabBar,
                 onChanged: prefs.setFrostedTabBar),
+          // Hometivi: lists glide instead of jumping (owner, 2026-12-19).
+          SettingsToggle(
+              id: 'smooth_scroll',
+              icon: Icons.swipe_vertical_outlined,
+              title: tr('Smooth scrolling'),
+              help: tr(
+                  'Lists glide to where you move instead of jumping, and on a phone they bounce softly at the ends. Turn it off on a slow box. On this device.'),
+              value: prefs.smoothScroll,
+              onChanged: prefs.setSmoothScroll),
           // Hometivi: the highlight colour, on any theme.
           SettingsChoice(
               id: 'accent_colour',
