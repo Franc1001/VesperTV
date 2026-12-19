@@ -77,9 +77,26 @@ class HomeLook {
   /// The page of the glass theme in use, or null when the theme isn't one.
   static List<Decoration>? backdrop() {
     final p = current;
-    final g = p?.glass;
-    if (p == null || g == null) return null;
+    if (p == null) return null;
+    final g = p.glass ?? _derived(p);
+    if (g == null) return null;
     return glassBackdropLayers(g);
+  }
+
+  /// A Cinematic-style theme (its own dark page colour, not OLED black):
+  /// the page glows softly in its own colours, like the glass themes
+  /// (owner, 2026-12-20: Settings was plain black).
+  static List<Color>? _derived(CyberpunkPalette p) {
+    final surface = p.surface;
+    if (surface == null || p.trueBlack) return null;
+    final glow = Color.lerp(p.secondary, p.primary, 0.3)!;
+    return [
+      Color.lerp(surface, glow, 0.22)!,
+      surface,
+      Color.lerp(surface, Colors.black, 0.45)!,
+      glow.withValues(alpha: 0.55),
+      p.secondary.withValues(alpha: 0.35),
+    ];
   }
 }
 

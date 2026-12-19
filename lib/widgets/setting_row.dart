@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'glass_menu.dart';
 import 'tv_menu_tile.dart';
 import '../utils/smooth_scroll.dart';
 
@@ -58,6 +57,8 @@ class SettingRow extends StatefulWidget {
 class _SettingRowState extends State<SettingRow> {
   bool _focused = false;
 
+  static const _pillRadius = 22.0;
+
   void _revealSoon() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_focused) return;
@@ -100,7 +101,10 @@ class _SettingRowState extends State<SettingRow> {
     return Semantics(
       toggled: widget.toggled,
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: compact ? 1 : 2),
+        // Hometivi: rows are glass pills with room between them (the owner's
+        // reference app, 2026-12-20).
+        padding: EdgeInsets.symmetric(
+            horizontal: compact ? 8 : 12, vertical: compact ? 3 : 4),
         child: Focus(
           canRequestFocus: false,
           skipTraversal: true,
@@ -113,13 +117,21 @@ class _SettingRowState extends State<SettingRow> {
           child: RepaintBoundary(
               child: Material(
                   type: MaterialType.transparency,
-                  child: Container(
-                    decoration: GlassMenuSurface.rowDecoration(context,
-                        focused: _focused,
-                        selected: widget.selected,
-                        radius: 10,
-                        quiet: true),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(_pillRadius),
+                      color: Colors.white.withValues(alpha: lit ? 0.20 : 0.06),
+                      border: Border.all(
+                          color: lit
+                              ? scheme.primary.withValues(alpha: 0.85)
+                              : Colors.white.withValues(alpha: 0.16),
+                          width: lit ? 1.6 : 1),
+                    ),
                     child: ListTile(
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(_pillRadius)),
+                      splashColor: scheme.primary.withValues(alpha: 0.18),
                       focusNode: widget.focusNode,
                       autofocus: widget.autofocus,
                       enabled: widget.enabled,
