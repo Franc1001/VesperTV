@@ -19,7 +19,7 @@ class AppMenuLook {
   AppMenuLook._();
 
   static const _key = 'hometivi_menu_look';
-  static final ValueNotifier<MenuLook> value = ValueNotifier(MenuLook.solid);
+  static final ValueNotifier<MenuLook> value = ValueNotifier(MenuLook.theme);
   static bool _loaded = false, _chosen = false;
 
   /// The "Menu look" row's focus: a new look rebuilds the panel, and the

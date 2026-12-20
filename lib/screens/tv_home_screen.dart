@@ -1,6 +1,7 @@
 import '../utils/poster_look.dart';
 import '../utils/title_search.dart';
 import '../utils/typing_pause.dart';
+import '../widgets/edge_swipe_back.dart';
 import '../widgets/tv_text_field_gate.dart';
 import '../widgets/desktop_row_scroller.dart';
 import '../widgets/vesper_keyboard.dart';
@@ -3514,6 +3515,10 @@ class _TvHomeScreenState extends State<TvHomeScreen>
   /// when the TV tab comes back ([_resumeParkedDesktop]).
   Channel? _parkedDesktopChannel;
 
+  void _onMiniChannel() {
+    if (mounted && _compact) setState(() {});
+  }
+
   void _resumeParkedDesktop() {
     var parked = _parkedDesktopChannel;
     if (usesMediaKit) parked ??= _takeLaunchParked();
@@ -4740,6 +4745,11 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     GuideKey.register(this);
     // The PiP tab comes and goes with the window (rare: start / end).
     TvPip.instance.floating.addListener(_onPipChanged);
+    // iPhone: the categories page shows the playing channel's preview, so
+    // it redraws when the small player starts or stops.
+    if (usesMediaKitTarget) {
+      DesktopMiniPlayer.instance.channel.addListener(_onMiniChannel);
+    }
     // The remote's number keys on the Live TV tab (when the setting is on).
     ChannelNumberKeys.instance.register(this);
     FocusManager.instance.addListener(_scheduleFocusRecovery);
@@ -4893,6 +4903,9 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     AppleTvMenu.setAtRoot(false);
     _playlistListened?.removeListener(_onPlaylistChanged);
     GuideKey.unregister(this);
+    if (usesMediaKitTarget) {
+      DesktopMiniPlayer.instance.channel.removeListener(_onMiniChannel);
+    }
     ChannelNumberKeys.instance.unregister(this);
     HardwareKeyboard.instance.removeHandler(_noteKey);
     for (final t in _keyTraceTimers) {
@@ -6287,6 +6300,11 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     final unlocked =
         await context.read<ViewerProfileService>().requireUnlock(context);
     if (!unlocked || !mounted) return;
+    // Hometivi (owner, 2026-12-20): the channel plays only on the TV tab;
+    // Settings stops it and the guide plays it again on return.
+    if (!context.read<AppPreferences>().keepLiveOnPages) {
+      _parkLiveChannel(resumeOnReturn: true);
+    }
     await _pushOverLiveVideo(
         MaterialPageRoute(builder: (_) => const SettingsMenuScreen()));
   }
@@ -6955,8 +6973,14 @@ class _TvHomeScreenState extends State<TvHomeScreen>
               showClock: context.read<AppPreferences>().showClock))
       : null;
 
-  Future<void> _openSearch() => _pushOverLiveVideo(
-      MaterialPageRoute(builder: (_) => SearchScreen(initialScope: _tab)));
+  Future<void> _openSearch() {
+    // Hometivi: Search stops the channel like Settings (see _openSettings).
+    if (!context.read<AppPreferences>().keepLiveOnPages) {
+      _parkLiveChannel(resumeOnReturn: true);
+    }
+    return _pushOverLiveVideo(
+        MaterialPageRoute(builder: (_) => SearchScreen(initialScope: _tab)));
+  }
 
   // --- Movies / TV Shows: their own search, in the section ----------------
   //
@@ -9302,6 +9326,13 @@ class _TvHomeScreenState extends State<TvHomeScreen>
       if (pill > 0) {
         data = data.copyWith(padding: data.padding.copyWith(bottom: pill));
       }
+      // Portrait phone: the title row above already keeps clear of the
+      // status bar. Handing its inset on gave every list an empty band at
+      // its top (owner's iPhone, 2026-12-20: ~60 pt above Favourites and
+      // the channels).
+      if (_compact && data.padding.top > 0) {
+        data = data.copyWith(padding: data.padding.copyWith(top: 0));
+      }
       return MediaQuery(data: data, child: child);
     });
   }
@@ -9374,6 +9405,23 @@ class _TvHomeScreenState extends State<TvHomeScreen>
               final group => group,
             },
     };
+    // iPhone: drag from the left edge = back, like any iPhone app (owner,
+    // 2026-12-20). Channels go back to the categories.
+    final column = _phoneColumnsBody(playlist, epg, isBrowseTab, liveChannel,
+        title);
+    // Always wrapped on iPhone (only armed on the channels page): a widget
+    // that came and went would rebuild the preview and the lists.
+    if (!isIosTarget) return column;
+    return EdgeSwipeBack(
+        enabled: _phonePage == 2,
+        onBack: () {
+          if (mounted && _phonePage == 2) setState(() => _phonePage = 1);
+        },
+        child: column);
+  }
+
+  Widget _phoneColumnsBody(PlaylistManager playlist, EpgService epg,
+      bool isBrowseTab, Channel? liveChannel, String? title) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -9414,7 +9462,12 @@ class _TvHomeScreenState extends State<TvHomeScreen>
         // page only while something live is playing.
         if (_syncPreviewHint(_tab == 'TV' &&
             !_timelineFilterActive &&
-            (_phonePage == 2 || (_phonePage == 1 && liveChannel != null)))) ...[
+            (_phonePage == 2 ||
+                (_phonePage == 1 &&
+                    (liveChannel != null ||
+                        (usesMediaKitTarget &&
+                            DesktopMiniPlayer.instance.channel.value !=
+                                null)))))) ...[
           AspectRatio(
             aspectRatio: 16 / 9,
             child: Container(
@@ -9445,13 +9498,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
                 }
                 return false;
               },
-              // The header above already keeps clear of the status bar:
-              // a list's own top inset left an empty band above the groups
-              // and channels on iPhone (owner's video, 2026-12-20).
-              child: MediaQuery.removePadding(
-                context: context,
-                removeTop: true,
-                child: IndexedStack(
+              child: IndexedStack(
                 index: _phonePage,
                 sizing: StackFit.expand,
                 children: [
@@ -9466,7 +9513,6 @@ class _TvHomeScreenState extends State<TvHomeScreen>
                   else
                     _contentScope(playlist, epg, isBrowseTab),
                 ],
-              ),
               ),
             ),
           ),

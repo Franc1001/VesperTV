@@ -1665,7 +1665,7 @@ class StorageService {
 
   /// Settings > Playback > Live TV (per viewer, on by default).
   bool getKeepLiveOnPages() =>
-      _prefs.getBool(_vk(AppConstants.keyKeepLiveOnPages)) ?? true;
+      _prefs.getBool(_vk(AppConstants.keyKeepLiveOnPages)) ?? false;
   Future<void> setKeepLiveOnPages(bool value) =>
       _prefs.setBool(_vk(AppConstants.keyKeepLiveOnPages), value);
 
@@ -1872,7 +1872,7 @@ class StorageService {
   /// original cards), 'medium' or 'small', per viewer.
   String getSportsCardSize() {
     final v = _prefs.getString(_vk(AppConstants.keySportsCardSize));
-    return v == 'medium' || v == 'small' ? v! : 'large';
+    return v == 'medium' || v == 'small' || v == 'xsmall' ? v! : 'large';
   }
 
   Future<void> setSportsCardSize(String value) =>
@@ -2046,13 +2046,14 @@ class StorageService {
   /// the old single-seed-color storage, a fresh sensible default is simpler
   /// than trying to map an arbitrary old color onto the closest palette.
   bool getRefinedFinish() =>
-      _prefs.getBool(_vk(AppConstants.keyRefinedFinish)) ?? true;
+      _prefs.getBool(_vk(AppConstants.keyRefinedFinish)) ?? false;
   Future<void> setRefinedFinish(bool value) =>
       _prefs.setBool(_vk(AppConstants.keyRefinedFinish), value);
 
   /// See [AppConstants.keyFocusStyle]; Standard unless set.
   bool getQuietFocus() =>
-      _prefs.getString(_vk(AppConstants.keyFocusStyle)) == 'quiet';
+      (_prefs.getString(_vk(AppConstants.keyFocusStyle)) ?? 'quiet') ==
+      'quiet';
   Future<void> setQuietFocus(bool quiet) => _prefs.setString(
       _vk(AppConstants.keyFocusStyle), quiet ? 'quiet' : 'standard');
 
@@ -2218,7 +2219,7 @@ class StorageService {
 
   /// Hometivi: the accent colour (kAccentColours id; '' = the theme's own),
   /// this device only.
-  String getAccentColour() => _prefs.getString('hometivi_accent') ?? 'orange';
+  String getAccentColour() => _prefs.getString('hometivi_accent') ?? '';
   Future<void> setAccentColour(String value) =>
       _prefs.setString('hometivi_accent', value);
 
@@ -2268,7 +2269,7 @@ class StorageService {
 
   /// See [AppConstants.keyFrostTheme].
   bool getFrostTheme() =>
-      _prefs.getBool(_vk(AppConstants.keyFrostTheme)) ?? false;
+      _prefs.getBool(_vk(AppConstants.keyFrostTheme)) ?? true;
   Future<void> setFrostTheme(bool value) =>
       _prefs.setBool(_vk(AppConstants.keyFrostTheme), value);
 
@@ -2292,7 +2293,7 @@ class StorageService {
       : _prefs.remove(_vk(AppConstants.keyOledBeforeFrost));
 
   bool getFrostedTabBar() =>
-      _prefs.getBool(_vk(AppConstants.keyFrostedTabBar)) ?? true;
+      _prefs.getBool(_vk(AppConstants.keyFrostedTabBar)) ?? false;
   Future<void> setFrostedTabBar(bool value) =>
       _prefs.setBool(_vk(AppConstants.keyFrostedTabBar), value);
 

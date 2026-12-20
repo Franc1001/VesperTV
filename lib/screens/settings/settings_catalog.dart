@@ -2102,6 +2102,8 @@ class SettingsCatalog {
                   SettingsOption('small', tr('Small'),
                       subtitle: tr(
                           'The most games on screen, for sitting close to the TV')),
+                  SettingsOption('xsmall', tr('Extra small'),
+                      subtitle: tr('Three cards across a phone')),
                 ],
                 selected: _storage.getSportsCardSize(),
                 onPick: (v) =>

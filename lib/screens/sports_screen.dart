@@ -6586,6 +6586,7 @@ class _GameCard extends StatefulWidget {
       switch (context.read<StorageService>().getSportsCardSize()) {
         'medium' => 0.85,
         'small' => 0.72,
+        'xsmall' => 0.6,
         _ => 1.0,
       };
 
