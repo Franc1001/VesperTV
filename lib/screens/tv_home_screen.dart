@@ -9445,7 +9445,13 @@ class _TvHomeScreenState extends State<TvHomeScreen>
                 }
                 return false;
               },
-              child: IndexedStack(
+              // The header above already keeps clear of the status bar:
+              // a list's own top inset left an empty band above the groups
+              // and channels on iPhone (owner's video, 2026-12-20).
+              child: MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: IndexedStack(
                 index: _phonePage,
                 sizing: StackFit.expand,
                 children: [
@@ -9460,6 +9466,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
                   else
                     _contentScope(playlist, epg, isBrowseTab),
                 ],
+              ),
               ),
             ),
           ),
@@ -11343,7 +11350,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
                         recovery: DesktopLiveRecovery.of(controller.player)),
                   // A remote (Apple TV): Android's preview, the picture and
                   // a spinner until it plays (owner, 2026-11-20).
-                  if (controller != null && remote)
+                  if (controller != null && (remote || isIosTarget))
                     DesktopBufferingSpinner(player: controller.player),
                   // Stop: nothing plays, the app stays open (Windows user,
                   // 2026-11-14: only quitting stopped a channel).
@@ -11373,7 +11380,10 @@ class _TvHomeScreenState extends State<TvHomeScreen>
                             player: controller.player),
                       ),
                     ),
-                  if (!remote)
+                  // iPhone: no name / "Click to resume" over the picture
+                  // (owner's video, 2026-12-20: it sat on the channel's own
+                  // ticker); a tap still opens full screen.
+                  if (!remote && !isIosTarget)
                     Positioned(
                       left: 0,
                       right: 0,

@@ -477,13 +477,34 @@ class PlaylistEdits {
         if (shownCopies.isNotEmpty) copies = shownCopies;
       }
       if (copies.length < 2) continue;
-      final ranks = [for (final c in copies) copyRank(c)];
-      var best = -100;
-      for (final r in ranks) {
-        if (r > best) best = r;
+      // Hometivi: exactly one copy stays listed (owner, 2026-12-20: "1 FHD"
+      // and a played "1 HD", both measured 1080p, stayed as two rows). Ties
+      // go to the frame rate, the sound, the name's quality tag, then the
+      // list order; the others stay reachable through Versions.
+      List<int> score(Channel c) => [
+            copyRank(c),
+            fpsRank(c),
+            audioRank(c),
+            ChannelCopyFallback.qualityRank(c.sourceName),
+          ];
+      var keep = 0;
+      var bestScore = score(copies.first);
+      for (var i = 1; i < copies.length; i++) {
+        final s = score(copies[i]);
+        var better = false;
+        for (var k = 0; k < s.length; k++) {
+          if (s[k] != bestScore[k]) {
+            better = s[k] > bestScore[k];
+            break;
+          }
+        }
+        if (better) {
+          keep = i;
+          bestScore = s;
+        }
       }
       for (var i = 0; i < copies.length; i++) {
-        if (ranks[i] < best) out.add(copies[i].rawId);
+        if (i != keep) out.add(copies[i].rawId);
       }
     }
     return out;

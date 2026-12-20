@@ -93,7 +93,7 @@ bool get _desktopSports => usesMediaKitTarget;
 
 /// Hints worded for a mouse and keyboard (Click, Esc): computers only, not
 /// Apple TV's remote (it said "Click ... Esc: stop" there).
-bool get _mouseHints => _desktopSports && !isAppleTv;
+bool get _mouseHints => _desktopSports && !isAppleTv && !isIosTarget;
 
 /// [games] grouped by league in [leagues]' order (start order kept inside
 /// each league), so a night of NHL + NBA + NFL reads as blocks with a league
@@ -1578,8 +1578,9 @@ class _SportsScreenState extends State<SportsScreen> with RouteAware {
 
   /// A phone (touch, no remote): the whole page scrolls (see [build]).
   bool get _touch =>
-      defaultTargetPlatform == TargetPlatform.android &&
-      !context.read<AppPreferences>().isTelevision;
+      isIosTarget ||
+      (defaultTargetPlatform == TargetPlatform.android &&
+          !context.read<AppPreferences>().isTelevision);
 
   /// Portrait phone: the hero stacks and the side padding shrinks.
   bool get _narrow => MediaQuery.sizeOf(context).width < 600;
