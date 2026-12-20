@@ -1,0 +1,84 @@
+# Hometivi for iPhone / iPad: an unsigned .ipa for sideloading (Sideloadly,
+# AltStore: they sign it with the viewer's own Apple ID). Published as a
+# GitHub *pre-release* "ios-<version>", so the Android updater (which reads
+# the latest full release) never sees it.
+# Plays with mpv (media_kit). The optional AetherEngine player of the
+# original app is not built here.
+name: iOS build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.9
+          cache: true
+      - run: flutter --version
+      - run: flutter pub get
+
+      - name: Version
+        id: version
+        shell: bash
+        run: |
+          base="$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)"
+          echo "name=${base}-ios${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+
+      - name: Build iOS (release, unsigned)
+        # Release, not debug: a debug build only starts from Xcode.
+        shell: bash
+        env:
+          LANG: en_US.UTF-8
+        run: |
+          set +e
+          flutter build ios --release --no-codesign \
+            --build-name="${{ steps.version.outputs.name }}" \
+            --build-number="${GITHUB_RUN_NUMBER}" -v > build-ios.log 2>&1
+          code=$?
+          if [ $code -ne 0 ]; then
+            echo "::group::Errors"
+            grep -nE "error:|\*\* BUILD FAILED|Command .* failed|Error \(Xcode\)|Target .* failed|exited with|Unhandled exception|Failed to" build-ios.log \
+              | grep -vE "warning:|deprecated" | head -80
+            echo "::endgroup::"
+            echo "::group::Last 200 lines"
+            tail -200 build-ios.log
+            echo "::endgroup::"
+          fi
+          exit $code
+
+      - name: Package the .ipa
+        # An .ipa is a zip of Payload/<App>.app; the sideloading tool signs it.
+        run: |
+          mkdir -p Payload out
+          cp -R build/ios/iphoneos/*.app Payload/
+          zip -qry "out/Hometivi-${{ steps.version.outputs.name }}.ipa" Payload
+          ls -l out/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hometivi-ios
+          path: out/*.ipa
+
+      - name: Publish (pre-release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ steps.version.outputs.name }}"
+          gh release create "$tag" out/*.ipa \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "Hometivi $tag (iPhone / iPad)" \
+            --notes "Unsigned iPhone / iPad app. Install with Sideloadly or AltStore (they sign it with your Apple ID; with a free Apple ID it has to be installed again every 7 days)."
