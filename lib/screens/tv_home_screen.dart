@@ -4750,6 +4750,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     if (usesMediaKitTarget) {
       DesktopMiniPlayer.instance.channel.addListener(_onMiniChannel);
     }
+    EdgeSwipeBack.rootBack = _swipeBack;
     // The remote's number keys on the Live TV tab (when the setting is on).
     ChannelNumberKeys.instance.register(this);
     FocusManager.instance.addListener(_scheduleFocusRecovery);
@@ -4906,6 +4907,7 @@ class _TvHomeScreenState extends State<TvHomeScreen>
     if (usesMediaKitTarget) {
       DesktopMiniPlayer.instance.channel.removeListener(_onMiniChannel);
     }
+    if (EdgeSwipeBack.rootBack == _swipeBack) EdgeSwipeBack.rootBack = null;
     ChannelNumberKeys.instance.unregister(this);
     HardwareKeyboard.instance.removeHandler(_noteKey);
     for (final t in _keyTraceTimers) {
@@ -9405,19 +9407,15 @@ class _TvHomeScreenState extends State<TvHomeScreen>
               final group => group,
             },
     };
-    // iPhone: drag from the left edge = back, like any iPhone app (owner,
-    // 2026-12-20). Channels go back to the categories.
-    final column = _phoneColumnsBody(playlist, epg, isBrowseTab, liveChannel,
-        title);
-    // Always wrapped on iPhone (only armed on the channels page): a widget
-    // that came and went would rebuild the preview and the lists.
-    if (!isIosTarget) return column;
-    return EdgeSwipeBack(
-        enabled: _phonePage == 2,
-        onBack: () {
-          if (mounted && _phonePage == 2) setState(() => _phonePage = 1);
-        },
-        child: column);
+    // iPhone's edge swipe (EdgeSwipeBack over the whole app) comes here
+    // when no page is left to close: channels go back to the categories.
+    return _phoneColumnsBody(playlist, epg, isBrowseTab, liveChannel, title);
+  }
+
+  bool _swipeBack() {
+    if (!mounted || !_compact || _phonePage != 2) return false;
+    setState(() => _phonePage = 1);
+    return true;
   }
 
   Widget _phoneColumnsBody(PlaylistManager playlist, EpgService epg,

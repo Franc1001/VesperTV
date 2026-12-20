@@ -51,7 +51,8 @@ class PlayerSidePanel extends StatefulWidget {
       required this.current,
       required this.onClose,
       this.onPlay,
-      this.startOnFavourites = false});
+      this.startOnFavourites = false,
+      this.startOnGame = false});
 
   final Channel current;
   final VoidCallback onClose;
@@ -66,6 +67,10 @@ class PlayerSidePanel extends StatefulWidget {
   /// Favourites tab, a game found on the channel doesn't take it to This
   /// game, and it isn't the tab a later Left reopens on.
   final bool startOnFavourites;
+
+  /// Opened by the player pill's Match slot (Hometivi): on This game, the
+  /// channels showing the game being watched.
+  final bool startOnGame;
 
   static const double width = PlayerPanel.width;
 
@@ -86,8 +91,11 @@ class _PlayerSidePanelState extends State<PlayerSidePanel> {
 
   final FocusNode _focus = FocusNode(debugLabel: 'player-side-panel');
   final ScrollController _scroll = ScrollController();
-  late _PanelTab _tab =
-      widget.startOnFavourites ? _PanelTab.favourites : _lastTab;
+  late _PanelTab _tab = widget.startOnFavourites
+      ? _PanelTab.favourites
+      : widget.startOnGame
+          ? _PanelTab.game
+          : _lastTab;
   final Map<_PanelTab, int> _index = {for (final t in _PanelTab.values) t: 0};
 
   /// A key or tap in this panel: a game found later no longer moves it.

@@ -683,12 +683,16 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
     );
   }
 
-  void _openPanel({bool favourites = false}) {
+  /// The panel opened from the pill's Match slot (This game first).
+  bool _panelGame = false;
+
+  void _openPanel({bool favourites = false, bool game = false}) {
     if (!_isLive) return;
     _stopZapHud();
     setState(() {
       _panelOpen = true;
       _panelFavourites = favourites;
+      _panelGame = game;
       _controlsVisible = false;
       _tvOptions = false;
     });
@@ -1934,7 +1938,11 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
     _touchHide = Timer(const Duration(seconds: 4), () {
       if (!mounted || !_player.state.playing || _sourceDrawerOpen) return;
       if (_dragMs != null) return;
-      setState(() => _controlsVisible = false);
+      setState(() {
+        _controlsVisible = false;
+        // Stream info goes with the bar.
+        _dataPoolOpen = false;
+      });
     });
   }
 
@@ -3101,6 +3109,18 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
     setState(() => _dataPoolOpen = !_dataPoolOpen);
     if (_dataPoolOpen) {
       debugPrint('DesktopDataPool: opened on ${_currentChannel.name}');
+      // Hometivi (owner, 2026-12-20): on a phone the card and the bar stay
+      // together for 10 s, then both go.
+      if (_touch) {
+        _touchHide?.cancel();
+        _touchHide = Timer(const Duration(seconds: 10), () {
+          if (!mounted || _sourceDrawerOpen || _dragMs != null) return;
+          setState(() {
+            _controlsVisible = false;
+            _dataPoolOpen = false;
+          });
+        });
+      }
     }
   }
 
@@ -4444,12 +4464,15 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
         right: 0,
         bottom: 0,
         child: keepUp(Container(
-          padding: const EdgeInsets.fromLTRB(12, 32, 8, 4),
-          decoration: BoxDecoration(
+          padding: const EdgeInsets.fromLTRB(12, 44, 8, 4),
+          // Hometivi (owner, 2026-12-20): a soft fade, clear at the top and
+          // ~45 % behind the buttons; no hard edge over the picture.
+          decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.bottomCenter,
               end: Alignment.topCenter,
-              colors: [Colors.black.withValues(alpha: 0.8), Colors.transparent],
+              stops: [0, 0.5, 1],
+              colors: [Color(0x73000000), Color(0x40000000), Color(0x00000000)],
             ),
           ),
           child: SafeArea(
@@ -4564,6 +4587,22 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
             semanticLabel: tr('Data pool'),
             selected: _dataPoolOpen,
             onTap: _toggleDataPool),
+      // Hometivi: between Info and More, the other channels showing the
+      // game (This game) or, without one, the stream's sources.
+      if (_isLive && !_inCatchup)
+        PlayerPill.slot(
+            icon: _statsGame != null ? Icons.sports_soccer : Icons.swap_horiz,
+            label: _statsGame != null ? tr('Match') : tr('Sources'),
+            semanticLabel: _statsGame != null
+                ? tr('Other channels showing this game')
+                : tr('Stream sources'),
+            onTap: () {
+              if (_statsGame != null) {
+                _openPanel(game: true);
+              } else {
+                unawaited(_openLiveSources());
+              }
+            }),
     ];
     final tvItem = PlayOnTv.canSend && !_inCatchup
         ? PlayOnTvItems.channel(playlist, _currentChannel)
@@ -5351,6 +5390,7 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
                         onClose: _closePanel,
                         onPlay: _switchTo,
                         startOnFavourites: _panelFavourites,
+                        startOnGame: _panelGame,
                       ),
                     ),
                   ),

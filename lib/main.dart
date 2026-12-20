@@ -180,6 +180,7 @@ import 'screens/vesper_ai/vesper_host.dart';
 import 'screens/vesper_ai/vesper_hub.dart';
 import 'screens/vesper_ai/vesper_panel.dart';
 import 'utils/desktop_platform.dart';
+import 'widgets/edge_swipe_back.dart';
 import 'services/connection_check.dart';
 import 'utils/alpha_build.dart';
 import 'services/playlist_dns.dart';
@@ -3246,7 +3247,15 @@ class _NoxIptvAppState extends State<NoxIptvApp>
             key: AssistHost.captureKey,
             child: Stack(
               children: [
-                if (child != null) child,
+                // iPhone: drag from the left edge = back on every screen.
+                if (child != null)
+                  isIosTarget
+                      ? EdgeSwipeBack(
+                          slide: false,
+                          onBack: _edgeBack,
+                          child: child,
+                        )
+                      : child,
                 Positioned.fill(
                   child: ValueListenableBuilder<bool>(
                     valueListenable: _resumeCover,
@@ -3332,6 +3341,18 @@ class _NoxIptvAppState extends State<NoxIptvApp>
   static bool _isPortraitPhone(BuildContext context) {
     final size = MediaQueryData.fromView(View.of(context)).size;
     return size.width < 600 && size.height > size.width;
+  }
+
+  /// iPhone's edge swipe: the top page closes through its own back
+  /// (PopScope), else the root screen's own step (channels -> categories).
+  void _edgeBack() {
+    final nav = _navigatorKey.currentState;
+    if (nav == null) return;
+    if (nav.canPop()) {
+      unawaited(nav.maybePop());
+      return;
+    }
+    EdgeSwipeBack.rootBack?.call();
   }
 
   Widget _buildTvRoot(BuildContext context) {

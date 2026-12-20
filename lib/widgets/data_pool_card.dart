@@ -520,12 +520,23 @@ class DataPoolFrame extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+      // Hometivi (owner, 2026-12-20): the player bar's soft fade, lighter
+      // at the top; a shadow under the text keeps it readable.
       decoration: BoxDecoration(
-        color: const Color(0xE61C1C1F),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x59121214), Color(0x8C121214)],
+        ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
-      child: Column(
+      child: DefaultTextStyle.merge(
+        style: const TextStyle(shadows: [
+          Shadow(color: Color(0xCC000000), blurRadius: 6),
+          Shadow(color: Color(0x99000000), blurRadius: 2, offset: Offset(0, 1)),
+        ]),
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -562,6 +573,7 @@ class DataPoolFrame extends StatelessWidget {
                     ),
             ),
         ],
+      ),
       ),
     );
   }

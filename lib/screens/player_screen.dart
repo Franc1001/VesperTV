@@ -900,11 +900,15 @@ class _PlayerScreenState extends State<PlayerScreen>
   /// panel closes, so Up/Down/Left work again straight away.
   final FocusNode _rootFocus = FocusNode(debugLabel: 'player-root');
 
-  void _openPanel({bool favourites = false}) {
+  /// The panel opened from the pill's Match slot (This game first).
+  bool _panelGame = false;
+
+  void _openPanel({bool favourites = false, bool game = false}) {
     _hideTimer?.cancel();
     setState(() {
       _panelOpen = true;
       _panelFavourites = favourites;
+      _panelGame = game;
       _topVisible = false;
       _bottomVisible = false;
       _optionsVisible = false;
@@ -1392,6 +1396,8 @@ class _PlayerScreenState extends State<PlayerScreen>
           _optionsVisible = false;
           _moreVisible = false;
           if (remoteUi) _zapInfoVisible = false;
+          // Touch: Stream info goes with the bar.
+          if (_touch) _dataPoolVisible = false;
         });
         if (hadFocus) _rootFocus.requestFocus();
         // An auto-hidden pill goes with the bar.
@@ -2226,7 +2232,26 @@ class _PlayerScreenState extends State<PlayerScreen>
       setState(() => _dataPoolVisible = false);
       return;
     }
-    _showDataPool();
+    // Hometivi (owner, 2026-12-20): the card and the bar stay together for
+    // 10 s, then both go (the card stayed after the bar hid).
+    _dataPoolTimer?.cancel();
+    setState(() {
+      _dataPoolVisible = true;
+      _topVisible = true;
+      _bottomVisible = true;
+    });
+    _hideTimer?.cancel();
+    _hideTimer = Timer(const Duration(seconds: 10), () {
+      if (!mounted) return;
+      setState(() {
+        _topVisible = false;
+        _bottomVisible = false;
+        _optionsVisible = false;
+        _moreVisible = false;
+        _dataPoolVisible = false;
+      });
+      _onSkipChanged();
+    });
   }
 
   void _toggleInfoCard() {
@@ -3008,6 +3033,16 @@ class _PlayerScreenState extends State<PlayerScreen>
                                                 : null,
                                             dataOverlayShown:
                                                 prefs.dataOverlayShown,
+                                            onMatch: _touch &&
+                                                    channel.isLive &&
+                                                    playback.catchup == null
+                                                ? (statsGame != null
+                                                    ? () =>
+                                                        _openPanel(game: true)
+                                                    : () => unawaited(
+                                                        _openLiveSources()))
+                                                : null,
+                                            matchIsGame: statsGame != null,
                                             onGameStats: _touch &&
                                                     statsGame != null
                                                 ? () =>
@@ -3415,7 +3450,8 @@ class _PlayerScreenState extends State<PlayerScreen>
                                             current: channel,
                                             onClose: _closePanel,
                                             startOnFavourites:
-                                                _panelFavourites),
+                                                _panelFavourites,
+                                            startOnGame: _panelGame),
                                       )
                                     : const SizedBox.shrink(),
                               ),

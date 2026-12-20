@@ -5,16 +5,25 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// iPhone's back gesture for a page that changes inside one screen (the TV
-/// tab's channels -> categories): a drag that starts at the left edge pulls
-/// a round arrow out with the finger; far or fast enough = [onBack].
-/// Pages pushed on the navigator already have iOS's own swipe.
+/// iPhone's back gesture, over the whole app (owner, 2026-12-20: "fix the
+/// back option ... like the iphone does"): a drag that starts at the left
+/// edge pulls a round arrow out with the finger; far or fast enough =
+/// [onBack]. Pages whose own back is custom (PopScope) get it too, which
+/// iOS's own swipe skips.
 class EdgeSwipeBack extends StatefulWidget {
   const EdgeSwipeBack(
       {super.key,
       required this.onBack,
       required this.child,
-      this.enabled = true});
+      this.enabled = true,
+      this.slide = true});
+
+  /// The root screen's own back step when nothing is left to pop (the TV
+  /// tab: channels -> categories). True = it went back.
+  static bool Function()? rootBack;
+
+  /// Moves [child] a little with the finger (off for the whole app).
+  final bool slide;
 
   final VoidCallback onBack;
 
@@ -67,7 +76,7 @@ class _EdgeSwipeBackState extends State<EdgeSwipeBack>
     return Stack(
       children: [
         Transform.translate(
-          offset: Offset(pulled * 0.25, 0),
+          offset: Offset(widget.slide ? pulled * 0.25 : 0, 0),
           child: widget.child,
         ),
         if (pulled > 4)

@@ -131,7 +131,10 @@ class _PlayerPillState extends State<PlayerPill> {
             ),
             ...page.slots,
           ];
-    return PhonePillShell(
+    // Hometivi (owner, 2026-12-20, design "C"): no pill shell; the slots sit
+    // on the bar's soft fade with a shadow under each icon and label so they
+    // read over a bright picture.
+    return _FlatBar(
       child: LayoutBuilder(
         builder: (context, constraints) {
           // The scroll view's 4 px each side.
@@ -216,18 +219,41 @@ class PlayerPillRow extends StatelessWidget {
           }
           // The badges and an empty side share what the pill leaves, so
           // the pill sits in the middle.
+          // Hometivi (design "C"): the badges on the left, the buttons at
+          // the right end of the same line.
           return Row(children: [
             Expanded(child: info),
             const SizedBox(width: 8),
             ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: box.maxWidth * 0.62),
+              constraints: BoxConstraints(maxWidth: box.maxWidth * 0.66),
               child:
-                  _PillRoom(slotWidth: PlayerPill.wideSlotWidth, child: pill),
+                  _PillRoom(slotWidth: PlayerPill.wideSlotWidth - 14, child: pill),
             ),
-            const SizedBox(width: 8),
-            const Spacer(),
           ]);
         },
+      );
+}
+
+/// The pill's slots without the pill: a shadow under the icons and labels.
+class _FlatBar extends StatelessWidget {
+  const _FlatBar({required this.child});
+  final Widget child;
+
+  static const _shadows = [
+    Shadow(color: Color(0xCC000000), blurRadius: 6),
+    Shadow(color: Color(0x99000000), blurRadius: 2, offset: Offset(0, 1)),
+  ];
+
+  @override
+  Widget build(BuildContext context) => IconTheme.merge(
+        data: const IconThemeData(shadows: _shadows),
+        child: DefaultTextStyle.merge(
+          style: const TextStyle(shadows: _shadows),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: child,
+          ),
+        ),
       );
 }
 

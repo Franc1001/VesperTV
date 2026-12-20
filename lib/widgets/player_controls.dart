@@ -590,6 +590,8 @@ class PlayerControls extends StatelessWidget {
     this.dataOverlayShown = true,
     this.onGameStats,
     this.onPlayOnTv,
+    this.onMatch,
+    this.matchIsGame = false,
     this.playFocusNode,
     this.showActions = true,
     this.optionsRow = false,
@@ -752,6 +754,13 @@ class PlayerControls extends StatelessWidget {
   /// [touchLayout]: the pill's More > Play on TV (a phone sends what plays
   /// to a TV, at the same point). Null hides it.
   final VoidCallback? onPlayOnTv;
+
+  /// Hometivi: the pill's Match / Sources slot, between Info and More: the
+  /// other channels showing the game (or programme) being watched.
+  final VoidCallback? onMatch;
+
+  /// [onMatch]'s label: "Match" while a game is known, else "Sources".
+  final bool matchIsGame;
 
   /// Play/Pause's node, so the caller can land the remote's focus on it
   /// when the bar opens (PlayerScreen._focusBottomBar).
@@ -1439,15 +1448,20 @@ class PlayerControls extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.bottomCenter,
           end: Alignment.topCenter,
+          // Hometivi (owner, 2026-12-20): a soft fade, clear at the top
+          // and ~45 % behind the buttons; no hard edge over the picture.
+          stops: const [0, 0.5, 1],
           colors: [
-            playerMenuColor(Colors.black.withValues(alpha: 0.8),
+            playerMenuColor(Colors.black.withValues(alpha: 0.45),
+                playerBarTransparency(context)),
+            playerMenuColor(Colors.black.withValues(alpha: 0.25),
                 playerBarTransparency(context)),
             Colors.transparent
           ],
         ),
       ),
       padding: EdgeInsets.fromLTRB(
-          12 + inset.left, 28, 8 + inset.right, 4 + inset.bottom),
+          12 + inset.left, 44, 8 + inset.right, 4 + inset.bottom),
       child: ValueListenableBuilder<VideoPlayerHdrValue>(
         valueListenable: _value,
         builder: (context, value, _) {
@@ -1723,6 +1737,18 @@ class PlayerControls extends StatelessWidget {
         label: tr('Audio & subtitles'),
         slots: audio));
     if (catchup == null && info != null) first.add(info);
+    if (catchup == null && onMatch != null) {
+      first.add(PlayerPill.slot(
+          icon: matchIsGame ? Icons.sports_soccer : Icons.swap_horiz,
+          label: matchIsGame ? tr('Match') : tr('Sources'),
+          semanticLabel: matchIsGame
+              ? tr('Other channels showing this game')
+              : tr('Stream sources'),
+          onTap: () {
+            onActivity?.call();
+            onMatch!();
+          }));
+    }
     // First in More: it only shows while a game is on.
     if (onGameStats != null) {
       more.add(LabeledIconButton(
