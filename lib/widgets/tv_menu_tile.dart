@@ -222,7 +222,12 @@ class _TvMenuTileState extends State<TvMenuTile> {
                           ? FocusLook.tint
                           : null,
                   onFocusChange: (f) {
-                    setState(() => _focused = f);
+                    // Hometivi: a touch screen shows no focus outline (Flutter's
+                    // highlight mode): the first row stayed lit while the
+                    // viewer touched others (owner's S24, Add Playlist).
+                    setState(() => _focused = f &&
+                        FocusManager.instance.highlightMode !=
+                            FocusHighlightMode.touch);
                     if (f) _revealSoon();
                   },
                   leading: widget.leading ??

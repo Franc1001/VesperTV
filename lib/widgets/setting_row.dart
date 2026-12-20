@@ -144,7 +144,12 @@ class _SettingRowState extends State<SettingRow> {
                       minLeadingWidth: compact ? 24 : 32,
                       horizontalTitleGap: compact ? 12 : 16,
                       onFocusChange: (f) {
-                        setState(() => _focused = f);
+                        // Hometivi: a touch screen shows no focus outline (Flutter's
+                    // highlight mode): the first row stayed lit while the
+                    // viewer touched others (owner's S24, Add Playlist).
+                    setState(() => _focused = f &&
+                        FocusManager.instance.highlightMode !=
+                            FocusHighlightMode.touch);
                         widget.onFocusChange?.call(f);
                         if (f) _revealSoon();
                       },
