@@ -20,7 +20,6 @@ import 'settings/settings_menu_screen.dart';
 import 'settings/profiles_screen.dart';
 import '../services/game_reminders.dart';
 import '../widgets/game_reminder_menu_tile.dart';
-import '../widgets/game_score_alert_menu_tile.dart';
 import '../widgets/game_reminder_timing_menu.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -7313,7 +7312,7 @@ class _GameDialog extends StatelessWidget {
                         onTap: () =>
                             Navigator.of(context).pop(_HighlightsAction()),
                       ),
-                    GameScoreAlertMenuTile(game: game),
+                    // Hometivi: no goals alert rows here (owner, 2026-12-20).
                     GameReminderMenuTile(
                         game: game,
                         onEdit: () =>

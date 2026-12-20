@@ -10,7 +10,7 @@ import '../l10n/l10n.dart';
 ///
 /// [glass] is the frosted look every menu had; the others are less see-through
 /// (Hometivi: the game menu was "too glassy").
-enum MenuLook { glass, light, solid, grouped, gold }
+enum MenuLook { glass, light, solid, grouped, gold, theme, midnight, outline, black }
 
 /// The look of every menu and panel in the app (Hometivi), chosen in
 /// Settings > Appearance > Look or from Sports Trak's game menu ("Menu
@@ -69,5 +69,9 @@ class AppMenuLook {
         MenuLook.solid => tr('Solid'),
         MenuLook.grouped => tr('Grouped list'),
         MenuLook.gold => tr('Dark with accent'),
+        MenuLook.theme => tr('Theme colour'),
+        MenuLook.midnight => tr('Midnight'),
+        MenuLook.outline => tr('Outline'),
+        MenuLook.black => tr('Pure black'),
       };
 }

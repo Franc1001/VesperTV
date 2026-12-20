@@ -10,6 +10,8 @@ import '../utils/focus_look.dart';
 import '../utils/refined_finish.dart';
 import 'ink_layer.dart';
 import 'menu_look.dart';
+import '../utils/plum_look.dart';
+import '../utils/settings_text_size.dart';
 
 export 'menu_look.dart' show MenuLook, AppMenuLook;
 
@@ -341,6 +343,44 @@ class GlassMenuSurface extends StatelessWidget {
         return BoxDecoration(
           borderRadius: BorderRadius.circular(radius),
           color: lit ? accent.withValues(alpha: 0.24) : Colors.transparent,
+          border: Border.all(
+              color: focused ? accent : Colors.transparent, width: 2),
+        );
+      // Hometivi: more looks (owner, 2026-12-20).
+      case MenuLook.theme:
+        // Pills in the theme's own page colour.
+        return BoxDecoration(
+          borderRadius: BorderRadius.circular(radius + 8),
+          color: Color.alphaBlend(
+              Colors.white.withValues(alpha: lit ? 0.16 : 0.06),
+              HomeLook.pageColour),
+          border: Border.all(
+              color: focused ? accent : Colors.white.withValues(alpha: 0.12),
+              width: 2),
+        );
+      case MenuLook.midnight:
+        return BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          color: Color.alphaBlend(accent.withValues(alpha: lit ? 0.16 : 0.03),
+              const Color(0xFF1B2540)),
+          border: Border.all(
+              color: focused ? accent : Colors.transparent, width: 2),
+        );
+      case MenuLook.outline:
+        // Only an outline round each row; the focused one filled.
+        return BoxDecoration(
+          borderRadius: BorderRadius.circular(radius + 8),
+          color: lit ? accent.withValues(alpha: 0.18) : Colors.transparent,
+          border: Border.all(
+              color: focused ? accent : Colors.white.withValues(alpha: 0.24),
+              width: 1.5),
+        );
+      case MenuLook.black:
+        return BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          color: lit
+              ? accent.withValues(alpha: 0.20)
+              : Colors.white.withValues(alpha: 0.04),
           border: Border.all(
               color: focused ? accent : Colors.transparent, width: 2),
         );
@@ -747,7 +787,11 @@ class GlassMenuDialog extends StatelessWidget {
   final MenuLook? look;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      // Hometivi: menus use the Settings text size too (owner, 2026-12-20).
+      SettingsTextSize.scaled(context, Builder(builder: _build));
+
+  Widget _build(BuildContext context) {
     final body = content ??
         Column(
           mainAxisSize: MainAxisSize.min,
@@ -822,6 +866,10 @@ Color menuLookFill(MenuLook look, Color accent) => switch (look) {
       // Translucent violet glass (the owner's reference app).
       MenuLook.light => const Color(0xD13A2F52),
       MenuLook.gold => const Color(0xFF111112),
+      MenuLook.theme => HomeLook.pageColour.withValues(alpha: 0.96),
+      MenuLook.midnight => const Color(0xFF121A2E),
+      MenuLook.outline => const Color(0xEB101014),
+      MenuLook.black => const Color(0xFF000000),
       _ => Color.alphaBlend(
           accent.withValues(alpha: 0.04), const Color(0xFF1C1C1F)),
     };
@@ -830,5 +878,6 @@ Color menuLookFill(MenuLook look, Color accent) => switch (look) {
 Color menuLookEdge(MenuLook look, Color accent) => switch (look) {
       MenuLook.gold => accent.withValues(alpha: 0.5),
       MenuLook.light => Colors.white.withValues(alpha: 0.30),
+      MenuLook.outline || MenuLook.theme => Colors.white.withValues(alpha: 0.28),
       _ => Colors.white.withValues(alpha: 0.12),
     };

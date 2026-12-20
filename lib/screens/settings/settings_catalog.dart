@@ -756,9 +756,9 @@ class SettingsCatalog {
           SettingsChoice(
               id: 'settings_text_size',
               icon: Icons.format_size,
-              title: tr('Settings text size'),
+              title: tr('Text size in Settings and menus'),
               help: tr(
-                  'Smaller letters on the Settings pages, so each setting and its explanation can be read whole. On this device.'),
+                  'Smaller letters on the Settings pages and in every menu, so each setting and its explanation can be read whole. On this device.'),
               options: [
                 for (final c in SettingsTextSize.choices)
                   SettingsOption(c.$1, tr(c.$2)),

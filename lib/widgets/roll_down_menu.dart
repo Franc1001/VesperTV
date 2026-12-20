@@ -9,6 +9,7 @@ import 'ink_layer.dart';
 import '../utils/refined_finish.dart';
 import 'tv_canvas.dart';
 import '../utils/smooth_scroll.dart';
+import '../utils/settings_text_size.dart';
 
 /// One choice in a [showRollDownMenu].
 class RollDownMenuItem<T> {
@@ -95,7 +96,7 @@ Future<T?> showRollDownMenu<T>(
     // for a GPU already busy putting them on screen (GlassBlur.motion).
     barrierColor: GlassBlur.live ? Colors.black38 : Colors.transparent,
     transitionDuration: GlassBlur.motion(const Duration(milliseconds: 200)),
-    pageBuilder: (ctx, animation, _) => frost.scope(SwallowHeldActivate(
+    pageBuilder: (ctx, animation, _) => SettingsTextSize.scaled(ctx, frost.scope(SwallowHeldActivate(
       child: _RollDownMenu<T>(
         anchor: anchor,
         animation: animation,
@@ -105,7 +106,7 @@ Future<T?> showRollDownMenu<T>(
         width: width,
         focusValue: focusValue,
       ),
-    )),
+    ))),
   ));
 }
 
