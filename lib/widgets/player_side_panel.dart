@@ -977,8 +977,7 @@ class PlayerSidePanelTab extends StatelessWidget {
             decoration: RefinedFinish.decorate(
                 context,
                 BoxDecoration(
-                  color: RefinedFinish.surface(
-                      context, Colors.black.withValues(alpha: 0.62)),
+                  color: PlayerPanel.surface(context),
                   borderRadius: rightEdge
                       ? const BorderRadius.horizontal(left: Radius.circular(24))
                       : const BorderRadius.horizontal(

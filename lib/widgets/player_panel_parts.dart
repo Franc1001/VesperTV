@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 
 import '../models/channel.dart';
 import '../utils/refined_finish.dart';
+import '../utils/plum_look.dart';
 
 /// The player's side drawers' one look (owner, 2026-12-12: "use the same
 /// kind of menu texture as our left drawer. Especially on phone"): the
@@ -25,8 +26,10 @@ class PlayerPanel {
 
   /// See-through over the video, no live blur (a moving picture under a
   /// blur costs every frame on the Homatics: CLAUDE.md §10 (11)).
-  static Color surface(BuildContext context) =>
-      RefinedFinish.surface(context, Colors.black.withValues(alpha: 0.62));
+  /// Hometivi: in the theme's page colour (owner, 2026-12-20), still
+  /// see-through over the video.
+  static Color surface(BuildContext context) => RefinedFinish.surface(
+      context, HomeLook.pageColour.withValues(alpha: 0.82));
 
   static const rowHeight = 64.0;
 }
