@@ -86,7 +86,7 @@ class ChannelCopyFallback {
             c.url != channel.url &&
             c.url.isNotEmpty &&
             channelCopyMayMatch(c.name, probe) &&
-            channelCopyKey(c.name) == key)
+            channelCopiesMatch(channelCopyKey(c.name), key))
           c
     ];
     int value(Channel c) => score(c) * 10 - failuresOf(c.url).clamp(0, 9);

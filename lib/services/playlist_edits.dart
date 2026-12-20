@@ -443,10 +443,30 @@ class PlaylistEdits {
         // `VIP: Sky Sports PL HD` alike makes them copies of one channel
         // (Discord, 2026-11-05). Quality still comes from the source name.
         final key = channelCopyKey(display);
-        if (key.isNotEmpty) (byCopy[key] ??= []).add(c);
+        // Hometivi: grouped by the channel's words; the country tags are
+        // sorted out below (SAT / 4K / VIP copies join any country).
+        if (key.isNotEmpty) (byCopy[copyKeyWords(key)] ??= []).add(c);
       }
     }
-    for (final all in byCopy.values) {
+    final copyGroups = <List<Channel>>[];
+    for (final bucket in byCopy.values) {
+      if (bucket.length < 2) continue;
+      final byCountry = <String, List<Channel>>{};
+      for (final c in bucket) {
+        final country = copyKeyCountry(channelCopyKey(
+            names[c.rawId] ?? (hasRename ? ruleName(c) : c.sourceName)));
+        (byCountry[country] ??= []).add(c);
+      }
+      final countries = byCountry.keys.where((k) => k.isNotEmpty).length;
+      if (countries <= 1) {
+        // One country (or none): every copy is one channel.
+        copyGroups.add(bucket);
+      } else {
+        // US| ESPN and CA| ESPN stay apart; the untagged copies alone.
+        copyGroups.addAll(byCountry.values);
+      }
+    }
+    for (final all in copyGroups) {
       if (all.length < 2) continue;
       var copies = all;
       if (inHiddenGroup != null) {

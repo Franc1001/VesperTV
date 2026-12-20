@@ -255,6 +255,36 @@ bool channelCopyMayMatch(String name, String probe) {
 /// The longest word of a [channelCopyKey] key (`TSN` in `CA|1 TSN`), '' when
 /// none: every name with that key holds it, upper-cased, so a cheap
 /// `contains` skips most channels before their own [channelCopyKey].
+/// Hometivi: leading tags that say how a stream is carried, not which
+/// country it is for (`SAT| SUPER SPORT 1 RAW`, `4K| ASTRO SUPER SPORT`):
+/// a copy under one of these matches the same name under any country tag.
+const Set<String> _looseTags = {
+  '', 'SAT', 'VIP', 'PREMIUM', 'PREM', 'NEXT', 'PPV', 'LIVE', 'EVENTS',
+  'EVENT', 'EXTRA', 'MULTI', 'BACKUP', 'HQ', 'LQ', 'RAW', 'HEVC', 'H265',
+  'UHD', 'FHD', 'HD', 'SD', '4K', '8K', '4KUHD', 'UHD4K', '24/7', '247',
+  'SPORT', 'SPORTS', 'TOP', 'NEW', 'PLUS', 'IPTV', 'CABLE', 'DTH',
+};
+
+/// The country part of a [channelCopyKey] ('' when its tag names none).
+String copyKeyCountry(String key) {
+  final i = key.indexOf('|');
+  final tag = i < 0 ? '' : key.substring(0, i);
+  return _looseTags.contains(tag) ? '' : tag;
+}
+
+/// The channel words of a [channelCopyKey] (no tag).
+String copyKeyWords(String key) => key.substring(key.indexOf('|') + 1);
+
+/// Two [channelCopyKey]s are copies of one channel: the same words, and the
+/// same country unless one of them has no country (a SAT / 4K / VIP tag).
+bool channelCopiesMatch(String a, String b) {
+  if (a == b) return a.isNotEmpty;
+  if (a.isEmpty || b.isEmpty) return false;
+  if (copyKeyWords(a) != copyKeyWords(b)) return false;
+  final ca = copyKeyCountry(a), cb = copyKeyCountry(b);
+  return ca == cb || ca.isEmpty || cb.isEmpty;
+}
+
 String channelCopyProbe(String key) {
   final words = key.substring(key.indexOf('|') + 1).split(' ');
   return words.fold('', (a, b) => b.length > a.length ? b : a);
