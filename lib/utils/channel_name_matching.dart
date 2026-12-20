@@ -101,6 +101,35 @@ const Set<String> _copyTokens = {
   '720P',
   '50FPS',
   '60FPS',
+  // Hometivi (owner, 2026-12-20: merging missed copies): more quality and
+  // codec words, resolutions without the P, backup copies.
+  'FULLHD',
+  'QHD',
+  'HQ',
+  'LQ',
+  'SDR',
+  'HLG',
+  'HDR10',
+  'DV',
+  'UHD4K',
+  '4KUHD',
+  'X265',
+  'X264',
+  'AVC',
+  '2160',
+  '1080',
+  '720',
+  '576P',
+  '480P',
+  '1080I',
+  '25FPS',
+  '30FPS',
+  'FPS',
+  'BACKUP',
+  'BACK',
+  'BK',
+  'ALT',
+  'LOW',
 };
 
 /// Region tags that name the same country (`channelCopyKey`). Quebec is in
@@ -114,7 +143,20 @@ const Map<String, String> _sameRegion = {
   'CAEN': 'CA',
   'USA': 'US',
   'GB': 'UK',
+  // Hometivi: Albania under its three tags.
+  'ALB': 'AL',
+  'ALBANIA': 'AL',
 };
+
+/// Hometivi: a short country tag followed by a symbol instead of `|`
+/// (`ALB ★ TRING SPORT 4 HD`), read as `ALB| TRING SPORT 4 HD`.
+final _symbolTag = RegExp(r'^\s*([A-Za-z]{2,4})\s*[★☆•●◉»▶►✦✪⭐]\s*');
+
+/// Codec and frame-rate spellings that split into stray words
+/// (`H.265`, `H 264`, `50 FPS`, `(Backup 2)`).
+final _copyNoise = RegExp(
+    r'\bH\.?\s?26[45]\b|\b\d{2,3}\s?FPS\b|\bFULL\s?HD\b|\bBACK\s?UP\s?\d?\b|\bDOLBY\s?VISION\b',
+    caseSensitive: false);
 
 /// Accented capitals as their plain letter (`MONTRÉAL` = `MONTREAL`): the
 /// punctuation pass below would otherwise split the word in two.
@@ -178,6 +220,9 @@ void rememberChannelCopyKeys(Map<String, String> keys) {
 }
 
 String _channelCopyKey(String name) {
+  name = name
+      .replaceFirstMapped(_symbolTag, (m) => '${m[1]}| ')
+      .replaceAll(_copyNoise, ' ');
   final rest = _stripLeadingTag(name);
   final rawTag = _plainUpper(name.substring(0, name.length - rest.length))
       .replaceAll(_punctuation, '');
