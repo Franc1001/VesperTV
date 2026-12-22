@@ -8,6 +8,10 @@ name: iOS build
 
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: macOS machine (macos-15-intel when Apple-chip machines are queued)
+        default: macos-latest
 
 permissions:
   contents: write
@@ -18,7 +22,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
