@@ -563,8 +563,13 @@ final class VesperVoice: NSObject, FlutterStreamHandler, AVSpeechSynthesizerDele
     guard count > 0 else { return }
     var sum: Float = 0
     for i in 0..<count { sum += data[i] * data[i] }
-    let db = 20 * log10(max(sqrt(sum / Float(count)), 1e-6))
-    send(["type": "level", "value": Double((db + 60) / 60 * 12 - 2)])
+    // Split up: the slower Intel build Mac timed out type-checking the
+    // one-line form (2026-12-22).
+    let rms: Float = sqrt(sum / Float(count))
+    let db: Float = 20 * log10(max(rms, 1e-6))
+    let scaled: Float = (db + 60) / 60 * 12 - 2
+    let message: [String: Any] = ["type": "level", "value": Double(scaled)]
+    send(message)
   }
 
   private func code(for error: Error) -> String {
