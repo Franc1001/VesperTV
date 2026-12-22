@@ -1479,19 +1479,12 @@ class _DesktopPlayerScreenState extends State<DesktopPlayerScreen>
     _listenToPlayer();
     if (_touch) {
       IosPip.onStopped = _onPipStopped;
-      // Full screen: no status bar. A phone turns sideways, also with its
-      // rotation lock on (owner's iPhone 8: the player stayed portrait);
-      // Rotate in the top bar goes back. Released in dispose.
+      // Full screen: no status bar. Hometivi (owner, 2026-12-22): the
+      // player opens upright with the picture across the screen; turning
+      // the phone (or Rotate in the top bar) goes sideways full screen. It
+      // used to turn sideways at once. Released in dispose.
       unawaited(
           SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky));
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || MediaQuery.sizeOf(context).shortestSide >= 600) return;
-        if (!widget.turnSideways) return;
-        unawaited(SystemChrome.setPreferredOrientations([
-          DeviceOrientation.landscapeLeft,
-          DeviceOrientation.landscapeRight
-        ]));
-      });
       _armTouchHide();
     }
   }

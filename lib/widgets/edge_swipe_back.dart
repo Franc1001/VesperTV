@@ -7,8 +7,8 @@ import 'package:flutter/material.dart';
 
 /// iPhone's back gesture, over the whole app (owner, 2026-12-20: "fix the
 /// back option ... like the iphone does"): a drag that starts at the left
-/// edge pulls a round arrow out with the finger; far or fast enough =
-/// [onBack]. Pages whose own back is custom (PopScope) get it too, which
+/// edge, far or fast enough = [onBack]. Nothing is drawn (owner,
+/// 2026-12-22). Pages whose own back is custom (PopScope) get it too, which
 /// iOS's own swipe skips.
 class EdgeSwipeBack extends StatefulWidget {
   const EdgeSwipeBack(
@@ -41,7 +41,6 @@ class _EdgeSwipeBackState extends State<EdgeSwipeBack>
   static const _trigger = 90.0;
 
   double _dx = 0;
-  double _y = 0;
   bool _dragging = false;
   late final AnimationController _back = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 180))
@@ -71,41 +70,13 @@ class _EdgeSwipeBackState extends State<EdgeSwipeBack>
   @override
   Widget build(BuildContext context) {
     final pulled = math.min(_dx, 140.0);
-    final ready = _dx > _trigger;
-    final accent = Theme.of(context).colorScheme.primary;
     return Stack(
       children: [
         Transform.translate(
           offset: Offset(widget.slide ? pulled * 0.25 : 0, 0),
           child: widget.child,
         ),
-        if (pulled > 4)
-          Positioned(
-            left: pulled * 0.45 - 22,
-            top: _y - 22,
-            child: IgnorePointer(
-              child: Opacity(
-                opacity: (pulled / _trigger).clamp(0.0, 1.0),
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: ready ? accent : Colors.black.withValues(alpha: 0.6),
-                    border: Border.all(color: Colors.white24),
-                  ),
-                  child: Icon(Icons.chevron_left,
-                      size: 30,
-                      color: ready
-                          ? (ThemeData.estimateBrightnessForColor(accent) ==
-                                  Brightness.dark
-                              ? Colors.white
-                              : Colors.black)
-                          : Colors.white),
-                ),
-              ),
-            ),
-          ),
+        // No arrow (owner, 2026-12-22): the swipe just goes back.
         if (widget.enabled)
           Positioned(
           left: 0,
@@ -119,12 +90,10 @@ class _EdgeSwipeBackState extends State<EdgeSwipeBack>
               setState(() {
                 _dragging = true;
                 _dx = 0;
-                _y = d.localPosition.dy;
               });
             },
             onHorizontalDragUpdate: (d) => setState(() {
               _dx = math.max(0, _dx + d.delta.dx);
-              _y = d.localPosition.dy;
             }),
             onHorizontalDragEnd: (d) => _end(d.velocity.pixelsPerSecond.dx),
             onHorizontalDragCancel: () => _end(0),
